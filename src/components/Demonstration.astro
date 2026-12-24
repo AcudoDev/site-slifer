@@ -1,0 +1,351 @@
+---
+import { getCollection, getEntry } from "astro:content";
+import Titre from "./Titre.astro";
+import { typo } from "../scripts/texte";
+interface Props {
+  /** Limite la démonstration à un seul métier. */
+  metier?: string;
+}
+const { demo: textes } = (await getEntry("commun", "commun"))!.data;
+const metiers = (await getCollection("metiers"))
+  .filter((m) => !Astro.props.metier || m.id === Astro.props.metier)
+  .sort((a, b) => a.data.ordre - b.data.ordre);
+const plusieurs = metiers.length > 1;
+---
+
+<section id="demonstration" class="section" data-theme="clair" data-univers="jour">
+  <div class="contenu aeree">
+    <div class="tete">
+      <Titre texte={textes.titre} />
+      <p class="chapo suit">{typo(textes.texte)}</p>
+    </div>
+
+    <div class="demo" data-demo>
+      {
+        plusieurs && (
+          <div class="onglets" role="tablist" aria-label="Métier de l'exemple">
+            {metiers.map((m, i) => (
+              <button
+                type="button"
+                role="tab"
+                id={`onglet-${m.id}`}
+                aria-controls={`demo-${m.id}`}
+                aria-selected={i === 0 ? "true" : "false"}
+                tabindex={i === 0 ? 0 : -1}
+              >
+                {m.data.nom}
+              </button>
+            ))}
+          </div>
+        )
+      }
+      {
+        metiers.map(({ id, data: { demo } }, i) => (
+          <div
+            class="poste"
+            id={`demo-${id}`}
+            role={plusieurs ? "tabpanel" : undefined}
+            aria-labelledby={plusieurs ? `onglet-${id}` : undefined}
+            data-theme="sombre"
+            hidden={i > 0}
+          >
+            <div class="bandeau">
+              <p class="dossier">{typo(demo.dossier)}</p>
+              <p class="horloge" aria-hidden="true">
+                <span data-horloge>9:10:00</span>
+              </p>
+            </div>
+            <div class="plan">
+              <ul class="recus" aria-label="Documents reçus">
+                {demo.recus.map((r) => (
+                  <li class:list={["recu", r.etat]}>
+                    <span class="noms">
+                      <span class="brut">{r.brut || "Rien reçu"}</span>
+                      <span class="propre">{typo(r.propre)}</span>
+                    </span>
+                    <span class="detail">{typo(r.detail)}</span>
+                    <span class="rayon" />
+                  </li>
+                ))}
+              </ul>
+              <div class="journal">
+                <ol aria-label="Ce que fait le système">
+                  {demo.actions.map((a) => (
+                    <li class="action">
+                      <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <path d="M2.5 8.5l3.5 3.5 7.5-8" pathLength="1" />
+                      </svg>
+                      <span>{typo(a)}</span>
+                    </li>
+                  ))}
+                </ol>
+                <p class="constat">{typo(demo.constat)}</p>
+              </div>
+            </div>
+            <div class="accord">
+              <div class="brouillon">
+                <p class="objet">{typo(demo.message.objet)}</p>
+                <p>{typo(demo.message.texte)}</p>
+              </div>
+              <div class="decision">
+                <p class="etat" role="status" data-etat data-fin={typo(demo.fin)}>
+                  En attente de votre accord
+                </p>
+                <button type="button" class="valider" data-valider>
+                  {demo.valider}
+                </button>
+                <button type="button" class="rejouer" data-rejouer hidden>
+                  Revoir depuis le début
+                </button>
+              </div>
+            </div>
+          </div>
+        ))
+      }
+      <p class="mention">{textes.mention}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .tete {
+    display: grid;
+    gap: 1.2rem;
+  }
+  .demo {
+    margin-top: clamp(2.5rem, 6vh, 4rem);
+  }
+  .onglets {
+    display: flex;
+    gap: 0 clamp(1rem, 2.6vw, 2.25rem);
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: calc(-1 * var(--marge));
+    padding-inline: var(--marge);
+  }
+  .onglets button {
+    flex: none;
+    min-height: 3rem;
+    padding: 0;
+    border: 0;
+    background: linear-gradient(var(--texte), var(--texte)) 0 100% / 0 2px no-repeat;
+    color: var(--discret);
+    font-size: var(--t-corps);
+    transition:
+      background-size 0.5s var(--pose),
+      color 0.25s;
+  }
+  .onglets button:hover,
+  .onglets button[aria-selected="true"] {
+    color: var(--texte);
+  }
+  .onglets button[aria-selected="true"] {
+    background-size: 100% 2px;
+    font-weight: 540;
+  }
+  .onglets button:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .poste {
+    margin-top: 1rem;
+    background: linear-gradient(168deg, #10161c 0%, var(--nuit) 62%);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%);
+  }
+  .poste[hidden] {
+    display: none;
+  }
+  .bandeau,
+  .accord {
+    padding: 1.1rem clamp(1.1rem, 3vw, 2.25rem);
+  }
+  .bandeau {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    border-bottom: 1px solid var(--filet);
+  }
+  .dossier {
+    font-weight: 560;
+    font-stretch: 106%;
+  }
+  .horloge {
+    color: var(--accent);
+    font-size: var(--t-grand);
+    font-weight: 440;
+    font-stretch: 88%;
+  }
+  .plan {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+  .recus {
+    padding: 0.75rem 0;
+    border-right: 1px solid var(--filet);
+  }
+  .recu {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    min-height: 3.5rem;
+    padding: 0.4rem clamp(1.1rem, 3vw, 2.25rem);
+    overflow: clip;
+  }
+  .noms {
+    position: relative;
+    display: grid;
+    min-width: 0;
+    overflow: clip;
+  }
+  .noms > * {
+    grid-area: 1 / 1;
+    overflow-wrap: anywhere;
+  }
+  .brut {
+    color: var(--discret);
+    font-stretch: 90%;
+    opacity: 0;
+  }
+  .propre {
+    font-weight: 520;
+  }
+  .detail {
+    flex: none;
+    max-width: 48%;
+    color: var(--discret);
+    font-size: var(--t-petit);
+    text-align: right;
+  }
+  .recu.manque .propre::before,
+  .constat::before {
+    content: "";
+    display: inline-block;
+    width: 0.55em;
+    height: 0.55em;
+    margin-right: 0.6em;
+    rotate: 45deg;
+    border: 1.5px solid currentColor;
+  }
+  .recu.manque .detail {
+    color: var(--texte);
+  }
+  .recu.ecarte .propre {
+    color: var(--discret);
+    font-weight: 420;
+    text-decoration: line-through;
+    text-decoration-color: color-mix(in srgb, currentColor 60%, transparent);
+  }
+  /* Le rayon de lecture qui balaie chaque ligne. */
+  .rayon {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--cyan) 22%, transparent) 88%, var(--cyan) 99%, transparent);
+    transform: translateX(-101%);
+    pointer-events: none;
+  }
+  .journal {
+    display: grid;
+    align-content: space-between;
+    gap: 1.5rem;
+    padding: 1.4rem clamp(1.1rem, 3vw, 2.25rem) 1.6rem;
+  }
+  .action {
+    display: flex;
+    gap: 0.8rem;
+    align-items: baseline;
+    padding-block: 0.35rem;
+  }
+  .action svg {
+    flex: none;
+    translate: 0 2px;
+    color: var(--accent);
+  }
+  .action path {
+    stroke-dasharray: 1;
+  }
+  .constat {
+    font-size: var(--t-grand);
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+  .accord {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 1.5rem 0;
+    align-items: end;
+    padding: 0;
+    border-top: 1px solid var(--filet);
+  }
+  .brouillon,
+  .decision {
+    padding: 1.5rem clamp(1.1rem, 3vw, 2.25rem) 1.9rem;
+  }
+  .brouillon {
+    align-self: stretch;
+    border-right: 1px solid var(--filet);
+    color: color-mix(in srgb, var(--texte) 80%, var(--nuit));
+    font-size: 1.0625rem;
+  }
+  .objet {
+    color: var(--texte);
+    font-weight: 560;
+    margin-bottom: 0.4rem;
+  }
+  .etat {
+    margin-bottom: 0.9rem;
+    text-wrap: pretty;
+  }
+  .valider,
+  .rejouer {
+    min-height: 3.25rem;
+    padding: 0.6rem 1.5rem;
+    border: 1px solid var(--texte);
+    background: var(--texte);
+    color: var(--nuit);
+    font-weight: 580;
+    transition: background-color 0.25s;
+  }
+  .valider:hover {
+    background: #fff;
+  }
+  .rejouer {
+    background: none;
+    color: var(--texte);
+    font-weight: 480;
+  }
+  .rejouer[hidden],
+  .valider[hidden] {
+    display: none;
+  }
+  .rejouer:hover {
+    background: color-mix(in srgb, var(--texte) 10%, transparent);
+  }
+  .mention {
+    margin-top: 0.9rem;
+    color: var(--discret);
+    font-size: var(--t-petit);
+  }
+  @media (max-width: 52rem) {
+    .plan,
+    .accord {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .recus,
+    .brouillon {
+      border-right: 0;
+    }
+    .journal {
+      border-top: 1px solid var(--filet);
+    }
+    .accord {
+      gap: 0;
+    }
+    .decision {
+      padding-top: 0;
+      padding-bottom: 2.4rem;
+    }
+  }
+</style>

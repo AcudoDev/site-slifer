@@ -1,0 +1,266 @@
+---
+/* Retour vers le côté sombre, puis formulaire. */
+import { getCollection, getEntry } from "astro:content";
+import Titre from "./Titre.astro";
+import Bouton from "./Bouton.astro";
+import { typo } from "../scripts/texte";
+interface Props {
+  metier?: string;
+}
+const { appel, contact } = (await getEntry("commun", "commun"))!.data;
+const { email, emailjs } = (await getEntry("entreprise", "entreprise"))!.data;
+const metiers = (await getCollection("metiers")).sort((a, b) => a.data.ordre - b.data.ordre);
+---
+
+<section
+  class="section retour"
+  data-theme="clair"
+  data-theme-vers="sombre"
+  data-bascule="0.6"
+  data-univers="bouche retour nuit"
+  data-progression
+>
+  <div class="cadre">
+    <div class="contenu"><Titre texte={appel.titre} /></div>
+  </div>
+</section>
+
+<section id="contact" class="section contact" data-theme="sombre" data-univers="contact">
+  <div class="contenu grille">
+    <div class="invite">
+      <Titre texte={contact.titre} />
+      <p class="chapo suit">{typo(contact.texte)}</p>
+      <p class="direct suit">Ou par e-mail, à <a href={`mailto:${email}`}>{email}</a></p>
+    </div>
+    <form
+      class="formulaire"
+      data-contact
+      data-service={emailjs.service}
+      data-modele={emailjs.modele}
+      data-cle={emailjs.cle_publique}
+      data-email={email}
+      data-succes={typo(contact.succes)}
+      data-erreur={typo(contact.erreur)}
+      novalidate
+    >
+      <div class="champ">
+        <label for="nom">Votre nom</label>
+        <input id="nom" name="nom" type="text" autocomplete="name" required maxlength="120" />
+      </div>
+      <div class="champ">
+        <label for="email">Votre e-mail professionnel</label>
+        <input id="email" name="email" type="email" autocomplete="email" required maxlength="160" />
+      </div>
+      <div class="champ">
+        <label for="entreprise">Votre entreprise <span>(facultatif)</span></label>
+        <input id="entreprise" name="entreprise" type="text" autocomplete="organization" maxlength="160" />
+      </div>
+      <div class="champ">
+        <label for="metier">Votre métier</label>
+        <select id="metier" name="metier">
+          {metiers.map((m) => <option selected={m.id === Astro.props.metier}>{m.data.nom}</option>)}
+          <option selected={!Astro.props.metier}>Autre activité</option>
+        </select>
+      </div>
+      <div class="champ large">
+        <label for="tache">La tâche à alléger</label>
+        <textarea id="tache" name="tache" rows="5" required maxlength="4000" aria-describedby="exemple"></textarea>
+        <p id="exemple" class="exemple">{typo(contact.exemple)}</p>
+      </div>
+      <p class="estimation large" data-estimation hidden>
+        <span></span>
+        <button type="button" data-retirer>Retirer</button>
+      </p>
+      <p class="piege" aria-hidden="true">
+        <label for="site-web">Ne pas remplir</label>
+        <input id="site-web" name="site_web" type="text" tabindex="-1" autocomplete="off" />
+      </p>
+      <div class="envoi large">
+        <Bouton type="submit">{contact.bouton}</Bouton>
+        <p class="note">
+          {contact.delai && <>{typo(contact.delai)}{" "}</>}Vos données servent uniquement à vous répondre. <a href="/confidentialite/">Confidentialité</a>
+        </p>
+      </div>
+      <p class="reponse large" role="status" data-reponse tabindex="-1"></p>
+    </form>
+  </div>
+</section>
+
+<style>
+  .retour {
+    height: 300vh;
+  }
+  .cadre {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: clip;
+  }
+  .cadre .contenu {
+    padding-top: 15vh;
+    opacity: calc(1 - clamp(0, (var(--p, 0) - 0.12) * 9, 1));
+    translate: 0 calc(var(--p, 0) * -30vh);
+  }
+  .cadre :global(.titre) {
+    max-width: 12em;
+  }
+  .contact .contenu {
+    padding-block: 16vh 6vh;
+  }
+  .grille {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 3.5rem clamp(2.5rem, 8vw, 7rem);
+    align-items: start;
+  }
+  .invite .chapo {
+    margin-top: 1.4rem;
+  }
+  .direct {
+    margin-top: 1.6rem;
+  }
+  .direct a {
+    font-weight: 540;
+    white-space: nowrap;
+  }
+  .formulaire {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.6rem 1.75rem;
+    padding: clamp(1.25rem, 3vw, 2.25rem);
+    background: color-mix(in srgb, var(--nuit) 78%, transparent);
+    outline: 1px solid var(--filet);
+  }
+  .large {
+    grid-column: 1 / -1;
+  }
+  .champ {
+    display: grid;
+    gap: 0.4rem;
+    align-content: start;
+  }
+  label {
+    font-size: var(--t-petit);
+    font-weight: 520;
+  }
+  label span {
+    color: var(--discret);
+    font-weight: 400;
+  }
+  .champ input,
+  .champ textarea,
+  .champ select {
+    width: 100%;
+    min-height: 3.1rem;
+    padding: 0.65rem 0.8rem;
+    border: 1px solid color-mix(in srgb, var(--texte) 42%, transparent);
+    border-radius: var(--rayon);
+    background: color-mix(in srgb, var(--texte) 5%, var(--nuit));
+    font-size: 1.0625rem;
+    transition: border-color 0.2s;
+  }
+  .champ textarea {
+    resize: vertical;
+    line-height: 1.5;
+  }
+  .champ select {
+    appearance: none;
+    padding-right: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8' fill='none' stroke='%23f2f5f7' stroke-width='1.6'%3E%3Cpath d='M1 1l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.9rem center;
+  }
+  .champ select option {
+    background: var(--nuit);
+  }
+  .champ :focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 0;
+    border-color: transparent;
+  }
+  .champ [aria-invalid="true"] {
+    border-color: #ffb4a2;
+  }
+  .champ :global(.faute) {
+    color: #ffc2b3;
+    font-size: var(--t-petit);
+  }
+  .exemple {
+    color: var(--discret);
+    font-size: var(--t-petit);
+    text-wrap: pretty;
+  }
+  .estimation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.4rem 0.4rem 0.4rem 0.9rem;
+    border: 1px solid var(--filet);
+    color: var(--cyan);
+  }
+  .estimation[hidden] {
+    display: none;
+  }
+  .estimation button {
+    min-height: 2.75rem;
+    padding-inline: 0.9rem;
+    border: 0;
+    background: none;
+    color: var(--texte);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .piege {
+    position: absolute;
+    left: -200vw;
+  }
+  .envoi {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+  }
+  .note {
+    flex: 1 1 14rem;
+    color: var(--discret);
+    font-size: var(--t-petit);
+    line-height: 1.45;
+  }
+  .reponse:empty {
+    display: none;
+  }
+  .reponse {
+    font-size: var(--t-grand);
+    line-height: 1.4;
+    outline: none;
+  }
+  .formulaire:global(.envoye) > :not(.reponse) {
+    display: none;
+  }
+  @media (max-width: 60rem) {
+    .grille {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 34rem) {
+    .formulaire {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  :global(html:not(.univers)) .retour {
+    height: auto;
+    background: linear-gradient(180deg, var(--jour) 0%, var(--jour) 55%, var(--nuit) 100%);
+  }
+  :global(html:not(.univers)) .cadre {
+    position: static;
+    height: auto;
+    padding-bottom: 32vh;
+  }
+  :global(html:not(.univers)) .cadre .contenu {
+    opacity: 1;
+    translate: 0;
+  }
+</style>

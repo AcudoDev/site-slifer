@@ -1,0 +1,71 @@
+ordre: 2
+nom: Syndics et gestion locative
+accroche: Tri des demandes, ordres de service, suivi des artisans
+seo:
+  titre: Automatisation pour syndics et gestion locative, demandes et ordres de service
+  description: Demandes triées par immeuble et par urgence, doublons regroupés, ordres de service rédigés. Le gestionnaire valide. À partir de 2 500 € HT.
+hero:
+  titre: Chaque demande trouve son immeuble, son artisan et sa réponse.
+  texte: Le système lit les messages des occupants, les rattache au bon lot, regroupe les doublons et rédige l'ordre de service. Le gestionnaire valide.
+histoire:
+  lent:
+    titre: Une fuite est signalée au sous-sol.
+    etapes:
+      - moment: Lundi, 8 h 40
+        fait: Un occupant écrit. Son message rejoint cent autres.
+      - moment: Lundi, 17 h
+        fait: Trois voisins signalent la même fuite.
+      - moment: Mardi, 11 h
+        fait: Le gestionnaire lit, cherche l'immeuble, puis le plombier.
+      - moment: Jeudi
+        fait: Personne n'a répondu aux occupants. Ils écrivent de nouveau.
+  bascule: La fuite était connue depuis lundi matin.
+  rapide:
+    titre: La même fuite, de l'autre côté.
+    etapes:
+      - moment: 8 h 40
+        fait: Le premier message arrive.
+      - moment: 8 h 41
+        fait: L'immeuble est identifié, l'urgence est relevée.
+      - moment: 8 h 42
+        fait: L'ordre de service et la réponse à l'occupant sont prêts.
+      - moment: 8 h 45
+        fait: Le gestionnaire valide les deux.
+        humain: true
+taches:
+  - titre: Trier les demandes
+    avant: Lire chaque message pour savoir de quel immeuble il parle.
+    apres: Chaque demande arrive rattachée à l'immeuble, au lot et à un degré d'urgence.
+  - titre: Rédiger les ordres de service
+    avant: Retrouver le contrat, le contact et l'accès, puis tout réécrire.
+    apres: L'ordre de service est rempli à partir du carnet de l'immeuble.
+  - titre: Suivre les artisans
+    avant: Se souvenir de qui n'a pas répondu.
+    apres: Un devis en retard déclenche une relance prête à valider.
+  - titre: Préparer les assemblées générales
+    avant: Rassembler les documents et les demandes à la dernière minute.
+    apres: Les demandes reçues dans l'année sont regroupées, avec leurs pièces.
+demo:
+  dossier: Messages reçus ce matin
+  recus:
+    - { brut: "eau au parking !!", propre: Fuite, detail: Parking niveau -2 }
+    - { brut: "Re: re: fuite", propre: Même fuite, detail: Regroupée, etat: ecarte }
+    - { brut: "(sans objet)", propre: Même fuite, detail: Regroupée, etat: ecarte }
+    - { brut: "question charges", propre: Demande de décompte, detail: Lot 14 }
+    - { brut: "", propre: Accès au local technique, detail: À confirmer, etat: manque }
+  actions:
+    - Messages lus et rattachés à l'immeuble
+    - Trois signalements regroupés en un
+    - Contrat de plomberie retrouvé
+    - Ordre de service rempli
+  constat: Le code d'accès du local technique n'est pas dans le carnet.
+  message:
+    objet: Fuite au parking, niveau -2
+    texte: Bonjour, une fuite est signalée au niveau -2 du parking. Merci d'intervenir dans le cadre du contrat et de voir avec le gardien pour l'accès au local technique. Pourriez-vous nous confirmer votre heure de passage ?
+  valider: Valider l'ordre de service
+  fin: Ordre de service envoyé. Les trois occupants reçoivent la même réponse.
+questions:
+  - question: Le système répond-il seul aux copropriétaires ?
+    reponse: Pas au départ. Les réponses sont préparées et le gestionnaire valide. Vous pouvez ensuite autoriser les accusés de réception à partir seuls, si vous le souhaitez.
+  - question: Comment reconnaît-il l'urgence ?
+    reponse: Avec vos règles, écrites ensemble avant l'installation. Une fuite, un ascenseur bloqué ou une porte qui ne ferme plus ne se traitent pas comme une question sur les charges.

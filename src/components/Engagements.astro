@@ -1,0 +1,65 @@
+---
+import { getEntry } from "astro:content";
+import Titre from "./Titre.astro";
+import { typo } from "../scripts/texte";
+const { engagements } = (await getEntry("commun", "commun"))!.data;
+---
+
+<section class="section" data-theme="clair" data-univers="jour">
+  <div class="contenu aeree grille">
+    <Titre texte={engagements.titre} />
+    <ul>
+      {
+        engagements.liste.map((e) => (
+          <li class="suit">
+            <h3>{typo(e.titre)}</h3>
+            <p>{typo(e.texte)}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .grille {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 3rem clamp(2rem, 6vw, 5rem);
+    align-items: start;
+  }
+  .grille > :global(.titre) {
+    position: sticky;
+    top: 6.5rem;
+  }
+  li {
+    padding-block: 1.9rem;
+    border-top: 1px solid var(--filet);
+  }
+  li:first-child {
+    border: 0;
+    padding-top: 0.4rem;
+  }
+  h3 {
+    font-size: var(--t-moyen);
+    font-weight: 520;
+    font-stretch: 104%;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+  }
+  p {
+    margin-top: 0.6rem;
+    max-width: 34em;
+    color: var(--discret);
+    text-wrap: pretty;
+  }
+  @media (max-width: 52rem) {
+    .grille {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2rem;
+    }
+    .grille > :global(.titre) {
+      position: static;
+    }
+  }
+</style>

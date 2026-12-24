@@ -1,0 +1,77 @@
+---
+import Titre from "./Titre.astro";
+import { typo } from "../scripts/texte";
+interface Props {
+  titre: string;
+  taches: { titre: string; avant: string; apres: string }[];
+}
+---
+
+<section class="section" data-theme="clair" data-univers="jour_2">
+  <div class="contenu aeree">
+    <Titre texte={Astro.props.titre} />
+    <div class="tableau" role="table" aria-label="Les tâches, avant et après">
+      <div class="ligne entetes" role="row">
+        <span role="columnheader"><span class="visuellement-cache">Tâche</span></span>
+        <span role="columnheader">Aujourd'hui</span>
+        <span role="columnheader">Avec le système</span>
+      </div>
+      {
+        Astro.props.taches.map((t) => (
+          <div class="ligne" role="row">
+            <p class="nom" role="rowheader">{typo(t.titre)}</p>
+            <p class="avant" role="cell">{typo(t.avant)}</p>
+            <p class="apres" role="cell">{typo(t.apres)}</p>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .tableau {
+    margin-top: clamp(2.5rem, 7vh, 4.5rem);
+  }
+  .ligne {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 0.6rem clamp(1.5rem, 4vw, 3.5rem);
+    padding-block: 1.6rem;
+    border-top: 1px solid var(--filet);
+  }
+  .entetes {
+    padding-block: 0 0.8rem;
+    border: 0;
+    color: var(--discret);
+    font-size: var(--t-petit);
+  }
+  .nom {
+    font-size: var(--t-grand);
+    font-weight: 560;
+    font-stretch: 104%;
+    line-height: 1.25;
+  }
+  .avant {
+    color: var(--discret);
+  }
+  .apres {
+    font-weight: 500;
+  }
+  @media (max-width: 52rem) {
+    .entetes {
+      display: none;
+    }
+    .ligne {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .avant::before {
+      content: "Aujourd'hui : ";
+    }
+    .apres::before {
+      content: "Avec le système : ";
+      font-weight: 400;
+      color: var(--accent);
+    }
+  }
+</style>

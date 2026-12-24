@@ -1,0 +1,81 @@
+---
+interface Props {
+  href?: string;
+  type?: "button" | "submit";
+  class?: string;
+  discret?: boolean;
+  [cle: string]: unknown;
+}
+const { href, type = "button", class: classe, discret = false, ...reste } = Astro.props;
+const Balise = href ? "a" : "button";
+---
+
+<Balise class:list={["bouton", { discret }, classe]} href={href} type={href ? undefined : type} {...reste}>
+  <span class="libelle"><slot /></span>
+  <svg viewBox="0 0 24 12" width="24" height="12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+    <path d="M0 6h22M17 1l5 5-5 5"></path>
+  </svg>
+</Balise>
+
+<style is:global>
+  .bouton {
+    --coupe: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.1rem;
+    min-height: 3.25rem;
+    padding: 0.7rem 1.5rem 0.7rem 1.4rem;
+    border: 0;
+    background: var(--fond-plein);
+    color: var(--texte-plein);
+    font-weight: 560;
+    font-size: 1.0625rem;
+    line-height: 1.2;
+    text-decoration: none;
+    /* L'entaille diagonale reprend la coupe des segments de l'emblème. */
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--coupe)), calc(100% - var(--coupe)) 100%, 0 100%);
+  }
+  .bouton .libelle {
+    font-stretch: 100%;
+    transition: font-stretch 0.5s var(--pose);
+  }
+  .bouton svg {
+    flex: none;
+    transition: transform 0.5s var(--pose);
+  }
+  .bouton:focus-visible {
+    outline-color: var(--texte-plein);
+    outline-offset: -5px;
+  }
+  .bouton:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+  .bouton.discret {
+    clip-path: none;
+    background: none;
+    color: var(--texte);
+    padding-inline: 0;
+    font-weight: 480;
+  }
+  .bouton.discret .libelle {
+    border-bottom: 1px solid var(--filet);
+    padding-bottom: 0.15rem;
+  }
+  .bouton.discret:focus-visible {
+    outline-color: var(--texte);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) {
+    .bouton:hover svg {
+      transform: translateX(5px);
+    }
+    .bouton:not(.discret):hover .libelle {
+      font-stretch: 106%;
+    }
+    .bouton.discret:hover .libelle {
+      border-color: currentColor;
+    }
+  }
+</style>

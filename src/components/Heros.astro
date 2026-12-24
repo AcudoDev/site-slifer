@@ -1,0 +1,169 @@
+---
+import { getCollection, getEntry } from "astro:content";
+import Titre from "./Titre.astro";
+import Bouton from "./Bouton.astro";
+import { typo } from "../scripts/texte";
+interface Props {
+  titre: string;
+  texte: string;
+  lien: string;
+  vue?: string;
+  /** Nom affiché au-dessus du titre, sur les pages métier. */
+  metier?: string;
+}
+const { titre, texte, lien, vue = "accueil", metier } = Astro.props;
+const { bouton } = (await getEntry("commun", "commun"))!.data;
+const metiers = (await getCollection("metiers")).sort((a, b) => a.data.ordre - b.data.ordre);
+---
+
+<section class="section heros" data-theme="sombre" data-univers={vue}>
+  <picture class="affiche">
+    <source media="(max-aspect-ratio: 4/5)" srcset={`/univers/${vue}-haut.webp`} />
+    <img src={`/univers/${vue}-large.webp`} alt="" width="2400" height="1000" fetchpriority="high" />
+  </picture>
+  <div class="contenu">
+    <div class="propos">
+      {metier && <p class="metier suit">{metier}</p>}
+      <Titre texte={titre} niveau="h1" class="grand" />
+      <p class="chapo suit" style="--retard:420ms">{typo(texte)}</p>
+      <div class="actions suit" style="--retard:560ms">
+        <Bouton href="#contact">{bouton}</Bouton>
+        <Bouton href="#demonstration" discret>{lien}</Bouton>
+      </div>
+    </div>
+    {
+      !metier && (
+        <nav class="acces suit" style="--retard:760ms" aria-label="Accès direct par métier">
+          <ul>
+            {metiers.map((m) => (
+              <li>
+                <a href={`/${m.id}/`}>{m.data.nom}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .heros {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: grid;
+    overflow: clip;
+  }
+  .affiche img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 0.9s ease;
+  }
+  :global(.univers) .affiche img {
+    opacity: 0;
+  }
+  /* Voile léger sous le texte : il garantit la lecture quand la fenêtre est étroite. */
+  .heros::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--nuit) 78%, transparent) 0%,
+      color-mix(in srgb, var(--nuit) 55%, transparent) 38%,
+      transparent 66%
+    );
+  }
+  .contenu {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    padding-top: 6.5rem;
+  }
+  .propos {
+    align-self: center;
+    max-width: 46rem;
+    padding-block: 1rem 2rem;
+  }
+  .metier {
+    color: var(--accent);
+    font-size: var(--t-grand);
+    font-weight: 520;
+    margin-bottom: 1rem;
+  }
+  .heros :global(.grand) {
+    font-size: var(--t-heros);
+    line-height: 1.01;
+    letter-spacing: -0.03em;
+    font-weight: 560;
+  }
+  .chapo {
+    margin-top: 1.6rem;
+    max-width: 31em;
+    color: color-mix(in srgb, var(--texte) 78%, var(--nuit));
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 2rem;
+    margin-top: 2.2rem;
+  }
+  .acces {
+    border-top: 1px solid var(--filet);
+    padding-block: 0.6rem;
+  }
+  .acces ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 1.5rem;
+  }
+  .acces a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    text-decoration: none;
+    font-size: 1rem;
+    color: color-mix(in srgb, var(--texte) 82%, var(--nuit));
+    font-stretch: 96%;
+    transition:
+      font-stretch 0.5s var(--pose),
+      color 0.25s;
+  }
+  .acces a:hover {
+    color: var(--texte);
+    font-stretch: 106%;
+  }
+  @media (max-aspect-ratio: 4/5) {
+    .heros::before {
+      background: linear-gradient(
+        180deg,
+        transparent 26%,
+        color-mix(in srgb, var(--nuit) 74%, transparent) 44%,
+        color-mix(in srgb, var(--nuit) 88%, transparent) 100%
+      );
+    }
+    .propos {
+      align-self: end;
+      padding-top: 26vh;
+    }
+    .metier {
+      margin-bottom: 0.6rem;
+    }
+    .chapo {
+      margin-top: 1.1rem;
+    }
+    .actions {
+      margin-top: 1.5rem;
+    }
+    .acces {
+      display: none;
+    }
+  }
+</style>

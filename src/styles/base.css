@@ -1,0 +1,212 @@
+/*
+  Réglages du design. Les couleurs viennent de src/content/apparence.yml.
+  Côté « sombre » et côté « clair » portent les mêmes noms de variables :
+  un composant posé d'un côté ou de l'autre prend la bonne teinte tout seul.
+*/
+:root {
+  --marge: clamp(1.25rem, 5vw, 4.5rem);
+  --largeur: 80rem;
+  --espace-section: clamp(6rem, 14vh, 11rem);
+  --rayon: 3px;
+
+  /* Tailles de texte */
+  --t-petit: 0.9375rem;
+  --t-corps: clamp(1.0625rem, 0.98rem + 0.3vw, 1.1875rem);
+  --t-grand: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
+  --t-moyen: clamp(1.5rem, 1.2rem + 1.4vw, 2.375rem);
+  --t-titre: clamp(2.125rem, 1.4rem + 3.1vw, 4rem);
+  --t-heros: clamp(2.5rem, 1.35rem + 4.7vw, 5.5rem);
+
+  /* Courbes : on accélère franchement, on se pose en douceur. */
+  --pose: cubic-bezier(0.16, 1, 0.3, 1);
+  --elan: cubic-bezier(0.7, 0, 0.15, 1);
+}
+
+[data-theme="sombre"] {
+  --fond: var(--nuit);
+  --texte: var(--nuit-texte);
+  --discret: var(--nuit-discret);
+  --accent: var(--cyan);
+  --filet: color-mix(in srgb, var(--nuit-texte) 16%, transparent);
+  --fond-plein: var(--nuit-texte);
+  --texte-plein: var(--nuit);
+  color-scheme: dark;
+}
+[data-theme="clair"] {
+  --fond: var(--jour);
+  --texte: var(--jour-texte);
+  --discret: var(--jour-discret);
+  --accent: var(--cyan-jour);
+  --filet: color-mix(in srgb, var(--jour-texte) 18%, transparent);
+  --fond-plein: var(--jour-texte);
+  --texte-plein: var(--jour);
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  background: var(--nuit);
+  font-family: var(--police);
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+  scrollbar-color: #6d7a83 #11161b;
+}
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+body {
+  margin: 0;
+  font-size: var(--t-corps);
+  line-height: 1.55;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+ul,
+ol {
+  list-style: none;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+svg {
+  display: block;
+}
+:focus-visible {
+  outline: 2px solid var(--texte, currentColor);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+::selection {
+  background: var(--cyan);
+  color: var(--nuit);
+}
+
+/* La toile de l'univers, derrière toute la page. */
+.toile {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.univers .toile {
+  opacity: 1;
+  transition: opacity 0.9s ease;
+}
+main,
+.pied {
+  position: relative;
+  z-index: 1;
+}
+
+/* Une section prend la couleur de son côté. Sans l'univers 3D, elle a son propre fond. */
+[data-theme] {
+  color: var(--texte);
+}
+html:not(.univers) .section {
+  background: var(--fond);
+}
+.section {
+  position: relative;
+}
+.contenu {
+  width: 100%;
+  max-width: calc(var(--largeur) + 2 * var(--marge));
+  margin-inline: auto;
+  padding-inline: var(--marge);
+}
+.aeree {
+  padding-block: var(--espace-section);
+}
+
+.titre {
+  font-size: var(--t-titre);
+  font-weight: 540;
+  font-stretch: 110%;
+  line-height: 1.06;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+.chapo {
+  font-size: var(--t-grand);
+  line-height: 1.45;
+  color: var(--discret);
+  max-width: 38em;
+  text-wrap: pretty;
+}
+
+/* Les titres montent mot à mot. La classe « anime » n'existe que si le visiteur accepte les animations. */
+.mot {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0.1em 0.03em 0.18em;
+  margin: -0.1em -0.03em -0.18em;
+}
+.mot > span {
+  display: inline-block;
+}
+.anime .revele .mot > span {
+  transform: translateY(115%);
+}
+.anime .revele.vu .mot > span {
+  transform: none;
+  transition: transform 1.1s var(--pose);
+  transition-delay: calc(var(--i) * 38ms + var(--retard, 0ms));
+}
+.anime .suit {
+  opacity: 0;
+  transform: translateY(1.2rem);
+}
+.anime .suit.vu {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.9s ease,
+    transform 1.1s var(--pose);
+  transition-delay: var(--retard, 0ms);
+}
+
+.visuellement-cache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -1,0 +1,200 @@
+---
+import { getEntry } from "astro:content";
+import Embleme from "./Embleme.astro";
+import { versSection } from "../scripts/texte";
+interface Props {
+  /** Côté affiché derrière l'en-tête à l'ouverture de la page. */
+  theme?: "sombre" | "clair";
+  /** Sections présentes sur la page : le menu y reste au lieu de repasser par l'accueil. */
+  sections?: string[];
+}
+const { theme = "sombre", sections = [] } = Astro.props;
+const { menu, bouton } = (await getEntry("commun", "commun"))!.data;
+---
+
+<a class="evitement" href="#contenu">Aller au contenu</a>
+<header class="entete" data-theme={theme}>
+  <div class="barre">
+    <a class="marque" href="/">
+      <Embleme class="marque-embleme" />
+      <span>Slifer Solutions</span>
+    </a>
+    <nav aria-label="Navigation principale">
+      <ul>
+        {menu.map((m) => <li><a href={versSection(m.lien, sections)}>{m.texte}</a></li>)}
+      </ul>
+    </nav>
+    <a class="appel" href={versSection("/#contact", sections)}>{bouton}</a>
+    <button class="ouvrir" type="button" popovertarget="menu" aria-label="Ouvrir le menu">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 9h18M3 15h18"></path></svg>
+    </button>
+  </div>
+</header>
+<div id="menu" class="menu" popover data-theme="sombre">
+  <button class="fermer" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Fermer le menu">
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"></path></svg>
+  </button>
+  <nav aria-label="Menu">
+    <ul>
+      {menu.map((m) => <li><a href={versSection(m.lien, sections)}>{m.texte}</a></li>)}
+      <li><a href={versSection("/#contact", sections)}>{bouton}</a></li>
+    </ul>
+  </nav>
+</div>
+
+<style>
+  .evitement {
+    position: fixed;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 20;
+    padding: 0.75rem 1rem;
+    background: var(--nuit-texte);
+    color: var(--nuit);
+    transform: translateY(-200%);
+  }
+  .evitement:focus {
+    transform: none;
+  }
+  .entete {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 10;
+    color: var(--texte);
+    transition:
+      transform 0.6s var(--pose),
+      color 0.35s ease;
+  }
+  .entete::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--fond) 82%, transparent);
+    backdrop-filter: blur(14px);
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+  .entete:global(.pose)::before {
+    opacity: 1;
+  }
+  .entete:global(.cache):not(:focus-within) {
+    transform: translateY(-101%);
+  }
+  .barre {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 3vw, 2.5rem);
+    max-width: calc(var(--largeur) + 2 * var(--marge));
+    margin-inline: auto;
+    padding: 0.9rem var(--marge);
+  }
+  .marque {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-right: auto;
+    min-height: 2.75rem;
+    text-decoration: none;
+    font-weight: 620;
+    font-stretch: 116%;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .marque :global(.marque-embleme) {
+    height: 2.1rem;
+    width: auto;
+  }
+  .barre nav ul {
+    display: flex;
+    gap: clamp(1rem, 2.4vw, 2.1rem);
+  }
+  nav a,
+  .appel {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    text-decoration: none;
+    font-size: 1rem;
+  }
+  nav a {
+    background: linear-gradient(currentColor, currentColor) 0 calc(50% + 0.8em) / 0 1px no-repeat;
+    transition: background-size 0.45s var(--pose);
+  }
+  .appel {
+    padding-inline: 1.1rem;
+    border: 1px solid currentColor;
+    font-weight: 540;
+    white-space: nowrap;
+    transition:
+      background-color 0.25s,
+      color 0.25s;
+  }
+  @media (hover: hover) {
+    nav a:hover {
+      background-size: 100% 1px;
+    }
+    .appel:hover {
+      background: var(--fond-plein);
+      color: var(--texte-plein);
+      border-color: var(--fond-plein);
+    }
+  }
+  .ouvrir,
+  .fermer {
+    display: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .menu {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    margin: 0;
+    padding: 0.9rem var(--marge);
+    background: var(--fond);
+    color: var(--texte);
+  }
+  .menu .fermer {
+    display: grid;
+    margin-left: auto;
+  }
+  .menu ul {
+    display: grid;
+    gap: 0.25rem;
+    padding-top: 12vh;
+  }
+  .menu nav a {
+    min-height: 3.5rem;
+    font-size: 2.25rem;
+    font-weight: 540;
+    font-stretch: 110%;
+    background: none;
+  }
+  @media (max-width: 56rem) {
+    .barre nav {
+      display: none;
+    }
+    .ouvrir {
+      display: grid;
+      margin-inline: -0.5rem;
+    }
+  }
+  /* Sur téléphone : le nom en haut de page, puis le bouton dès qu'on avance. */
+  @media (max-width: 30rem) {
+    .entete:not(:global(.pose)) .appel {
+      display: none;
+    }
+    .entete:global(.pose) .marque span {
+      position: absolute;
+      clip-path: inset(50%);
+    }
+  }
+</style>

@@ -1,0 +1,43 @@
+---
+import { getCollection, getEntry, type CollectionEntry } from "astro:content";
+import Page from "../layouts/Page.astro";
+import Heros from "../components/Heros.astro";
+import Histoire from "../components/Histoire.astro";
+import Demonstration from "../components/Demonstration.astro";
+import Taches from "../components/Taches.astro";
+import Methode from "../components/Methode.astro";
+import Estimateur from "../components/Estimateur.astro";
+import Engagements from "../components/Engagements.astro";
+import Prix from "../components/Prix.astro";
+import Questions from "../components/Questions.astro";
+import Contact from "../components/Contact.astro";
+import { organisation, questionsReponses, service } from "../scripts/donnees";
+
+export async function getStaticPaths() {
+  const metiers = await getCollection("metiers");
+  return metiers.map((m) => ({ params: { metier: m.id }, props: { m } }));
+}
+const { m } = Astro.props as { m: CollectionEntry<"metiers"> };
+const commun = (await getEntry("commun", "commun"))!.data;
+const accueil = (await getEntry("accueil", "accueil"))!.data;
+const entreprise = (await getEntry("entreprise", "entreprise"))!.data;
+const site = Astro.site!.href;
+const donnees = [
+  organisation(entreprise, site),
+  service(m.data.seo.description, commun.prix.installation.montant, `${site}${m.id}/`, site, m.data.nom),
+  questionsReponses([...m.data.questions, ...commun.questions.liste]),
+];
+---
+
+<Page titre={m.data.seo.titre} description={m.data.seo.description} partage={m.id} donnees={donnees} sections={["methode", "prix", "questions", "contact"]}>
+  <Heros {...m.data.hero} lien={accueil.hero.lien} metier={m.data.nom} vue={`metier_${m.data.ordre}`} />
+  <Histoire histoire={m.data.histoire} />
+  <Demonstration metier={m.id} />
+  <Taches titre="Ce que le système prend en charge" taches={m.data.taches} />
+  <Methode />
+  <Estimateur />
+  <Engagements />
+  <Prix />
+  <Questions propres={m.data.questions} />
+  <Contact metier={m.id} />
+</Page>

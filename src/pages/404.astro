@@ -1,0 +1,34 @@
+---
+import Page from "../layouts/Page.astro";
+import Titre from "../components/Titre.astro";
+import Bouton from "../components/Bouton.astro";
+---
+
+<Page titre="Page introuvable, Slifer Solutions" description="Cette page n'existe pas ou plus." indexer={false}>
+  <section class="section perdu" data-theme="sombre" data-univers="perdu">
+    <div class="contenu">
+      <Titre texte="Cette page a franchi l'horizon." niveau="h1" />
+      <p class="chapo suit">Elle n'existe pas, ou plus. Le reste du site est toujours de ce côté.</p>
+      <Bouton href="/">Revenir à l'accueil</Bouton>
+    </div>
+  </section>
+</Page>
+
+<style>
+  .perdu {
+    min-height: 100svh;
+    display: grid;
+    align-items: center;
+  }
+  .contenu {
+    display: grid;
+    justify-items: start;
+    gap: 1.5rem;
+  }
+  @media (max-aspect-ratio: 4/5) {
+    .perdu {
+      align-items: end;
+      padding-bottom: 16vh;
+    }
+  }
+</style>

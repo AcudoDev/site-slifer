@@ -1,0 +1,38 @@
+---
+import { getEntry } from "astro:content";
+import Page from "../layouts/Page.astro";
+import Heros from "../components/Heros.astro";
+import Histoire from "../components/Histoire.astro";
+import Demonstration from "../components/Demonstration.astro";
+import Methode from "../components/Methode.astro";
+import Estimateur from "../components/Estimateur.astro";
+import Metiers from "../components/Metiers.astro";
+import Engagements from "../components/Engagements.astro";
+import Prix from "../components/Prix.astro";
+import Questions from "../components/Questions.astro";
+import Contact from "../components/Contact.astro";
+import { organisation, questionsReponses, service } from "../scripts/donnees";
+
+const accueil = (await getEntry("accueil", "accueil"))!.data;
+const commun = (await getEntry("commun", "commun"))!.data;
+const entreprise = (await getEntry("entreprise", "entreprise"))!.data;
+const site = Astro.site!.href;
+const donnees = [
+  organisation(entreprise, site),
+  service(accueil.seo.description, commun.prix.installation.montant, site, site),
+  questionsReponses(commun.questions.liste),
+];
+---
+
+<Page titre={accueil.seo.titre} description={accueil.seo.description} donnees={donnees}>
+  <Heros {...accueil.hero} />
+  <Histoire histoire={accueil.histoire} />
+  <Demonstration />
+  <Methode />
+  <Estimateur />
+  <Metiers {...accueil.metiers} />
+  <Engagements />
+  <Prix />
+  <Questions />
+  <Contact />
+</Page>

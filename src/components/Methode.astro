@@ -1,0 +1,125 @@
+---
+import { getEntry } from "astro:content";
+import Titre from "./Titre.astro";
+import Embleme from "./Embleme.astro";
+import { typo } from "../scripts/texte";
+const { methode } = (await getEntry("commun", "commun"))!.data;
+---
+
+<section id="methode" class="section methode" data-theme="clair" data-univers="methode_debut methode_fin">
+  <div class="contenu">
+    <div class="texte">
+      <Titre texte={methode.titre} />
+      <ol>
+        {
+          methode.etapes.map((e, i) => (
+            <li data-suivi>
+              <div class="etape">
+                <span class="rang" aria-hidden="true">{i + 1}</span>
+                <h3 data-suivi>{typo(e.titre)}</h3>
+                <p>{typo(e.texte)}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+    <div class="repli" aria-hidden="true"><Embleme /></div>
+  </div>
+</section>
+
+<style>
+  .contenu {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 2rem;
+    padding-block: 24vh 18vh;
+  }
+  ol {
+    margin-top: 12vh;
+  }
+  li {
+    position: relative;
+    max-width: 33rem;
+    min-height: 50vh;
+    padding-left: clamp(3rem, 6vw, 5.5rem);
+    transition: opacity 0.6s ease;
+  }
+  li:last-child {
+    min-height: 0;
+  }
+  .etape {
+    position: relative;
+  }
+  :global(.anime.univers) li:not(:global(.actif)) {
+    opacity: 0.38;
+  }
+  .rang {
+    position: absolute;
+    right: calc(100% + 0.2rem);
+    width: clamp(2.8rem, 5.8vw, 5.3rem);
+    top: -0.12em;
+    font-size: clamp(2.5rem, 4.5vw, 4.25rem);
+    font-weight: 300;
+    font-stretch: 80%;
+    line-height: 1;
+  }
+  h3 {
+    font-size: var(--t-moyen);
+    font-weight: 540;
+    font-stretch: 106%;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+  }
+  li p {
+    margin-top: 0.8rem;
+    color: var(--discret);
+    text-wrap: pretty;
+  }
+  .repli {
+    position: sticky;
+    top: 18vh;
+    height: 60vh;
+    display: grid;
+    place-items: center;
+    color: #5d6a74;
+  }
+  .repli :global(svg) {
+    height: 100%;
+  }
+  :global(.univers) .repli {
+    visibility: hidden;
+  }
+  @media (max-aspect-ratio: 4/5), (max-width: 48rem) {
+    .contenu {
+      grid-template-columns: 1fr;
+    }
+    /* Sur téléphone, l'emblème s'assemble en haut et les étapes se remplacent en bas. */
+    :global(.anime.univers) ol {
+      margin-top: 50vh;
+    }
+    :global(.anime.univers) li,
+    :global(.anime.univers) li:last-child {
+      min-height: 74svh;
+    }
+    :global(.anime.univers) li:not(:global(.actif)) {
+      opacity: 1;
+    }
+    :global(.anime.univers) .etape {
+      position: sticky;
+      top: 54svh;
+      transition: opacity 0.35s ease;
+    }
+    :global(.anime.univers) .etape:not(:has(:global(.actif))) {
+      opacity: 0;
+    }
+    .repli {
+      position: static;
+      height: 40vh;
+      grid-row: 1;
+    }
+    :global(.univers) .repli {
+      display: none;
+    }
+  }
+</style>

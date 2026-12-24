@@ -1,0 +1,88 @@
+---
+import { getCollection } from "astro:content";
+import Titre from "./Titre.astro";
+import { typo } from "../scripts/texte";
+interface Props {
+  titre: string;
+  autre: string;
+}
+const metiers = (await getCollection("metiers")).sort((a, b) => a.data.ordre - b.data.ordre);
+---
+
+<section id="metiers" class="section" data-theme="clair" data-univers="jour">
+  <div class="contenu aeree">
+    <Titre texte={Astro.props.titre} />
+    <ul>
+      {
+        metiers.map((m) => (
+          <li>
+            <a href={`/${m.id}/`}>
+              <span class="nom">{m.data.nom}</span>
+              <span class="accroche">{typo(m.data.accroche)}</span>
+              <svg viewBox="0 0 48 24" width="48" height="24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M0 12h46M35 1l11 11-11 11" />
+              </svg>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="chapo suit">{typo(Astro.props.autre)}</p>
+  </div>
+</section>
+
+<style>
+  .titre {
+    max-width: 14em;
+  }
+  ul {
+    margin-block: clamp(2.5rem, 8vh, 5rem) 2.5rem;
+    border-bottom: 1px solid var(--filet);
+  }
+  a {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.25rem 2rem;
+    padding-block: clamp(1.1rem, 2.6vh, 1.8rem);
+    border-top: 1px solid var(--filet);
+    text-decoration: none;
+  }
+  .nom {
+    font-size: clamp(1.75rem, 1.1rem + 2.7vw, 3.5rem);
+    font-weight: 540;
+    font-stretch: 86%;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    transition: font-stretch 0.7s var(--pose);
+  }
+  .accroche {
+    color: var(--discret);
+    text-wrap: balance;
+  }
+  svg {
+    transition: transform 0.7s var(--pose);
+    transform: scaleX(0.6);
+    transform-origin: right;
+  }
+  a:hover .nom,
+  a:focus-visible .nom {
+    font-stretch: 112%;
+  }
+  a:hover svg,
+  a:focus-visible svg {
+    transform: none;
+  }
+  @media (max-width: 52rem) {
+    a {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .accroche {
+      grid-column: 1;
+    }
+    svg {
+      grid-area: 1 / 2 / 3 / 3;
+      width: 32px;
+    }
+  }
+</style>

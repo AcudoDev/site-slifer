@@ -1,0 +1,10 @@
+---
+import trace from "../assets/embleme.json";
+interface Props {
+  class?: string;
+}
+---
+
+<svg class={Astro.props.class} viewBox={`0 0 ${trace.largeur} ${trace.hauteur}`} fill="currentColor" aria-hidden="true">
+  <path fill-rule="evenodd" d={trace.segments.join("")}></path>
+</svg>
