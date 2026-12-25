@@ -65,7 +65,7 @@ Pour créer une vue, dupliquer un bloc dans `src/content/univers.json` et lui do
 
 ## Quand la 3D ne s'affiche pas
 
-Le site reste complet avec des images fixes si l'appareil n'a pas de carte graphique utilisable, si le visiteur a demandé moins d'animations ou moins de données. Sur un appareil lent, la finesse de la scène baisse toute seule.
+Le site reste complet avec des images fixes si l'appareil n'a pas de carte graphique utilisable, si le visiteur a demandé moins d'animations ou moins de données. Sur un appareil lent, la finesse de la scène baisse toute seule. Si cela ne suffit pas, le site revient aux images fixes, au même endroit de la page.
 
 ## Formulaire
 

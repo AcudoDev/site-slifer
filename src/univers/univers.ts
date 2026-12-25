@@ -27,6 +27,8 @@ export interface OptionsUnivers {
   vues: Vue[];
   /** Image unique, sans boucle : pour fabriquer les visuels et les captures. */
   fige?: boolean;
+  /** Appelé si la scène reste saccadée même au palier le plus léger. */
+  tropLent?: () => void;
 }
 
 const RAD = Math.PI / 180;
@@ -65,6 +67,8 @@ export class Univers {
   private palier = 0;
   private duree = 16;
   private mesures = 0;
+  private ecoule = 0;
+  private echecs = 0;
   private dernier = 0;
   private temps = 40;
   private avance = 0;
@@ -76,6 +80,7 @@ export class Univers {
   private courant: Etat | null = null;
   private depart: { etat: Etat; debut: number } | null = null;
   private boucle = 0;
+  private arrete = false;
   private observateur: ResizeObserver;
   private tactile = matchMedia("(pointer: coarse)").matches;
 
@@ -181,6 +186,7 @@ export class Univers {
   }
 
   detruire() {
+    this.arrete = true;
     cancelAnimationFrame(this.boucle);
     this.observateur.disconnect();
     removeEventListener("resize", this.dimensionner);
@@ -254,6 +260,7 @@ export class Univers {
   };
 
   private image = (maintenant: number) => {
+    if (this.arrete) return;
     this.boucle = requestAnimationFrame(this.image);
     const ecart = this.dernier ? maintenant - this.dernier : 16;
     /* Au repos, 30 images par seconde suffisent : la batterie dit merci. */
@@ -261,6 +268,7 @@ export class Univers {
     this.dernier = maintenant;
     const dt = Math.min(0.1, ecart / 1000);
     this.adapter(ecart);
+    if (this.arrete) return;
 
     const y = scrollY;
     const vitesse = (y - this.defilement) / innerHeight / Math.max(dt, 0.008);
@@ -275,18 +283,33 @@ export class Univers {
   };
 
   private adapter(ecart: number) {
-    if (this.calme > 2.5 || ecart > 400) return;
-    this.duree += (ecart - this.duree) * 0.08;
-    if (++this.mesures < 45) return;
-    const lent = this.duree > 23 && this.palier < PALIERS.length - 1;
+    if (this.calme > 2.5) return;
+    this.duree += (Math.min(ecart, 400) - this.duree) * 0.08;
+    this.ecoule += ecart;
+    this.mesures++;
+    /* Un appareil très lent affiche peu d'images : on juge alors au temps passé, pas au nombre d'images. */
+    if (this.mesures < 45 && (this.ecoule < 1500 || this.mesures < 4)) return;
+    const dernierPalier = PALIERS.length - 1;
+    if (this.palier === dernierPalier && this.duree > 45) {
+      if (this.duree > 80 || ++this.echecs > 1) return this.options.tropLent?.();
+      this.reprendreMesure();
+      return;
+    }
+    this.echecs = 0;
+    const lent = this.duree > 23 && this.palier < dernierPalier;
     const rapide = this.duree < 13 && this.palier > 0 && this.mesures > 900;
-    if (lent) this.palier++;
+    if (lent) this.palier = this.duree > 60 ? dernierPalier : this.palier + 1;
     else if (rapide) this.palier--;
     if (lent || rapide) {
-      this.mesures = 0;
-      this.duree = 16;
+      this.reprendreMesure();
       this.reglerFinesse();
     }
+  }
+
+  private reprendreMesure() {
+    this.mesures = 0;
+    this.ecoule = 0;
+    this.duree = 16;
   }
 
   private rendre() {

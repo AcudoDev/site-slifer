@@ -42,7 +42,9 @@ test("tous les liens internes mènent quelque part", async ({ request, baseURL }
   }
 });
 
-test("la scène 3D démarre et suit le défilement", async ({ page }) => {
+test("la scène 3D démarre et suit le défilement", async ({ page, viewport }) => {
+  /* Fenêtre réduite : sans carte graphique, une grande image prend plusieurs secondes. */
+  if (viewport!.width > 900) await page.setViewportSize({ width: 900, height: 560 });
   const erreurs = surveiller(page);
   await page.goto("/?forcer3d&photo");
   await expect(page.locator("html")).toHaveClass(/univers/, { timeout: 30_000 });
@@ -77,6 +79,34 @@ test("sans 3D, le site reste lisible", async ({ page }) => {
   await page.locator(".rapide .titre").scrollIntoViewIfNeeded();
   await expect(page.locator(".rapide .titre")).toBeVisible();
   await expect(page.locator(".affiche img")).toHaveJSProperty("complete", true);
+});
+
+test("sans carte graphique, la 3D ne se lance pas", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveClass(/anime/);
+  await page.waitForTimeout(1500);
+  await expect(page.locator("html")).not.toHaveClass(/univers/);
+});
+
+test("un appareil trop lent revient aux images fixes, au même endroit", async ({ page }) => {
+  /* La machine de test se fait passer pour une vraie carte graphique, mais n'affiche que six images par seconde. */
+  await page.addInitScript(() => {
+    const lire = WebGL2RenderingContext.prototype.getParameter;
+    WebGL2RenderingContext.prototype.getParameter = function (nom: number) {
+      return nom === 0x9246 ? "Carte graphique ancienne" : lire.call(this, nom);
+    };
+    const image = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (suite) => image(() => setTimeout(() => image(suite), 150));
+  });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveClass(/univers/, { timeout: 30_000 });
+  await page.evaluate(() => document.querySelector("#prix")!.scrollIntoView({ behavior: "instant" }));
+  let sens = 1;
+  await expect(async () => {
+    await page.evaluate((d) => scrollBy(0, d), 30 * (sens = -sens));
+    expect(await page.locator("html").getAttribute("class")).not.toContain("univers");
+  }).toPass({ timeout: 30_000, intervals: [400] });
+  await expect(page.locator("#prix .titre")).toBeInViewport();
 });
 
 test("la démonstration attend l'accord, puis confirme", async ({ page }) => {

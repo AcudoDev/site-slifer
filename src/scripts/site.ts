@@ -24,8 +24,30 @@ function universPossible() {
   if (calme.matches || universImpossible) return false;
   if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return false;
   const essai = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
-  essai?.getExtension("WEBGL_lose_context")?.loseContext();
-  return !!essai;
+  if (!essai) return false;
+  /* Sans carte graphique, certains navigateurs calculent la 3D avec le processeur : la page deviendrait lente. */
+  const infos = essai.getExtension("WEBGL_debug_renderer_info");
+  const moteur = String(essai.getParameter(infos ? infos.UNMASKED_RENDERER_WEBGL : essai.RENDERER));
+  essai.getExtension("WEBGL_lose_context")?.loseContext();
+  return !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(moteur);
+}
+
+/** Revient aux images fixes sans perdre l'endroit que le visiteur est en train de lire. */
+function abandonnerUnivers() {
+  if (!etat.univers) return;
+  const lue = [...document.querySelectorAll<HTMLElement>("main > *, .pied")].find((s) => s.getBoundingClientRect().bottom > innerHeight * 0.4);
+  const avant = lue?.getBoundingClientRect();
+  etat.univers.detruire();
+  etat.univers = null;
+  universImpossible = true;
+  racine.classList.remove("univers");
+  if (!lue || !avant || scrollY === 0) return;
+  const apres = lue.getBoundingClientRect();
+  const part = Math.min(1, Math.max(0, -avant.top / avant.height));
+  const y = scrollY + apres.top + (avant.top > 0 ? -avant.top : part * apres.height);
+  etat.defilement?.resize();
+  if (etat.defilement) etat.defilement.scrollTo(y, { immediate: true, force: true });
+  else scrollTo({ top: y, behavior: "instant" });
 }
 
 async function lancerUnivers() {
@@ -46,17 +68,13 @@ async function lancerUnivers() {
       toile,
       vues: donnees.vues as Vue[],
       fige: parametres.has("photo"),
+      tropLent: parametres.has("forcer3d") ? undefined : abandonnerUnivers,
     });
     /* Les hauteurs de section changent avec la classe : on relit la page juste après. */
     racine.classList.add("univers");
     univers.actualiser();
     etat.univers = univers;
-    toile.addEventListener("webglcontextlost", () => {
-      racine.classList.remove("univers");
-      univers.detruire();
-      etat.univers = null;
-      universImpossible = true;
-    });
+    toile.addEventListener("webglcontextlost", abandonnerUnivers);
   } catch (erreur) {
     universImpossible = true;
     console.warn("Univers 3D indisponible, la version simple s'affiche.", erreur);
