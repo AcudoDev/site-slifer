@@ -16,6 +16,7 @@ const parametres = new URLSearchParams(location.search);
 const calme = matchMedia("(prefers-reduced-motion: reduce)");
 const etat: NonNullable<Window["__slifer"]> = (window.__slifer = { univers: null, defilement: null });
 let universImpossible = false;
+let universEnRoute = false;
 let nettoyer = new AbortController();
 
 /** L'univers 3D n'est lancé que si l'appareil peut le montrer correctement. */
@@ -54,7 +55,9 @@ function abandonnerUnivers() {
 async function creerUnivers(options: { toile: HTMLCanvasElement; fige: boolean; tropLent?: () => void }): Promise<Univers | Usine> {
   if (direction === "usine") {
     const [{ Usine }, { default: donnees }] = await Promise.all([import("../usine/usine"), import("../content/usine.json")]);
-    return new Usine({ ...options, vues: donnees.vues as ConstructorParameters<typeof Usine>[0]["vues"] });
+    const usine = new Usine({ ...options, vues: donnees.vues as ConstructorParameters<typeof Usine>[0]["vues"] });
+    await usine.pret;
+    return usine;
   }
   const [{ Univers }, { default: donnees }] = await Promise.all([import("../univers/univers"), import("../content/univers.json")]);
   return new Univers({ ...options, vues: donnees.vues as ConstructorParameters<typeof Univers>[0]["vues"] });
@@ -67,11 +70,14 @@ async function lancerUnivers() {
     etat.univers.actualiser(true);
     return;
   }
+  /* Le visiteur a changé de page pendant le chargement : la scène se posera sur la nouvelle. */
+  if (universEnRoute) return;
   if (!universPossible()) {
     universImpossible = true;
     return;
   }
   const toile = document.querySelector<HTMLCanvasElement>(".toile")!;
+  universEnRoute = true;
   try {
     const univers = await creerUnivers({
       toile,
@@ -79,13 +85,15 @@ async function lancerUnivers() {
       tropLent: parametres.has("forcer3d") ? undefined : abandonnerUnivers,
     });
     /* Les hauteurs de section changent avec la classe : on relit la page juste après. */
-    racine.classList.add("univers");
+    if (document.body.dataset.universPage === "oui") racine.classList.add("univers");
     univers.actualiser();
     etat.univers = univers;
     toile.addEventListener("webglcontextlost", abandonnerUnivers);
   } catch (erreur) {
     universImpossible = true;
     console.warn("Univers 3D indisponible, la version simple s'affiche.", erreur);
+  } finally {
+    universEnRoute = false;
   }
 }
 

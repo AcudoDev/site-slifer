@@ -238,7 +238,9 @@ test.describe("formulaire", () => {
   });
 });
 
-test("passer d'une page à l'autre garde la scène", async ({ page }) => {
+test("passer d'une page à l'autre garde la scène", async ({ page, viewport }) => {
+  /* Fenêtre réduite : sans carte graphique, une grande image prend plusieurs secondes. */
+  await page.setViewportSize({ width: Math.min(viewport!.width, 900), height: 560 });
   const erreurs = surveiller(page);
   await page.goto("/?forcer3d");
   await expect(page.locator("html")).toHaveClass(/univers/, { timeout: 30_000 });

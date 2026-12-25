@@ -8,6 +8,7 @@ import {
   LinearFilter,
   Matrix4,
   Mesh,
+  type Object3D,
   MeshBasicMaterial,
   NoToneMapping,
   OrthographicCamera,
@@ -40,6 +41,8 @@ export interface OptionsUsine {
 
 const PALIERS = [1, 0.82, 0.66, 0.52, 0.42];
 const REFLET = 0.5;
+/** À partir de ce palier, l'ombre et le reflet se refont une image sur deux, à tour de rôle. */
+const PALIER_ALTERNE = 3;
 
 function couleurCss(nom: string, repli: string, brute = false) {
   const texte = getComputedStyle(document.documentElement).getPropertyValue(nom).trim() || repli;
@@ -86,6 +89,7 @@ export class Usine {
   private camera = new PerspectiveCamera(30, 1, 0.15, 260);
   private miroir = new PerspectiveCamera(30, 1, 0.15, 260);
   private projection = new Matrix4();
+  private vue = new Matrix4();
   private ecran = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
   private scenePlein = new Scene();
   private quad = new Mesh(new PlaneGeometry(2, 2));
@@ -102,6 +106,7 @@ export class Usine {
   private hauteur = 0;
   private dpr = 0;
   private palier = 0;
+  private tour = 0;
   private duree = 16;
   private mesures = 0;
   private ecoule = 0;
@@ -120,6 +125,8 @@ export class Usine {
   private visee: string | null = null;
   private suivi: Etat | null = null;
   private envoi: number | null = null;
+  /** Résolu quand la première image peut s'afficher sans bloquer la page. */
+  readonly pret: Promise<unknown>;
   private boucle = 0;
   private arrete = false;
   private observateur: ResizeObserver;
@@ -197,7 +204,15 @@ export class Usine {
     document.addEventListener("visibilitychange", this.surVisibilite);
     this.defilement = scrollY;
     this.dimensionner();
-    if (!options.fige) this.boucle = requestAnimationFrame(this.animer);
+    this.pret = options.fige ? Promise.resolve() : this.preparer(this.decor.scene).then(() => this.surVisibilite());
+  }
+
+  /** Prépare les matières en arrière-plan : la page reste réactive pendant ce temps. */
+  private preparer(objet: Object3D) {
+    this.renderer.setRenderTarget(this.image);
+    const fin = this.renderer.compileAsync(objet, this.camera, this.decor.scene);
+    this.renderer.setRenderTarget(null);
+    return fin;
   }
 
   /** À rappeler quand le contenu de la page change (nouvelle page, atelier de réglage). */
@@ -271,10 +286,15 @@ export class Usine {
     this.posteDemande = true;
     const creer = () => {
       if (this.arrete) return;
-      this.poste = creerPoste(this.renderer, partages.uCyan.value);
-      this.decor.monde.add(this.poste.groupe);
+      const poste = creerPoste(this.renderer, partages.uCyan.value);
+      const poser = () => {
+        this.decor.monde.add(poste.groupe);
+        this.poste = poste;
+      };
+      if (!this.options.fige) return void this.preparer(poste.groupe).then(poser);
+      poser();
       this.renderer.setRenderTarget(null);
-      if (this.options.fige) this.rendre();
+      this.rendre();
     };
     if (this.options.fige) creer();
     else setTimeout(creer, 900);
@@ -316,7 +336,7 @@ export class Usine {
 
   private surVisibilite = () => {
     cancelAnimationFrame(this.boucle);
-    if (document.hidden || this.options.fige) return;
+    if (document.hidden || this.options.fige || this.arrete) return;
     this.dernier = 0;
     this.boucle = requestAnimationFrame(this.animer);
   };
@@ -470,21 +490,15 @@ export class Usine {
     partages.uAllumage.value = etat.allumage;
     partages.uBrume.value = etat.brume;
     partages.uFoyer.value.set(etat.ligne, etat.foyer);
-    this.decor.placer(etat.s, x0, this.avance, this.allure, this.temps, this.envoi === null ? -1 : this.temps - this.envoi);
+    this.decor.placer(etat.s, x0, this.avance, this.allure, this.temps, this.envoi === null ? -1 : this.temps - this.envoi, this.vue.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse));
     this.poste?.placer(etat.embleme, etat.voie, etat.s, this.temps);
 
     const r = this.renderer;
     r.setClearColor(jour ? partages.uJour.value : partages.uNuit.value, 1);
-    r.shadowMap.needsUpdate = true;
-    this.projection.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(m.projectionMatrix).multiply(m.matrixWorldInverse);
-    this.decor.sol.visible = false;
-    partages.uMiroir.value = 1;
-    r.setRenderTarget(this.reflet);
-    r.clear();
-    r.render(this.decor.scene, m);
-    this.decor.sol.visible = true;
-    partages.uMiroir.value = 0;
-    this.estomper([this.reflet, ...this.reflets], 0);
+    const alterne = !this.options.fige && this.palier >= PALIER_ALTERNE && jour === this.finale.uniforms.uCote!.value;
+    this.tour ^= 1;
+    r.shadowMap.needsUpdate = !alterne || this.tour === 0;
+    if (!alterne || this.tour === 1) this.rendreReflet();
     r.setRenderTarget(this.image);
     r.clear();
     r.render(this.decor.scene, c);
@@ -495,5 +509,18 @@ export class Usine {
     f.uCote!.value = jour;
     f.uGraine!.value = (this.temps * 60) % 97;
     this.passer(this.finale, null);
+  }
+
+  private rendreReflet() {
+    const r = this.renderer;
+    this.projection.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(this.miroir.projectionMatrix).multiply(this.miroir.matrixWorldInverse);
+    this.decor.sol.visible = false;
+    partages.uMiroir.value = 1;
+    r.setRenderTarget(this.reflet);
+    r.clear();
+    r.render(this.decor.scene, this.miroir);
+    this.decor.sol.visible = true;
+    partages.uMiroir.value = 0;
+    this.estomper([this.reflet, ...this.reflets], 0);
   }
 }

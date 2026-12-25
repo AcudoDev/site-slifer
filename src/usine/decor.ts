@@ -4,6 +4,7 @@ import {
   DirectionalLight,
   DynamicDrawUsage,
   ExtrudeGeometry,
+  Frustum,
   Group,
   InstancedBufferAttribute,
   InstancedMesh,
@@ -15,6 +16,8 @@ import {
   Scene,
   ShaderMaterial,
   Shape,
+  Sphere,
+  Vector3,
   type BufferGeometry,
   type Material,
   type Texture,
@@ -222,7 +225,7 @@ export function creerDecor(reflet: Texture, projection: Matrix4, leger: boolean)
   formePile.setAttribute("iDesordre", new InstancedBufferAttribute(new Float32Array(listePiles.length).fill(1), 1));
   const piles = instances(formePile, papier, listePiles.length);
   piles.customDepthMaterial = ombrePapier;
-  listePiles.forEach((p, i) => piles.setMatrixAt(i, M.makeRotationY(p.a).multiply(new Matrix4().makeScale(1, p.h, 1)).setPosition(p.x, 0, -p.s)));
+  const posesPiles = listePiles.map((p) => new Matrix4().makeRotationY(p.a).multiply(M.makeScale(1, p.h, 1)).setPosition(p.x, 0, -p.s));
 
   /* Bras */
   const coque = matiereBras();
@@ -232,11 +235,20 @@ export function creerDecor(reflet: Texture, projection: Matrix4, leger: boolean)
 
   const avances = LIGNES.map((l) => 0.37 * (l + 2));
 
+  /* Seul ce qui est dans le champ est dessiné. La boule couvre un bras ou une lampe, leur ombre et leur reflet sous le sol. */
+  const champ = new Frustum();
+  const boule = new Sphere(new Vector3(), 4.5);
+  const voit = (x: number, s: number) => {
+    boule.center.set(x, 0, -s);
+    return champ.intersectsSphere(boule);
+  };
+
   /**
    * Remplit l'usine autour de la caméra. `avance` compte les places parcourues, `allure` les places par seconde.
    * `envoi` : secondes depuis l'envoi du formulaire (négatif : rien d'envoyé). Une demande se pose alors sur le chariot, qui part.
    */
-  function placer(s0: number, x0: number, avance: number, allure: number, temps: number, envoi: number) {
+  function placer(s0: number, x0: number, avance: number, allure: number, temps: number, envoi: number, vue: Matrix4) {
+    champ.setFromProjectionMatrix(vue);
     soleil.position.set(x0 + 5, 20, -(s0 + 11) + 3);
     soleil.target.position.set(x0, 0, -(s0 + 11));
     soleil.target.updateMatrixWorld();
@@ -252,10 +264,10 @@ export function creerDecor(reflet: Texture, projection: Matrix4, leger: boolean)
       for (let k = k0; k < k0 + nLampes / LIGNES.length; k++) {
         const s = k * PAS;
         /* Pas de lampe dans l'épaisseur d'un mur. */
-        const y = Math.abs(s - PORTE_1) < 1 || Math.abs(s - PORTE_2) < 1 ? -20 : 0;
-        M.makeTranslation(l * VOIE, y, -s);
-        lampes.setMatrixAt(n++, M);
+        if (Math.abs(s - PORTE_1) < 1 || Math.abs(s - PORTE_2) < 1 || !voit(l * VOIE, s)) continue;
+        lampes.setMatrixAt(n++, M.makeTranslation(l * VOIE, 0, -s));
       }
+    lampes.count = n;
     lampes.instanceMatrix.needsUpdate = true;
 
     n = 0;
@@ -276,8 +288,9 @@ export function creerDecor(reflet: Texture, projection: Matrix4, leger: boolean)
         let y = Math.sin(temps * 1.1 + i * 1.9) * 0.004;
         if (quai) {
           if (i === auQuai) s = QUAI + 4.5 * parti * parti;
-          else y = -20;
+          else continue;
         }
+        if (!voit(l * VOIE, s)) continue;
         M.makeTranslation(l * VOIE, y, -s);
         chariots.setMatrixAt(n, M);
         ombres.setMatrixAt(n, M);
@@ -294,6 +307,7 @@ export function creerDecor(reflet: Texture, projection: Matrix4, leger: boolean)
       charge.maillage.count = m;
       charge.maillage.instanceMatrix.needsUpdate = charge.desordre.needsUpdate = true;
     });
+    chariots.count = ombres.count = sillages.count = n;
     chariots.instanceMatrix.needsUpdate = ombres.instanceMatrix.needsUpdate = sillages.instanceMatrix.needsUpdate = elans.needsUpdate = true;
 
     /* Les bras se posent quand les chariots s'arrêtent, et se replient quand la ligne dort. */
@@ -304,6 +318,7 @@ export function creerDecor(reflet: Texture, projection: Matrix4, leger: boolean)
         const s = (k + 0.5) * PAS;
         if (Math.abs(s - PORTE_1) < 3 || s > PORTE_2 - 3 || Math.abs(s - EMBLEME) < 7) continue;
         const cote = k % 2 ? 1 : -1;
+        if (!voit(l * VOIE + cote * 1.72, s)) continue;
         const f = (((avance + avances[li]! + hasard(k * 5.3 + li) * 0.16) % 1) + 1) % 1;
         const bas = lisse(0.5, 0.76, f) * (1 - lisse(0.9, 1, f)) * eveil;
         const balaye = (lisse(0.7, 0.95, f) - 0.5) * 0.62;
@@ -316,6 +331,11 @@ export function creerDecor(reflet: Texture, projection: Matrix4, leger: boolean)
       }
     });
     bras.finir(n);
+
+    n = 0;
+    listePiles.forEach((p, i) => voit(p.x, p.s) && piles.setMatrixAt(n++, posesPiles[i]!));
+    piles.count = n;
+    piles.instanceMatrix.needsUpdate = true;
   }
 
   return { scene, monde, sol, placer };

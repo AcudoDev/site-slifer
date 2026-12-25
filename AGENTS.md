@@ -20,6 +20,7 @@ Le site a deux directions artistiques, au même contenu, en attendant le choix (
 - Une ligne par métier. La page d'un métier reste sur sa ligne du début à la fin.
 - Dans l'usine, le cyan n'est que le sillage des chariots, la lecture d'un document et le liseré d'un bras au travail.
 - Métal brossé, coques blanches, lampes en lames fines. Ni gyrophare, ni hologramme, ni engrenage, ni robot à visage.
+- Tout objet répété passe par `voit()` avant d'être posé : hors du champ, il n'est pas dessiné. Baisser la finesse n'allège pas les formes.
 - La caméra se règle en mètres dans `src/content/usine.json`. Le texte est à gauche du premier écran : la ligne regardée passe à droite.
 
 ## Parcours
