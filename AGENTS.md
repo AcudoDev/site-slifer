@@ -4,24 +4,16 @@ Site vitrine de Slifer Solutions, en français. But : qu'un dirigeant comprenne 
 
 ## Idée directrice
 
-Près d'un trou noir, le temps ne passe pas à la même vitesse. Côté sombre, le travail attend. On traverse, et côté clair le même travail est fait tout de suite. Chaque effet sert cette idée, sinon il n'a pas sa place.
+Une ligne de dossiers qui avance toute seule. Dans le hall sombre, les dossiers arrivent en désordre et attendent. On passe la porte, et dans le hall clair le même travail est déjà fait. Chaque effet sert cette idée, sinon il n'a pas sa place.
 
-- Le cyan marque ce que le système fait ou déplace. Le noir et le blanc marquent la décision humaine. Pas de cyan décoratif. Le panneau noir des engagements suit cette règle : c'est la part du client.
-- Chaque métier a sa matière dans le disque du trou noir (vues `metier_1` à `metier_5`). Le survol d'un métier sur l'accueil la montre.
+- Des dossiers debout, à onglets, dans des bacs. Un lecteur, une arche fine, soulève une chemise et la lit. C'est là que l'intelligence se voit : ce qui est lu s'allume.
+- Le cyan est rare. Il marque ce qui est lu, le sillage d'un bac, la pièce qui manque, ce que fait le système, et le bouton. Pas de cyan décoratif, aucune autre couleur vive, pas de machine peinte.
+- Le noir et le blanc marquent la part du client : ce qu'il décide, le panneau des engagements.
+- Rien qui évoque un chantier ou un garage : ni bras de robot, ni bande peinte au sol, ni orange, ni gyrophare, ni engrenage, ni hologramme.
+- Une ligne par métier, avec son document. La page d'un métier reste sur sa ligne du début à la fin. Dernier hall : un bac vide attend la demande du visiteur.
 - Une seule police, Mona Sans. Sa largeur est l'effet de signature : un mot ou un nombre s'élargit avec la vitesse ou la quantité.
 - L'entaille diagonale vient de l'emblème. Elle est réservée aux boutons et au poste de démonstration.
 - Pas de néon, de verre dépoli décoratif, de dégradé violet, de cartes arrondies à ombre.
-
-## Deuxième direction : l'usine
-
-Le site a deux directions artistiques, au même contenu, en attendant le choix (voir `README.md`). Toute modification d'une page doit marcher dans les deux.
-
-- Hall sombre : les dossiers arrivent en vrac et s'empilent. La porte : un trait cyan lit, les feuilles se rangent. Hall clair : la ligne tourne. Dernier hall : un chariot vide attend la demande du visiteur.
-- Une ligne par métier. La page d'un métier reste sur sa ligne du début à la fin.
-- Dans l'usine, le cyan n'est que le sillage des chariots, la lecture d'un document et le liseré d'un bras au travail.
-- Métal brossé, coques blanches, lampes en lames fines. Ni gyrophare, ni hologramme, ni engrenage, ni robot à visage.
-- Tout objet répété passe par `voit()` avant d'être posé : hors du champ, il n'est pas dessiné. Baisser la finesse n'allège pas les formes.
-- La caméra se règle en mètres dans `src/content/usine.json`. Le texte est à gauche du premier écran : la ligne regardée passe à droite.
 
 ## Parcours
 
@@ -41,14 +33,19 @@ Le site a deux directions artistiques, au même contenu, en attendant le choix (
 
 - Astro (statique), three.js, GSAP pour la démonstration, Lenis pour le défilement au pointeur fin. Pas de React, pas de Tailwind.
 - Une section déclare son côté (`data-theme`) et sa vue (`data-univers`). Ne pas piloter la caméra depuis un composant.
-- Deux vues voisines de côtés différents doivent être collées au trou (`distance` sous 2) à l'instant du changement, sinon une coupure se voit.
+- La caméra se règle en mètres dans `src/content/usine.json`. Le texte est à gauche : la ligne regardée passe à droite, et rien ne se pose derrière un texte sans voile.
+- Hall clair, écran large : un `voile` sous 0,4 ne couvre que la gauche, au-dessus de 0,7 il couvre toute la page.
+- Tout objet répété passe par `voit()` avant d'être posé : hors du champ, il n'est pas dessiné. Baisser la finesse n'allège pas les formes.
+- Une forme percée garde des angles vifs, et `vMonde` reste `centroid` : sinon des points de lumière ou des points noirs apparaissent au bord des objets.
 - Un panneau opaque sur toute la largeur porte `border-radius: var(--sans-coupe)`, sinon la 3D s'affiche coupée à côté.
 - Tout doit marcher sans la 3D (`html:not(.univers)`) et sans animation (`prefers-reduced-motion`).
 - Contenu masqué avant animation : seulement sous `.anime`, posée par le script de la page.
-- Nuanceurs (`.glsl`, `matieres.ts`, `decor.ts`) : jamais `pow()`, `sqrt()` ou `log()` sur un nombre qui peut être négatif, jamais `smoothstep()` aux bornes inversées. Une puce de téléphone affiche alors une tache noire cernée de blanc que la machine de test ne montre pas ; un test la recherche.
-- Téléphone : le bouton principal est une barre au bas de l'écran, rien d'important ne se place dessous. Un bloc fixe doit tenir en 360 x 560. Dans l'usine, une vue posée derrière un texte porte un `voile` d'au moins 0,85 dans `telephone`.
+- Nuanceurs (`matieres.ts`, `decor.ts`, `usine.ts`) : jamais `pow()`, `sqrt()` ou `log()` sur un nombre qui peut être négatif, jamais `smoothstep()` aux bornes inversées. Une puce de téléphone affiche alors une tache noire cernée de blanc que la machine de test ne montre pas ; un test la recherche.
+- Téléphone : le bouton principal est une barre au bas de l'écran, rien d'important ne se place dessous. Un bloc fixe doit tenir en 360 x 560. Dans le hall clair, une vue posée derrière un texte porte un `voile` d'au moins 0,85 dans `telephone`. Dans le hall sombre, 0,75 suffit.
 - Tout ce qui change la hauteur des sections après l'affichage passe par `garderLaLecture()` : la page ne saute pas sous les yeux du visiteur.
 - Un moteur 3D n'envoie jamais plus de deux images d'avance (`FileImages`), sinon un appareil lent fige toute la page. Il s'arrête pendant un changement de page et sur les pages sans 3D (`suspendre()`), et ne remplace l'image fixe qu'une fois sa première image finie (`dessinee`).
 - Un test 3D échoue seulement sur GitHub : dans une session en ligne, le navigateur fourni calcule la 3D environ trois fois plus vite. Reproduire avec le programme brut `chrome-headless-shell.real` (dossier `/opt/pw-browsers`) comme `executablePath`.
+- Le voile du premier écran part du bloc de texte (`.propos::before`), pas d'un pourcentage de l'écran. Un test mesure le contraste réel : 4,5 au moins.
+- Une étape en retrait prend la couleur `--retrait`, jamais une transparence : elle reste lisible.
 - Avant de livrer : `npm run verifier`, puis regarder les pages en 1440 px, 390 px et 360 px. `?forcer3d&photo` fige la scène pour une capture.
 - Sans carte graphique, lancer Chromium avec `--use-angle=swiftshader --enable-unsafe-swiftshader`.

@@ -17,7 +17,7 @@ let universImpossible = false;
 let universEnRoute = false;
 let nettoyer = new AbortController();
 
-/** L'univers 3D n'est lancé que si l'appareil peut le montrer correctement. */
+/** La scène 3D n'est lancée que si l'appareil peut la montrer correctement. */
 function universPossible() {
   if (parametres.has("forcer3d")) return true;
   if (calme.matches || universImpossible) return false;

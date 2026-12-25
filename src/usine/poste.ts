@@ -1,24 +1,23 @@
 import { Color, CylinderGeometry, Group, Mesh, Quaternion, Euler, Vector3, type WebGLRenderer } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { creerEmbleme } from "./embleme";
-import { creerBras, matiereBras, piece } from "./bras";
-import { EMBLEME, matiere, VOIE } from "./matieres";
+import { EMBLEME, matiere, piece, VOIE } from "./matieres";
 
 const HAUT = 2.5;
-const SOCLE = 0.34;
-const GRANDEUR = 1.6;
-/** Durée d'une pose, en pièces : chaque bras a le temps de revenir chercher la suivante. */
+const SOCLE = 0.14;
+/** Durée d'une pose, en pièces : chaque tige a le temps de revenir chercher la suivante. */
 const DUREE = 1.7;
 
-/** Le poste d'assemblage : deux bras prennent les pièces de l'emblème sur leurs chariots et les posent une à une. */
+/** Le poste d'assemblage : deux tiges fines prennent les pièces de l'emblème sur leurs plateaux et les posent une à une. */
 export function creerPoste(renderer: WebGLRenderer, cyan: Color) {
   const { scene, racine, pieces, eclat } = creerEmbleme(renderer, cyan);
   const groupe = new Group();
   const metal = matiere({ teintes: [["#aab4bb", "#cfd7db"], ["#1a2025", "#8b979f"]], metal: [1, 0.5], rugosite: 0.34, reflets: 1.2 });
-  const socle = new Mesh(piece(new CylinderGeometry(0.92, 0.96, SOCLE, 72).translate(0, SOCLE / 2, 0), 0), metal);
+  const socle = new Mesh(piece(new RoundedBoxGeometry(2, SOCLE, 1, 4, 0.03).translate(0, SOCLE / 2, 0), 0), metal);
   const plateaux = [-1, 1].map((c) => new Mesh(piece(new RoundedBoxGeometry(1.3, 0.07, 1.3, 4, 0.032).translate(c * 1.95, 0.085, 0.2), 0), metal));
-  const bras = creerBras(2, matiereBras());
-  groupe.add(socle, ...plateaux, ...bras.pieces);
+  const sombre = matiere({ teintes: [["#12171b", "#39444b"]], rugosite: 0.4 });
+  const tiges = [0, 1].map(() => new Mesh(piece(new CylinderGeometry(0.015, 0.015, 4, 12).translate(0, 2, 0), 0), sombre));
+  groupe.add(socle, ...plateaux, ...tiges);
   for (const m of [socle, ...plateaux]) m.castShadow = m.receiveShadow = true;
 
   racine.scale.setScalar(HAUT);
@@ -34,7 +33,7 @@ export function creerPoste(renderer: WebGLRenderer, cyan: Color) {
     boite.computeBoundingBox();
     const cote = p.rang % 2 ? 1 : -1;
     const n = Math.floor(p.rang / 2);
-    /* Rangées à plat sur le chariot de leur bras. */
+    /* Rangées à plat sur le plateau de leur tige. */
     const repos = new Vector3(cote * 1.95 + ((n % 2) - 0.5) * 0.6, 0.16, 0.2 + (Math.floor(n / 2) - 1) * 0.42).sub(racine.position).divideScalar(HAUT);
     return { ...p, repos, dessus: boite.boundingBox!.max.y, cote };
   });
@@ -66,8 +65,7 @@ export function creerPoste(renderer: WebGLRenderer, cyan: Color) {
       const tenue = Math.min(1, t / 0.12, (1 - t) / 0.14);
       main.lerp(touche, tenue * tenue * (3 - 2 * tenue));
     }
-    outils.forEach((o, i) => bras.poser(i, (i ? 1 : -1) * 1.95, -1.75, o.x, o.y, o.z, GRANDEUR));
-    bras.finir(2);
+    outils.forEach((o, i) => tiges[i]!.position.copy(o));
   }
   return { groupe, placer };
 }

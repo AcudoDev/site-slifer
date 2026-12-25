@@ -66,11 +66,72 @@ test("la scène 3D démarre et suit le défilement", async ({ page, viewport }) 
   const jour = await clarte();
   await aller("#contact");
   const retour = await clarte();
-  expect(nuit).toBeLessThan(70);
+  /* Les dossiers blancs éclaircissent le hall sombre : ce qui compte est l'écart franc entre les deux halls. */
+  expect(nuit).toBeLessThan(100);
   expect(jour).toBeGreaterThan(190);
   expect(retour).toBeLessThan(70);
   expect(erreurs).toEqual([]);
 });
+
+for (const chemin of ["/", "/syndics-gestion-locative/"]) {
+  test(`${chemin} : le texte du premier écran se lit devant la scène 3D`, async ({ page, viewport }) => {
+    test.slow();
+    const tailles = viewport!.width > 900 ? [{ width: 1440, height: 900 }] : [{ width: 390, height: 844 }, { width: 360, height: 640 }];
+    for (const taille of tailles) {
+      await page.setViewportSize(taille);
+      await page.goto(`${chemin}?forcer3d&photo`);
+      await expect(page.locator("html")).toHaveClass(/univers/, { timeout: 30_000 });
+      /* Le texte est entièrement arrivé avant la mesure. */
+      await page.addStyleTag({ content: "*{transition:none!important;animation:none!important}" });
+      const lignes = await page.evaluate(() => {
+        (window as unknown as { __slifer: { univers: { rendreA(t: number): void } } }).__slifer.univers.rendreA(41.85);
+        const textes = document.createTreeWalker(document.querySelector("main section")!, NodeFilter.SHOW_TEXT);
+        const sorties = [];
+        while (textes.nextNode()) {
+          const n = textes.currentNode;
+          const parent = n.parentElement!;
+          if (!n.textContent!.trim() || parent.closest(".bouton")) continue;
+          const zone = document.createRange();
+          zone.selectNodeContents(n);
+          for (const b of zone.getClientRects())
+            if (b.width > 8 && b.top > 0 && b.bottom < innerHeight)
+              sorties.push({ texte: n.textContent!.trim().slice(0, 30), x: b.x, y: b.y, l: b.width, h: b.height, couleur: getComputedStyle(parent).color });
+        }
+        return sorties;
+      });
+      expect(lignes.length).toBeGreaterThan(3);
+      /* Le fond seul est photographié, puis comparé à la couleur de chaque ligne. */
+      await page.addStyleTag({ content: "main section *{color:transparent!important;text-decoration-color:transparent!important}" });
+      const fond = (await page.screenshot({ scale: "css" })).toString("base64");
+      const contrastes = await page.evaluate(
+        async ([fond, lignes]) => {
+          const image = new Image();
+          image.src = `data:image/png;base64,${fond}`;
+          await image.decode();
+          const toile = document.createElement("canvas");
+          toile.width = image.width;
+          toile.height = image.height;
+          const c = toile.getContext("2d", { willReadFrequently: true })!;
+          const lineaire = (v: number) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4);
+          const luminance = (d: Uint8ClampedArray, i: number) =>
+            0.2126 * lineaire(d[i]!) + 0.7152 * lineaire(d[i + 1]!) + 0.0722 * lineaire(d[i + 2]!);
+          return lignes.map((o) => {
+            c.fillStyle = o.couleur;
+            c.fillRect(0, 0, 1, 1);
+            const encre = luminance(c.getImageData(0, 0, 1, 1).data, 0);
+            c.drawImage(image, 0, 0);
+            const d = c.getImageData(o.x, o.y, o.l, o.h).data;
+            const clartes = Array.from({ length: d.length / 4 }, (_, i) => luminance(d, i * 4)).sort((a, b) => a - b);
+            const pire = clartes[Math.floor(clartes.length * 0.98)]!;
+            return { texte: o.texte, contraste: (Math.max(encre, pire) + 0.05) / (Math.min(encre, pire) + 0.05) };
+          });
+        },
+        [fond, lignes] as const,
+      );
+      expect(contrastes.filter((o) => o.contraste < 4.5), `${chemin} en ${taille.width} x ${taille.height}`).toEqual([]);
+    }
+  });
+}
 
 test("la 3D s'affiche pareil sur une puce de téléphone", async ({ page, viewport }) => {
   /* Sur ces puces, un calcul indéfini (racine ou puissance d'un nombre négatif) donne une tache noire cernée de blanc. La machine de test

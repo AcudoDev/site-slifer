@@ -62,11 +62,17 @@ export function ouvrirAtelier() {
     nuit: "Nuit, fond",
     nuit_texte: "Nuit, texte",
     nuit_discret: "Nuit, discret",
-    cyan: "Cyan (nuit)",
+    cyan: "Nuit, cyan",
+    nuit_bouton: "Nuit, bouton",
+    nuit_mur: "Nuit, mur",
+    nuit_sol: "Nuit, sol",
     jour: "Jour, fond",
     jour_texte: "Jour, texte",
     jour_discret: "Jour, discret",
-    cyan_jour: "Cyan (jour)",
+    cyan_jour: "Jour, cyan",
+    jour_bouton: "Jour, bouton",
+    jour_mur: "Jour, mur",
+    jour_sol: "Jour, sol",
   };
   const style = getComputedStyle(document.documentElement);
   const couleurs = Object.fromEntries(

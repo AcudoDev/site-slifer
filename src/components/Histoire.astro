@@ -115,13 +115,14 @@ const { lent, bascule, rapide } = histoire;
   }
   .etape {
     min-height: 30vh;
-    transition: opacity 0.7s ease;
+    transition: color 0.7s ease;
   }
   .etape:last-child {
     min-height: 0;
   }
   :global(.anime) .etape:not(.actif) {
-    opacity: 0.45;
+    --discret: var(--retrait);
+    color: var(--retrait);
   }
   .moment {
     color: var(--discret);
@@ -329,7 +330,7 @@ const { lent, bascule, rapide } = histoire;
     .lent::before {
       /* Le haut reprend la teinte du bas du premier écran : aucune coupure entre les deux. */
       top: -1px;
-      background: linear-gradient(180deg, var(--nuit), color-mix(in srgb, var(--nuit) 80%, transparent) 45vh);
+      background: linear-gradient(180deg, var(--nuit), color-mix(in srgb, var(--nuit) 72%, transparent) 45vh);
       mask-image: linear-gradient(180deg, #000 calc(100% - 20vh), transparent);
     }
     .lent .contenu {

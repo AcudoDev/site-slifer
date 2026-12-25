@@ -91,17 +91,17 @@ const lignes = [
   :global(.univers) .affiche img {
     opacity: 0;
   }
-  /* Voile léger sous le texte : il garantit la lecture quand la fenêtre est étroite. */
-  .heros::before {
+  /* Voile sous le texte. Il part du bloc de texte, pas de l'écran : la lecture est garantie à toutes les tailles. */
+  .propos::before {
     content: "";
     position: absolute;
-    inset: 0;
-    z-index: 1;
+    inset: -100vh -11rem -100vh -100vw;
+    z-index: -1;
     background: linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--nuit) 78%, transparent) 0%,
-      color-mix(in srgb, var(--nuit) 55%, transparent) 38%,
-      transparent 66%
+      270deg,
+      transparent,
+      color-mix(in srgb, var(--nuit) 62%, transparent) 15rem,
+      color-mix(in srgb, var(--nuit) 78%, transparent) 40rem
     );
   }
   /* Les lampes passent derrière l'en-tête, qui doit rester lisible. */
@@ -120,6 +120,7 @@ const lignes = [
     padding-top: 5.5rem;
   }
   .propos {
+    position: relative;
     align-self: center;
     max-width: min(46rem, 58vw);
     padding-block: 1rem 2rem;
@@ -253,20 +254,26 @@ const lignes = [
     }
   }
   @media (max-aspect-ratio: 4/5), (max-width: 52rem) {
-    .heros::before {
+    .propos::before {
+      inset: 0 -100vw -100vh;
       background: linear-gradient(
         180deg,
-        transparent 6%,
-        color-mix(in srgb, var(--nuit) 66%, transparent) 26%,
-        color-mix(in srgb, var(--nuit) 86%, transparent) 50%,
-        color-mix(in srgb, var(--nuit) 90%, transparent) calc(100% - 5rem),
-        var(--nuit) 100%
+        transparent,
+        color-mix(in srgb, var(--nuit) 66%, transparent) var(--elan),
+        color-mix(in srgb, var(--nuit) 82%, transparent) calc(var(--elan) + 11rem)
       );
+    }
+    /* Hauteur au-dessus du texte où le voile monte : la ligne se voit sans voile plus haut. */
+    .heros {
+      --elan: 9svh;
+    }
+    .accueil {
+      --elan: 4svh;
     }
     .propos {
       align-self: end;
       max-width: 46rem;
-      padding-block: 11svh 1.25rem;
+      padding-block: calc(var(--elan) + 0.5rem) 1.25rem;
     }
     .heros :global(.grand) {
       font-size: calc(var(--t-heros) * 0.92);
@@ -290,7 +297,7 @@ const lignes = [
     }
     .accueil .propos {
       max-width: 46rem;
-      padding-block: 4svh 1rem;
+      padding-block: var(--elan) 1rem;
     }
     .accueil :global(.grand) {
       font-size: clamp(2.125rem, 9.4vw, 3.5rem);

@@ -33,6 +33,13 @@ const liste = [...(Astro.props.propres ?? []), ...questions.liste];
 </section>
 
 <style>
+  /* Sur téléphone, l'emblème s'éloigne encore quand le titre arrive : la section apporte son propre fond. */
+  @media (max-aspect-ratio: 4/5), (max-width: 48rem) {
+    .section {
+      background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--jour) 84%, transparent) 5rem);
+      border-radius: var(--sans-coupe);
+    }
+  }
   .grille {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);

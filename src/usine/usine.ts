@@ -173,16 +173,23 @@ export class Usine {
     );
     this.finale = plein(
       /* glsl */ `uniform sampler2D uImage; uniform sampler2D uHalo1; uniform sampler2D uHalo2; uniform sampler2D uHalo3;
-      uniform float uVoile; uniform float uGraine; uniform float uCote; uniform vec3 uNuit; uniform vec3 uJour;
+      uniform float uVoile; uniform float uFormat; uniform float uGraine; uniform float uCote; uniform vec3 uNuit; uniform vec3 uJour;
       float bruit(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
       vec3 versEcran(vec3 c) { return mix(c * 12.92, 1.055 * pow(max(c, 0.0), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
       void main() {
-        vec3 c = texture(uImage, lieu).rgb;
+        /* Un reflet trop fort pour être codé deviendrait un point de couleur. */
+        vec3 c = min(texture(uImage, lieu).rgb, vec3(60.0));
         c += (texture(uHalo1, lieu).rgb * 0.7 + texture(uHalo2, lieu).rgb * 0.7 + texture(uHalo3, lieu).rgb * 0.85) * (1.0 - uCote * 0.8);
         /* Épaule douce : les couleurs du site restent exactes, seules les hautes lumières se tassent. */
         c = mix(c, 0.86 + 0.14 * (1.0 - exp(-(c - 0.86) / 0.14)), step(0.86, c));
         vec3 e = versEcran(c);
-        e = mix(e, mix(uNuit, uJour, uCote), uVoile);
+        /* Écran large, hall clair : le voile est épais à gauche, derrière les textes, et se lève à droite. Il se lève moins là où les textes prennent toute la page. */
+        float large = step(1.2, uFormat) * uCote * step(0.3, uVoile);
+        /* Sous la ligne d'étapes, qui prend toute la largeur, le voile va d'un bord à l'autre. */
+        float clair = mix(0.12, 0.7, smoothstep(0.4, 0.7, uVoile));
+        float etapes = step(0.5, uVoile) * smoothstep(0.2, 0.28, lieu.y) * (1.0 - smoothstep(0.42, 0.5, lieu.y));
+        float texte = max(1.0 - smoothstep(0.34, 0.66, lieu.x), etapes);
+        e = mix(e, mix(uNuit, uJour, uCote), mix(uVoile, mix(clair, max(uVoile, 0.9), texte), large));
         e += (bruit(gl_FragCoord.xy + uGraine) - 0.5) / 255.0 * 1.6;
         sortie = vec4(e, 1.0);
       }`,
@@ -192,6 +199,7 @@ export class Usine {
         uHalo2: { value: this.halos[2]!.texture },
         uHalo3: { value: this.halos[3]!.texture },
         uVoile: { value: 0 },
+        uFormat: { value: 1 },
         uGraine: { value: 0 },
         uCote: { value: 0 },
         uNuit: { value: new Color() },
@@ -259,7 +267,7 @@ export class Usine {
     }
   }
 
-  /** Le formulaire est envoyé : la demande se pose sur le chariot qui l'attendait, et il part. */
+  /** Le formulaire est envoyé : la demande se pose sur le bac qui l'attendait, et il part. */
   partir() {
     this.envoi = this.temps;
   }
@@ -282,12 +290,16 @@ export class Usine {
   }
 
   private lireCouleurs() {
-    partages.uNuit.value.copy(couleurCss("--nuit", "#05070a"));
-    partages.uJour.value.copy(couleurCss("--jour", "#e6ebee"));
-    partages.uCyan.value.copy(couleurCss("--cyan", "#5ccfe0"));
-    partages.uCyanJour.value.copy(couleurCss("--cyan-jour", "#006a7c"));
-    (this.finale.uniforms.uNuit!.value as Color).copy(couleurCss("--nuit", "#05070a", true));
-    (this.finale.uniforms.uJour!.value as Color).copy(couleurCss("--jour", "#e6ebee", true));
+    partages.uNuit.value.copy(couleurCss("--nuit", "#0e1317"));
+    partages.uJour.value.copy(couleurCss("--jour", "#eef1f2"));
+    partages.uCyan.value.copy(couleurCss("--cyan", "#45c4d8"));
+    partages.uCyanJour.value.copy(couleurCss("--cyan-jour", "#00667a"));
+    (["nuit", "jour"] as const).forEach((cote, i) => {
+      partages.uMurs.value[i]!.copy(couleurCss(`--${cote}-mur`, i ? "#e6eaec" : "#232b30"));
+      partages.uSols.value[i]!.copy(couleurCss(`--${cote}-sol`, i ? "#adb9bf" : "#1c2328"));
+    });
+    (this.finale.uniforms.uNuit!.value as Color).copy(couleurCss("--nuit", "#0e1317", true));
+    (this.finale.uniforms.uJour!.value as Color).copy(couleurCss("--jour", "#eef1f2", true));
   }
 
   private preparerVues() {
@@ -375,7 +387,7 @@ export class Usine {
     const cible = Math.min(1, Math.abs(vitesse) / 3.2);
     this.elan += (cible - this.elan) * (1 - Math.exp(-dt * (cible > this.elan ? 9 : 3.2)));
     this.temps += dt;
-    /* Défiler pousse la ligne : les chariots accélèrent avec le visiteur. */
+    /* Défiler pousse la ligne : les bacs accélèrent avec le visiteur. */
     const voulue = (this.courant?.cadence ?? 0.3) + this.elan * 0.9;
     this.allure += (voulue - this.allure) * (1 - Math.exp(-dt * 2.6));
     this.avance += this.allure * dt;
@@ -525,6 +537,7 @@ export class Usine {
     this.estomper([this.image, ...this.halos], 1.3);
     const f = this.finale.uniforms;
     f.uVoile!.value = etat.voile;
+    f.uFormat!.value = aspect;
     f.uCote!.value = jour;
     f.uGraine!.value = (this.temps * 60) % 97;
     this.passer(this.finale, null);
