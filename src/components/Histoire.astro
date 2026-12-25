@@ -212,6 +212,37 @@ const { lent, bascule, rapide } = histoire;
     }
   }
 
+  /* Direction « usine » : le document est couché sur la ligne, il file vers la porte, puis se redresse côté clair où un trait le lit. */
+  :global([data-direction="usine"]) .vol {
+    transform: translate(-50%, -50%) translate(calc(var(--chute) * -24vw), calc(var(--chute) * -6vh)) rotateX(calc(34deg + var(--chute) * 40deg))
+      rotateZ(calc(-9deg + var(--chute) * 9deg)) scale(calc(1 - var(--chute) * 0.96));
+  }
+  :global([data-direction="usine"]) .traverse .vol {
+    transform: translate(calc(-100% + var(--reste) * -30vw), -50%) translateY(calc(var(--reste) * 14vh)) rotateX(calc(var(--reste) * 66deg))
+      scale(calc(1 - var(--reste) * 0.94));
+  }
+  :global([data-direction="usine"]) .traverse .vol::after {
+    content: "";
+    position: absolute;
+    inset: 0 -1rem auto;
+    height: 2px;
+    background: var(--cyan-jour);
+    animation: lecture 1.5s 0.25s cubic-bezier(0.5, 0, 0.3, 1) both;
+  }
+  @keyframes lecture {
+    from {
+      top: 0;
+      opacity: 1;
+    }
+    88% {
+      opacity: 1;
+    }
+    to {
+      top: calc(100% - 3rem);
+      opacity: 0;
+    }
+  }
+
   .rapide {
     --arrivee: clamp(0, calc((var(--p, 0) - 0.74) * 7), 1);
     opacity: var(--arrivee);
@@ -323,6 +354,10 @@ const { lent, bascule, rapide } = histoire;
       transform: translate(-50%, -50%) translateY(calc(var(--chute) * -22svh)) rotateZ(calc(7deg - var(--chute) * 150deg))
         scale(calc(0.6 - var(--chute) * 0.58));
       opacity: calc(clamp(0, (var(--qe, 0) - 0.7) * 4, 1) * (1 - clamp(0, (var(--t) - 0.9) * 10, 1)));
+    }
+    :global([data-direction="usine"]) .vol {
+      transform: translate(-50%, -50%) translateY(calc(var(--chute) * -24svh)) rotateX(calc(34deg + var(--chute) * 40deg))
+        rotateZ(calc(-9deg + var(--chute) * 9deg)) scale(calc(0.6 - var(--chute) * 0.57));
     }
     .traverse .vol {
       display: none;

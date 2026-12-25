@@ -184,5 +184,5 @@ export function creerEmbleme(renderer: WebGLRenderer, cyan: Color) {
     return true;
   }
 
-  return { scene, camera, placer };
+  return { scene, camera, placer, racine, pieces, eclat };
 }

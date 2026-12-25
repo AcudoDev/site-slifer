@@ -27,6 +27,11 @@ jobs:
       - run: npx astro build
       - run: npx playwright install --with-deps chromium
       - run: npm test
+      # Seconde direction artistique, tant que le choix n'est pas fait.
+      - run: npx astro build --mode usine --outDir dist-usine
+      - run: npm test
+        env:
+          DIRECTION: usine
       - uses: actions/upload-artifact@v7
         if: failure()
         with:

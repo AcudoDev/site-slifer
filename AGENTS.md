@@ -12,6 +12,16 @@ Près d'un trou noir, le temps ne passe pas à la même vitesse. Côté sombre, 
 - L'entaille diagonale vient de l'emblème. Elle est réservée aux boutons et au poste de démonstration.
 - Pas de néon, de verre dépoli décoratif, de dégradé violet, de cartes arrondies à ombre.
 
+## Deuxième direction : l'usine
+
+Le site a deux directions artistiques, au même contenu, en attendant le choix (voir `README.md`). Toute modification d'une page doit marcher dans les deux.
+
+- Hall sombre : les dossiers arrivent en vrac et s'empilent. La porte : un trait cyan lit, les feuilles se rangent. Hall clair : la ligne tourne. Dernier hall : un chariot vide attend la demande du visiteur.
+- Une ligne par métier. La page d'un métier reste sur sa ligne du début à la fin.
+- Dans l'usine, le cyan n'est que le sillage des chariots, la lecture d'un document et le liseré d'un bras au travail.
+- Métal brossé, coques blanches, lampes en lames fines. Ni gyrophare, ni hologramme, ni engrenage, ni robot à visage.
+- La caméra se règle en mètres dans `src/content/usine.json`. Le texte est à gauche du premier écran : la ligne regardée passe à droite.
+
 ## Parcours
 
 - L'accueil est court : il fait choisir un métier au premier écran, sans barrer la lecture à qui ne choisit pas. Tout ce qui est propre à un métier va sur sa page.

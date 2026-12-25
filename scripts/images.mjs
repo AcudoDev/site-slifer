@@ -2,6 +2,8 @@
   Fabrique les images du site à partir de la vraie scène 3D :
   affiches de l'accueil, images de partage de chaque page, icônes.
   Utilisation : npm run images (le site est construit puis photographié).
+  Pour l'autre direction : npm run images -- usine. Seules ses affiches sont refaites,
+  les images de partage restent celles de la direction en ligne.
 */
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { execSync } from "node:child_process";
@@ -10,13 +12,14 @@ import sharp from "sharp";
 import { parse } from "yaml";
 
 const PORT = 4399;
+const direction = process.argv[2] === "usine" ? "usine" : "univers";
 const lireYaml = async (f) => parse(await readFile(f, "utf8"));
 const embleme = JSON.parse(await readFile("src/assets/embleme.json", "utf8"));
 const couleurs = await lireYaml("src/content/apparence.yml");
 const trace = embleme.segments.join("");
 
 /* Icônes */
-await mkdir("public/univers", { recursive: true });
+await mkdir(`public/${direction}`, { recursive: true });
 await mkdir("public/partage", { recursive: true });
 const icone = (taille, marge) => {
   const h = 100 + marge * 2;
@@ -27,7 +30,7 @@ await writeFile("public/favicon.svg", icone(64, 7));
 await sharp(Buffer.from(icone(180, 16))).png().toFile("public/icone-180.png");
 await sharp(Buffer.from(icone(512, 14))).png().toFile("public/icone-512.png");
 
-execSync("npx astro build", { stdio: "inherit" });
+execSync(`npx astro build${direction === "usine" ? " --mode usine" : ""}`, { stdio: "inherit" });
 execSync(`npx astro preview --background --port ${PORT}`, { stdio: "ignore" });
 const navigateur = await chromium.launch({
   args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
@@ -69,8 +72,9 @@ try {
   }
   const net = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   const faire = async ([id, chemin, titre, metier, vue]) => {
-    await (await photographier(chemin, 2400, 1000)).webp({ quality: 72 }).toFile(`public/univers/${vue}-large.webp`);
-    await (await photographier(chemin, 900, 2000)).webp({ quality: 70 }).toFile(`public/univers/${vue}-haut.webp`);
+    await (await photographier(chemin, 2400, 1000)).webp({ quality: 72 }).toFile(`public/${direction}/${vue}-large.webp`);
+    await (await photographier(chemin, 900, 2000)).webp({ quality: 70 }).toFile(`public/${direction}/${vue}-haut.webp`);
+    if (direction === "usine") return console.log("Affiches faites :", id);
     const habillage = `
       <div style="position:fixed;inset:0;z-index:5;padding:64px 72px;display:flex;flex-direction:column;justify-content:space-between;
         color:${couleurs.nuit_texte};background:linear-gradient(90deg,${couleurs.nuit}d9 0%,${couleurs.nuit}99 45%,transparent 72%)">

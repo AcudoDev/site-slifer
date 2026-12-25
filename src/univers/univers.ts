@@ -20,7 +20,8 @@ import { textureBruit, textureFilaments } from "./bruit";
 import { fragmentCiel, fragmentCopie, sommetsCiel } from "./ciel.glsl";
 import { creerEmbleme } from "./embleme";
 import { creerTrainees } from "./trainees";
-import { CLES, etatAu, etatDe, lireReperes, melanger, type Etat, type Vue } from "./vues";
+import { lireReperes, type Repere } from "../scripts/reperes";
+import { CLES, etatAu, etatDe, melanger, type Etat, type Vue } from "./vues";
 
 export interface OptionsUnivers {
   toile: HTMLCanvasElement;
@@ -58,7 +59,7 @@ export class Univers {
   private embleme: ReturnType<typeof creerEmbleme> | null = null;
   private emblemeDemande = false;
   private etats = new Map<string, Etat>();
-  private reperes: ReturnType<typeof lireReperes> = [];
+  private reperes: Repere[] = [];
   private portrait = false;
   private taille = new Vector2();
   private largeur = 0;

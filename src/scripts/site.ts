@@ -1,13 +1,13 @@
 import Lenis from "lenis";
-import donnees from "../content/univers.json";
 import type { Univers } from "../univers/univers";
-import type { Vue } from "../univers/vues";
+import type { Usine } from "../usine/usine";
+import { direction } from "../direction";
 import { activerContact } from "./contact";
 import { activerEstimateur } from "./estimateur";
 
 declare global {
   interface Window {
-    __slifer?: { univers: Univers | null; defilement: Lenis | null; retour?: (e: PopStateEvent) => boolean };
+    __slifer?: { univers: Univers | Usine | null; defilement: Lenis | null; retour?: (e: PopStateEvent) => boolean };
   }
 }
 
@@ -50,6 +50,16 @@ function abandonnerUnivers() {
   else scrollTo({ top: y, behavior: "instant" });
 }
 
+/** Seul le moteur de la direction choisie est téléchargé par le visiteur (voir src/direction.ts). */
+async function creerUnivers(options: { toile: HTMLCanvasElement; fige: boolean; tropLent?: () => void }): Promise<Univers | Usine> {
+  if (direction === "usine") {
+    const [{ Usine }, { default: donnees }] = await Promise.all([import("../usine/usine"), import("../content/usine.json")]);
+    return new Usine({ ...options, vues: donnees.vues as ConstructorParameters<typeof Usine>[0]["vues"] });
+  }
+  const [{ Univers }, { default: donnees }] = await Promise.all([import("../univers/univers"), import("../content/univers.json")]);
+  return new Univers({ ...options, vues: donnees.vues as ConstructorParameters<typeof Univers>[0]["vues"] });
+}
+
 async function lancerUnivers() {
   if (document.body.dataset.universPage !== "oui") return;
   if (etat.univers) {
@@ -61,12 +71,10 @@ async function lancerUnivers() {
     universImpossible = true;
     return;
   }
-  const { Univers } = await import("../univers/univers");
   const toile = document.querySelector<HTMLCanvasElement>(".toile")!;
   try {
-    const univers = new Univers({
+    const univers = await creerUnivers({
       toile,
-      vues: donnees.vues as Vue[],
       fige: parametres.has("photo"),
       tropLent: parametres.has("forcer3d") ? undefined : abandonnerUnivers,
     });

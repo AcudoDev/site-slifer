@@ -16,6 +16,23 @@ Site de [www.slifer.fr](https://www.slifer.fr). Pages statiques construites avec
 
 Chaque enregistrement sur la branche `main` lance les contrôles, puis la mise en ligne. Compter quelques minutes. Si un contrôle échoue, le site en ligne ne change pas.
 
+## Deux directions artistiques
+
+Le site existe en deux versions visuelles, avec les mêmes textes et les mêmes pages, le temps de choisir.
+
+| Direction | Idée | Voir en local | Construire |
+| --- | --- | --- | --- |
+| `univers` (par défaut) | Le trou noir : le travail attend, on traverse, il est fait | `npm run dev` | `npm run build` |
+| `usine` | La ligne : un hall sombre où les dossiers s'empilent, une porte, un hall clair où la ligne tourne | `npm run usine` | `npx astro build --mode usine` |
+
+Chacune a son moteur (`src/univers`, `src/usine`), ses vues (`src/content/univers.json`, `src/content/usine.json`) et ses affiches (`public/univers`, `public/usine`).
+
+Une fois le choix fait :
+
+- **Pour garder l'usine** : dans `package.json`, remplacer `astro build` par `astro build --mode usine`, puis refaire les images de partage. L'emblème est commun : `src/univers/embleme.ts` est à garder.
+- **Pour garder le trou noir** : rien à changer.
+- Dans les deux cas, supprimer ensuite les fichiers de l'autre direction et `src/direction.ts`.
+
 ## Travailler sur son ordinateur
 
 Il faut [Node.js](https://nodejs.org/fr) 22.12 ou plus récent.
@@ -35,6 +52,8 @@ Le site s'ouvre sur <http://localhost:4321> et se met à jour à chaque enregist
 | `npm run dev` | Site en direct pendant le travail |
 | `npm run verifier` | Types, construction et tests, comme avant une mise en ligne |
 | `npm run images` | Refait les affiches, les images de partage et les icônes à partir de la vraie scène 3D |
+| `npm run usine` | Site en direct, avec la direction « usine » |
+| `npm run images -- usine` | Refait les affiches de la direction « usine » |
 
 Relancer `npm run images` après un changement de titre, de couleur ou de vue d'accueil.
 
@@ -47,8 +66,10 @@ src/content/       Tous les textes et réglages (aucun code)
   pages/           Mentions légales, confidentialité
   apparence.yml    Couleurs
   univers.json     Vues de la scène 3D
+  usine.json       Vues de la direction « usine »
 src/components/    Une section par fichier, avec son style
 src/univers/       Scène 3D : trou noir, poussières, emblème
+src/usine/         Scène 3D de la direction « usine » : hall, chariots, bras, documents
 src/scripts/       Défilement, démonstration, estimateur, formulaire
 src/atelier/       Panneau de réglage visuel
 public/            Fichiers servis tels quels
