@@ -101,13 +101,14 @@ export function creerDecor(reflet: Texture, projection: Matrix4, leger: boolean)
   /* Murs */
   const mur = matiere({ teintes: "uMurs", rugosite: 0.7, reflets: 0.4 });
   const formeDuMur = formeMur();
-  for (const s of [PORTE_1, PORTE_2]) {
+  const murs = [PORTE_1, PORTE_2].map((s) => {
     const m = new Mesh(formeDuMur, mur);
     /* Chaque mur est tout entier du côté d'où on le voit, pour en prendre la lumière. */
     m.position.z = -s + (s === PORTE_2 ? 0.1 : 0.02);
     m.frustumCulled = false;
     monde.add(m);
-  }
+    return m;
+  });
   /* Une porte par ligne vers le hall clair. Celles des autres lignes se ferment quand une seule est éclairée. */
   const portes = LIGNES.map((l) => {
     const p = new Mesh(piece(new BoxGeometry(2.2, 2.7, 0.06), 0), mur);
@@ -209,18 +210,21 @@ export function creerDecor(reflet: Texture, projection: Matrix4, leger: boolean)
   /**
    * Remplit l'usine autour de la caméra. `avance` compte les places parcourues, `allure` les places par seconde.
    * `envoi` : secondes depuis l'envoi du formulaire (négatif : rien d'envoyé). Une demande se pose alors sur le bac, qui part.
+   * `plan` : l'usine est vue de haut, les murs s'abaissent pour montrer les deux halls.
    * `place` : page d'un cas concret. Autour de sa scène, la ligne n'a qu'un bac, à la place donnée (null : aucun).
    */
-  function placer(s0: number, x0: number, avance: number, allure: number, temps: number, envoi: number, vue: Matrix4, place?: number | null) {
+  function placer(s0: number, x0: number, avance: number, allure: number, temps: number, envoi: number, vue: Matrix4, plan: boolean, place?: number | null) {
+    for (const m of murs) m.scale.y = plan ? 0.08 : 1;
     champ.setFromProjectionMatrix(vue);
     soleil.position.set(x0 + 5, 20, -(s0 + 11) + 3);
     soleil.target.position.set(x0, 0, -(s0 + 11));
     soleil.target.updateMatrixWorld();
 
     const { x: ligne, y: foyer } = partages.uFoyer.value;
+    for (const p of portes) p.visible = !plan;
     portes.forEach((p, i) => (p.position.y = 1.2 + 2.8 * (1 - foyer * (1 - Math.exp(-((LIGNES[i]! - ligne) ** 2) * 2.6)))));
-    enveloppe.visible = s0 < PORTE_2;
-    bout.visible = s0 < 128;
+    enveloppe.visible = s0 < PORTE_2 && !plan;
+    bout.visible = s0 < 128 && !plan;
     fond.visible = !bout.visible;
     const k0 = Math.floor((s0 - 8) / PAS);
     let n = 0;
