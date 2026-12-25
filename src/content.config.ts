@@ -31,6 +31,7 @@ const tarif = z.object({
   avant: z.string(),
   montant: z.number(),
   unite: z.string(),
+  condition: z.string(),
   contenu: z.array(z.string()),
 });
 

@@ -24,6 +24,7 @@ const note = prix.note.replace("{premiere}", euros(prix.installation.montant + a
               <span class="montant">{euros(t.montant)}</span>
               <span class="unite">{typo(t.unite)}</span>
             </p>
+            <p class="condition">{typo(t.condition)}</p>
             <ul>
               {t.contenu.map((c) => (
                 <li>{typo(c)}</li>
@@ -60,7 +61,13 @@ const note = prix.note.replace("{premiere}", euros(prix.installation.montant + a
   }
   .ligne-prix {
     display: grid;
-    margin-block: 1.4rem 1.8rem;
+    margin-block: 1.4rem 1rem;
+  }
+  .condition {
+    max-width: 26em;
+    margin-bottom: 1.8rem;
+    font-weight: 560;
+    text-wrap: pretty;
   }
   .avant,
   .unite {
