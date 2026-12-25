@@ -1,7 +1,7 @@
 ---
 /*
-  Le même dossier, deux vitesses. Côté sombre, le document attend, étape après étape.
-  Il tombe dans le trou, le visiteur avec lui, et ressort de l'autre côté : tout tient sur un écran.
+  Le même dossier, deux vitesses. Dans le hall sombre, le document attend, étape après étape.
+  Il passe la porte, le visiteur avec lui, et ressort traité dans le hall clair : tout tient sur un écran.
 */
 import Temoin, { type Props as PropsTemoin } from "./Temoin.astro";
 import Titre from "./Titre.astro";
@@ -163,7 +163,7 @@ const { lent, bascule, rapide } = histoire;
     scale: calc(1 + var(--p, 0) * 0.4);
   }
 
-  /* Le document : posé près du disque, il tombe au centre, puis ressort de l'autre côté. */
+  /* Le document : couché sur la ligne, il file vers la porte, puis se redresse dans le hall clair où un trait le lit. */
   .piste {
     position: absolute;
     inset: 0;
@@ -189,15 +189,15 @@ const { lent, bascule, rapide } = histoire;
     position: absolute;
     left: 74%;
     top: 50%;
-    transform: translate(-50%, -50%) translateX(calc(var(--chute) * -24vw)) rotateY(calc(-16deg - var(--chute) * 40deg)) rotateX(8deg)
-      rotateZ(calc(7deg - var(--chute) * 150deg)) scale(calc(1 - var(--chute) * 0.97), calc(1 - var(--chute) * 0.9));
+    transform: translate(-50%, -50%) translate(calc(var(--chute) * -24vw), calc(var(--chute) * -6vh)) rotateX(calc(34deg + var(--chute) * 40deg))
+      rotateZ(calc(-9deg + var(--chute) * 9deg)) scale(calc(1 - var(--chute) * 0.96));
     opacity: calc(1 - clamp(0, (var(--t) - 0.9) * 10, 1));
   }
   .traverse .vol {
     left: calc(50% + min(var(--largeur) / 2, 50vw - var(--marge)));
     top: 34%;
-    transform: translate(calc(-100% + var(--reste) * -30vw), -50%) translateY(calc(var(--reste) * 16vh)) rotateZ(calc(var(--reste) * 120deg))
-      scale(calc(1 - var(--reste) * 0.96));
+    transform: translate(calc(-100% + var(--reste) * -30vw), -50%) translateY(calc(var(--reste) * 14vh)) rotateX(calc(var(--reste) * 66deg))
+      scale(calc(1 - var(--reste) * 0.94));
     opacity: clamp(0, var(--s) * 6, 1);
   }
   :global(.anime) .recit:not(.traverse) .vol > :global(*) {
@@ -212,16 +212,7 @@ const { lent, bascule, rapide } = histoire;
     }
   }
 
-  /* Direction « usine » : le document est couché sur la ligne, il file vers la porte, puis se redresse côté clair où un trait le lit. */
-  :global([data-direction="usine"]) .vol {
-    transform: translate(-50%, -50%) translate(calc(var(--chute) * -24vw), calc(var(--chute) * -6vh)) rotateX(calc(34deg + var(--chute) * 40deg))
-      rotateZ(calc(-9deg + var(--chute) * 9deg)) scale(calc(1 - var(--chute) * 0.96));
-  }
-  :global([data-direction="usine"]) .traverse .vol {
-    transform: translate(calc(-100% + var(--reste) * -30vw), -50%) translateY(calc(var(--reste) * 14vh)) rotateX(calc(var(--reste) * 66deg))
-      scale(calc(1 - var(--reste) * 0.94));
-  }
-  :global([data-direction="usine"]) .traverse .vol::after {
+  .traverse .vol::after {
     content: "";
     position: absolute;
     inset: 0 -1rem auto;
@@ -365,17 +356,13 @@ const { lent, bascule, rapide } = histoire;
       align-self: start;
       margin-top: 31svh;
     }
-    /* Sur téléphone, le document n'apparaît qu'au moment de tomber : avant, il cacherait le texte. */
+    /* Sur téléphone, le document n'apparaît qu'au moment de partir : avant, il cacherait le texte. */
     .vol {
       left: 50%;
       top: 72%;
-      transform: translate(-50%, -50%) translateY(calc(var(--chute) * -22svh)) rotateZ(calc(7deg - var(--chute) * 150deg))
-        scale(calc(0.6 - var(--chute) * 0.58));
-      opacity: calc(clamp(0, (var(--qe, 0) - 0.7) * 4, 1) * (1 - clamp(0, (var(--t) - 0.9) * 10, 1)));
-    }
-    :global([data-direction="usine"]) .vol {
       transform: translate(-50%, -50%) translateY(calc(var(--chute) * -24svh)) rotateX(calc(34deg + var(--chute) * 40deg))
         rotateZ(calc(-9deg + var(--chute) * 9deg)) scale(calc(0.6 - var(--chute) * 0.57));
+      opacity: calc(clamp(0, (var(--qe, 0) - 0.7) * 4, 1) * (1 - clamp(0, (var(--t) - 0.9) * 10, 1)));
     }
     .traverse .vol {
       display: none;
@@ -414,7 +401,7 @@ const { lent, bascule, rapide } = histoire;
     }
   }
 
-  /* Sans l'univers 3D, les deux faces se suivent simplement. */
+  /* Sans la 3D, les deux faces se suivent simplement. */
   :global(html:not(.univers)) .passage {
     height: auto;
     /* Le jour est installé avant la première ligne de l'autre côté. */

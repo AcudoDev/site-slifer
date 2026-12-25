@@ -1,6 +1,6 @@
 import { Color, CylinderGeometry, Group, Mesh, Quaternion, Euler, Vector3, type WebGLRenderer } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { creerEmbleme } from "../univers/embleme";
+import { creerEmbleme } from "./embleme";
 import { creerBras, matiereBras, piece } from "./bras";
 import { EMBLEME, matiere, VOIE } from "./matieres";
 

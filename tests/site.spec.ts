@@ -140,7 +140,7 @@ test("sur téléphone, le bouton reste en bas et rien n'est coupé", async ({ pa
 test("l'arrivée de la 3D ne déplace pas ce que le visiteur lit", async ({ page, viewport }) => {
   await page.setViewportSize({ width: Math.min(viewport!.width, 420), height: 560 });
   /* Le moteur 3D arrive en retard, comme sur une connexion mobile. */
-  await page.route(/usine\.|univers\./, async (r) => {
+  await page.route(/usine\./, async (r) => {
     await new Promise((suite) => setTimeout(suite, 2500));
     await r.continue();
   });

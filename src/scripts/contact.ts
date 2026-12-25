@@ -114,8 +114,7 @@ export function activerContact(signal: AbortSignal) {
         form.classList.add("envoye");
         reponse.textContent = `${d.succes} ${v.email}.`;
         document.querySelector("[data-invite] .titre")!.textContent = d.succesTitre!;
-        const univers = window.__slifer?.univers;
-        if (univers && "partir" in univers) univers.partir();
+        window.__slifer?.univers?.partir();
         document.querySelectorAll<HTMLElement>("[data-invite] p").forEach((p) => (p.hidden = true));
         form.reset();
         brouillon = {};

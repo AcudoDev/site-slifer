@@ -1,13 +1,11 @@
 import Lenis from "lenis";
-import type { Univers } from "../univers/univers";
 import type { Usine } from "../usine/usine";
-import { direction } from "../direction";
 import { activerContact } from "./contact";
 import { activerEstimateur } from "./estimateur";
 
 declare global {
   interface Window {
-    __slifer?: { univers: Univers | Usine | null; defilement: Lenis | null; retour?: (e: PopStateEvent) => boolean };
+    __slifer?: { univers: Usine | null; defilement: Lenis | null; retour?: (e: PopStateEvent) => boolean };
   }
 }
 
@@ -56,16 +54,12 @@ function abandonnerUnivers() {
   garderLaLecture(() => racine.classList.remove("univers"));
 }
 
-/** Seul le moteur de la direction choisie est téléchargé par le visiteur (voir src/direction.ts). */
-async function creerUnivers(options: { toile: HTMLCanvasElement; fige: boolean; tropLent?: () => void }): Promise<Univers | Usine> {
-  if (direction === "usine") {
-    const [{ Usine }, { default: donnees }] = await Promise.all([import("../usine/usine"), import("../content/usine.json")]);
-    const usine = new Usine({ ...options, vues: donnees.vues as ConstructorParameters<typeof Usine>[0]["vues"] });
-    await usine.pret;
-    return usine;
-  }
-  const [{ Univers }, { default: donnees }] = await Promise.all([import("../univers/univers"), import("../content/univers.json")]);
-  return new Univers({ ...options, vues: donnees.vues as ConstructorParameters<typeof Univers>[0]["vues"] });
+/** Le moteur 3D n'est téléchargé que par les appareils qui peuvent l'afficher. */
+async function creerUsine(options: { toile: HTMLCanvasElement; fige: boolean; tropLent?: () => void }) {
+  const [{ Usine }, { default: donnees }] = await Promise.all([import("../usine/usine"), import("../content/usine.json")]);
+  const usine = new Usine({ ...options, vues: donnees.vues as ConstructorParameters<typeof Usine>[0]["vues"] });
+  await usine.pret;
+  return usine;
 }
 
 async function lancerUnivers() {
@@ -85,7 +79,7 @@ async function lancerUnivers() {
   const toile = document.querySelector<HTMLCanvasElement>(".toile")!;
   universEnRoute = true;
   try {
-    const univers = await creerUnivers({
+    const univers = await creerUsine({
       toile,
       fige: parametres.has("photo"),
       tropLent: parametres.has("forcer3d") ? undefined : abandonnerUnivers,
@@ -113,7 +107,7 @@ function lancerDefilement(signal: AbortSignal) {
   if (!calme.matches && matchMedia("(pointer: fine)").matches && !parametres.has("photo")) {
     etat.defilement = new Lenis({ autoRaf: true, lerp: 0.11, wheelMultiplier: 1 });
   }
-  /* Liens vers une section de la même page : on traverse l'univers jusqu'à elle. */
+  /* Liens vers une section de la même page : on traverse l'usine jusqu'à elle. */
   document.addEventListener(
     "click",
     (e) => {
@@ -260,7 +254,7 @@ function reveler(signal: AbortSignal) {
   signal.addEventListener("abort", () => (vus.disconnect(), suivis.disconnect()));
 }
 
-/** Le trou noir prend la matière du métier survolé, avant même le clic. */
+/** La ligne du métier survolé s'éclaire, avant même le clic. */
 function lancerChoix(signal: AbortSignal) {
   const liste = document.querySelector<HTMLElement>("[data-choix]");
   if (!liste) return;

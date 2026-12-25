@@ -3,7 +3,6 @@
 import { getCollection, getEntry } from "astro:content";
 import Titre from "./Titre.astro";
 import Bouton from "./Bouton.astro";
-import { direction } from "../direction";
 import { typo } from "../scripts/texte";
 interface Props {
   titre: string;
@@ -32,8 +31,8 @@ const lignes = [
 
 <section class:list={["section heros", { accueil: !metier }]} data-theme="sombre" data-univers={vue}>
   <picture class="affiche">
-    <source media="(max-aspect-ratio: 4/5)" srcset={`/${direction}/${vue}-haut.webp`} />
-    <img src={`/${direction}/${vue}-large.webp`} alt="" width="2400" height="1000" fetchpriority="high" />
+    <source media="(max-aspect-ratio: 4/5)" srcset={`/usine/${vue}-haut.webp`} />
+    <img src={`/usine/${vue}-large.webp`} alt="" width="2400" height="1000" fetchpriority="high" />
   </picture>
   <div class="contenu">
     {
@@ -105,8 +104,8 @@ const lignes = [
       transparent 66%
     );
   }
-  /* Direction « usine » : les lampes passent derrière l'en-tête, qui doit rester lisible. */
-  :global([data-direction="usine"]) .heros::after {
+  /* Les lampes passent derrière l'en-tête, qui doit rester lisible. */
+  .heros::after {
     content: "";
     position: absolute;
     inset: 0 0 auto;

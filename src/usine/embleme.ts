@@ -7,7 +7,6 @@ import {
   Mesh,
   MeshBasicMaterial,
   MeshPhysicalMaterial,
-  PerspectiveCamera,
   PMREMGenerator,
   Scene,
   SphereGeometry,
@@ -80,8 +79,6 @@ function polir(matiere: MeshPhysicalMaterial, place: Vector3, eclat: { value: nu
 
 export function creerEmbleme(renderer: WebGLRenderer, cyan: Color) {
   const scene = new Scene();
-  const camera = new PerspectiveCamera(28, 1, 0.1, 100);
-  camera.position.z = 10;
   const pmrem = new PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(studio(cyan), 0.035).texture;
   pmrem.dispose();
@@ -141,48 +138,8 @@ export function creerEmbleme(renderer: WebGLRenderer, cyan: Color) {
     racine.add(maillage);
     const place = new Vector3((cx - trace.largeur / 2) * echelle, (50 - cy) * echelle, 0);
     polir(matiere, place, eclat);
-    const angle = rang * 2.399;
-    /* Les pièces arrivent par la droite : à gauche, il y a le texte. */
-    const depart = new Vector3(2.5 + Math.cos(angle) * 0.5, Math.sin(angle) * 0.7, 6.2 + (rang % 3) * 0.5);
-    return { maillage, matiere, place, depart, rang };
+    return { maillage, matiere, place, rang };
   });
 
-  const n = pieces.length;
-  function placer(etat: {
-    embleme: number;
-    embleme_x: number;
-    embleme_y: number;
-    embleme_taille: number;
-    embleme_angle: number;
-  }, res: { x: number; y: number }, temps: number, parallaxe: { x: number; y: number }) {
-    scene.visible = etat.embleme > 0.002;
-    if (!scene.visible) return false;
-    const aspect = res.x / res.y;
-    camera.aspect = aspect;
-    camera.updateProjectionMatrix();
-    const hauteur = 2 * Math.tan((camera.fov * Math.PI) / 360) * camera.position.z;
-    const norme = Math.min(res.y, res.x * 1.25) / res.y;
-    racine.position.set(etat.embleme_x * hauteur * norme, etat.embleme_y * hauteur, 0);
-    racine.scale.setScalar(etat.embleme_taille * hauteur * norme);
-    racine.rotation.set(
-      0.05 + parallaxe.y * 0.12,
-      (etat.embleme_angle * Math.PI) / 180 + parallaxe.x * 0.22 + Math.sin(temps * 0.35) * 0.05,
-      0,
-    );
-    eclat.value = etat.embleme > 0.98 ? -1.4 + ((temps % 7) / 7) * 7 : -2;
-    const chevauchement = 2.2;
-    const avance = etat.embleme * (n + chevauchement - 1);
-    for (const p of pieces) {
-      const t = Math.min(1, Math.max(0, (avance - p.rang) / chevauchement));
-      const e = 1 - Math.pow(1 - t, 4);
-      p.maillage.visible = t > 0.001;
-      p.maillage.position.lerpVectors(p.depart, p.place, e);
-      p.maillage.rotation.set((1 - e) * 1.6, (1 - e) * -2.1, (1 - e) * 1.1);
-      /* Le cyan accompagne ce qui bouge, puis s'éteint quand la pièce est en place. */
-      p.matiere.emissiveIntensity = t < 1 ? 0.5 * Math.sin(Math.PI * Math.min(1, t * 1.02)) : 0;
-    }
-    return true;
-  }
-
-  return { scene, camera, placer, racine, pieces, eclat };
+  return { scene, racine, pieces, eclat };
 }

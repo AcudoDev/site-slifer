@@ -2,16 +2,13 @@
 import Page from "../layouts/Page.astro";
 import Titre from "../components/Titre.astro";
 import Bouton from "../components/Bouton.astro";
-import { direction } from "../direction";
-
-const usine = direction === "usine";
 ---
 
 <Page titre="Page introuvable, Slifer Solutions" description="Cette page n'existe pas ou plus." indexer={false}>
   <section class="section perdu" data-theme="sombre" data-univers="perdu">
     <div class="contenu">
-      <Titre texte={usine ? "Cette page n'est pas sur la ligne." : "Cette page a franchi l'horizon."} niveau="h1" />
-      <p class="chapo suit">Elle n'existe pas, ou plus. {usine ? "Le reste du site tourne normalement." : "Le reste du site est toujours de ce côté."}</p>
+      <Titre texte="Cette page n'est pas sur la ligne." niveau="h1" />
+      <p class="chapo suit">Elle n'existe pas, ou plus. Le reste du site tourne normalement.</p>
       <Bouton href="/">Revenir à l'accueil</Bouton>
     </div>
   </section>

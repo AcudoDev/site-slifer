@@ -4,7 +4,6 @@ import { getCollection, getEntry } from "astro:content";
 import Titre from "./Titre.astro";
 import Bouton from "./Bouton.astro";
 import { typo } from "../scripts/texte";
-import { direction } from "../direction";
 interface Props {
   /** Page métier : le nom est connu, il n'est pas redemandé. */
   metier?: string;
@@ -21,7 +20,7 @@ const metiers = (await getCollection("metiers")).sort((a, b) => a.data.ordre - b
   class="section retour"
   data-theme="clair"
   data-theme-vers="sombre"
-  data-bascule={direction === "usine" ? "0.42" : "0.22"}
+  data-bascule="0.42"
   data-univers="bouche retour nuit"
   data-progression
 >
@@ -112,10 +111,6 @@ const metiers = (await getCollection("metiers")).sort((a, b) => a.data.ordre - b
     padding-top: 15vh;
     opacity: calc(1 - clamp(0, (var(--p, 0) - 0.2) * 7, 1));
     translate: 0 calc(var(--p, 0) * -30vh);
-  }
-  /* Le trou arrive plus vite que la porte de l'usine : la question s'efface avant qu'il ne passe derrière elle. */
-  :global(html[data-direction="univers"]) .cadre .contenu {
-    opacity: calc(1 - clamp(0, (var(--p, 0) - 0.08) * 10, 1));
   }
   .cadre :global(.titre) {
     max-width: 12em;
@@ -272,7 +267,7 @@ const metiers = (await getCollection("metiers")).sort((a, b) => a.data.ordre - b
     height: auto;
     padding-bottom: 32vh;
   }
-  :global(html[data-direction]:not(.univers)) .cadre .contenu {
+  :global(html:not(.univers)) .cadre .contenu {
     opacity: 1;
     translate: 0;
   }
