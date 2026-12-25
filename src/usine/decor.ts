@@ -209,9 +209,9 @@ export function creerDecor(reflet: Texture, projection: Matrix4, leger: boolean)
   /**
    * Remplit l'usine autour de la caméra. `avance` compte les places parcourues, `allure` les places par seconde.
    * `envoi` : secondes depuis l'envoi du formulaire (négatif : rien d'envoyé). Une demande se pose alors sur le bac, qui part.
-   * `mur` : page d'un cas concret. Devant son mur de casiers, la ligne n'a qu'un bac, à la place donnée (null : aucun).
+   * `place` : page d'un cas concret. Autour de sa scène, la ligne n'a qu'un bac, à la place donnée (null : aucun).
    */
-  function placer(s0: number, x0: number, avance: number, allure: number, temps: number, envoi: number, vue: Matrix4, mur?: number | null) {
+  function placer(s0: number, x0: number, avance: number, allure: number, temps: number, envoi: number, vue: Matrix4, place?: number | null) {
     champ.setFromProjectionMatrix(vue);
     soleil.position.set(x0 + 5, 20, -(s0 + 11) + 3);
     soleil.target.position.set(x0, 0, -(s0 + 11));
@@ -236,7 +236,7 @@ export function creerDecor(reflet: Texture, projection: Matrix4, leger: boolean)
 
     /* Les lecteurs dorment quand la ligne est arrêtée. */
     const eveil = Math.min(1, allure / 0.12);
-    const auMur = (l: number, s: number) => mur !== undefined && l === ligne && s > PORTE_1 - 19 && s < PORTE_1 + 12;
+    const enScene = (l: number, s: number) => place !== undefined && l === ligne && s > PORTE_1 - 19 && s < PORTE_1 + 12;
     dossiers.vider();
     n = 0;
     const parti = Math.max(0, envoi - 1.1);
@@ -255,7 +255,7 @@ export function creerDecor(reflet: Texture, projection: Matrix4, leger: boolean)
           if (i === auQuai) s = QUAI + 4.5 * parti * parti;
           else continue;
         }
-        if (auMur(l, s) || !voit(l * VOIE, s)) continue;
+        if (enScene(l, s) || !voit(l * VOIE, s)) continue;
         M.makeTranslation(l * VOIE, y, -s);
         bacs.setMatrixAt(n, M);
         ombres.setMatrixAt(n, M);
@@ -273,14 +273,14 @@ export function creerDecor(reflet: Texture, projection: Matrix4, leger: boolean)
         dossiers.poser(l * VOIE, y + (quai ? 1.6 * (1 - lisse(0, 0.9, envoi)) : 0), -s, (1 - range) * (quai ? 0 : 1), li, i, 0.18 * leve);
       }
     });
-    if (mur) {
-      M.makeTranslation(ligne * VOIE, 0, -mur);
+    if (place) {
+      M.makeTranslation(ligne * VOIE, 0, -place);
       bacs.setMatrixAt(n, M);
       ombres.setMatrixAt(n, M);
       elans.setX(n, 0);
       sillages.setMatrixAt(n++, M);
     }
-    for (const p of attente) if (!(mur !== undefined && p.s > PORTE_1 - 22) && voit(p.x, p.s)) dossiers.empiler(p.x, -p.s, p.a, p.g);
+    for (const p of attente) if (!(place !== undefined && p.s > PORTE_1 - 22) && voit(p.x, p.s)) dossiers.empiler(p.x, -p.s, p.a, p.g);
     dossiers.finir();
     bacs.count = ombres.count = sillages.count = n;
     bacs.instanceMatrix.needsUpdate = ombres.instanceMatrix.needsUpdate = sillages.instanceMatrix.needsUpdate = elans.needsUpdate = true;
@@ -291,7 +291,7 @@ export function creerDecor(reflet: Texture, projection: Matrix4, leger: boolean)
       for (let k = k0; k < k0 + nLecteurs / LIGNES.length; k++) {
         const s = (k + 0.5) * PAS;
         if (Math.abs(s - PORTE_1) < 3 || s > PORTE_2 - 3 || Math.abs(s - EMBLEME) < 7) continue;
-        if (auMur(l, s) || !voit(l * VOIE, s)) continue;
+        if (enScene(l, s) || !voit(l * VOIE, s)) continue;
         const f = (((avance + avances[li]! + hasard(k * 5.3 + li) * 0.1) % 1) + 1) % 1;
         const va = lisse(0.5, 0.72, f) * (1 - lisse(0.94, 1, f)) * eveil;
         const leve = lisse(0.72, 0.82, f) * (1 - lisse(0.92, 1, f)) * eveil;

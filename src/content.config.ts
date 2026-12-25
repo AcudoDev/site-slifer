@@ -47,29 +47,34 @@ const papier = z.object({
   stylo: z.string().optional(),
 });
 const montants = z.array(z.string()).length(3).optional();
+/** Nom et détail d'une pièce, tels qu'ils tiennent sur une chemise de la scène 3D ou dans une case. */
+const court = z.string().max(13, "Ce nom tient en 13 caractères");
 const papierRecu = z.object({
   fichier: z.string(),
-  case: z.object({
-    nom: z.string().max(13, "Un nom de case tient en 13 caractères"),
-    detail: z.string().max(13, "Un détail de case tient en 13 caractères"),
-    /** Place dans le bac, de 1 à 12. Absente : la pièce est mise à part. */
-    place: z.number().min(1).max(12).optional(),
-    /** Ce que la case affiche tant que la pièce n'est pas mise à part. */
-    doute: z.string().optional(),
-    apart: z.number().min(1).max(3).optional(),
-    /** Étapes où la pièce passe à part, et où elle pâlit. */
-    des: z.number().optional(),
-    pale: z.number().optional(),
-  }),
+  /** Sa place dans le poste. Le nom sert aussi à la scène 3D, le reste aux postes qui rangent des pièces dans des cases. */
+  case: z
+    .object({
+      nom: court,
+      detail: court.optional(),
+      /** Place dans le bac, à partir de 1. Absente : la pièce est mise à part. */
+      place: z.number().min(1).optional(),
+      /** Ce que la case affiche tant que la pièce n'est pas mise à part. */
+      doute: z.string().optional(),
+      apart: z.number().min(1).max(3).optional(),
+      /** Étapes où la pièce passe à part, et où elle pâlit. */
+      des: z.number().optional(),
+      pale: z.number().optional(),
+    })
+    .optional(),
   envoi: z.number(),
   genre: z.enum(["feuille", "ticket", "photo", "tableur"]),
   langue: z.string().optional(),
   pali: z.boolean().optional(),
   propre: z.string(),
   date: z.string(),
-  etat: z.enum(["pret", "ecarte", "question"]),
+  etat: z.enum(["pret", "ecarte", "question"]).default("pret"),
   montants,
-  note: z.string(),
+  note: z.string().default(""),
   lu: z.string().optional(),
   description: z.string().optional(),
   papier,
@@ -231,27 +236,36 @@ export const collections = {
             etat: z.string().max(20, "Un état tient en 20 caractères"),
           }),
         )
-        .length(6),
+        .min(5)
+        .max(7),
       bouton_lancer: z.string().max(20),
       bouton_decider: z.string().max(22),
       annonce_fin: z.string(),
-      manque: z.object({
-        nom: z.string().max(14),
-        absent: z.string().max(13),
-        arrive: z.string().max(13),
+      /** Ce que montre le poste du cas, et ce que sa scène 3D reçoit en plus des pièces. Leur forme est propre à chaque cas. */
+      poste: z.record(z.string(), z.any()).default({}),
+      scene: z.record(z.string(), z.any()).default({}),
+      /** La pièce qui arrive après la décision. */
+      arrivee: z.object({
+        nom: z.string(),
+        absent: court.optional(),
+        arrive: court.optional(),
         fichier: z.string(),
         annonce: z.string(),
         papier,
         lu: z.string(),
       }),
-      pieces: z.array(papierRecu).max(15),
-      deja_la: z.array(z.object({ propre: z.string(), date: z.string(), montants, note: z.string() })),
-      total: z.array(z.string()).length(3),
+      pieces: z.array(papierRecu).max(40),
+      deja_la: z.array(z.object({ propre: z.string(), date: z.string(), montants, note: z.string() })).default([]),
+      total: z.array(z.string()).length(3).optional(),
       decision: z.object({
         titre: z.string(),
         texte: z.string(),
-        doutes: z.array(z.object({ texte: z.string(), montant: z.string(), fichier: z.string() })),
+        /** Ce qui passe avant les choix, quelle que soit la réponse. */
+        avant: z.string().optional(),
+        doutes: z.array(z.object({ texte: z.string(), montant: z.string().default(""), fichier: z.string() })),
         question: z.string(),
+        /** Une idée tentante que le système refuse, avec sa raison. */
+        refus: z.object({ choix: z.string(), raison: z.string() }).optional(),
         note: z.string(),
         voir: z.string(),
         revenir: z.string(),
@@ -285,7 +299,19 @@ export const collections = {
           texte: z.string().optional(),
           lignes: z.array(z.array(z.string()).length(3)).optional(),
           total: z.array(z.string()).length(3).optional(),
-          /** Le tableau de toutes les pièces, composé à partir de la liste. */
+          /** Un tableau à colonnes, replié sur téléphone. La première colonne nomme la ligne. */
+          tableau: z.object({ colonnes: z.array(z.string()), lignes: z.array(z.array(z.string())) }).optional(),
+          /** Une liste par groupes. `fichier` : le nom reçu, pour ouvrir la pièce. */
+          groupes: z
+            .array(
+              z.object({
+                titre: z.string(),
+                lignes: z.array(z.object({ nom: z.string(), date: z.string().default(""), montant: z.string().optional(), note: z.string().default(""), fichier: z.string().optional() })),
+                total: z.array(z.string()).length(3).optional(),
+              }),
+            )
+            .optional(),
+          /** La liste par groupes de toutes les pièces, composée à partir de leurs états. */
           etat: z.boolean().optional(),
         }),
       ),

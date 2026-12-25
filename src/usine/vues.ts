@@ -2,7 +2,7 @@ import type { Repere } from "../scripts/reperes";
 
 /**
  * Une « vue » place la caméra dans l'usine pour une section de la page.
- * Les vues sont dans src/content/usine.json. Une section les appelle avec data-univers="nom"
+ * Les vues sont dans src/content/usine.json, et celles d'un cas concret (cas_...) dans src/content/scenes. Une section les appelle avec data-univers="nom"
  * (ou plusieurs noms à la suite, parcourus pendant son défilement).
  */
 export interface Reglages {
@@ -33,14 +33,14 @@ export interface Reglages {
   voile: number;
   /** Assemblage de l'emblème, de 0 à 1. */
   embleme: number;
-  /** Mur de casiers d'un cas concret : 1 = tout est rangé, 0 = les pièces sont au bac. */
+  /** Scène d'un cas concret : 1 = telle qu'à la fin du film, 0 = elle suit le film. */
   rangement: number;
   /** Réponse prête d'un cas concret : elle monte de 0 à 1, puis suit le choix du visiteur de 1 à 2. */
   lettre: number;
 }
 /** Ces deux réglages ne servent qu'aux vues des cas concrets : ailleurs, ils valent 0. */
 type DesCas = "rangement" | "lettre";
-export interface Vue extends Omit<Reglages, DesCas>, Partial<Pick<Reglages, DesCas>> {
+export interface Vue extends Omit<Reglages, DesCas | "voie">, Partial<Pick<Reglages, DesCas | "voie">> {
   nom: string;
   /** Valeurs différentes sur un écran en hauteur (téléphone). */
   telephone?: Partial<Reglages>;

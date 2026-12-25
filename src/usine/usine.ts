@@ -26,10 +26,10 @@ import {
 } from "three";
 import { FileImages } from "../scripts/file-images";
 import { lireReperes, type Repere } from "../scripts/reperes";
-import { creerCasier } from "./casier";
 import { creerDecor } from "./decor";
 import { partages, PAS, PORTE_1, PORTE_2, VOIE } from "./matieres";
 import { creerPoste } from "./poste";
+import type { Scene as SceneCas } from "./scene";
 import { CLES, etatAu, etatDe, melanger, type Etat, type Vue } from "./vues";
 
 export interface OptionsUsine {
@@ -40,6 +40,10 @@ export interface OptionsUsine {
   /** Appelé si la scène reste saccadée même au palier le plus léger. */
   tropLent?: () => void;
 }
+
+/** Une scène et ses vues par cas concret, sous le nom du cas. Elles ne sont téléchargées que par sa page. */
+const SCENES = import.meta.glob<(leger: boolean) => SceneCas>("./scenes/*.ts", { import: "default" });
+const VUES = import.meta.glob<Vue[]>("../content/scenes/*.json", { import: "vues" });
 
 const PALIERS = [1, 0.82, 0.66, 0.52, 0.42];
 const REFLET = 0.5;
@@ -98,10 +102,12 @@ export class Usine {
   private flou: ShaderMaterial;
   private finale: ShaderMaterial;
   private decor: ReturnType<typeof creerDecor>;
-  /** Page d'un cas concret : la section qui porte data-mur, et le mur de casiers une fois prêt. */
-  private mur: HTMLElement | null = null;
-  private casier: ReturnType<typeof creerCasier> | null = null;
-  private casierPose = false;
+  /** Page d'un cas concret : la section qui porte data-scene, et la scène de ce cas une fois chargée. `pose` : prête à être montrée. */
+  private page: HTMLElement | null = null;
+  private cas: { scene: SceneCas; vues: Vue[]; pose: boolean } | null = null;
+  private connus = new Map<string, NonNullable<Usine["cas"]>>();
+  private demandee = "";
+  private chargement: Promise<unknown> = Promise.resolve();
   private poste: ReturnType<typeof creerPoste> | null = null;
   private posteDemande = false;
   private etats = new Map<string, Etat>();
@@ -225,7 +231,7 @@ export class Usine {
     document.addEventListener("visibilitychange", this.surVisibilite);
     this.defilement = scrollY;
     this.dimensionner();
-    this.pret = options.fige ? Promise.resolve() : this.preparer(this.decor.scene).then(() => this.surVisibilite());
+    this.pret = options.fige ? this.chargement : Promise.all([this.preparer(this.decor.scene), this.chargement]).then(() => this.surVisibilite());
   }
 
   /** Prépare les matières en arrière-plan : la page reste réactive pendant ce temps. */
@@ -249,7 +255,7 @@ export class Usine {
 
   /** Le hall se répète tous les quatre mètres quatre-vingts : on part de plus près sans que cela se voie, pour ne pas traverser la ligne à toute allure. */
   private rapprocher() {
-    const arrivee = this.mur && etatAu(scrollY, this.reperes, this.etats);
+    const arrivee = this.cas && etatAu(scrollY, this.reperes, this.etats);
     if (!arrivee || !this.depart) return;
     const saut = Math.max(0, Math.floor((arrivee.s - this.depart.etat.s - 20) / PAS)) * PAS;
     this.depart.etat.s += saut;
@@ -267,8 +273,14 @@ export class Usine {
     this.surVisibilite();
   }
 
+  /** Les vues de l'usine, puis celles du cas affiché. */
+  get vues() {
+    return [...this.options.vues, ...(this.cas?.vues ?? [])];
+  }
+
   definirVues(vues: Vue[]) {
-    this.options.vues = vues;
+    this.options.vues = vues.filter((v) => !v.nom.startsWith("cas_"));
+    if (this.cas) this.cas.vues = vues.filter((v) => v.nom.startsWith("cas_"));
     this.preparerVues();
     if (this.options.fige) this.rendre();
   }
@@ -320,14 +332,14 @@ export class Usine {
   }
 
   private preparerVues() {
-    const noms = new Set(this.options.vues.map((v) => v.nom));
-    this.reperes = lireReperes(innerHeight, noms);
+    this.preparerCas();
+    const vues = this.vues;
+    this.reperes = lireReperes(innerHeight, new Set(vues.map((v) => v.nom)));
     /* La page suit la ligne de son métier. L'accueil suit celle du milieu. */
-    const premiere = this.options.vues.find((v) => v.nom === this.reperes[0]?.vue);
-    this.preparerMur();
-    const voie = this.mur ? Number(this.mur.dataset.voie) : (premiere?.voie ?? 0);
+    const premiere = vues.find((v) => v.nom === this.reperes[0]?.vue);
+    const voie = this.page ? Number(this.page.dataset.voie) : (premiere?.voie ?? 0);
     partages.uVoie.value = voie;
-    this.etats = new Map(this.options.vues.map((v) => [v.nom, etatDe(v, this.portrait, voie)]));
+    this.etats = new Map(vues.map((v) => [v.nom, etatDe(v, this.portrait, voie)]));
     const utile = this.reperes.some((r) => (this.etats.get(r.vue)?.embleme ?? 0) > 0);
     if (!utile || this.posteDemande) return;
     this.posteDemande = true;
@@ -347,22 +359,35 @@ export class Usine {
     else setTimeout(creer, 900);
   }
 
-  /** Le mur de casiers n'est construit que pour les pages qui en ont un. Il prend les pièces écrites dans la page. */
-  private preparerMur() {
-    this.mur = document.querySelector<HTMLElement>("[data-mur]");
-    if (this.casier) this.casier.groupe.visible = !!this.mur;
-    if (!this.mur) return;
-    if (!this.casier) {
-      const { groupe } = (this.casier = creerCasier(this.tactile));
-      const poser = () => {
-        this.decor.monde.add(groupe);
-        this.casierPose = true;
-      };
-      /* Première page visitée : il se prépare avec le reste de la scène. */
-      if (this.options.fige || !this.pret) poser();
-      else void this.preparer(groupe).then(poser);
+  /** Met en place la scène du cas affiché, ou la télécharge. Elle prend les pièces écrites dans la page. */
+  private preparerCas() {
+    this.page = document.querySelector<HTMLElement>("[data-scene]");
+    const nom = this.page?.dataset.scene ?? "";
+    this.cas = this.connus.get(nom) ?? null;
+    for (const c of this.connus.values()) c.scene.groupe.visible = c === this.cas;
+    if (this.cas) this.cas.scene.charger(this.page!.dataset.pieces!);
+    else if (nom && nom !== this.demandee) {
+      this.demandee = nom;
+      this.chargement = this.chargerCas(nom);
+      /* Téléchargement coupé : l'image fixe du cas prend le relais. */
+      this.chargement.catch(() => this.options.tropLent?.());
     }
-    this.casier.charger(this.mur.dataset.mur!);
+  }
+
+  private async chargerCas(nom: string) {
+    const [creer, vues] = await Promise.all([SCENES[`./scenes/${nom}.ts`]!(), VUES[`../content/scenes/${nom}.json`]!()]);
+    if (this.arrete) return;
+    const cas = { scene: creer(this.tactile), vues, pose: false };
+    this.connus.set(nom, cas);
+    this.demandee = "";
+    const poser = () => {
+      this.decor.monde.add(cas.scene.groupe);
+      cas.pose = true;
+    };
+    /* La caméra part vers ses vues tout de suite ; la scène se montre quand ses matières sont prêtes. */
+    if (this.options.fige) poser();
+    this.actualiser(!this.options.fige);
+    if (!this.options.fige) await this.preparer(cas.scene.groupe).then(poser);
   }
 
   private dimensionner = () => {
@@ -507,6 +532,8 @@ export class Usine {
     if (!etat) etat = this.etats.values().next().value ?? null;
     if (!etat) return;
     if (this.suivi) etat = this.suivi;
+    /* La scène du cas se télécharge : la caméra attend là où elle est. */
+    if (this.page && !this.cas && this.courant) etat = this.courant;
     let elan = this.elan;
     if (this.depart) {
       /* Changement de page : la caméra glisse jusqu'à la ligne du métier choisi. */
@@ -558,9 +585,9 @@ export class Usine {
     partages.uBrume.value = etat.brume;
     partages.uFoyer.value.set(etat.ligne, etat.foyer);
     partages.uPasse.value.set(1, 1);
-    const mur = this.mur && this.casierPose ? this.casier!.placer(x0, etat, this.temps, this.mur.dataset, !!this.options.fige) : undefined;
+    const place = this.cas?.pose ? this.cas.scene.placer(x0, etat, this.temps, this.page!.dataset, !!this.options.fige) : undefined;
     this.vue.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse);
-    this.decor.placer(etat.s, x0, this.avance, this.allure, this.temps, this.envoi === null ? -1 : this.temps - this.envoi, this.vue, mur);
+    this.decor.placer(etat.s, x0, this.avance, this.allure, this.temps, this.envoi === null ? -1 : this.temps - this.envoi, this.vue, place);
     this.poste?.placer(etat.embleme, etat.voie, etat.s, this.temps);
 
     const r = this.renderer;

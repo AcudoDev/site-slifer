@@ -11,18 +11,19 @@ const { decision } = cas;
 const rang = (fichier: string) => cas.pieces.findIndex((p) => p.fichier === fichier) + 1;
 ---
 
-<section id="decision" class="section" data-theme="sombre" data-univers="mur_arret" data-decision>
+<section id="decision" class="section" data-theme="sombre" data-univers="cas_arret" data-decision>
   <div class="contenu aeree grille">
     <div class="pourquoi">
       <Titre texte={decision.titre} />
       <p class="chapo suit">{typo(decision.texte)}</p>
+      {decision.avant && <p class="avant suit">{typo(decision.avant)}</p>}
       <ul class="doutes suit">
         {
           decision.doutes.map((d) => (
             <li>
               <a href={`#piece-${rang(d.fichier)}`} data-ouvrir>
                 <span>{typo(d.texte)}</span>
-                <span class="montant">{typo(d.montant)}</span>
+                {d.montant && <span class="montant">{typo(d.montant)}</span>}
               </a>
             </li>
           ))
@@ -46,6 +47,14 @@ const rang = (fichier: string) => cas.pieces.findIndex((p) => p.fichier === fich
         }
       </fieldset>
       <p id="note-choix" class="note">{typo(decision.note)}</p>
+      {
+        decision.refus && (
+          <details class="refus">
+            <summary>{typo(decision.refus.choix)}</summary>
+            <p>{typo(decision.refus.raison)}</p>
+          </details>
+        )
+      }
       <button type="submit" class="bouton blanc voir"><span class="libelle">{decision.voir}</span></button>
     </form>
   </div>
@@ -71,6 +80,13 @@ const rang = (fichier: string) => cas.pieces.findIndex((p) => p.fichier === fich
   }
   .chapo {
     margin-top: 1.3rem;
+  }
+  /* Ce qui passe avant les choix, quelle que soit la réponse. */
+  .avant {
+    margin-top: 1.3rem;
+    padding-left: 1rem;
+    border-left: 3px solid var(--texte);
+    font-weight: 540;
   }
   .doutes {
     margin-top: 1.6rem;
@@ -171,6 +187,24 @@ const rang = (fichier: string) => cas.pieces.findIndex((p) => p.fichier === fich
     margin-top: 1rem;
     color: var(--discret);
     font-size: 1rem;
+  }
+  .refus {
+    margin-top: 1rem;
+    border-block: 1px solid var(--filet);
+  }
+  .refus summary {
+    display: flex;
+    align-items: center;
+    min-height: 3rem;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+  .refus p {
+    max-width: 38em;
+    padding-bottom: 1rem;
+    color: var(--discret);
   }
   .voir {
     margin-top: 1rem;

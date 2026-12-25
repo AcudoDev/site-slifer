@@ -1,36 +1,38 @@
 ---
-/* Le soulagement : la pièce arrive, la case se remplit. Puis ce que le visiteur retient, et ce qu'il faut savoir. */
+/* Le soulagement : la pièce attendue arrive, le dossier se referme. Puis ce que le visiteur retient, et ce qu'il faut savoir. */
 import type { CollectionEntry } from "astro:content";
 import Titre from "../Titre.astro";
-import Casiers from "./Casiers.astro";
+import { posteDe } from "./postes";
 import { typo } from "../../scripts/texte";
 interface Props {
   cas: CollectionEntry<"cas">["data"];
+  id: string;
 }
-const { cas } = Astro.props;
+const { cas, id } = Astro.props;
+const Poste = posteDe(id);
 const { suite, retenir } = cas;
 ---
 
 <section id="suite" class="section" data-theme="clair">
   {/* Le voile ne se lève, puis ne retombe, qu'une fois les textes passés : aucun ne se lit devant le mur. */}
-  <div class="seuil" data-univers="mur_dos" aria-hidden="true"></div>
-  <div class="seuil vue" data-univers="mur_jour" aria-hidden="true"></div>
+  <div class="seuil" data-univers="cas_dos" aria-hidden="true"></div>
+  <div class="seuil vue" data-univers="cas_jour" aria-hidden="true"></div>
   <div class="contenu aeree arrivee">
     <div>
       <Titre texte={suite.titre} />
       <p class="chapo suit">{typo(suite.texte)}</p>
       <p class="solde suit">{typo(suite.fin)}</p>
-      <p class="suit"><a class="ouvrir" href="#piece-manquante" data-ouvrir>{typo(suite.lien)}</a></p>
+      <p class="suit"><a class="ouvrir" href="#piece-arrivee" data-ouvrir>{typo(suite.lien)}</a></p>
     </div>
-    <div class="bac" data-arrivee data-annonce={cas.manque.annonce}>
-      <Casiers cas={cas} arrive />
+    <div class="bac" data-arrivee data-annonce={cas.arrivee.annonce}>
+      <Poste cas={cas} arrive />
       <p class="visuellement-cache" role="status"></p>
     </div>
   </div>
 </section>
 
-<div class="seuil apres" data-univers="mur_dos" aria-hidden="true"></div>
-<section id="retenir" class="section" data-theme="clair" data-univers="mur_dos mur_sortie">
+<div class="seuil apres" data-univers="cas_dos" aria-hidden="true"></div>
+<section id="retenir" class="section" data-theme="clair" data-univers="cas_dos cas_sortie">
   <div class="contenu aeree retenu">
     <Titre texte={retenir.titre} />
     <div>
@@ -79,8 +81,8 @@ const { suite, retenir } = cas;
     gap: 2rem clamp(2.5rem, 6vw, 5rem);
     align-items: center;
   }
-  /* La scène 3D montre ici le même mur, avec sa place vide : un seul des deux se voit. */
-  :global(.univers) .bac :global(.casiers) {
+  /* La scène 3D montre ici la même chose : un seul des deux se voit. */
+  :global(.univers) .bac :global([data-poste]) {
     visibility: hidden;
   }
   :global(.univers) .arrivee {

@@ -5,7 +5,6 @@
 */
 import { Pane } from "tweakpane";
 import type { FolderApi } from "@tweakpane/core";
-import donnees from "../content/usine.json";
 import { LIMITES, type Vue } from "../usine/vues";
 
 const DEPOT = "https://github.com/AcudoDev/site-slifer/edit/main/src/content";
@@ -20,7 +19,8 @@ export function ouvrirAtelier() {
   boite.style.cssText = "position:fixed;top:76px;right:12px;width:320px;max-height:calc(100vh - 92px);overflow:auto;z-index:50";
   document.body.append(boite);
   const panneau = new Pane({ container: boite, title: "Atelier" }) as Dossier;
-  const vues = structuredClone(donnees.vues) as Vue[];
+  const vues: Vue[] = structuredClone(window.__slifer?.univers?.vues ?? []);
+  if (!vues.length) return;
   const appliquer = () => window.__slifer?.univers?.definirVues(vues);
 
   /* Vue affichée à l'écran au moment de l'ouverture. */
@@ -53,10 +53,16 @@ export function ouvrirAtelier() {
     bouton.title = "Copié";
     setTimeout(() => (bouton.title = titre), 1500);
   };
+  /* Les vues d'un cas concret ont leur propre fichier. */
+  const ducas = (v: Vue) => v.nom.startsWith("cas_");
+  const fichier = () => (choix.vue.startsWith("cas_") ? `scenes/${document.querySelector<HTMLElement>("[data-scene]")!.dataset.scene}.json` : "usine.json");
   const titreVues = "Copier les vues";
   const copieVues = dossierVues.addButton({ title: titreVues });
-  copieVues.on("click", () => copier(copieVues, titreVues, JSON.stringify({ vues }, (_, v) => (typeof v === "number" ? Number(v.toFixed(3)) : v), 2) + "\n"));
-  dossierVues.addButton({ title: "Ouvrir usine.json sur GitHub" }).on("click", () => open(`${DEPOT}/usine.json`, "_blank"));
+  copieVues.on("click", () => {
+    const liste = vues.filter((v) => ducas(v) === choix.vue.startsWith("cas_"));
+    void copier(copieVues, titreVues, JSON.stringify({ vues: liste }, (_, v) => (typeof v === "number" ? Number(v.toFixed(3)) : v), 2) + "\n");
+  });
+  dossierVues.addButton({ title: "Ouvrir leur fichier sur GitHub" }).on("click", () => open(`${DEPOT}/${fichier()}`, "_blank"));
 
   const dossierCouleurs = panneau.addFolder({ title: "Couleurs", expanded: false }) as Dossier;
   const NOMS = {

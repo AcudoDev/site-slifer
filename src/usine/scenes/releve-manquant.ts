@@ -1,37 +1,14 @@
-import {
-  BoxGeometry,
-  CanvasTexture,
-  DynamicDrawUsage,
-  Group,
-  InstancedBufferAttribute,
-  InstancedMesh,
-  Matrix4,
-  Mesh,
-  MeshBasicMaterial,
-  PlaneGeometry,
-  SRGBColorSpace,
-  type BufferGeometry,
-  type Material,
-} from "three";
+import { BoxGeometry, Group, Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { matiere, partages, piece, PORTE_1 } from "./matieres";
-import type { Etat } from "./vues";
+import { matiere, partages, piece, PORTE_1 } from "../matieres";
+import { allume, borne, bref, CASE, creerChemises, creerFilm, creerHorloge, dessinerPage, doux, HAUT, instances, laque, lisse, pageDe, papierClair, RAD, toile, va, type Donnees, type Scene } from "../scene";
+import type { Etat } from "../vues";
 
 /*
-  Le mur de casiers d'un cas concret, posé dans la porte du hall clair. Chaque pièce rangée ferme une fenêtre de jour :
+  Le relevé manquant : un mur de casiers dans la porte du hall clair. Chaque pièce rangée ferme une fenêtre de jour :
   quand tout est rangé, la lumière ne passe plus que par la place de la pièce qui manque.
 */
 
-/** Ce que la page écrit dans data-mur. */
-export interface Mur {
-  /** Dans l'ordre d'arrivée. `place` : de 1 à 12, trois colonnes. 0 : la pièce reste au bac. */
-  pieces: { mot: string; place: number; apart: boolean; pale: boolean }[];
-  /** La pièce attendue, puis le document prêt pour chaque choix. */
-  manque: string;
-  lettres: string[];
-}
-
-const RAD = Math.PI / 180;
 const COLONNES = 3;
 const RANGEES = 4;
 const PLACES = COLONNES * RANGEES;
@@ -55,73 +32,11 @@ const EC = 0.012;
 const BAC = 56.5;
 const VRAC = [14, 22, 27, 12, 28, 15, 24, 10, 22, 8, 30, 14, 26, 18];
 
-/**
- * Le film du rangement, en secondes : fin de chaque étape de la page. Avancer d'une étape le joue à sa vitesse,
- * tout autre saut le parcourt en 0,7 s. Toutes les positions se déduisent de ce seul nombre.
- */
+/** Fin de chaque étape du film, en secondes. */
 const FIN = [0, 1.2, 3.3, 3.8, 5.4, 5.9];
-const SAUT = 0.7;
 
-const borne = (v: number) => Math.min(1, Math.max(0, v));
-const doux = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
-const va = (de: number, a: number, t: number) => de + (a - de) * doux(borne(t));
-const lisse = (a: number, b: number, v: number) => {
-  const t = borne((v - a) / (b - a));
-  return t * t * (3 - 2 * t);
-};
-/** Allumé brièvement, puis éteint. */
-const bref = (t: number, duree: number) => t > 0 && t < duree;
-
-/* Une planche de quatre pages sur quatre, 512 points chacune : un seul dessin pour toutes les pièces. */
-const CASE = 512;
-const HAUT = 427;
-const police = () => getComputedStyle(document.documentElement).getPropertyValue("--police") || "sans-serif";
-function dessiner(c: CanvasRenderingContext2D, mot: string, x: number, y: number, bande = false) {
-  let graine = 77 + mot.length * 31 + x + y;
-  const hasard = () => ((graine = (graine * 16807) % 2147483647), graine / 2147483647);
-  c.save();
-  c.translate(x, y);
-  c.beginPath();
-  c.rect(0, 0, CASE, HAUT);
-  c.clip();
-  c.fillStyle = "#fbfcfc";
-  c.fillRect(0, 0, CASE, HAUT);
-  c.fillStyle = "#12181d";
-  c.font = `640 58px ${police()}`;
-  c.font = `640 ${Math.min(58, (58 * 432) / c.measureText(mot).width)}px ${police()}`;
-  c.fillText(mot, 40, 92);
-  c.fillRect(40, 118, 432, 5);
-  if (bande) c.fillRect(0, 0, CASE, 22);
-  c.fillStyle = "#9aa6ae";
-  for (let k = 0; k < 7; k++) {
-    c.fillRect(40, 156 + k * 36, 120 + hasard() * 150, 8);
-    c.fillRect(400 + hasard() * 20, 156 + k * 36, 52, 8);
-  }
-  c.restore();
-}
-function toile(l: number, h: number, echelle: number) {
-  const t = document.createElement("canvas");
-  t.width = l * echelle;
-  t.height = h * echelle;
-  const c = t.getContext("2d")!;
-  c.scale(echelle, echelle);
-  const texture = new CanvasTexture(t);
-  texture.colorSpace = SRGBColorSpace;
-  texture.anisotropy = 8;
-  return { c, texture };
-}
-
-export function creerCasier(leger: boolean) {
+export default function creer(leger: boolean): Scene {
   const groupe = new Group();
-  const instances = (g: BufferGeometry, m: Material, n: number) => {
-    const i = new InstancedMesh(g, m, n);
-    i.instanceMatrix.setUsage(DynamicDrawUsage);
-    i.castShadow = i.receiveShadow = true;
-    return i;
-  };
-  const allume = (force = { value: 1 }) =>
-    matiere({ teintes: [["#000000", "#000000"]], reflets: 0, entete: "uniform float uForce;", uniformes: { uForce: force }, fin: `outgoingLight = mix(uCyan * 1.5, uCyanJour * 1.1, jour) * uForce;` });
-
   /* Le meuble : quatre montants, cinq tablettes, un socle. Origine au centre du bas, face vers le visiteur. */
   const large = COLONNES * L + (COLONNES + 1) * E;
   const haut = RANGEES * H + (RANGEES + 1) * E;
@@ -130,59 +45,14 @@ export function creerCasier(leger: boolean) {
     ...Array.from({ length: RANGEES + 1 }, (_, i) => piece(new BoxGeometry(large, E, PROF - 0.004).translate(0, SOCLE + E / 2 + i * (H + E), 0), 0)),
     piece(new BoxGeometry(large, SOCLE, PROF).translate(0, SOCLE / 2, 0), 1),
   ];
-  const habillage = matiere({
-    teintes: [
-      ["#dfe6ea", "#cfd8dd"],
-      ["#8d989f", "#aeb9bf"],
-    ],
-    metal: [0.1, 0],
-    rugosite: 0.45,
-    contour: 0.5,
-    fin: `outgoingLight = min(outgoingLight, vec3(0.8));`,
-  });
-  const meuble = new Mesh(mergeGeometries(barres)!, habillage);
+  const meuble = new Mesh(mergeGeometries(barres)!, laque());
   meuble.castShadow = meuble.receiveShadow = true;
 
-  /* Les pièces : une chemise à onglet, sa page, et le bord qui s'allume quand on la lit. */
-  const N = 16;
-  const chemise = matiere({
-    teintes: [
-      ["#f4f7f8", "#ffffff"],
-      ["#c3ccd1", "#dbe3e7"],
-      ["#8796a0", "#5f717b"],
-    ],
-    rugosite: 0.8,
-    reflets: 0.5,
-    fin: `outgoingLight = min(outgoingLight * mix(1.75, 1.3, jour), vec3(0.96));`,
-  });
-  const onglet = (c: number) => new BoxGeometry(0.13, 0.036, EC).translate((c - 1) * 0.2, HC + 0.018, 0);
-  const corps = [0, 1, 2].map((c) => instances(mergeGeometries([piece(new BoxGeometry(LC, HC, EC).translate(0, HC / 2, 0), 0), piece(onglet(c), 2)])!, chemise, N));
-  const planche = toile(CASE * 4, CASE * 4, leger ? 0.5 : 1);
-  const lp = LC - 0.03;
-  const page = () => piece(new PlaneGeometry(lp, (lp * HAUT) / CASE).translate(0, HC / 2, EC / 2 + 0.002), 0);
-  const formePage = page();
-  const uv = formePage.attributes.uv!;
-  for (let k = 0; k < uv.count; k++) uv.setXY(k, (uv.getX(k) * (CASE - 4) + 2) / (CASE * 4), 1 - ((1 - uv.getY(k)) * (HAUT - 4) + 2) / (CASE * 4));
-  const pages = instances(
-    formePage,
-    matiere({
-      teintes: [["#e9eef0", "#ffffff"]],
-      rugosite: 0.82,
-      reflets: 0.4,
-      carte: planche.texture,
-      planche: true,
-      fin: `outgoingLight = min(outgoingLight * mix(1.75, 1.3, jour), vec3(0.98)) * (1.0 - vPale);`,
-    }),
-    N,
-  );
-  /** Pour chaque page : sa place dans la planche, et ce qu'elle a perdu de blanc. */
-  const cases = new InstancedBufferAttribute(new Float32Array(N * 3), 3).setUsage(DynamicDrawUsage);
-  formePage.setAttribute("iCase", cases);
-  const lues = instances(piece(new BoxGeometry(LC, 0.012, EC + 0.006).translate(0, HC, 0), 0), allume(), N);
+  const chemises = creerChemises(leger, 16, LC, HC, EC);
   /* Le fond d'une place se ferme derrière la pièce posée : sans lui, un filet de jour l'entourerait. */
   const volets = instances(piece(new PlaneGeometry(L + 0.01, H + 0.01), 0), matiere({ teintes: [["#1a2025", "#e6eaec"]], rugosite: 0.9, reflets: 0.1 }), PLACES);
   volets.castShadow = false;
-  const mobiles = [...corps, pages, lues, volets];
+  const mobiles = [...chemises.maillages, volets];
 
   /* La place vide : son cadre, le trait qui lit la pièce trompeuse, et la nuit vue depuis le hall clair. */
   const e = 0.013;
@@ -199,42 +69,30 @@ export function creerCasier(leger: boolean) {
 
   /* La réponse déjà écrite. */
   const papier = toile(CASE, HAUT, leger ? 1 : 1.5);
-  const lettre = new Mesh(
-    page(),
-    matiere({
-      teintes: [["#ffffff", "#ffffff"]],
-      rugosite: 0.9,
-      reflets: 0.1,
-      carte: papier.texture,
-      fin: `outgoingLight = max(outgoingLight, diffuseColor.rgb * mix(0.62, 0.95, jour));`,
-    }),
-  );
+  const lettre = new Mesh(pageDe(LC, HC, EC), papierClair(papier.texture));
   groupe.add(meuble, ...mobiles, cadre, trait, nuit, lettre);
   groupe.traverse((m) => (m.frustumCulled = false));
 
   const M = new Matrix4();
-  const R = new Matrix4();
-  let mur: Mur | null = null;
+  const pellicule = creerFilm(FIN);
+  const horloge = creerHorloge();
+  let mur: Donnees | null = null;
   let source = "";
   let ecrite = -1;
   /** Rang de départ de chaque pièce : du bord vers le centre, la lumière se resserre d'elle-même. La trompeuse ferme le mur. */
   let departs: number[] = [];
-  let film = 0;
-  let etape = -1;
-  let vitesse = 1;
   let arrivee = 0;
-  let dernier = 0;
 
-  /** Pose les pièces d'un cas. `texte` : le contenu de data-mur. */
   function charger(texte: string) {
     if (texte === source) return;
     source = texte;
-    mur = JSON.parse(texte) as Mur;
+    mur = JSON.parse(texte) as Donnees;
+    /* Sur la page, quatre colonnes : la place vide est la sixième. Ici, trois colonnes : c'est la cinquième. */
+    for (const p of mur.pieces) p.place = p.place === 6 ? 5 : p.place === 5 ? 6 : p.place;
     ecrite = -1;
-    etape = -1;
+    pellicule.recommencer();
     arrivee = 0;
-    [...mur.pieces.map((p) => p.mot), mur.manque].forEach((mot, i) => dessiner(planche.c, mot, (i % 4) * CASE, Math.floor(i / 4) * CASE));
-    planche.texture.needsUpdate = true;
+    chemises.ecrire([...mur.pieces.map((p) => p.mot), mur.arrivee]);
     const loin = (place: number) => {
       const [c, r] = lieuDe(place);
       return place === TROU ? -1 : Math.hypot((c - CT) * 0.9, r - RT);
@@ -244,29 +102,19 @@ export function creerCasier(leger: boolean) {
     departs = mur.pieces.map((_, i) => ordre.findIndex((o) => o.i === i));
   }
 
-  /** Où en est le film, d'après l'étape affichée par la page. */
-  function avancer(dt: number, voulue: number, net: boolean) {
-    const but = FIN[Math.min(voulue, FIN.length - 1)]!;
-    if (net || etape < 0) film = but;
-    else if (voulue !== etape) vitesse = voulue === etape + 1 && film >= FIN[etape]! - 0.05 ? 1 : Math.abs(but - film) / SAUT;
-    etape = voulue;
-    film = film < but ? Math.min(but, film + dt * vitesse) : Math.max(but, film - dt * vitesse);
-  }
-
-  /** Remplit le mur pour cette image. Rend la place du bac sur la ligne, ou null tant qu'il n'est pas arrivé. */
   function placer(x: number, etat: Etat, temps: number, page: DOMStringMap, fige: boolean): number | null {
     const s0 = etat.s;
-    const dt = Math.min(0.1, Math.max(0, temps - dernier));
-    dernier = temps;
+    const dt = horloge(temps);
     const jour = s0 >= PORTE_1;
     /* Dans l'épaisseur de la porte, le visiteur traverse : ni mur derrière lui, ni mur retourné. */
     const la = !jour || s0 > PORTE_1 + 4;
     /* Sur le premier écran, le film ne se voit pas : il se remet au début d'un coup. À la décision, tout est rangé, même si le visiteur n'a pas lancé la ligne. */
-    avancer(dt, etat.lettre > 0.02 ? FIN.length - 1 : Number(page.etape), fige || etat.rangement === 1);
+    const film = pellicule.avancer(dt, etat.lettre > 0.02 ? FIN.length - 1 : Number(page.etape), fige || etat.rangement === 1);
     if (page.arrive === undefined) arrivee = 0;
     else if (fige) arrivee = 1;
     else if (jour && etat.voile < 0.25) arrivee = Math.min(1, arrivee + dt / 1.1);
-    for (const m of mobiles) m.count = 0;
+    chemises.vider();
+    volets.count = 0;
     for (const m of [meuble, cadre, trait, nuit, ...mobiles]) m.visible = la;
 
     /* Côté nuit : dans l'épaisseur du mur. Côté jour : le même meuble, retourné, juste après la porte. */
@@ -275,22 +123,15 @@ export function creerCasier(leger: boolean) {
     meuble.position.set(x, 0, -(face + (sens * PROF) / 2));
     meuble.rotation.y = jour ? Math.PI : 0;
 
-    const poser = (i: number, image: number, px: number, py: number, s: number, angle: number, lacet: number, lue: boolean, pale = 0) => {
-      M.makeRotationX(-angle * RAD).premultiply(R.makeRotationY(lacet * RAD + (jour ? Math.PI : 0)));
-      M.setPosition(x + px, py, -s);
-      const c = corps[i % 3]!;
-      c.setMatrixAt(c.count++, M);
-      cases.setXYZ(pages.count, (image % 4) / 4, -Math.floor(image / 4) / 4, pale);
-      pages.setMatrixAt(pages.count++, M);
-      if (lue) lues.setMatrixAt(lues.count++, M);
-    };
+    const poser = (i: number, x0: number, y: number, s: number, angle: number, lacet: number, lue: boolean, pale = 0) =>
+      chemises.poser({ image: i, x: x + x0, y, s, angle, lacet: lacet + (jour ? 180 : 0), lue, pale });
     const fermer = (c: number, r: number) => {
       M.makeRotationY(jour ? Math.PI : 0).setPosition(x + xDe(c) * sens, yDe(r), -(face + sens * (PROF - 0.02)));
       volets.setMatrixAt(volets.count++, M);
     };
     const ranger = (i: number, place: number, pale: number) => {
       const [c, r] = lieuDe(place);
-      poser(i, i, xDe(c) * sens, yDe(r) - H / 2 + 0.002, face + sens * 0.05, 5, 0, false, pale);
+      poser(i, xDe(c) * sens, yDe(r) - H / 2 + 0.002, face + sens * 0.05, 5, 0, false, pale);
       fermer(c, r);
     };
 
@@ -316,7 +157,7 @@ export function creerCasier(leger: boolean) {
         const by = 0.066 + Math.max(0, Math.sin(i * 3.7)) * 0.05 * desordre;
         /* Lecture : le bord de chaque chemise s'allume, de l'arrière vers l'avant. Puis celui des pièces mises à part. */
         const lue = bref(film - (mur!.pieces.length - 1 - i) * 0.045, 0.5) || (p.apart && !p.place && bref(film - FIN[2]!, 0.45));
-        if (!p.place) return void (sBac !== null && poser(i, i, bx, by, bs, angle, lacet, lue, pale));
+        if (!p.place) return void (sBac !== null && poser(i, bx, by, bs, angle, lacet, lue, pale));
         const parFilm = borne((vol - departs[i]! * 0.11) / 0.78) * (trompe ? 1 - retrait : 1);
         const parDefilement = trompe ? 0 : borne(range * 1.6 - departs[i]! * 0.05);
         const t = Math.max(parFilm, parDefilement);
@@ -329,21 +170,21 @@ export function creerCasier(leger: boolean) {
         const q = 1 - v;
         const courbe = (a: number, b: number, c1: number, d: number) => q * q * q * a + 3 * q * q * v * b + 3 * q * v * v * c1 + v * v * v * d;
         const [fx, fy, fs] = [xDe(c), yDe(r) - H / 2 + 0.002, face + 0.05];
-        poser(i, i, courbe(bx, bx, fx, fx), courbe(by, by + 0.7, fy, fy), courbe(bs, bs, fs - 0.9, fs), angle + (5 - angle) * v, lacet * q, lue || (vol > 0 && t > 0 && !retrait), pale);
+        poser(i, courbe(bx, bx, fx, fx), courbe(by, by + 0.7, fy, fy), courbe(bs, bs, fs - 0.9, fs), angle + (5 - angle) * v, lacet * q, lue || (vol > 0 && t > 0 && !retrait), pale);
       });
 
     /* La pièce attendue arrive enfin. Elle vient du visiteur, par le bas de l'image : depuis le noir, le fond de la place la cacherait. */
     const recue = doux(arrivee);
     if (jour && la && arrivee > 0) {
-      poser(1, mur!.pieces.length, 0, va(-0.1, yDe(RT) - H / 2 + 0.002, arrivee / 0.7), va(s0 - 1.6, face - 0.05, (arrivee - 0.1) / 0.9), 5, 0, arrivee < 1);
+      chemises.poser({ onglet: 1, image: mur!.pieces.length, x, y: va(-0.1, yDe(RT) - H / 2 + 0.002, arrivee / 0.7), s: va(s0 - 1.6, face - 0.05, (arrivee - 0.1) / 0.9), angle: 5, lacet: 180, lue: arrivee < 1 });
       if (recue > 0.98) fermer(CT, RT);
     }
     if (!jour) {
       const part = Math.max(0, ouvertes - 1) / (PLACES - 1);
       partages.uPasse.value.set((0.34 + 0.12 * part) * borne(ouvertes), part ** 0.8);
     }
-    for (const m of mobiles) m.instanceMatrix.needsUpdate = true;
-    cases.needsUpdate = true;
+    chemises.finir();
+    volets.instanceMatrix.needsUpdate = true;
 
     force.value = jour ? 1 - recue : Math.max(lisse(0.8, 1, range), borne((film - FIN[4]!) / 0.5));
     cadre.visible &&= force.value > 0.02;
@@ -365,7 +206,7 @@ export function creerCasier(leger: boolean) {
     if (lettre.visible) {
       if (ecrite !== choix) {
         ecrite = choix;
-        dessiner(papier.c, mur!.lettres[choix] ?? "", 0, 0, true);
+        dessinerPage(papier.c, mur!.lettres[choix] ?? "", 0, 0, true);
         papier.texture.needsUpdate = true;
       }
       const pret = 0.3 + 0.46 * doux(borne(etat.lettre));

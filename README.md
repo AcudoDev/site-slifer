@@ -9,7 +9,7 @@ Site de [www.slifer.fr](https://www.slifer.fr). Pages statiques construites avec
 | Changer un texte, un prix, une question | [app.pagescms.org](https://app.pagescms.org) | Se connecter avec GitHub, ouvrir le dépôt, modifier, enregistrer |
 | Ajouter une page métier | Pages CMS, « Pages métier », ajouter | La page, le menu, le choix de l'accueil et le plan du site se mettent à jour seuls. Voir « Ajouter un métier » |
 | Changer les couleurs | Pages CMS, « Couleurs », ou l'atelier | Tout suit, y compris la 3D |
-| Régler la 3D (caméra, lumière, emblème) | Ajouter `?atelier` à l'adresse d'une page, par exemple `/?atelier` | Régler en direct, « Copier les vues », coller dans `src/content/usine.json` |
+| Régler la 3D (caméra, lumière, emblème) | Ajouter `?atelier` à l'adresse d'une page, par exemple `/?atelier` | Régler en direct, « Copier les vues », coller dans le fichier indiqué par l'atelier |
 | Changer les tailles de texte, les marges | `src/styles/base.css`, premier bloc | Une variable par réglage |
 | Ajouter une section | `src/components`, puis `src/pages` | Voir « Ajouter une section » |
 | Demander une modification à une IA | Claude Code ou Codex sur ce dépôt | Les règles du projet sont dans `AGENTS.md` |
@@ -70,12 +70,22 @@ Un lien envoyé à un professionnel doit mener à la page de son métier, pas à
 
 ## Ajouter un cas concret
 
-Un cas est un dossier fictif que le visiteur ouvre, voit traiter, puis tranche. Sa page est à `/<métier>/<cas>/`.
+Un cas est un dossier fictif que le visiteur ouvre, voit traiter, puis tranche. Sa page est à `/<métier>/<cas>/`. Le parcours est le même pour tous, le geste montré est celui du cas. Quatre fichiers portent son nom et sont trouvés tout seuls :
 
-1. Copier `src/content/cas/releve-manquant.yml` sous un nouveau nom et le remplir. Un champ oublié bloque la mise en ligne et son nom s'affiche.
-2. Donner une place de 1 à 12 à chaque pièce rangée, et aucune à celles mises à part. Le mur de casiers de la scène 3D se construit seul avec ces mots.
-3. Faire traiter les fichiers une fois pour de vrai, comparer le résultat à la page, puis écrire la durée dans `temps`. Tant qu'elle est vide, rien ne s'affiche.
-4. Lancer `npm run photos` si le dossier contient des photos ou des tickets, puis `npm run images -- <cas>`.
+| Fichier | Rôle |
+| --- | --- |
+| `src/content/cas/<cas>.yml` | Tous les textes, les pièces, la décision, les documents préparés. Un champ oublié bloque la mise en ligne et son nom s'affiche |
+| `src/components/postes/<cas>.astro` | Ce que le visiteur voit se faire à l'écran, étape par étape. Il doit suffire sans la 3D |
+| `src/usine/scenes/<cas>.ts` | La scène 3D devant la porte du hall clair, sur le même geste |
+| `src/content/scenes/<cas>.json` | Les vues de la caméra, de `cas_face` à `cas_sortie` |
+
+**Le poste** est servi à la dernière étape, pour rester juste sans script. Il porte `data-poste`, chaque pièce à ouvrir est un lien `.piece` avec `data-ouvrir`. Ce qui change se déclare : `data-classes="lu:1 ecarte:3 vu:2-2"` pose « lu » à partir de l'étape 1, « ecarte » à partir de la 3, « vu » à la 2 seulement. `data-bouge` fait glisser un élément vers sa nouvelle place. Le même poste sert une seconde fois plus bas avec `arrive`, quand la pièce attendue est là : l'élément marqué `data-arrivant` y descend et le poste prend la classe `rempli`.
+
+**La scène** remplit le contrat de `src/usine/scene.ts`, où se trouvent aussi les outils communs (film des étapes, chemises de papier, matières). Elle lit `data-etape`, `data-choix` et `data-arrive` de la page, jamais l'inverse.
+
+**Les vues** se succèdent ainsi : `cas_face` (premier écran), `cas_rang` (le traitement), `cas_arret` (la décision), `cas_devant`, `cas_geste`, `cas_trou`, `cas_dedans` (le passage dans le hall clair), `cas_lire`, `cas_dos` (sous les textes, voilées), `cas_jour` (la pièce arrive), `cas_sortie`. Elles se règlent en direct avec `?atelier` sur la page du cas.
+
+Avant de publier : faire traiter les fichiers une fois pour de vrai, comparer le résultat à la page, puis écrire la durée mesurée dans `temps`. Tant qu'elle est vide, rien ne s'affiche. Ensuite `npm run photos` s'il y a des photos ou des tickets, puis `npm run images -- <cas>`.
 
 ## Ajouter une section
 

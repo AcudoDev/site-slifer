@@ -42,16 +42,16 @@ const rang = freres.length > 1 ? mots.rang.replace("{n}", String(cas.ordre)).rep
     titre={cas.hero.titre}
     texte={cas.hero.texte}
     metier={{ id: metier.id, nom: metier.data.nom }}
-    vue="mur_face"
+    vue="cas_face"
     affiche={affiche}
     cas={{ rang: typo(rang), texte_court: cas.hero.texte_court, bouton: cas.hero.bouton, mention: cas.hero.mention }}
   />
   <div data-cas={cas.nom}>
-    <Bac cas={cas} voie={metier.data.ordre - 3} />
+    <Bac cas={cas} id={c.id} voie={metier.data.ordre - 3} />
     <Decision cas={cas} />
     <Passage />
     <Resultat cas={cas} />
-    <Suite cas={cas} />
+    <Suite cas={cas} id={c.id} />
     <Liseuse cas={cas} id={c.id} />
   </div>
   <Contact metier={metier.data.nom} appel={cas.appel} exemple={metier.data.exemple} bref />

@@ -1,21 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { readdirSync, readFileSync } from "node:fs";
+import { cas, comparerPuce, lirePremierEcran, metiers, surveiller } from "./outils";
 
-const metiers = readdirSync("src/content/metiers").map((f) => f.replace(".yml", ""));
-const cas = readdirSync("src/content/cas").map((f) => {
-  const metier = readFileSync(`src/content/cas/${f}`, "utf8").match(/^metier: (.+)$/m)![1];
-  return `/${metier}/${f.replace(".yml", "")}/`;
-});
 const pages = ["/", ...metiers.map((m) => `/${m}/`), ...cas, "/mentions-legales/", "/confidentialite/", "/404.html"];
-
-function surveiller(page: Page) {
-  const erreurs: string[] = [];
-  page.on("pageerror", (e) => erreurs.push(e.message));
-  page.on("console", (m) => m.type() === "error" && erreurs.push(m.text()));
-  page.on("response", (r) => r.status() >= 400 && erreurs.push(`${r.status()} ${r.url()}`));
-  return erreurs;
-}
 
 for (const chemin of pages) {
   test(`${chemin} : contenu, largeur, accessibilité`, async ({ page }) => {
@@ -77,109 +64,14 @@ test("la scène 3D démarre et suit le défilement", async ({ page, viewport }) 
   expect(erreurs).toEqual([]);
 });
 
-for (const chemin of ["/", "/syndics-gestion-locative/", cas[0]!]) {
+for (const chemin of ["/", "/syndics-gestion-locative/"])
   test(`${chemin} : le texte du premier écran se lit devant la scène 3D`, async ({ page, viewport }) => {
     test.slow();
-    const tailles = viewport!.width > 900 ? [{ width: 1440, height: 900 }] : [{ width: 390, height: 844 }, { width: 360, height: 640 }];
-    for (const taille of tailles) {
-      await page.setViewportSize(taille);
-      await page.goto(`${chemin}?forcer3d&photo`);
-      await expect(page.locator("html")).toHaveClass(/univers/, { timeout: 30_000 });
-      /* Le texte est entièrement arrivé avant la mesure. */
-      await page.addStyleTag({ content: "*{transition:none!important;animation:none!important}" });
-      const lignes = await page.evaluate(() => {
-        (window as unknown as { __slifer: { univers: { rendreA(t: number): void } } }).__slifer.univers.rendreA(41.85);
-        const textes = document.createTreeWalker(document.querySelector("main section")!, NodeFilter.SHOW_TEXT);
-        const sorties = [];
-        while (textes.nextNode()) {
-          const n = textes.currentNode;
-          const parent = n.parentElement!;
-          if (!n.textContent!.trim() || parent.closest(".bouton")) continue;
-          const zone = document.createRange();
-          zone.selectNodeContents(n);
-          for (const b of zone.getClientRects())
-            if (b.width > 8 && b.top > 0 && b.bottom < innerHeight)
-              sorties.push({ texte: n.textContent!.trim().slice(0, 30), x: b.x, y: b.y, l: b.width, h: b.height, couleur: getComputedStyle(parent).color });
-        }
-        return sorties;
-      });
-      expect(lignes.length).toBeGreaterThan(3);
-      /* Le fond seul est photographié, puis comparé à la couleur de chaque ligne. */
-      await page.addStyleTag({ content: "main section *{color:transparent!important;text-decoration-color:transparent!important}" });
-      const fond = (await page.screenshot({ scale: "css" })).toString("base64");
-      const contrastes = await page.evaluate(
-        async ([fond, lignes]) => {
-          const image = new Image();
-          image.src = `data:image/png;base64,${fond}`;
-          await image.decode();
-          const toile = document.createElement("canvas");
-          toile.width = image.width;
-          toile.height = image.height;
-          const c = toile.getContext("2d", { willReadFrequently: true })!;
-          const lineaire = (v: number) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4);
-          const luminance = (d: Uint8ClampedArray, i: number) =>
-            0.2126 * lineaire(d[i]!) + 0.7152 * lineaire(d[i + 1]!) + 0.0722 * lineaire(d[i + 2]!);
-          return lignes.map((o) => {
-            c.fillStyle = o.couleur;
-            c.fillRect(0, 0, 1, 1);
-            const encre = luminance(c.getImageData(0, 0, 1, 1).data, 0);
-            c.drawImage(image, 0, 0);
-            const d = c.getImageData(o.x, o.y, o.l, o.h).data;
-            const clartes = Array.from({ length: d.length / 4 }, (_, i) => luminance(d, i * 4)).sort((a, b) => a - b);
-            const pire = clartes[Math.floor(clartes.length * 0.98)]!;
-            return { texte: o.texte, contraste: (Math.max(encre, pire) + 0.05) / (Math.min(encre, pire) + 0.05) };
-          });
-        },
-        [fond, lignes] as const,
-      );
-      expect(contrastes.filter((o) => o.contraste < 4.5), `${chemin} en ${taille.width} x ${taille.height}`).toEqual([]);
-    }
+    await lirePremierEcran(page, viewport!.width, chemin);
   });
-}
 
-const scenes = { "/": [".heros", ".passage", "#demonstration", "#contact"], [cas[0]!]: [".heros", "#dossier", "#decision", ".passage", "#suite"] };
-for (const [chemin, cibles] of Object.entries(scenes)) test(`${chemin} : la 3D s'affiche pareil sur une puce de téléphone`, async ({ page, viewport }) => {
-  /* Sur ces puces, un calcul indéfini (racine ou puissance d'un nombre négatif) donne une tache noire cernée de blanc. La machine de test
-     le tolère : on compare donc la scène normale à la même scène où pow() refuse les nombres négatifs. */
-  await page.setViewportSize({ width: Math.min(viewport!.width, 420), height: 560 });
-  const images = async (strict: boolean) => {
-    await page.goto(`${chemin}?forcer3d&photo${strict ? "&strict" : ""}`);
-    await expect(page.locator("html")).toHaveClass(/univers/, { timeout: 30_000 });
-    return page.evaluate((cibles) => {
-      const s = window as unknown as { __slifer: { univers: { rendreA(t: number): void } } };
-      return cibles.map((cible) => {
-        scrollTo({ top: document.querySelector(cible)!.getBoundingClientRect().top + scrollY, behavior: "instant" });
-        s.__slifer.univers.rendreA(40);
-        const petite = document.createElement("canvas");
-        [petite.width, petite.height] = [36, 48];
-        const c = petite.getContext("2d")!;
-        c.drawImage(document.querySelector<HTMLCanvasElement>(".toile")!, 0, 0, 36, 48);
-        return [...c.getImageData(0, 0, 36, 48).data];
-      });
-    }, cibles);
-  };
-  await page.addInitScript(() => {
-    if (!location.search.includes("strict")) return;
-    const lire = WebGL2RenderingContext.prototype.shaderSource;
-    WebGL2RenderingContext.prototype.shaderSource = function (nuanceur: WebGLShader, code: string) {
-      const composantes = ["x", "y", "z", "w"];
-      const puissances = [
-        "float powStrict(float x, float y) { return x < 0.0 ? uintBitsToFloat(0x7fc00000u) : pow(x, y); }",
-        ...[2, 3, 4].map((n) => {
-          const parts = composantes.slice(0, n).map((c) => `powStrict(x.${c}, y.${c})`);
-          return `vec${n} powStrict(vec${n} x, vec${n} y) { return vec${n}(${parts.join(", ")}); }`;
-        }),
-      ];
-      const lignes = code.split("\n");
-      const debut = lignes.findLastIndex((l) => /^\s*(#version|#extension|precision)/.test(l)) + 1;
-      const corps = lignes.slice(debut).map((l) => l.replace(/\bpow\s*\(/g, "powStrict("));
-      lire.call(this, nuanceur, [...lignes.slice(0, debut), ...puissances, ...corps].join("\n"));
-    };
-  });
-  const normales = await images(false);
-  const strictes = await images(true);
-  const ecarts = normales.map((image, i) => image.reduce((pire, v, k) => Math.max(pire, Math.abs(v - strictes[i]![k]!)), 0));
-  expect(Math.max(...ecarts), `écarts par section : ${ecarts.join(", ")}`).toBeLessThan(12);
+test("la 3D s'affiche pareil sur une puce de téléphone", async ({ page, viewport }) => {
+  await comparerPuce(page, viewport!.width, "/", [".heros", ".passage", "#demonstration", "#contact"]);
 });
 
 test("sur téléphone, le bouton reste en bas et rien n'est coupé", async ({ page, viewport }) => {
@@ -407,115 +299,6 @@ test.describe("formulaire", () => {
     await expect(page.locator("#tache")).toHaveValue("Ma propre tâche");
   });
 });
-
-for (const chemin of cas) {
-  const bac = "[data-bac]";
-  /** Une étape du bac, choisie par la hauteur défilée. */
-  const etape = (page: Page, n: number) =>
-    page.evaluate((k) => {
-      const section = document.querySelector<HTMLElement>("[data-bac]")!;
-      const course = section.offsetHeight - section.querySelector<HTMLElement>(".cadre")!.offsetHeight;
-      scrollTo({ top: section.getBoundingClientRect().top + scrollY + (course * k) / 5, behavior: "instant" });
-    }, n);
-
-  test(`${chemin} : le dossier tient dans l'écran à chaque étape`, async ({ page, viewport }) => {
-    const tailles = viewport!.width < 800 ? [[390, 844], [360, 640], [360, 560]] : [[1440, 900], [1280, 640], [1024, 768]];
-    for (const [width, height] of tailles) {
-      await page.setViewportSize({ width: width!, height: height! });
-      await page.goto(chemin);
-      /* Le script est en place quand le bouton qui lance la ligne apparaît. */
-      await expect(page.locator("[data-lancer], [data-revoir]").filter({ visible: true })).toHaveCount(1);
-      for (let n = 0; n <= 5; n++) {
-        await etape(page, n);
-        await expect(page.locator(bac)).toHaveAttribute("data-etape", String(n));
-        const fautes = await page.evaluate(() => {
-          const visible = (e: Element) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden";
-          const bas = [...document.querySelectorAll('a[href$="#contact"]')]
-            .filter((a) => getComputedStyle(a.closest("header, nav, .barre") ?? a).position === "fixed" || getComputedStyle(a).position === "fixed")
-            .map((a) => a.getBoundingClientRect())
-            .filter((r) => r.top > innerHeight / 2);
-          const sol = Math.min(innerHeight, ...bas.map((r) => r.top)) + 1;
-          return [...document.querySelectorAll("[data-bac] :is(.piece, .commande > *, .crans .ici)")]
-            .filter(visible)
-            .flatMap((e) => {
-              const r = e.getBoundingClientRect();
-              const coupe = e.matches(".piece") && (e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1);
-              return r.top < 0 || r.bottom > sol || r.left < 0 || r.right > innerWidth || coupe ? [`${e.className} ${e.textContent!.trim().slice(0, 40)}`] : [];
-            });
-        });
-        expect(fautes, `${width} x ${height}, étape ${n}`).toEqual([]);
-      }
-    }
-  });
-
-  test(`${chemin} : le film avance seul, puis s'arrête à la décision`, async ({ page }) => {
-    await page.goto(chemin);
-    const lancer = page.locator("[data-lancer]");
-    await etape(page, 0);
-    await lancer.click();
-    await expect(page.locator(bac)).toHaveAttribute("data-etape", "2", { timeout: 8000 });
-    /* La page a avancé sous le bac, qui n'a pas bougé d'un pixel. */
-    expect(await page.locator(`${bac} .cadre`).evaluate((c) => Math.abs(c.getBoundingClientRect().top))).toBeLessThan(2);
-    await lancer.click();
-    await page.waitForTimeout(2800);
-    await expect(page.locator(bac)).toHaveAttribute("data-etape", "2");
-    await lancer.click();
-    await expect(page.locator(bac)).toHaveAttribute("data-etape", "5", { timeout: 12_000 });
-    await expect(page.locator("[data-decider]")).toBeFocused();
-  });
-
-  test(`${chemin} : une pièce s'ouvre, et le bouton Retour la ferme`, async ({ page }) => {
-    await page.goto(chemin);
-    await etape(page, 0);
-    const y = await page.evaluate(() => scrollY);
-    const liseuse = page.locator("[data-liseuse]");
-    await page.locator(`${bac} a.piece`).first().click();
-    await expect(liseuse).toBeVisible();
-    await expect(liseuse.locator("[data-compte]")).toHaveText(/^1 sur /);
-    /* Avant la lecture, rien ne souffle la réponse. */
-    await expect(liseuse.locator(".lu:visible")).toHaveCount(0);
-    await liseuse.getByRole("button", { name: "Suivante" }).click();
-    await expect(liseuse.locator("[data-compte]")).toHaveText(/^2 sur /);
-    await page.goBack();
-    await expect(liseuse).toBeHidden();
-    expect(new URL(page.url()).pathname).toBe(chemin);
-    expect(Math.abs((await page.evaluate(() => scrollY)) - y)).toBeLessThan(3);
-
-    await etape(page, 5);
-    await page.locator(`${bac} a.piece`).first().click();
-    await expect(liseuse.locator("h3, .nom").first()).not.toHaveText(/\.\w{3,4}$/);
-    await page.keyboard.press("Escape");
-    await expect(liseuse).toBeHidden();
-  });
-
-  test(`${chemin} : la décision mène à sa réponse et accompagne la demande`, async ({ page }) => {
-    await page.goto(chemin);
-    await page.locator("#decision").scrollIntoViewIfNeeded();
-    expect(await page.locator("#decision input:checked").count()).toBe(0);
-    await page.locator("#decision label").nth(1).click();
-    await expect(page).toHaveURL(/#issue-b$/);
-    /* La scène 3D joue le geste de cette réponse. */
-    await expect(page.locator(bac)).toHaveAttribute("data-choix", "1");
-    await expect(page.locator("#issue-b")).toBeVisible();
-    await expect(page.locator("#issue-a")).toBeHidden();
-    await expect(page.locator("[data-choisir]").nth(1)).toHaveAttribute("aria-pressed", "true");
-    await page.locator("[data-choisir]").nth(2).click();
-    await expect(page.locator("#issue-c")).toBeVisible();
-    const jointe = page.locator('[data-jointe="Cas essayé"]');
-    await expect(jointe).toContainText("votre choix");
-    await jointe.getByRole("button").click();
-    await expect(jointe).toBeHidden();
-  });
-
-  test(`${chemin} : tout se lit sans script`, async ({ browser, baseURL }) => {
-    const contexte = await browser.newContext({ javaScriptEnabled: false, baseURL: baseURL! });
-    const page = await contexte.newPage();
-    await page.goto(chemin);
-    for (const s of ["#piece-1", "#piece-manquante", "#issue-a", "#issue-b", "#issue-c", "#messages"]) await expect(page.locator(s)).toBeVisible();
-    await expect(page.locator("dialog")).toBeHidden();
-    await contexte.close();
-  });
-}
 
 test("passer d'une page à l'autre garde la scène", async ({ page, viewport }) => {
   /* Fenêtre réduite : sans carte graphique, une grande image prend plusieurs secondes. */

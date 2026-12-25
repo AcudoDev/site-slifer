@@ -12,26 +12,30 @@ const rang = (fichier: string) => cas.pieces.findIndex((p) => p.fichier === fich
 interface Ligne {
   nom: string;
   date: string;
-  montants?: string[];
+  montant?: string;
   note: string;
-  lien?: string;
+  fichier?: string;
 }
-const ligne = (p: Cas["pieces"][number]): Ligne => ({ nom: p.propre, date: p.date, montants: p.montants, note: p.note, lien: `#piece-${rang(p.fichier)}` });
+const chiffres = (m?: string[]) => ({ montant: m?.[2] && `${m[2]} €`, tva: m?.[1] && m[1] !== "0,00" ? `, dont TVA ${m[1]} €` : "" });
+const ligne = (p: Pick<Cas["pieces"][number], "propre" | "date" | "montants" | "note"> & { fichier?: string }): Ligne => {
+  const { montant, tva } = chiffres(p.montants);
+  return { nom: p.propre, date: p.date + tva, montant, note: p.note, fichier: p.fichier };
+};
 const aRegler = cas.pieces.filter((p) => p.etat === "question" || p.genre === "tableur");
 const groupes: { titre: string; lignes: Ligne[]; total?: string[] }[] = doc.etat
   ? [
-      { titre: "À régler", lignes: [{ nom: cas.manque.nom, date: "rien reçu", note: cas.manque.absent }, ...aRegler.map(ligne)] },
+      { titre: "À régler", lignes: [{ nom: cas.arrivee.nom, date: "rien reçu", note: cas.arrivee.absent ?? "" }, ...aRegler.map(ligne)] },
       {
         titre: "En ordre",
         lignes: [
           ...cas.pieces.filter((p) => p.etat === "pret" && !aRegler.includes(p)).map(ligne),
-          ...cas.deja_la.map((d) => ({ nom: d.propre, date: `${d.date}, déjà au dossier`, montants: d.montants, note: d.note })),
+          ...cas.deja_la.map((d) => ligne({ ...d, date: `${d.date}, déjà au dossier` })),
         ],
-        total: cas.total,
+        total: cas.total && ["Total des achats", `${cas.total[2]} €`, `dont TVA ${cas.total[1]} €`],
       },
       { titre: "Mis à part", lignes: cas.pieces.filter((p) => p.etat === "ecarte").map(ligne) },
     ]
-  : [];
+  : (doc.groupes ?? []);
 ---
 
 <div class="document">
@@ -56,25 +60,55 @@ const groupes: { titre: string; lignes: Ligne[]; total?: string[] }[] = doc.etat
     )
   }
   {
+    doc.tableau && (
+      <table role="table">
+        <thead role="rowgroup">
+          <tr role="row">
+            {doc.tableau.colonnes.map((c) => (
+              <th role="columnheader">{typo(c)}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          {doc.tableau.lignes.map((l) => (
+            <tr role="row">
+              {l.map((c, i) => (
+                <td role="cell" class:list={{ rien: !c }} data-nom={i ? doc.tableau!.colonnes[i] : undefined}>
+                  <span set:html={enLigne(c)} />
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )
+  }
+  {
     groupes.map((g) => (
       <div class="groupe">
         <h4>{g.titre}</h4>
         <ul>
           {g.lignes.map((l) => (
             <li>
-              <span class="nom">{l.lien ? <a href={l.lien} data-ouvrir>{typo(l.nom)}</a> : typo(l.nom)}</span>
-              {l.montants?.[2] && <span class="montant">{typo(`${l.montants[2]} €`)}</span>}
-              <span class="petit">
-                {typo(l.montants?.[1] && l.montants[1] !== "0,00" ? `${l.date}, dont TVA ${l.montants[1]} €` : l.date)}
+              <span class="nom">
+                {l.fichier ? (
+                  <a href={`#piece-${rang(l.fichier)}`} data-ouvrir>
+                    {typo(l.nom)}
+                  </a>
+                ) : (
+                  typo(l.nom)
+                )}
               </span>
-              <span class="petit note" set:html={enLigne(l.note)} />
+              {l.montant && <span class="montant">{typo(l.montant)}</span>}
+              {l.date && <span class="petit">{typo(l.date)}</span>}
+              {l.note && <span class="petit note" set:html={enLigne(l.note)} />}
             </li>
           ))}
           {g.total && (
             <li class="total">
-              <span class="nom">Total des achats</span>
-              <span class="montant">{typo(`${g.total[2]} €`)}</span>
-              <span class="petit">{typo(`dont TVA ${g.total[1]} €`)}</span>
+              <span class="nom">{typo(g.total[0]!)}</span>
+              <span class="montant">{typo(g.total[1]!)}</span>
+              <span class="petit">{typo(g.total[2]!)}</span>
             </li>
           )}
         </ul>
@@ -85,6 +119,7 @@ const groupes: { titre: string; lignes: Ligne[]; total?: string[] }[] = doc.etat
 
 <style>
   .document {
+    container-type: inline-size;
     color: var(--jour-texte);
     font-size: 1.0625rem;
     line-height: 1.5;
@@ -160,6 +195,60 @@ const groupes: { titre: string; lignes: Ligne[]; total?: string[] }[] = doc.etat
     border-top: 2px solid var(--jour-texte);
     font-size: 1.25rem;
     font-weight: 620;
+  }
+  table {
+    width: 100%;
+    margin-top: 1rem;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+  th,
+  td {
+    padding: 0.55rem 0.9rem 0.55rem 0;
+    border-bottom: 1px solid var(--filet-papier);
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    border-bottom: 2px solid var(--jour-texte);
+    font-weight: 600;
+  }
+  td:first-child {
+    font-weight: 600;
+  }
+  /* Sur une feuille étroite, chaque ligne devient un bloc : le nom, puis chaque colonne avec son titre. */
+  @container (max-width: 34rem) {
+    table,
+    tbody,
+    tr {
+      display: block;
+    }
+    thead {
+      display: none;
+    }
+    tr {
+      padding-block: 0.7rem;
+      border-top: 1px solid var(--filet-papier);
+    }
+    td {
+      display: grid;
+      grid-template-columns: 7.5rem minmax(0, 1fr);
+      gap: 0.75rem;
+      padding: 0.15rem 0;
+      border: 0;
+    }
+    td:first-child {
+      display: block;
+      font-size: 1.0625rem;
+    }
+    td:not(:first-child)::before {
+      content: attr(data-nom);
+      color: var(--jour-discret);
+    }
+    .rien {
+      display: none;
+    }
   }
   .groupe {
     margin-top: 1.6rem;

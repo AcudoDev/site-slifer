@@ -4,26 +4,29 @@
   du visiteur. Sans animation, sans script ou dans une fenêtre trop basse, le bac et les six phrases sont posés l'un sous l'autre.
 */
 import { getEntry, type CollectionEntry } from "astro:content";
-import Casiers from "./Casiers.astro";
-import { enTroisColonnes } from "../../scripts/casiers";
+import { posteDe } from "./postes";
 import { typo } from "../../scripts/texte";
 interface Props {
   cas: CollectionEntry<"cas">["data"];
+  /** Nom du cas : celui de son poste, de sa scène et de ses vues. */
+  id: string;
   /** Ligne du métier dans l'usine, de -2 à 2. */
   voie: number;
 }
-const { cas, voie } = Astro.props;
+const { cas, id, voie } = Astro.props;
+const Poste = posteDe(id);
 const { cas: mots } = (await getEntry("commun", "commun"))!.data;
 const derniere = cas.etapes.length - 1;
-/* La scène 3D range les mêmes pièces, avec les mêmes mots. Elle suit data-etape, data-choix et data-arrive. */
-const mur = {
-  pieces: cas.pieces.map(({ case: k }) => ({ mot: k.nom, place: k.place ? enTroisColonnes(k.place) : 0, apart: !!k.apart, pale: !!k.pale })),
-  manque: cas.manque.nom,
+/* La scène 3D montre les mêmes pièces, avec les mêmes mots. Elle suit data-etape, data-choix et data-arrive. */
+const pieces = {
+  pieces: cas.pieces.map(({ case: k }) => ({ mot: k?.nom ?? "", place: k?.place ?? 0, apart: !!k?.apart, pale: !!k?.pale })),
+  arrivee: cas.arrivee.nom,
   lettres: cas.decision.choix.map((c) => cas.documents.find((d) => d.id === c.principal)!.nom),
+  ...cas.scene,
 };
 ---
 
-<section id="dossier" class="section ligne" data-theme="sombre" data-univers="mur_rang" data-bac data-mur={JSON.stringify(mur)} data-voie={voie} data-etape={derniere} style={`--pas:${derniere}`}>
+<section id="dossier" class="section ligne" data-theme="sombre" data-univers="cas_rang" data-bac data-scene={id} data-pieces={JSON.stringify(pieces)} data-voie={voie} data-etape={derniere} style={`--pas:${derniere}`}>
   <div class="cadre">
     <div class="contenu scene">
       <h2 class="visuellement-cache">{typo(cas.envoi.dossier)}</h2>
@@ -43,7 +46,7 @@ const mur = {
           <b>{typo(cas.envoi.dossier)}</b>
           <span data-etat>{cas.etapes[derniere]!.etat}</span>
         </p>
-        <Casiers cas={cas} />
+        <Poste cas={cas} />
       </div>
       <div class="commande">
         <button type="button" class="bouton blanc" data-lancer data-pause={mots.pause} data-reprendre={mots.reprendre} hidden>

@@ -71,7 +71,7 @@ export const commun = /* glsl */ `
       total += lampe(k + float(i), l) / (1.0 + d * d * 0.9);
     }
     float avant = max(0.0, ${n(PORTE_1)} - s);
-    /* Quand un mur de casiers se ferme, il ne reste du jour qu'un chemin au sol, de la largeur d'une place. */
+    /* Quand la scène d'un cas ferme la porte, il ne reste du jour qu'un chemin au sol, de la largeur d'une place. */
     float w = uPasse.y;
     total += 1.3 * uPasse.x * foyerDe(l) * exp(-p.y * p.y * mix(14.0, 0.12, w)) * step(s, ${n(PORTE_1)}) * exp(-avant * mix(0.2, 0.14, w))
       * mix(smoothstep(0.45, 1.1, avant), 1.0, w) * (1.0 - smoothstep(mix(0.12, 1.1, w), mix(0.42, 2.4, w) + avant * mix(0.035, 0.12, w), abs(dx)));

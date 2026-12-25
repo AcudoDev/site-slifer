@@ -332,7 +332,7 @@ function page() {
   nettoyer = new AbortController();
   const { signal } = nettoyer;
   lancerDefilement(signal);
-  void lancerUnivers();
+  const univers = lancerUnivers();
   suivreDefilement(signal);
   reveler(signal);
   lancerChoix(signal);
@@ -340,7 +340,7 @@ function page() {
   lancerCas(signal);
   activerEstimateur(signal);
   activerContact(signal);
-  if (parametres.has("atelier")) void import("../atelier/atelier").then((m) => m.ouvrirAtelier());
+  if (parametres.has("atelier")) void univers.then(() => import("../atelier/atelier")).then((m) => m.ouvrirAtelier());
 }
 
 document.addEventListener("astro:page-load", page);

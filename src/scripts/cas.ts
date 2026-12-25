@@ -1,4 +1,5 @@
 import { joindre } from "./jointes";
+import { lireClasses } from "./postes";
 
 interface Site {
   etat: NonNullable<Window["__slifer"]>;
@@ -9,8 +10,9 @@ interface Site {
   anime: boolean;
 }
 
-/** Temps laissé pour lire chaque étape quand le bouton fait avancer le film, en millisecondes. */
-const LECTURE = [900, 2200, 2400, 2600, 2600];
+/** Temps laissé pour lire chaque étape quand le bouton fait avancer le film, en millisecondes. Les suivantes durent autant que la dernière. */
+const LECTURE = [900, 2200, 2400, 2600];
+const lecture = (n: number) => LECTURE[Math.min(n, LECTURE.length - 1)];
 
 export function activerCas(racine: HTMLElement, signal: AbortSignal, site: Site) {
   const bac = activerBac(racine.querySelector<HTMLElement>("[data-bac]")!, signal, site);
@@ -28,17 +30,19 @@ type Bac = ReturnType<typeof activerBac>;
 function activerBac(bac: HTMLElement, signal: AbortSignal, { etat, voyager, garderLaLecture, anime }: Site) {
   const $ = <T extends HTMLElement>(s: string) => bac.querySelector<T>(s)!;
   const cadre = $(".cadre");
-  const liste = $("ul.casiers");
   const crans = [...bac.querySelectorAll<HTMLElement>("[data-cran]")];
   const textes = JSON.parse($("[data-etats]").textContent!) as { etat: string; phrase: string }[];
   const lancer = $<HTMLButtonElement>("[data-lancer]");
   const libelle = lancer.querySelector<HTMLElement>(".libelle")!;
   const [depart, decider, revoir, messages, annonce] = [libelle.textContent!, $("[data-decider]"), $("[data-revoir]"), $("a.second"), $("[data-annonce]")];
   const fin = textes.length - 1;
-  const triees = [...liste.children] as HTMLElement[];
-  const vide = liste.querySelector<HTMLElement>(".vide")!;
-  const rang = (li: HTMLElement) => Number(li.dataset.rang ?? triees.length);
-  const recues = [...triees].sort((a, b) => rang(a) - rang(b));
+  const suivis = [...bac.querySelectorAll<HTMLElement>("[data-classes]")].map((e) => ({ e, regles: lireClasses(e.dataset.classes!) }));
+  const mobiles = [...bac.querySelectorAll<HTMLElement>("[data-bouge]"), ...crans];
+  /* Une liste peut attendre une étape (data-ordre) pour passer de l'ordre d'arrivée à l'ordre du dossier. */
+  const listes = [...bac.querySelectorAll<HTMLElement>("[data-ordre]")].map((liste) => {
+    const triees = [...liste.children] as HTMLElement[];
+    return { liste, triees, recues: [...triees].sort((a, b) => Number(a.dataset.rang) - Number(b.dataset.rang)) };
+  });
   let etape = fin;
   let film = 0;
 
@@ -60,27 +64,15 @@ function activerBac(bac: HTMLElement, signal: AbortSignal, { etat, voyager, gard
 
   const poser = (n: number, bouge = anime) => {
     if (n === etape) return;
-    const mobiles = [...triees, ...crans];
     const avant = mobiles.map((li) => li.getBoundingClientRect());
     const foyer = document.activeElement;
     etape = n;
     bac.dataset.etape = String(n);
-    liste.classList.toggle("vrac", n < 2);
-    liste.classList.toggle("lus", n >= 1);
-    liste.classList.toggle("lecture", n === 1);
-    vide.classList.toggle("cachee", n < fin);
-    for (const li of triees) {
-      const des = Number(li.dataset.des ?? Infinity);
-      const aDoute = !!li.querySelector(".doute");
-      li.classList.toggle("gris", n >= des);
-      li.classList.toggle("apart", n >= des || "toujours" in li.dataset);
-      li.classList.toggle("doutant", aDoute && n < des);
-      li.classList.toggle("vu", aDoute && n === des);
-      li.classList.toggle("doux", n >= Number(li.dataset.pale ?? Infinity));
-    }
+    for (const { e, regles } of suivis) for (const { nom, de, a } of regles) e.classList.toggle(nom, n >= de && n <= a);
     /* L'ordre de lecture au clavier suit l'ordre affiché. */
-    const ordre = n < 2 ? recues : triees;
-    if (ordre.some((li, i) => liste.children[i] !== li)) {
+    for (const { liste, triees, recues } of listes) {
+      const ordre = n < Number(liste.dataset.ordre) ? recues : triees;
+      if (!ordre.some((e, i) => liste.children[i] !== e)) continue;
       liste.append(...ordre);
       if (foyer instanceof HTMLElement && liste.contains(foyer)) foyer.focus({ preventScroll: true });
     }
@@ -124,14 +116,14 @@ function activerBac(bac: HTMLElement, signal: AbortSignal, { etat, voyager, gard
   const avancer = () => {
     film = 0;
     sauter(etape + 1);
-    if (etape < fin) film = window.setTimeout(avancer, LECTURE[etape]);
+    if (etape < fin) film = window.setTimeout(avancer, lecture(etape));
     boutons();
   };
   const jouer = () => {
     if (!epingle()) return poser(fin, false);
     const loin = Math.abs(bac.getBoundingClientRect().top) > 4 && etape === 0;
     if (loin) voyager(bac);
-    film = window.setTimeout(avancer, loin ? LECTURE[0] : 60);
+    film = window.setTimeout(avancer, loin ? lecture(0) : 60);
     boutons();
   };
   lancer.addEventListener("click", () => (film ? pause() : jouer()), { signal });
@@ -140,7 +132,7 @@ function activerBac(bac: HTMLElement, signal: AbortSignal, { etat, voyager, gard
     () => {
       if (!epingle()) return poser(0, false);
       sauter(0);
-      film = window.setTimeout(avancer, LECTURE[0]);
+      film = window.setTimeout(avancer, lecture(0));
       boutons();
     },
     { signal },
@@ -270,7 +262,7 @@ function activerLiseuse(racine: HTMLElement, signal: AbortSignal, { etat, garder
       const feuillet = trouver(location.hash);
       if (!feuillet) return;
       const recue = feuillet.dataset.rang || feuillet.id === "messages";
-      const section = recue ? bac.element : racine.querySelector(feuillet.id === "piece-manquante" ? "[data-arrivee]" : "[data-resultat]")!;
+      const section = recue ? bac.element : racine.querySelector(feuillet.id === "piece-arrivee" ? "[data-arrivee]" : "[data-resultat]")!;
       section.scrollIntoView({ behavior: "instant" });
       if (recue && bac.epingle()) bac.poser(0, false);
       montrer(feuillet);
@@ -298,7 +290,7 @@ function activerDecision(racine: HTMLElement, signal: AbortSignal, { allerA }: S
     montrer(i);
     joindre("Cas essayé", `${racine.dataset.cas}, votre choix : ${issues[i]!.dataset.joint}`);
   };
-  /* Avec la 3D, on traverse le mur : la réponse part, puis le visiteur passe par la place vide. Il faut le temps de le voir. */
+  /* Avec la 3D, on passe dans le hall clair en traversant la scène du cas. Il faut le temps de le voir. */
   const traversee = () => (document.documentElement.classList.contains("univers") ? 2.8 : undefined);
   const voir = (i: number) => allerA(resultat, `#${issues[i]!.id}`, issues[i]!.querySelector<HTMLElement>(".titre")!, traversee());
   montrer(0);
@@ -343,17 +335,17 @@ function activerDecision(racine: HTMLElement, signal: AbortSignal, { allerA }: S
   };
 }
 
-/** La pièce attendue descend dans la case restée vide, une seule fois, quand le bac est sous les yeux. */
+/** La pièce attendue arrive une seule fois, quand le poste est sous les yeux : il prend la classe « rempli ». */
 function activerArrivee(zone: HTMLElement, signal: AbortSignal, anime: boolean, bac: HTMLElement) {
   if (!anime) return void (bac.dataset.arrive = "");
-  const liste = zone.querySelector(".casiers")!;
+  const poste = zone.querySelector("[data-poste]")!;
   const vue = new IntersectionObserver(
     ([entree]) => {
       if (!entree!.isIntersecting) return;
       vue.disconnect();
-      liste.classList.add("rempli");
+      poste.classList.add("rempli");
       bac.dataset.arrive = "";
-      liste.querySelector(".vide .piece")!.animate(
+      poste.querySelector("[data-arrivant]")?.animate(
         [
           { transform: "translateY(-7rem)", opacity: 0 },
           { opacity: 1, offset: 0.35 },

@@ -1,6 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const adresse = "http://localhost:4398";
+/** PORT : pour contrôler deux copies du dépôt en même temps. */
+const port = process.env.PORT ?? "4398";
+const adresse = `http://localhost:${port}`;
 /* Le navigateur sans fenêtre de Playwright, le même que sur GitHub : il révèle des lenteurs que Chrome complet ne montre pas. */
 const lancement = {
   args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
@@ -15,7 +17,7 @@ export default defineConfig({
   reporter: [["list"]],
   use: { baseURL: adresse, launchOptions: lancement, screenshot: "only-on-failure" },
   webServer: {
-    command: "npx astro preview --ignore-lock --port 4398",
+    command: `npx astro preview --ignore-lock --port ${port}`,
     url: adresse,
     reuseExistingServer: !process.env.CI,
   },
