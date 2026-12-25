@@ -39,8 +39,9 @@ async function photographier(chemin, largeur, hauteur, habillage = "", masquerTo
   await page.waitForFunction(() => window.__slifer?.univers, null, { timeout: 60000 });
   await page.evaluate(
     ([html, masquer]) => {
-      if (masquer) for (const el of document.querySelectorAll("body > :not(canvas)")) el.style.visibility = "hidden";
-      document.querySelector(".toile").style.transition = "none";
+      /* Sans transition, sinon le menu en train de disparaître se retrouve sur l'image. */
+      document.head.insertAdjacentHTML("beforeend", "<style>*{transition:none!important;animation:none!important}</style>");
+      if (masquer) for (const el of document.querySelectorAll("body > :not(canvas)")) el.style.opacity = "0";
       document.body.insertAdjacentHTML("beforeend", html);
       window.__slifer.univers.rendreA(40);
     },
@@ -76,7 +77,7 @@ try {
         <div style="display:flex;align-items:center;gap:18px;font-size:30px;font-weight:620;font-stretch:116%">
           <svg viewBox="0 0 ${embleme.largeur} 100" height="58" fill="currentColor"><path fill-rule="evenodd" d="${trace}"/></svg>Slifer Solutions</div>
         <div style="max-width:760px">
-          ${metier ? `<div style="color:${couleurs.cyan};font-size:28px;font-weight:540;margin-bottom:14px">${net(metier)}</div>` : ""}
+          ${metier ? `<div style="font-size:32px;font-weight:560;font-stretch:108%;margin-bottom:16px">${net(metier)}</div>` : ""}
           <div style="font-size:60px;font-weight:570;font-stretch:108%;line-height:1.04;letter-spacing:-.028em;text-wrap:balance">${net(titre)}</div>
         </div></div>`;
     await (await photographier(chemin, 1200, 630, habillage)).jpeg({ quality: 84, mozjpeg: true }).toFile(`public/partage/${id}.jpg`);

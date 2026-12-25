@@ -7,11 +7,11 @@ Site de [www.slifer.fr](https://www.slifer.fr). Pages statiques construites avec
 | Je veux… | Où | Comment |
 | --- | --- | --- |
 | Changer un texte, un prix, une question | [app.pagescms.org](https://app.pagescms.org) | Se connecter avec GitHub, ouvrir le dépôt, modifier, enregistrer |
-| Ajouter une page métier | Pages CMS, « Pages métier », ajouter | La page, le menu, la liste et le plan du site se mettent à jour seuls |
+| Ajouter une page métier | Pages CMS, « Pages métier », ajouter | La page, le menu, le choix de l'accueil et le plan du site se mettent à jour seuls. Voir « Ajouter un métier » |
 | Changer les couleurs | Pages CMS, « Couleurs », ou l'atelier | Tout suit, y compris la 3D |
 | Régler la 3D (caméra, trou noir, emblème) | Ajouter `?atelier` à l'adresse d'une page, par exemple `/?atelier` | Régler en direct, « Copier les vues », coller dans `src/content/univers.json` |
 | Changer les tailles de texte, les marges | `src/styles/base.css`, premier bloc | Une variable par réglage |
-| Ajouter une section | `src/components`, puis `src/pages/index.astro` | Voir « Ajouter une section » |
+| Ajouter une section | `src/components`, puis `src/pages` | Voir « Ajouter une section » |
 | Demander une modification à une IA | Claude Code ou Codex sur ce dépôt | Les règles du projet sont dans `AGENTS.md` |
 
 Chaque enregistrement sur la branche `main` lance les contrôles, puis la mise en ligne. Compter quelques minutes. Si un contrôle échoue, le site en ligne ne change pas.
@@ -54,12 +54,24 @@ src/atelier/       Panneau de réglage visuel
 public/            Fichiers servis tels quels
 ```
 
+## Comment les pages se lisent
+
+L'accueil fait choisir un métier dès le premier écran. Chaque page métier reprend la même suite, écrite avec les mots du métier : la promesse, une semaine ordinaire, le document qui traverse le trou noir, la démonstration, ce que le client y gagne, ce qui l'inquiète, le calcul du temps passé, le prix, la méthode, les questions, le formulaire.
+
+Un lien envoyé à un professionnel doit mener à la page de son métier, pas à l'accueil.
+
+## Ajouter un métier
+
+1. Dans Pages CMS, ouvrir « Pages métier », ajouter, remplir tous les champs. Un champ oublié bloque la mise en ligne et son nom s'affiche dans l'onglet Actions du dépôt.
+2. La page fonctionne tout de suite avec le trou noir et l'image de partage de l'accueil.
+3. Pour lui donner sa propre matière : dupliquer une vue `metier_` dans `src/content/univers.json`, la numéroter comme l'ordre du métier, puis lancer `npm run images`.
+
 ## Ajouter une section
 
 1. Copier un composant proche dans `src/components`, par exemple `Engagements.astro`.
 2. Choisir son côté avec `data-theme="sombre"` ou `data-theme="clair"`. Les couleurs suivent.
 3. Choisir ce que montre la 3D derrière avec `data-univers="nom-de-la-vue"`. Plusieurs noms séparés par une espace s'enchaînent pendant le défilement de la section.
-4. L'ajouter dans `src/pages/index.astro`, à l'endroit voulu.
+4. L'ajouter dans `src/pages/index.astro` ou `src/pages/[metier].astro`, à l'endroit voulu.
 
 Pour créer une vue, dupliquer un bloc dans `src/content/univers.json` et lui donner un nouveau nom.
 

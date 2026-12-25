@@ -5,12 +5,13 @@ import { typo } from "../scripts/texte";
 interface Props {
   /** Questions propres à un métier, affichées en premier. */
   propres?: { question: string; reponse: string }[];
+  vue?: string;
 }
 const { questions } = (await getEntry("commun", "commun"))!.data;
 const liste = [...(Astro.props.propres ?? []), ...questions.liste];
 ---
 
-<section id="questions" class="section" data-theme="clair" data-univers="questions">
+<section id="questions" class="section" data-theme="clair" data-univers={Astro.props.vue ?? "questions"}>
   <div class="contenu aeree grille">
     <Titre texte={questions.titre} />
     <div>

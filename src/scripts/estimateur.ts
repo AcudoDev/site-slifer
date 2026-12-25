@@ -29,7 +29,10 @@ export function activerEstimateur(signal: AbortSignal) {
     const part = Math.min(1, Math.log10(1 + heures / 40) / Math.log10(1 + 2000 / 40));
     const place = heures >= 10000 ? 78 : heures >= 1000 ? 96 : 122;
     heuresEl.style.fontStretch = `${(75 + (place - 75) * part).toFixed(1)}%`;
-    montantEl.textContent = `${nombre.format(cout)}\u00a0€`;
+    const semaines = heures / Number(d.semaineDeTravail);
+    montantEl.textContent = d
+      .equivalent!.replace("{semaines}", semaines < 1 ? "moins d'une semaine" : semaines < 1.5 ? "environ une semaine" : `environ ${nombre.format(Math.round(semaines))} semaines`)
+      .replace("{montant}", `${nombre.format(cout)}\u00a0€`);
     const premiere = Number(d.premiereAnnee);
     const avis = cout < premiere ? d.tropPetit! : cout < premiere * 2.5 ? d.aEtudier! : d.prioritaire!;
     if (avisEl.textContent !== avis) avisEl.textContent = avis;

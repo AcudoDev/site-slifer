@@ -1,0 +1,129 @@
+---
+/* Le document témoin : il arrive en vrac, attend, traverse le trou, puis ressort nommé et contrôlé. Purement visuel. */
+import { typo } from "../scripts/texte";
+export interface Props {
+  temoin: {
+    brut: string;
+    propre: string;
+    titre: string;
+    lignes: { texte: string; valeur?: string; vide?: boolean; signe?: boolean }[];
+  };
+}
+const { temoin } = Astro.props;
+---
+
+<div class="temoin">
+  <p class="etiquette">
+    <span class="brut">{temoin.brut}</span>
+    <span class="propre">{typo(temoin.propre)}</span>
+  </p>
+  <div class="feuille">
+    <p class="intitule">{typo(temoin.titre)}</p>
+    <ul>
+      {
+        temoin.lignes.map((l) => (
+          <li class:list={{ vide: l.vide, seul: !l.valeur && !l.vide && !l.signe }}>
+            <span>{typo(l.texte)}</span>
+            {l.valeur && <span class="valeur">{typo(l.valeur)}</span>}
+            {l.vide && <span class="blanc" />}
+            {l.signe && (
+              <svg viewBox="0 0 60 20" width="60" height="20" fill="none" stroke="currentColor" stroke-width="1.4">
+                <path d="M2 14c6-14 10-14 9-3s6 5 8-2 5-6 5 0 6 4 9-1 5-3 6 1 7 2 18-4" />
+              </svg>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <p class="attente">
+    En attente<span data-attente></span>
+  </p>
+</div>
+
+<style>
+  .temoin {
+    width: 17.5rem;
+    color: #0a0f14;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+  .etiquette {
+    display: grid;
+    margin-bottom: 0.7rem;
+    color: var(--nuit-texte);
+    font-weight: 540;
+  }
+  .etiquette > * {
+    grid-area: 1 / 1;
+    align-self: end;
+  }
+  .brut {
+    font-stretch: 84%;
+    font-weight: 440;
+  }
+  .propre {
+    color: var(--jour-texte);
+    text-wrap: balance;
+  }
+  .feuille {
+    min-height: 21rem;
+    padding: 1.6rem 1.4rem;
+    background: linear-gradient(160deg, #ffffff 0%, #eef2f4 60%, #dce3e7 100%);
+    box-shadow: 0 30px 70px -20px rgb(0 0 0 / 0.45);
+  }
+  .intitule {
+    padding-bottom: 0.9rem;
+    border-bottom: 2px solid currentColor;
+    font-size: 1.375rem;
+    font-weight: 620;
+    font-stretch: 108%;
+    line-height: 1.15;
+  }
+  li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.8rem;
+    min-height: 2.6rem;
+    padding-block: 0.35rem;
+    border-bottom: 1px solid #c5ced4;
+  }
+  li.seul {
+    display: block;
+    padding-top: 0.8rem;
+    border: 0;
+  }
+  .valeur {
+    font-weight: 560;
+    text-align: right;
+  }
+  .blanc {
+    width: 4.6rem;
+    height: 1.5rem;
+    outline: 1.5px dashed #7b8790;
+    outline-offset: -1px;
+  }
+  .attente {
+    display: inline-block;
+    margin-top: 0.8rem;
+    padding: 0.2rem 0.65rem 0.25rem;
+    background: var(--nuit-texte);
+    color: var(--nuit);
+    font-weight: 540;
+  }
+  /* Une fois de l'autre côté : le nom est juste, et ce qui manque est repéré. */
+  :global(.traverse) .brut,
+  :global(.traverse) .attente,
+  :global(.recit:not(.traverse)) .propre {
+    visibility: hidden;
+  }
+  :global(.traverse) .vide {
+    color: var(--cyan-jour);
+    font-weight: 600;
+  }
+  :global(.traverse) .blanc {
+    outline: 2px solid var(--cyan-jour);
+    background: color-mix(in srgb, var(--cyan-jour) 12%, transparent);
+  }
+</style>

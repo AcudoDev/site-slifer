@@ -6,13 +6,21 @@ Site vitrine de Slifer Solutions, en français. But : qu'un dirigeant comprenne 
 
 Près d'un trou noir, le temps ne passe pas à la même vitesse. Côté sombre, le travail attend. On traverse, et côté clair le même travail est fait tout de suite. Chaque effet sert cette idée, sinon il n'a pas sa place.
 
-- Le cyan marque ce que le système fait ou déplace. Le noir et le blanc marquent la décision humaine. Pas de cyan décoratif.
+- Le cyan marque ce que le système fait ou déplace. Le noir et le blanc marquent la décision humaine. Pas de cyan décoratif. Le panneau noir des engagements suit cette règle : c'est la part du client.
+- Chaque métier a sa matière dans le disque du trou noir (vues `metier_1` à `metier_5`). Le survol d'un métier sur l'accueil la montre.
 - Une seule police, Mona Sans. Sa largeur est l'effet de signature : un mot ou un nombre s'élargit avec la vitesse ou la quantité.
 - L'entaille diagonale vient de l'emblème. Elle est réservée aux boutons et au poste de démonstration.
 - Pas de néon, de verre dépoli décoratif, de dégradé violet, de cartes arrondies à ombre.
 
+## Parcours
+
+- L'accueil est court : il fait choisir un métier au premier écran, sans barrer la lecture à qui ne choisit pas. Tout ce qui est propre à un métier va sur sa page.
+- Les pages métier partagent les mêmes sections, avec leurs propres mots. Une section commune reçoit ses précisions du fichier du métier.
+- Le bouton principal porte le même texte partout et reste visible pendant la lecture.
+
 ## Textes
 
+- On ne vend pas ce qu'on fait mais ce que le client obtient : le résultat, le temps retrouvé, la tranquillité. Un titre dit ce qui change pour lui. Le fonctionnement vient après, en petit.
 - Vouvoiement, phrases courtes, faits concrets. Aucun tiret long, aucun point d'exclamation.
 - Rien d'inventé : ni client, ni chiffre, ni avis, ni délai, ni certification. Les dossiers de démonstration restent signalés comme fictifs.
 - Aucune référence client et aucun secteur déjà servi, par choix.
@@ -23,6 +31,7 @@ Près d'un trou noir, le temps ne passe pas à la même vitesse. Côté sombre, 
 - Astro (statique), three.js, GSAP pour la démonstration, Lenis pour le défilement au pointeur fin. Pas de React, pas de Tailwind.
 - Une section déclare son côté (`data-theme`) et sa vue (`data-univers`). Ne pas piloter la caméra depuis un composant.
 - Deux vues voisines de côtés différents doivent être collées au trou (`distance` sous 2) à l'instant du changement, sinon une coupure se voit.
+- Un panneau opaque sur toute la largeur porte `border-radius: var(--sans-coupe)`, sinon la 3D s'affiche coupée à côté.
 - Tout doit marcher sans la 3D (`html:not(.univers)`) et sans animation (`prefers-reduced-motion`).
 - Contenu masqué avant animation : seulement sous `.anime`, posée par le script de la page.
 - Avant de livrer : `npm run verifier`, puis regarder les pages en 1440 px et en 390 px. `?forcer3d&photo` fige la scène pour une capture.

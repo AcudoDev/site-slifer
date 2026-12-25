@@ -31,6 +31,7 @@ export function creerTrainees(nombre: number) {
     uDecalage: { value: new Vector2() },
     uAvance: { value: 0 },
     uElan: { value: 0 },
+    uFocale: { value: 1.5 },
     uClair: { value: 0 },
     uForce: { value: 1 },
     uPixel: { value: 1 },
@@ -45,10 +46,10 @@ export function creerTrainees(nombre: number) {
     depthWrite: false,
     vertexShader: /* glsl */ `
       in vec4 grain;
-      uniform vec2 uRes; uniform vec2 uDecalage; uniform float uAvance; uniform float uElan; uniform float uPixel;
+      uniform vec2 uRes; uniform vec2 uDecalage; uniform float uAvance; uniform float uElan; uniform float uPixel; uniform float uFocale;
       out float vLong; out float vCote; out float vForce; out float vTeinte;
       const float FOND = 46.0;
-      vec2 projeter(vec3 p) { return p.xy / p.z * 1.5; }
+      vec2 projeter(vec3 p) { return p.xy / p.z * uFocale; }
       void main() {
         float z = FOND * (1.0 - fract(grain.z + uAvance * (0.7 + 0.6 * grain.w))) + 0.6;
         float longueur = 0.03 + uElan * (5.0 + 9.0 * grain.w);
@@ -78,7 +79,8 @@ export function creerTrainees(nombre: number) {
         vec3 c = mix(vec3(0.84, 0.90, 0.94), vec3(0.08, 0.11, 0.13), uClair);
         c = mix(c, mix(uCyan, uCyanJour, uClair), vTeinte * smoothstep(0.02, 0.25, uElan));
         float a = (1.0 - vCote * vCote) * mix(1.0, 1.0 - vLong, smoothstep(0.0, 0.1, uElan));
-        a *= vForce * uForce * (0.30 + 0.55 * smoothstep(0.0, 0.4, uElan));
+        /* Au repos, côté clair, un grain noir passerait pour une saleté sur l'écran : il n'apparaît qu'avec l'élan. */
+        a *= vForce * uForce * (0.30 * (1.0 - uClair) + (0.55 + 0.30 * uClair) * smoothstep(0.03, 0.4, uElan));
         sortie = vec4(c, a);
       }
     `,

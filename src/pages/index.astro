@@ -4,8 +4,6 @@ import Page from "../layouts/Page.astro";
 import Heros from "../components/Heros.astro";
 import Histoire from "../components/Histoire.astro";
 import Demonstration from "../components/Demonstration.astro";
-import Methode from "../components/Methode.astro";
-import Estimateur from "../components/Estimateur.astro";
 import Metiers from "../components/Metiers.astro";
 import Engagements from "../components/Engagements.astro";
 import Prix from "../components/Prix.astro";
@@ -26,13 +24,11 @@ const donnees = [
 
 <Page titre={accueil.seo.titre} description={accueil.seo.description} donnees={donnees}>
   <Heros {...accueil.hero} />
-  <Histoire histoire={accueil.histoire} />
-  <Demonstration />
-  <Methode />
-  <Estimateur />
+  <Histoire histoire={accueil.histoire} temoin={accueil.temoin} mention={commun.demo.mention} />
+  <Demonstration titre={accueil.demo.titre} />
   <Metiers {...accueil.metiers} />
   <Engagements />
-  <Prix />
+  <Prix vue="prix" />
   <Questions />
   <Contact />
 </Page>

@@ -3,26 +3,39 @@ import { getEntry } from "astro:content";
 import Titre from "./Titre.astro";
 import Bouton from "./Bouton.astro";
 import { euros, typo } from "../scripts/texte";
+interface Props {
+  /** Question et réglages de départ propres au métier. */
+  propre?: { titre: string; frequence: number; minutes: number; cout: number };
+}
+const { propre } = Astro.props;
 const { estimateur: e, prix } = (await getEntry("commun", "commun"))!.data;
-const heures = Math.round((e.frequence.depart * e.minutes.depart * e.semaines_par_an) / 60);
+const depart = {
+  frequence: propre?.frequence ?? e.frequence.depart,
+  minutes: propre?.minutes ?? e.minutes.depart,
+  cout: propre?.cout ?? e.cout.depart,
+};
+const heures = Math.round((depart.frequence * depart.minutes * e.semaines_par_an) / 60);
 const premiereAnnee = prix.installation.montant + 12 * prix.suivi.montant;
+const suivantes = 12 * prix.suivi.montant;
 const curseurs = [
-  { cle: "frequence", ...e.frequence, suffixe: "fois" },
-  { cle: "minutes", ...e.minutes, suffixe: "min" },
-  { cle: "cout", ...e.cout, suffixe: "€" },
+  { cle: "frequence", ...e.frequence, depart: depart.frequence, suffixe: "fois" },
+  { cle: "minutes", ...e.minutes, depart: depart.minutes, suffixe: "min" },
+  { cle: "cout", ...e.cout, depart: depart.cout, suffixe: "€" },
 ];
+const tarif = typo(e.tarif.replace("{premiere}", euros(premiereAnnee)).replace("{suivantes}", euros(suivantes)));
 ---
 
-<section id="estimation" class="section" data-theme="clair" data-univers="apres_methode">
+<section id="estimation" class="section" data-theme="clair" data-univers="jour_2">
   <div class="contenu aeree">
-    <Titre texte={e.titre} />
+    <Titre texte={propre?.titre ?? e.titre} />
     <p class="chapo suit">{typo(e.texte)}</p>
     <form
       class="calcul"
       data-estimateur
       data-semaines={e.semaines_par_an}
+      data-semaine-de-travail={e.heures_par_semaine}
+      data-equivalent={typo(e.equivalent)}
       data-premiere-annee={premiereAnnee}
-      data-suivantes={12 * prix.suivi.montant}
       data-trop-petit={typo(e.trop_petit)}
       data-a-etudier={typo(e.a_etudier)}
       data-prioritaire={typo(e.prioritaire)}
@@ -55,9 +68,8 @@ const curseurs = [
           <span class="nombre" data-heures>{euros(heures)}</span>
           <span>heures par an</span>
         </p>
-        <p class="montant">
-          soit <strong data-montant>{euros(heures * e.cout.depart)}{"\u00a0€"}</strong> de temps de travail, sur {e.semaines_par_an} semaines
-        </p>
+        <p class="montant" data-montant></p>
+        <p class="tarif">{tarif}</p>
         <p class="avis" data-avis aria-live="polite">{typo(e.a_etudier)}</p>
         <Bouton href="#contact" discret data-joindre>{e.bouton}</Bouton>
       </div>
@@ -149,12 +161,12 @@ const curseurs = [
     margin-top: 1rem;
     font-size: var(--t-grand);
   }
-  .montant strong {
-    font-weight: 600;
-    white-space: nowrap;
+  .tarif {
+    margin-top: 0.4rem;
+    font-weight: 540;
   }
   .avis {
-    margin-top: 1.3rem;
+    margin-top: 1rem;
     max-width: 34em;
     min-height: 4.8em;
     color: var(--discret);

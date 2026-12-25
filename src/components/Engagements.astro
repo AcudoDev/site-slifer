@@ -1,17 +1,32 @@
 ---
+/* Fond noir plein : c'est la face de la décision humaine. La 3D ne change pas derrière. */
 import { getEntry } from "astro:content";
 import Titre from "./Titre.astro";
 import { typo } from "../scripts/texte";
+interface Props {
+  /** La crainte propre au métier, traitée en premier. */
+  crainte?: { titre: string; texte: string };
+}
+const { crainte } = Astro.props;
 const { engagements } = (await getEntry("commun", "commun"))!.data;
 ---
 
-<section class="section" data-theme="clair" data-univers="jour">
-  <div class="contenu aeree grille">
-    <Titre texte={engagements.titre} />
+<section id="engagements" class="section engagements" data-theme="sombre" data-univers="jour">
+  <div class="contenu aeree">
+    {
+      crainte ? (
+        <div class="crainte">
+          <Titre texte={crainte.titre} />
+          <p class="chapo suit">{typo(crainte.texte)}</p>
+        </div>
+      ) : (
+        <Titre texte={engagements.titre} />
+      )
+    }
     <ul>
       {
-        engagements.liste.map((e) => (
-          <li class="suit">
+        engagements.liste.map((e, i) => (
+          <li class="suit" style={`--retard:${i * 90}ms`}>
             <h3>{typo(e.titre)}</h3>
             <p>{typo(e.texte)}</p>
           </li>
@@ -22,44 +37,45 @@ const { engagements } = (await getEntry("commun", "commun"))!.data;
 </section>
 
 <style>
-  .grille {
+  .engagements {
+    background: var(--nuit);
+    border-radius: var(--sans-coupe);
+  }
+  .engagements :global(.titre) {
+    max-width: 17em;
+  }
+  .chapo {
+    margin-top: 1.4rem;
+  }
+  ul {
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: 3rem clamp(2rem, 6vw, 5rem);
-    align-items: start;
-  }
-  .grille > :global(.titre) {
-    position: sticky;
-    top: 6.5rem;
-  }
-  li {
-    padding-block: 1.9rem;
-    border-top: 1px solid var(--filet);
-  }
-  li:first-child {
-    border: 0;
-    padding-top: 0.4rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2.5rem clamp(1.5rem, 3vw, 2.75rem);
+    margin-top: clamp(3.5rem, 12vh, 7rem);
   }
   h3 {
-    font-size: var(--t-moyen);
-    font-weight: 520;
-    font-stretch: 104%;
-    line-height: 1.15;
-    letter-spacing: -0.015em;
+    font-size: var(--t-grand);
+    font-weight: 580;
+    font-stretch: 106%;
+    line-height: 1.2;
+    text-wrap: balance;
   }
-  p {
-    margin-top: 0.6rem;
-    max-width: 34em;
+  li p {
+    margin-top: 0.75rem;
     color: var(--discret);
+    font-size: 1.0625rem;
     text-wrap: pretty;
   }
-  @media (max-width: 52rem) {
-    .grille {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 2rem;
+  @media (max-width: 68rem) {
+    ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .grille > :global(.titre) {
-      position: static;
+  }
+  @media (max-width: 40rem) {
+    ul {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.9rem;
+      margin-top: 3rem;
     }
   }
 </style>

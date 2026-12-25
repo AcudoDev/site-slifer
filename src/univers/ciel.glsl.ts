@@ -28,6 +28,8 @@ uniform float uMonde;
 uniform float uTrou;
 uniform float uElan;
 uniform float uEtoiles;
+uniform vec2 uBandes;
+uniform vec2 uCoupes;
 uniform sampler2D uBruit;
 uniform sampler2D uFilaments;
 uniform vec3 uCyan;
@@ -105,7 +107,8 @@ vec3 cielClair(vec3 d, vec3 axe, float pixel) {
   float e = etoiles(d, axe, 24.0, 0.17, 0.030, pixel, uElan) * 0.92;
   e += etoiles(d.zxy, axe.zxy, 54.0, 0.20, 0.046, pixel, uElan) * 0.50;
   e += etoiles(d.yzx, axe.yzx, 110.0, 0.16, 0.07, pixel, uElan * 0.6) * 0.26;
-  return mix(c, vec3(0.045, 0.06, 0.075), clamp(e * uEtoiles * nettete, 0.0, 0.94));
+  /* Les étoiles noires n'apparaissent qu'avec l'élan : au repos, la page reste nette. */
+  return mix(c, vec3(0.045, 0.06, 0.075), clamp(e * uEtoiles * nettete * smoothstep(0.04, 0.35, uElan), 0.0, 0.94));
 }
 
 float filaments(float r, float a, float decalage, float lod) {
@@ -131,6 +134,13 @@ vec4 disque(vec3 p, vec3 v, float lod) {
   float s = (r - RAYON_INT) / (RAYON_EXT - RAYON_INT);
   float profil = smoothstep(0.0, 0.05, s) * pow(1.0 - s, 1.7);
   float densite = profil * (0.16 + 1.25 * n * n);
+
+  /* Matière propre à un métier : anneaux séparés et coupes régulières. Trop fines pour l'écran, elles s'effacent. */
+  float fin = clamp(1.6 - lod * 0.22, 0.0, 1.0);
+  float anneau = abs(fract(pow(s, 0.8) * uBandes.x + 0.5) - 0.5) * 2.0;
+  densite *= mix(1.0, 0.04 + 1.1 * smoothstep(0.16, 0.34, anneau), uBandes.y * fin);
+  float part = abs(fract((a - uTemps * 0.03) / 6.2831853 * floor(uCoupes.x + 0.5)) - 0.5) * 2.0;
+  densite *= mix(1.0, 0.04 + 1.05 * smoothstep(0.0, 0.10, 1.0 - part), uCoupes.y * fin);
 
   /* Effet Doppler : la matière qui vient vers nous est plus vive et tire vers le cyan. */
   vec3 sens = normalize(vec3(-p.z, 0.0, p.x));

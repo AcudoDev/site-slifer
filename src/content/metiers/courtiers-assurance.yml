@@ -1,12 +1,21 @@
 ordre: 4
 nom: Courtiers en assurance
-accroche: Demandes complètes, comparatifs, fiches de conseil
+situation: Le client qui a signé ailleurs
 seo:
-  titre: Automatisation pour courtiers en assurance, demandes, comparatifs et fiches de conseil
-  description: Informations manquantes demandées tout de suite, comparatif préparé, fiche de conseil rédigée. Le courtier valide. À partir de 2 500 € HT.
+  titre: "Courtier en assurance : devis complets, conseil documenté"
+  description: Ce qui manque est demandé en une fois, le comparatif et la fiche de conseil sont prêts à relire. Le conseil reste le vôtre. À partir de 2 500 € HT.
 hero:
-  titre: Des demandes complètes, des comparatifs prêts. Vous conseillez.
-  texte: Le système lit la demande, réclame ce qui manque, prépare le comparatif et la fiche de conseil. Vous gardez le jugement et la relation.
+  titre: Répondez pendant que le client y pense encore.
+  texte: Ce qui manque est demandé en une seule fois. Le comparatif et la fiche de conseil sont prêts à relire. Le conseil reste le vôtre.
+temoin:
+  brut: "Bonjour, un devis svp"
+  propre: Local commercial, deux précisions à demander
+  titre: Demande de devis
+  lignes:
+    - { texte: Activité, valeur: Commerce }
+    - { texte: Contrat actuel, valeur: Joint }
+    - { texte: Surface du local, vide: true }
+    - { texte: Date d'effet, vide: true }
 histoire:
   lent:
     titre: Un commerçant demande un devis.
@@ -26,26 +35,14 @@ histoire:
       - moment: 10 h
         fait: La demande arrive.
       - moment: 10 h 01
-        fait: La surface et la date d'effet manquent. La question est rédigée.
+        fait: La surface et la date d'effet manquent. La question est écrite.
       - moment: 10 h 04
         fait: Vous validez. Le client répond pendant qu'il y pense.
         humain: true
       - moment: 10 h 20
         fait: Le comparatif et la fiche de conseil attendent votre avis.
-taches:
-  - titre: Compléter les demandes
-    avant: Plusieurs allers-retours pour obtenir trois informations.
-    apres: Une seule question, complète, prête à partir dès réception.
-  - titre: Comparer les garanties
-    avant: Ouvrir chaque contrat et recopier les plafonds.
-    apres: Un tableau comparatif, avec la page d'origine de chaque valeur.
-  - titre: Rédiger la fiche de conseil
-    avant: Repartir d'un ancien dossier en espérant ne rien laisser dedans.
-    apres: Un projet rédigé à partir des besoins exprimés, à relire et à valider.
-  - titre: Suivre les échéances
-    avant: Découvrir une échéance au moment où le client part.
-    apres: Les contrats à revoir remontent à la date que vous avez choisie.
 demo:
+  titre: La question est prête. À vous de valider.
   dossier: Demande d'un commerce
   recus:
     - { brut: "Bonjour, un devis svp", propre: Local commercial, detail: Activité relevée }
@@ -57,13 +54,41 @@ demo:
     - Demande lue, activité identifiée
     - Garanties du contrat actuel extraites
     - Informations comparées à votre liste
-    - Question au client rédigée
+    - Question au client écrite
   constat: Deux informations manquent pour interroger les compagnies.
   message:
     objet: Deux précisions pour votre devis
     texte: Bonjour, nous avons bien reçu votre demande et votre contrat actuel. Pour interroger les compagnies, il nous manque la surface du local et la date d'effet souhaitée. Pourriez-vous nous les indiquer ?
   valider: Valider la question
   fin: Question partie. Le comparatif se préparera dès la réponse.
+gains:
+  titre: Ce que votre cabinet y gagne
+  liste:
+    - resultat: Votre client reçoit une seule question, claire.
+      texte: Tout ce qui manque tient dans le même message, prêt dès l'arrivée de la demande.
+      tache: Compléter les demandes de devis
+    - resultat: Vous arrivez au rendez-vous avec les garanties déjà comparées.
+      texte: Chaque valeur renvoie à la page du contrat dont elle vient.
+      tache: Comparer les garanties des contrats
+    - resultat: Votre conseil est écrit et justifié avant la signature.
+      texte: Le projet de fiche reprend les besoins exprimés. Vous relisez, vous corrigez, vous signez.
+      tache: Rédiger les fiches de conseil
+    - resultat: L'échéance revient sous vos yeux avant que le client ne parte.
+      texte: Les contrats à revoir remontent à la date que vous avez choisie.
+      tache: Suivre les échéances des contrats
+crainte:
+  titre: Le conseil reste le vôtre
+  texte: Les éléments sont préparés, jamais envoyés à votre place. Le contenu et la signature vous appartiennent.
+estimateur:
+  titre: Combien d'heures passez-vous à compléter des demandes ?
+  frequence: 12
+  minutes: 30
+  cout: 35
+methode:
+  decrire: Ce que contient une demande, ce qui manque le plus souvent, comment vous comparez. Quelques lignes suffisent.
+  installer: Votre messagerie, vos dossiers clients et votre logiciel de courtage restent en place. Les essais se font sur de vraies demandes.
+appel: Combien de devis attendent encore une information ?
+exemple: "Exemple : pour chaque devis, nous écrivons deux ou trois fois avant d'avoir la surface, l'activité et la date d'effet."
 questions:
   - question: Le système donne-t-il le conseil à ma place ?
     reponse: Non. Il prépare les éléments et un projet de fiche. Le conseil, son contenu et sa signature restent les vôtres.

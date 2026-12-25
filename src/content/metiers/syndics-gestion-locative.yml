@@ -1,12 +1,20 @@
 ordre: 2
 nom: Syndics et gestion locative
-accroche: Tri des demandes, ordres de service, suivi des artisans
+situation: « J'ai écrit trois fois »
 seo:
-  titre: Automatisation pour syndics et gestion locative, demandes et ordres de service
-  description: Demandes triées par immeuble et par urgence, doublons regroupés, ordres de service rédigés. Le gestionnaire valide. À partir de 2 500 € HT.
+  titre: "Syndic, gestion locative : demandes triées, réponses prêtes"
+  description: Chaque message rejoint son immeuble, la réponse et l'ordre de service sont écrits. Votre gestionnaire relit et envoie. À partir de 2 500 € HT.
 hero:
-  titre: Chaque demande trouve son immeuble, son artisan et sa réponse.
-  texte: Le système lit les messages des occupants, les rattache au bon lot, regroupe les doublons et rédige l'ordre de service. Le gestionnaire valide.
+  titre: « J'ai écrit trois fois. » En assemblée, vous avez la réponse.
+  texte: Chaque message rejoint son immeuble, l'urgent passe en tête, la réponse et l'ordre de service sont écrits. Votre gestionnaire relit et envoie.
+temoin:
+  brut: "Re: re: fuite"
+  propre: Fuite, parking niveau -2
+  titre: Message
+  lignes:
+    - { texte: De, valeur: Un occupant }
+    - { texte: Objet, valeur: eau au parking }
+    - { texte: "Il y a de l'eau partout au niveau -2, près de ma place. C'est la troisième fois que j'écris." }
 histoire:
   lent:
     titre: Une fuite est signalée au sous-sol.
@@ -30,22 +38,10 @@ histoire:
       - moment: 8 h 42
         fait: L'ordre de service et la réponse à l'occupant sont prêts.
       - moment: 8 h 45
-        fait: Le gestionnaire valide les deux.
+        fait: Votre gestionnaire valide les deux.
         humain: true
-taches:
-  - titre: Trier les demandes
-    avant: Lire chaque message pour savoir de quel immeuble il parle.
-    apres: Chaque demande arrive rattachée à l'immeuble, au lot et à un degré d'urgence.
-  - titre: Rédiger les ordres de service
-    avant: Retrouver le contrat, le contact et l'accès, puis tout réécrire.
-    apres: L'ordre de service est rempli à partir du carnet de l'immeuble.
-  - titre: Suivre les artisans
-    avant: Se souvenir de qui n'a pas répondu.
-    apres: Un devis en retard déclenche une relance prête à valider.
-  - titre: Préparer les assemblées générales
-    avant: Rassembler les documents et les demandes à la dernière minute.
-    apres: Les demandes reçues dans l'année sont regroupées, avec leurs pièces.
 demo:
+  titre: L'ordre de service est prêt. À vous de valider.
   dossier: Messages reçus ce matin
   recus:
     - { brut: "eau au parking !!", propre: Fuite, detail: Parking niveau -2 }
@@ -64,8 +60,36 @@ demo:
     texte: Bonjour, une fuite est signalée au niveau -2 du parking. Merci d'intervenir dans le cadre du contrat et de voir avec le gardien pour l'accès au local technique. Pourriez-vous nous confirmer votre heure de passage ?
   valider: Valider l'ordre de service
   fin: Ordre de service envoyé. Les trois occupants reçoivent la même réponse.
+gains:
+  titre: Ce que votre agence y gagne
+  liste:
+    - resultat: L'occupant sait que sa demande est prise en charge.
+      texte: La réponse est écrite dès l'arrivée du message, avant qu'il n'ait besoin d'insister.
+      tache: Répondre aux occupants et aux copropriétaires
+    - resultat: Votre gestionnaire ouvre une messagerie déjà triée.
+      texte: Demandes rattachées à l'immeuble et au lot, doublons regroupés, urgences en tête.
+      tache: Trier les messages par immeuble et par urgence
+    - resultat: "Le conseil syndical demande où en est un devis : vous avez les dates."
+      texte: Un artisan en retard déclenche une relance prête à valider.
+      tache: Suivre les artisans et relancer les devis en retard
+    - resultat: L'assemblée se prépare sans fouiller un an d'e-mails.
+      texte: Les demandes reçues dans l'année sont réunies, avec leurs pièces.
+      tache: Préparer les assemblées générales
+crainte:
+  titre: Aucun copropriétaire ne reçoit une réponse que vous n'avez pas relue
+  texte: Le message est écrit, votre gestionnaire décide. Vous pourrez ensuite laisser partir seuls les accusés de réception, si vous le souhaitez.
+estimateur:
+  titre: Combien d'heures passez-vous à trier les messages ?
+  frequence: 80
+  minutes: 5
+  cout: 35
+methode:
+  decrire: Par où arrivent les demandes, qui les trie, quels artisans vous appelez. Quelques lignes suffisent.
+  installer: Votre messagerie, vos carnets d'immeuble et votre logiciel de gestion restent en place. Les essais se font sur de vraies demandes.
+appel: Que feriez-vous d'une messagerie déjà triée ?
+exemple: "Exemple : chaque matin, nous lisons une centaine de messages pour savoir de quel immeuble ils parlent."
 questions:
   - question: Le système répond-il seul aux copropriétaires ?
     reponse: Pas au départ. Les réponses sont préparées et le gestionnaire valide. Vous pouvez ensuite autoriser les accusés de réception à partir seuls, si vous le souhaitez.
-  - question: Comment reconnaît-il l'urgence ?
+  - question: Comment l'urgence est-elle reconnue ?
     reponse: Avec vos règles, écrites ensemble avant l'installation. Une fuite, un ascenseur bloqué ou une porte qui ne ferme plus ne se traitent pas comme une question sur les charges.

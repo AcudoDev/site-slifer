@@ -113,6 +113,14 @@ svg {
   color: var(--nuit);
 }
 
+/*
+  Un aplat opaque sur toute la largeur, posé sur la toile, fait afficher la 3D coupée dans Chromium (constaté en rendu logiciel).
+  Un arrondi d'un pixel suffit à l'éviter : à donner à chaque panneau plein.
+*/
+:root {
+  --sans-coupe: 1px;
+}
+
 /* La toile de l'univers, derrière toute la page. */
 .toile {
   position: fixed;

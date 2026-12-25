@@ -24,7 +24,7 @@ const metiers = (await getCollection("metiers")).sort((a, b) => a.data.ordre - b
       <nav aria-label="Pied de page">
         <p class="legende">Le site</p>
         <ul>
-          {menu.filter((m) => m.texte !== "Métiers").map((m) => <li><a href={versSection(m.lien, sections)}>{m.texte}</a></li>)}
+          {menu.map((m) => <li><a href={versSection(m.lien, sections)}>{m.texte}</a></li>)}
           <li><a href="/mentions-legales/">Mentions légales</a></li>
           <li><a href="/confidentialite/">Confidentialité</a></li>
         </ul>

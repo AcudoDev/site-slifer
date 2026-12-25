@@ -3,10 +3,15 @@ import { getEntry } from "astro:content";
 import Titre from "./Titre.astro";
 import Bouton from "./Bouton.astro";
 import { euros, typo } from "../scripts/texte";
+interface Props {
+  vue?: string;
+}
 const { prix, bouton } = (await getEntry("commun", "commun"))!.data;
+const annee = 12 * prix.suivi.montant;
+const note = prix.note.replace("{premiere}", euros(prix.installation.montant + annee)).replace("{suivantes}", euros(annee));
 ---
 
-<section id="prix" class="section" data-theme="clair" data-univers="jour_2">
+<section id="prix" class="section" data-theme="clair" data-univers={Astro.props.vue ?? "jour_2"}>
   <div class="contenu aeree">
     <Titre texte={prix.titre} />
     <div class="tarifs">
@@ -29,7 +34,7 @@ const { prix, bouton } = (await getEntry("commun", "commun"))!.data;
       }
     </div>
     <div class="suite">
-      <p>{typo(prix.note)}</p>
+      <p>{typo(note)}</p>
       <Bouton href="#contact">{bouton}</Bouton>
     </div>
   </div>

@@ -1,88 +1,82 @@
 ---
+/* Rappel des métiers, pour qui a lu l'accueil sans choisir. */
 import { getCollection } from "astro:content";
 import Titre from "./Titre.astro";
 import { typo } from "../scripts/texte";
 interface Props {
   titre: string;
+  texte: string;
   autre: string;
+  autre_lien: string;
 }
+const { titre, texte, autre, autre_lien } = Astro.props;
 const metiers = (await getCollection("metiers")).sort((a, b) => a.data.ordre - b.data.ordre);
 ---
 
-<section id="metiers" class="section" data-theme="clair" data-univers="jour">
-  <div class="contenu aeree">
-    <Titre texte={Astro.props.titre} />
+<section id="metiers" class="section" data-theme="clair" data-univers="jour_2">
+  <div class="contenu aeree grille">
+    <div class="tete">
+      <Titre texte={titre} />
+      <p class="chapo suit">{typo(texte)}</p>
+      <p class="autre suit">{typo(autre)} <a href="#contact">{typo(autre_lien)}</a></p>
+    </div>
     <ul>
       {
         metiers.map((m) => (
           <li>
             <a href={`/${m.id}/`}>
               <span class="nom">{m.data.nom}</span>
-              <span class="accroche">{typo(m.data.accroche)}</span>
-              <svg viewBox="0 0 48 24" width="48" height="24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                <path d="M0 12h46M35 1l11 11-11 11" />
-              </svg>
+              <span class="situation">{typo(m.data.situation)}</span>
             </a>
           </li>
         ))
       }
     </ul>
-    <p class="chapo suit">{typo(Astro.props.autre)}</p>
   </div>
 </section>
 
 <style>
-  .titre {
-    max-width: 14em;
-  }
-  ul {
-    margin-block: clamp(2.5rem, 8vh, 5rem) 2.5rem;
-    border-bottom: 1px solid var(--filet);
-  }
-  a {
+  .grille {
     display: grid;
-    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 0.25rem 2rem;
-    padding-block: clamp(1.1rem, 2.6vh, 1.8rem);
-    border-top: 1px solid var(--filet);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 3rem clamp(2.5rem, 7vw, 6rem);
+    align-items: end;
+  }
+  .chapo {
+    margin-top: 1.3rem;
+  }
+  .autre {
+    margin-top: 1.8rem;
+    color: var(--discret);
+  }
+  .autre a {
+    color: var(--texte);
+    font-weight: 540;
+  }
+  li a {
+    display: block;
+    padding-block: 0.8rem;
     text-decoration: none;
   }
   .nom {
-    font-size: clamp(1.75rem, 1.1rem + 2.7vw, 3.5rem);
+    display: block;
+    font-size: clamp(1.625rem, 1.1rem + 2vw, 2.875rem);
     font-weight: 540;
     font-stretch: 86%;
-    line-height: 1.05;
-    letter-spacing: -0.025em;
+    line-height: 1.08;
+    letter-spacing: -0.022em;
     transition: font-stretch 0.7s var(--pose);
   }
-  .accroche {
+  .situation {
     color: var(--discret);
-    text-wrap: balance;
   }
-  svg {
-    transition: transform 0.7s var(--pose);
-    transform: scaleX(0.6);
-    transform-origin: right;
-  }
-  a:hover .nom,
-  a:focus-visible .nom {
-    font-stretch: 112%;
-  }
-  a:hover svg,
-  a:focus-visible svg {
-    transform: none;
+  li a:hover .nom,
+  li a:focus-visible .nom {
+    font-stretch: 110%;
   }
   @media (max-width: 52rem) {
-    a {
-      grid-template-columns: minmax(0, 1fr) auto;
-    }
-    .accroche {
-      grid-column: 1;
-    }
-    svg {
-      grid-area: 1 / 2 / 3 / 3;
-      width: 32px;
+    .grille {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

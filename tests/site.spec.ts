@@ -109,6 +109,39 @@ test("un appareil trop lent revient aux images fixes, au même endroit", async (
   await expect(page.locator("#prix .titre")).toBeInViewport();
 });
 
+test("le choix du métier tient dans le premier écran et mène à sa page", async ({ page, viewport }) => {
+  if (viewport!.width > 900) await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/");
+  const choix = page.locator("[data-choix] a");
+  await expect(choix).toHaveCount(metiers.length + 1);
+  for (const lien of await choix.all()) await expect(lien).toBeInViewport({ ratio: 1 });
+  await choix.filter({ hasText: "Courtiers" }).click();
+  await expect(page).toHaveURL(/courtiers-assurance/);
+  await expect(page.locator("#metier")).toHaveValue("Courtiers en assurance");
+});
+
+test("changer de métier est possible depuis une page métier", async ({ page }) => {
+  await page.goto("/avocats/");
+  await page.getByRole("button", { name: "Changer de métier" }).click();
+  await page.locator("#metiers-choix").getByRole("link", { name: /Syndics/ }).click();
+  await expect(page).toHaveURL(/syndics-gestion-locative/);
+});
+
+test("le bouton Retour ramène à l'endroit quitté", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/avocats/");
+  await page.locator(".heros a[href='#demonstration']").click();
+  await expect(page).toHaveURL(/#demonstration$/);
+  await expect(page.locator("#demonstration .titre")).toBeInViewport();
+  await page.evaluate(() => ((document.querySelector("h1") as any).marque = true));
+  await page.goBack();
+  await expect(page).toHaveURL(/avocats\/$/);
+  /* Le temps qu'un rechargement éventuel se termine : la page doit être restée la même, en haut. */
+  await page.waitForTimeout(800);
+  await expect(page.locator("h1")).toBeInViewport();
+  expect(await page.evaluate(() => (document.querySelector("h1") as any).marque)).toBe(true);
+});
+
 test("la démonstration attend l'accord, puis confirme", async ({ page }) => {
   await page.goto("/");
   await page.locator("#onglet-avocats").scrollIntoViewIfNeeded();
@@ -126,7 +159,7 @@ test("la démonstration attend l'accord, puis confirme", async ({ page }) => {
 
 test("l'estimation se calcule et se joint à la demande", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/experts-comptables/");
   await expect(page.locator("[data-heures]")).toHaveText("230");
   await page.locator("#estimation-frequence").fill("5");
   await page.locator("#estimation-minutes").fill("10");
@@ -165,6 +198,9 @@ test.describe("formulaire", () => {
     await remplir(page);
     await page.locator("[data-contact] button[type=submit]").click();
     await expect(page.locator("[data-reponse]")).toContainText("camille@example.com");
+    await expect(page.locator("[data-reponse]")).toBeInViewport({ ratio: 1 });
+    await expect(page.locator("[data-invite] .titre")).toContainText("bien partie");
+    await expect(page.locator("[data-invite] .titre")).toBeInViewport({ ratio: 1 });
     expect(recu.template_params.name).toBe("Camille Essai");
     expect(recu.template_params.message).toContain("Métier : Avocats");
     expect(recu.template_params.message).toContain("Renommer les pièces");
@@ -177,6 +213,29 @@ test.describe("formulaire", () => {
     await expect(page.locator("[data-reponse] a")).toHaveAttribute("href", /^mailto:solutions@slifer\.fr/);
     await expect(page.locator("#tache")).toHaveValue(/Renommer/);
   });
+
+  test("garde ce qui est écrit pendant la lecture d'une autre page", async ({ page }) => {
+    await remplir(page);
+    await page.locator("[data-contact] a[href='/confidentialite/']").click();
+    await expect(page).toHaveURL(/confidentialite/);
+    await page.goBack();
+    await expect(page).toHaveURL(/avocats/);
+    await expect(page.locator("#tache")).toHaveValue("Renommer les pièces reçues chaque lundi.");
+    await expect(page.locator("#nom")).toHaveValue("Camille Essai");
+  });
+
+  test("« Commencer par là » écrit la tâche, sans effacer celle du visiteur", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/avocats/");
+    const liens = page.locator("[data-tache]");
+    await liens.nth(0).click();
+    await expect(page.locator("#tache")).toHaveValue(/Dater, nommer/);
+    await liens.nth(1).click();
+    await expect(page.locator("#tache")).toHaveValue(/chronologie/);
+    await page.locator("#tache").fill("Ma propre tâche");
+    await liens.nth(2).click();
+    await expect(page.locator("#tache")).toHaveValue("Ma propre tâche");
+  });
 });
 
 test("passer d'une page à l'autre garde la scène", async ({ page }) => {
@@ -184,9 +243,9 @@ test("passer d'une page à l'autre garde la scène", async ({ page }) => {
   await page.goto("/?forcer3d");
   await expect(page.locator("html")).toHaveClass(/univers/, { timeout: 30_000 });
   await page.evaluate(() => ((document.querySelector(".toile") as any).marque = true));
-  await page.evaluate(() => document.querySelector<HTMLAnchorElement>("#metiers a")!.click());
+  await page.evaluate(() => document.querySelector<HTMLAnchorElement>("[data-choix] a")!.click());
   await expect(page).toHaveURL(/experts-comptables/);
-  await expect(page.locator("h1")).toContainText("collaborateurs");
+  await expect(page.locator("h1")).toContainText("pièces");
   expect(await page.evaluate(() => (document.querySelector(".toile") as any).marque)).toBe(true);
   await expect(page.locator("html")).toHaveClass(/univers/);
   expect(erreurs).toEqual([]);

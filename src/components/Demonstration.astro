@@ -3,20 +3,26 @@ import { getCollection, getEntry } from "astro:content";
 import Titre from "./Titre.astro";
 import { typo } from "../scripts/texte";
 interface Props {
+  titre: string;
   /** Limite la démonstration à un seul métier. */
   metier?: string;
 }
-const { demo: textes } = (await getEntry("commun", "commun"))!.data;
+const { demo: textes, bouton } = (await getEntry("commun", "commun"))!.data;
 const metiers = (await getCollection("metiers"))
   .filter((m) => !Astro.props.metier || m.id === Astro.props.metier)
   .sort((a, b) => a.data.ordre - b.data.ordre);
 const plusieurs = metiers.length > 1;
+/** L'horloge part de l'heure racontée dans l'histoire du métier : « 8 h 40 » devient 8:40. */
+const heure = (moment: string) => {
+  const [, h = "9", min = "00"] = moment.match(/(\d+) h ?(\d*)/) ?? [];
+  return `${h}:${min.padStart(2, "0")}`;
+};
 ---
 
 <section id="demonstration" class="section" data-theme="clair" data-univers="jour">
   <div class="contenu aeree">
     <div class="tete">
-      <Titre texte={textes.titre} />
+      <Titre texte={Astro.props.titre} />
       <p class="chapo suit">{typo(textes.texte)}</p>
     </div>
 
@@ -40,7 +46,7 @@ const plusieurs = metiers.length > 1;
         )
       }
       {
-        metiers.map(({ id, data: { demo } }, i) => (
+        metiers.map(({ id, data: { demo, histoire } }, i) => (
           <div
             class="poste"
             id={`demo-${id}`}
@@ -52,7 +58,7 @@ const plusieurs = metiers.length > 1;
             <div class="bandeau">
               <p class="dossier">{typo(demo.dossier)}</p>
               <p class="horloge" aria-hidden="true">
-                <span data-horloge>9:10:00</span>
+                <span data-horloge={heure(histoire.rapide.etapes[0]!.moment)}>{heure(histoire.rapide.etapes[0]!.moment)}:00</span>
               </p>
             </div>
             <div class="plan">
@@ -94,15 +100,21 @@ const plusieurs = metiers.length > 1;
                 <button type="button" class="valider" data-valider>
                   {demo.valider}
                 </button>
-                <button type="button" class="rejouer" data-rejouer hidden>
-                  Revoir depuis le début
-                </button>
+                <div class="apres" data-apres hidden>
+                  <a class="suivre" href="#contact">{bouton}</a>
+                  <button type="button" class="rejouer" data-rejouer>
+                    Revoir depuis le début
+                  </button>
+                </div>
               </div>
             </div>
           </div>
         ))
       }
-      <p class="mention">{textes.mention}</p>
+      <div class="bas">
+        <p class="mention">{textes.mention}</p>
+        <p class="relais">{typo(textes.suite)} <a href="#contact">{bouton}</a></p>
+      </div>
     </div>
   </div>
 </section>
@@ -147,8 +159,11 @@ const plusieurs = metiers.length > 1;
     outline-offset: -3px;
   }
 
-  .poste {
+  .onglets + .poste,
+  .poste ~ .poste {
     margin-top: 1rem;
+  }
+  .poste {
     background: linear-gradient(168deg, #10161c 0%, var(--nuit) 62%);
     clip-path: polygon(0 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%);
   }
@@ -299,7 +314,9 @@ const plusieurs = metiers.length > 1;
     text-wrap: pretty;
   }
   .valider,
-  .rejouer {
+  .suivre {
+    display: inline-flex;
+    align-items: center;
     min-height: 3.25rem;
     padding: 0.6rem 1.5rem;
     border: 1px solid var(--texte);
@@ -308,27 +325,55 @@ const plusieurs = metiers.length > 1;
     font-weight: 580;
     transition: background-color 0.25s;
   }
-  .valider:hover {
+  .suivre {
+    text-decoration: none;
+  }
+  .valider:hover,
+  .suivre:hover {
     background: #fff;
   }
-  .rejouer {
-    background: none;
-    color: var(--texte);
-    font-weight: 480;
+  .apres {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
   }
-  .rejouer[hidden],
+  .rejouer {
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+  .apres[hidden],
   .valider[hidden] {
     display: none;
   }
-  .rejouer:hover {
-    background: color-mix(in srgb, var(--texte) 10%, transparent);
+  .bas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    margin-top: 1rem;
   }
   .mention {
-    margin-top: 0.9rem;
     color: var(--discret);
     font-size: var(--t-petit);
   }
+  .relais a {
+    font-weight: 560;
+  }
   @media (max-width: 52rem) {
+    /* Tous les métiers restent visibles : une liste qui déborde en cacherait la moitié. */
+    .onglets {
+      flex-wrap: wrap;
+      gap: 0 1.5rem;
+    }
+    .onglets button {
+      min-height: 2.75rem;
+    }
     .plan,
     .accord {
       grid-template-columns: minmax(0, 1fr);

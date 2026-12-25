@@ -47,8 +47,35 @@ function studio(cyan: Color) {
   panneau(new Color(2.4, 2.6, 2.8), 12, -1, 2, 5, 9);
   panneau(new Color(1.6, 1.7, 1.8), 0, -11, 6, 16, 4);
   panneau(cyan.clone().multiplyScalar(5), 10, 7, 9, 0.7, 10);
-  panneau(new Color(0.02, 0.025, 0.03), 0, 0, 14, 9, 5);
+  panneau(new Color(0.3, 0.33, 0.36), 0, 0, 14, 9, 5);
   return scene;
+}
+
+/**
+ * Une face plane ne reflète qu'un seul point du studio et paraît mate. On ajoute donc ce que l'œil attend du métal :
+ * de larges reflets fixes, continus d'un segment à l'autre, et un éclat qui balaie l'emblème une fois assemblé.
+ */
+function polir(matiere: MeshPhysicalMaterial, place: Vector3, eclat: { value: number }) {
+  matiere.onBeforeCompile = (s) => {
+    s.uniforms.uPlace = { value: place };
+    s.uniforms.uEclat = eclat;
+    s.vertexShader = s.vertexShader
+      .replace("void main() {", "uniform vec3 uPlace; varying vec3 vLieu;\nvoid main() {\n  vLieu = position + uPlace;");
+    s.fragmentShader = s.fragmentShader
+      .replace("void main() {", "uniform float uEclat; varying vec3 vLieu;\nvoid main() {")
+      .replace(
+        "#include <color_fragment>",
+        `#include <color_fragment>
+        float biais = vLieu.y + vLieu.x * 0.55;
+        diffuseColor.rgb *= 0.7 + 1.5 * smoothstep(0.1, 0.95, 0.5 + 0.5 * sin(biais * 9.5 + 0.9)) + 0.25 * sin(biais * 23.0);`,
+      )
+      .replace(
+        "#include <emissivemap_fragment>",
+        `#include <emissivemap_fragment>
+        float ecart = (biais - uEclat) * 9.0;
+        totalEmissiveRadiance += vec3(1.15, 1.2, 1.22) * exp(-ecart * ecart);`,
+      );
+  };
 }
 
 export function creerEmbleme(renderer: WebGLRenderer, cyan: Color) {
@@ -64,6 +91,7 @@ export function creerEmbleme(renderer: WebGLRenderer, cyan: Color) {
   const lecteur = new SVGLoader();
   const echelle = 1 / 100;
   const ordre = trace.segments.map((_, i) => i).reverse(); // de la queue vers la tête
+  const eclat = { value: -2 };
   const pieces = ordre.map((index, rang) => {
     const { paths } = lecteur.parse(
       `<svg xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="${trace.segments[index]}"/></svg>`,
@@ -105,15 +133,17 @@ export function creerEmbleme(renderer: WebGLRenderer, cyan: Color) {
       roughness: 0.24,
       clearcoat: 0.6,
       clearcoatRoughness: 0.12,
-      envMapIntensity: 1.1,
+      envMapIntensity: 1.5,
       emissive: cyan.clone(),
       emissiveIntensity: 0,
     });
     const maillage = new Mesh(lissee, matiere);
     racine.add(maillage);
     const place = new Vector3((cx - trace.largeur / 2) * echelle, (50 - cy) * echelle, 0);
+    polir(matiere, place, eclat);
     const angle = rang * 2.399;
-    const depart = new Vector3(Math.cos(angle) * 0.9, Math.sin(angle) * 0.7, 6.5 + (rang % 3) * 0.6);
+    /* Les pièces arrivent par la droite : à gauche, il y a le texte. */
+    const depart = new Vector3(2.5 + Math.cos(angle) * 0.5, Math.sin(angle) * 0.7, 6.2 + (rang % 3) * 0.5);
     return { maillage, matiere, place, depart, rang };
   });
 
@@ -139,6 +169,7 @@ export function creerEmbleme(renderer: WebGLRenderer, cyan: Color) {
       (etat.embleme_angle * Math.PI) / 180 + parallaxe.x * 0.22 + Math.sin(temps * 0.35) * 0.05,
       0,
     );
+    eclat.value = etat.embleme > 0.98 ? -1.4 + ((temps % 7) / 7) * 7 : -2;
     const chevauchement = 2.2;
     const avance = etat.embleme * (n + chevauchement - 1);
     for (const p of pieces) {

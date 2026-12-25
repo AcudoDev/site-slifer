@@ -23,6 +23,12 @@ export interface Reglages {
   etoiles: number;
   /** Étirement permanent des poussières, de 0 à 1. */
   vitesse: number;
+  /** Bandes du disque : combien d'anneaux séparés, et à quel point on les voit (de 0 à 1). */
+  bandes: number;
+  bandes_force: number;
+  /** Coupes du disque : en combien de parts, et à quel point on les voit (de 0 à 1). */
+  coupes: number;
+  coupes_force: number;
   /** Assemblage de l'emblème, de 0 (dispersé, hors champ) à 1 (complet). */
   embleme: number;
   embleme_x: number;
@@ -52,6 +58,10 @@ export const CLES: (keyof Reglages)[] = [
   "passage",
   "etoiles",
   "vitesse",
+  "bandes",
+  "bandes_force",
+  "coupes",
+  "coupes_force",
   "embleme",
   "embleme_x",
   "embleme_y",
@@ -75,11 +85,36 @@ export function melanger(a: Etat, b: Etat, k: number): Etat {
   /* Deux vues du même côté : le trou reste calculé tant que l'une des deux le montre. */
   if (a.monde === b.monde) etat.trou = k <= 0 ? a.trou : k >= 1 ? b.trou : a.trou || b.trou;
   for (const cle of CLES) etat[cle] = a[cle] + (b[cle] - a[cle]) * k;
+  /* Le trou n'existe que d'un côté du trajet : il garde sa place, sinon il glisserait par le centre et couvrirait le texte. */
+  const cadre = a.monde === b.monde && a.trou !== b.trou ? (a.trou ? a : b) : null;
+  if (cadre) return { ...etat, x: cadre.x, y: cadre.y, distance: cadre.distance };
   /* Pendant un changement de côté, on reste plaqué au trou : ses bords ne doivent jamais apparaître. */
   etat.distance =
     a.monde !== b.monde
       ? (k < 0.5 ? a : b).distance
       : Math.exp(Math.log(a.distance) * (1 - k) + Math.log(b.distance) * k);
+  return etat;
+}
+
+const pente = (d0: number, d1: number) => (d0 * d1 <= 0 ? 0 : (2 * d0 * d1) / (d0 + d1));
+
+/** Trajet continu à travers plusieurs vues d'une même section : l'allure ne casse pas à chaque étape. */
+function traverser(avant: Etat | null, a: Etat, b: Etat, apres: Etat | null, t: number): Etat {
+  const etat = melanger(a, b, t);
+  if (a.monde !== b.monde || a.trou !== b.trou) return etat;
+  const meme = (e: Etat | null) => (e && e.monde === a.monde && e.trou === a.trou ? e : null);
+  const [p, s] = [meme(avant), meme(apres)];
+  const t2 = t * t;
+  const t3 = t2 * t;
+  for (const cle of CLES) {
+    const lire = (e: Etat) => (cle === "distance" ? Math.log(e.distance) : e[cle]);
+    const [va, vb] = [lire(a), lire(b)];
+    const d = vb - va;
+    const ma = p ? pente(va - lire(p), d) : d;
+    const mb = s ? pente(d, lire(s) - vb) : d;
+    const v = (2 * t3 - 3 * t2 + 1) * va + (t3 - 2 * t2 + t) * ma + (3 * t2 - 2 * t3) * vb + (t3 - t2) * mb;
+    etat[cle] = cle === "distance" ? Math.exp(v) : v;
+  }
   return etat;
 }
 
@@ -124,5 +159,8 @@ export function etatAu(defilement: number, reperes: Repere[], etats: Map<string,
   const etatA = etats.get(a.vue)!;
   if (!b || defilement <= a.position) return etatA;
   const t = Math.min(1, (defilement - a.position) / Math.max(1, b.position - a.position));
-  return melanger(etatA, etats.get(b.vue)!, a.interieur ? t : adoucir(t));
+  const etatB = etats.get(b.vue)!;
+  if (!a.interieur) return melanger(etatA, etatB, adoucir(t));
+  const voisin = (r: Repere | undefined, lie: boolean | undefined) => (r && lie ? etats.get(r.vue)! : null);
+  return traverser(voisin(reperes[i - 1], reperes[i - 1]?.interieur), etatA, etatB, voisin(reperes[i + 2], b.interieur), t);
 }

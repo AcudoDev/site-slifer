@@ -5,8 +5,12 @@ import Titre from "./Titre.astro";
 import Bouton from "./Bouton.astro";
 import { typo } from "../scripts/texte";
 interface Props {
+  /** Page métier : le nom est connu, il n'est pas redemandé. */
   metier?: string;
+  appel?: string;
+  exemple?: string;
 }
+const { metier } = Astro.props;
 const { appel, contact } = (await getEntry("commun", "commun"))!.data;
 const { email, emailjs } = (await getEntry("entreprise", "entreprise"))!.data;
 const metiers = (await getCollection("metiers")).sort((a, b) => a.data.ordre - b.data.ordre);
@@ -21,13 +25,13 @@ const metiers = (await getCollection("metiers")).sort((a, b) => a.data.ordre - b
   data-progression
 >
   <div class="cadre">
-    <div class="contenu"><Titre texte={appel.titre} /></div>
+    <div class="contenu"><Titre texte={Astro.props.appel ?? appel.titre} /></div>
   </div>
 </section>
 
 <section id="contact" class="section contact" data-theme="sombre" data-univers="contact">
   <div class="contenu grille">
-    <div class="invite">
+    <div class="invite" data-invite>
       <Titre texte={contact.titre} />
       <p class="chapo suit">{typo(contact.texte)}</p>
       <p class="direct suit">Ou par e-mail, à <a href={`mailto:${email}`}>{email}</a></p>
@@ -39,6 +43,7 @@ const metiers = (await getCollection("metiers")).sort((a, b) => a.data.ordre - b
       data-modele={emailjs.modele}
       data-cle={emailjs.cle_publique}
       data-email={email}
+      data-succes-titre={typo(contact.succes_titre)}
       data-succes={typo(contact.succes)}
       data-erreur={typo(contact.erreur)}
       novalidate
@@ -51,21 +56,26 @@ const metiers = (await getCollection("metiers")).sort((a, b) => a.data.ordre - b
         <label for="email">Votre e-mail professionnel</label>
         <input id="email" name="email" type="email" autocomplete="email" required maxlength="160" />
       </div>
-      <div class="champ">
-        <label for="entreprise">Votre entreprise <span>(facultatif)</span></label>
-        <input id="entreprise" name="entreprise" type="text" autocomplete="organization" maxlength="160" />
-      </div>
-      <div class="champ">
-        <label for="metier">Votre métier</label>
-        <select id="metier" name="metier">
-          {metiers.map((m) => <option selected={m.id === Astro.props.metier}>{m.data.nom}</option>)}
-          <option selected={!Astro.props.metier}>Autre activité</option>
-        </select>
-      </div>
+      {
+        metier ? (
+          <input id="metier" name="metier" type="hidden" value={metier} />
+        ) : (
+          <div class="champ large">
+            <label for="metier">Votre métier</label>
+            <select id="metier" name="metier">
+              <option value="">Choisissez</option>
+              {metiers.map((m) => (
+                <option>{m.data.nom}</option>
+              ))}
+              <option>Autre activité</option>
+            </select>
+          </div>
+        )
+      }
       <div class="champ large">
         <label for="tache">La tâche à alléger</label>
         <textarea id="tache" name="tache" rows="5" required maxlength="4000" aria-describedby="exemple"></textarea>
-        <p id="exemple" class="exemple">{typo(contact.exemple)}</p>
+        <p id="exemple" class="exemple">{typo(Astro.props.exemple ?? contact.exemple)} {typo(contact.discretion)}</p>
       </div>
       <p class="estimation large" data-estimation hidden>
         <span></span>
@@ -88,7 +98,7 @@ const metiers = (await getCollection("metiers")).sort((a, b) => a.data.ordre - b
 
 <style>
   .retour {
-    height: 300vh;
+    height: 210vh;
   }
   .cadre {
     position: sticky;
@@ -99,14 +109,15 @@ const metiers = (await getCollection("metiers")).sort((a, b) => a.data.ordre - b
   }
   .cadre .contenu {
     padding-top: 15vh;
-    opacity: calc(1 - clamp(0, (var(--p, 0) - 0.12) * 9, 1));
+    opacity: calc(1 - clamp(0, (var(--p, 0) - 0.2) * 7, 1));
     translate: 0 calc(var(--p, 0) * -30vh);
   }
   .cadre :global(.titre) {
     max-width: 12em;
   }
   .contact .contenu {
-    padding-block: 16vh 6vh;
+    min-height: 100svh;
+    padding-block: 14vh 6vh;
   }
   .grille {
     display: grid;
@@ -125,6 +136,7 @@ const metiers = (await getCollection("metiers")).sort((a, b) => a.data.ordre - b
     white-space: nowrap;
   }
   .formulaire {
+    scroll-margin-top: 7rem;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.6rem 1.75rem;
@@ -143,10 +155,6 @@ const metiers = (await getCollection("metiers")).sort((a, b) => a.data.ordre - b
   label {
     font-size: var(--t-petit);
     font-weight: 520;
-  }
-  label span {
-    color: var(--discret);
-    font-weight: 400;
   }
   .champ input,
   .champ textarea,

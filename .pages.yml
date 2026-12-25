@@ -55,6 +55,22 @@ components:
               - { name: moment, label: Moment, type: string, required: true }
               - { name: fait, label: Ce qui se passe, type: string, required: true }
               - { name: humain, label: Action faite par le client, type: boolean }
+  temoin:
+    type: object
+    description: La feuille qui tombe dans le trou noir et ressort classée.
+    fields:
+      - { name: brut, label: Nom du fichier à l'arrivée, type: string, required: true }
+      - { name: propre, label: Nom après traitement, type: string, required: true }
+      - { name: titre, label: Titre écrit sur la feuille, type: string, required: true }
+      - name: lignes
+        label: Lignes de la feuille (6 au plus)
+        type: object
+        list: { max: 6, collapsible: { collapsed: true, summary: "{fields.texte}" } }
+        fields:
+          - { name: texte, label: Texte, type: string, required: true }
+          - { name: valeur, label: Valeur à droite, type: string }
+          - { name: vide, label: Case vide (ce qui manque), type: boolean }
+          - { name: signe, label: Signature, type: boolean }
   curseur:
     type: object
     fields:
@@ -88,14 +104,23 @@ content:
             fields:
               - { name: titre, label: Titre, type: string, required: true }
               - { name: texte, label: Texte, type: text, required: true }
-              - { name: lien, label: Lien vers la démonstration, type: string, required: true }
+              - { name: choix, label: Question au-dessus des métiers, type: string, required: true }
+              - { name: autre_situation, label: Phrase à côté de « Une autre activité », type: string, required: true }
           - { name: histoire, label: Histoire, component: histoire }
-          - name: metiers
-            label: Liste des métiers
+          - { name: temoin, label: Document qui traverse, component: temoin }
+          - name: demo
+            label: Démonstration
             type: object
             fields:
               - { name: titre, label: Titre, type: string, required: true }
-              - { name: autre, label: Texte sous la liste, type: text, required: true }
+          - name: metiers
+            label: Rappel des métiers
+            type: object
+            fields:
+              - { name: titre, label: Titre, type: string, required: true }
+              - { name: texte, label: Texte, type: text, required: true }
+              - { name: autre, label: Question pour une autre activité, type: string, required: true }
+              - { name: autre_lien, label: Lien vers le formulaire, type: string, required: true }
           - { name: seo, label: Google, component: seo }
 
       - name: metiers
@@ -103,25 +128,49 @@ content:
         type: collection
         path: src/content/metiers
         filename: { template: "{primary}.yml", field: create }
-        view: { fields: [nom, ordre, accroche], primary: nom, sort: [ordre], default: { sort: ordre, order: asc } }
+        view: { fields: [nom, ordre, situation], primary: nom, sort: [ordre], default: { sort: ordre, order: asc } }
         fields:
           - { name: nom, label: Nom du métier, type: string, required: true }
           - { name: ordre, label: "Ordre d'affichage (la vue 3D « metier_ » du même numéro est utilisée)", type: number, required: true }
-          - { name: accroche, label: Accroche dans la liste, type: string, required: true }
+          - { name: situation, label: Situation vécue (affichée à côté du nom), type: string, required: true }
           - { name: hero, label: Premier écran, component: titre_texte }
           - { name: histoire, label: Histoire, component: histoire }
-          - name: taches
-            label: Tâches prises en charge
+          - { name: temoin, label: Document qui traverse, component: temoin }
+          - name: gains
+            label: Ce que le client y gagne
             type: object
-            list: { collapsible: { collapsed: true, summary: "{fields.titre}" } }
             fields:
-              - { name: titre, label: Tâche, type: string, required: true }
-              - { name: avant, label: Aujourd'hui, type: text, required: true }
-              - { name: apres, label: Avec le système, type: text, required: true }
+              - { name: titre, label: Titre, type: string, required: true }
+              - name: liste
+                label: Résultats
+                type: object
+                list: { collapsible: { collapsed: true, summary: "{fields.resultat}" } }
+                fields:
+                  - { name: resultat, label: "Ce que le client obtient (pas ce que fait le système)", type: string, required: true }
+                  - { name: texte, label: Comment, type: text, required: true }
+                  - { name: tache, label: Tâche écrite dans le formulaire par « Commencer par là », type: string, required: true }
+          - { name: crainte, label: Principale crainte du métier (panneau noir), component: titre_texte }
+          - name: estimateur
+            label: Calcul du temps passé
+            type: object
+            fields:
+              - { name: titre, label: Titre, type: string, required: true }
+              - { name: frequence, label: Fois par semaine au départ, type: number, required: true }
+              - { name: minutes, label: Minutes à chaque fois au départ, type: number, required: true }
+              - { name: cout, label: Coût d'une heure au départ, type: number, required: true }
+          - name: methode
+            label: Méthode, précisions du métier
+            type: object
+            fields:
+              - { name: decrire, label: Étape 1, type: text, required: true }
+              - { name: installer, label: Étape 3, type: text, required: true }
+          - { name: appel, label: Question avant le formulaire, type: string, required: true }
+          - { name: exemple, label: Exemple sous le champ du formulaire, type: text, required: true }
           - name: demo
             label: Démonstration
             type: object
             fields:
+              - { name: titre, label: Titre, type: string, required: true }
               - { name: dossier, label: Nom du dossier, type: string, required: true }
               - name: recus
                 label: Documents reçus
@@ -158,6 +207,7 @@ content:
         path: src/content/site/commun.yml
         fields:
           - { name: bouton, label: Bouton principal, type: string, required: true }
+          - { name: bouton_note, label: Phrase sous le bouton principal, type: text, required: true }
           - name: menu
             label: Menu
             type: object
@@ -165,13 +215,26 @@ content:
             fields:
               - { name: texte, label: Texte, type: string, required: true }
               - { name: lien, label: Lien, type: string, required: true }
+          - name: metiers
+            label: Choix du métier
+            type: object
+            fields:
+              - { name: menu, label: Mot dans le menu, type: string, required: true }
+              - { name: changer, label: Bouton des pages métier, type: string, required: true }
+              - { name: autre, label: Dernière ligne de l'accueil, type: string, required: true }
           - name: demo
             label: Démonstration
             type: object
             fields:
-              - { name: titre, label: Titre, type: string }
-              - { name: texte, label: Texte, type: text }
-              - { name: mention, label: Mention sous l'exemple, type: string }
+              - { name: lien, label: Lien depuis le premier écran, type: string, required: true }
+              - { name: texte, label: Texte, type: text, required: true }
+              - { name: mention, label: Mention sous l'exemple, type: string, required: true }
+              - { name: suite, label: Question avant le bouton, type: string, required: true }
+          - name: gains
+            label: Ce que le client y gagne
+            type: object
+            fields:
+              - { name: lien, label: Lien vers le formulaire, type: string, required: true }
           - name: methode
             label: Méthode
             type: object
@@ -185,12 +248,15 @@ content:
               - { name: titre, label: Titre, type: string }
               - { name: texte, label: Texte, type: text }
               - { name: semaines_par_an, label: Semaines travaillées par an, type: number }
+              - { name: heures_par_semaine, label: Heures travaillées par semaine, type: number }
               - { name: frequence, label: Curseur fréquence, component: curseur }
               - { name: minutes, label: Curseur minutes, component: curseur }
               - { name: cout, label: Curseur coût horaire, component: curseur }
               - { name: trop_petit, label: Avis si le volume est trop petit, type: text }
               - { name: a_etudier, label: Avis si c'est à étudier, type: text }
               - { name: prioritaire, label: Avis si c'est prioritaire, type: text }
+              - { name: equivalent, label: "Équivalent ({semaines} et {montant} se calculent)", type: string }
+              - { name: tarif, label: "Rappel du prix ({premiere} et {suivantes} se calculent)", type: string }
               - { name: bouton, label: Bouton, type: string }
           - name: engagements
             label: Engagements
@@ -205,7 +271,7 @@ content:
               - { name: titre, label: Titre, type: string }
               - { name: installation, label: Installation, component: tarif }
               - { name: suivi, label: Suivi, component: tarif }
-              - { name: note, label: Note, type: text }
+              - { name: note, label: "Note ({premiere} et {suivantes} se calculent)", type: text }
           - name: questions
             label: Questions
             type: object
@@ -225,7 +291,9 @@ content:
               - { name: texte, label: Texte, type: text }
               - { name: delai, label: "Délai de réponse affiché (facultatif, vide = rien)", type: string }
               - { name: exemple, label: Exemple sous le champ, type: text }
+              - { name: discretion, label: Consigne de discrétion, type: string }
               - { name: bouton, label: Bouton, type: string }
+              - { name: succes_titre, label: Titre après envoi, type: string }
               - { name: succes, label: Message après envoi (suivi de l'adresse), type: string }
               - { name: erreur, label: Message si l'envoi échoue, type: text }
 

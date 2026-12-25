@@ -1,15 +1,23 @@
 ---
-import { getEntry } from "astro:content";
+import { getCollection, getEntry } from "astro:content";
 import Embleme from "./Embleme.astro";
-import { versSection } from "../scripts/texte";
+import { typo, versSection } from "../scripts/texte";
 interface Props {
   /** Côté affiché derrière l'en-tête à l'ouverture de la page. */
   theme?: "sombre" | "clair";
   /** Sections présentes sur la page : le menu y reste au lieu de repasser par l'accueil. */
   sections?: string[];
+  /** Identifiant du métier de la page. */
+  metier?: string;
 }
-const { theme = "sombre", sections = [] } = Astro.props;
-const { menu, bouton } = (await getEntry("commun", "commun"))!.data;
+const { theme = "sombre", sections = [], metier } = Astro.props;
+const { menu, bouton, metiers: libelles } = (await getEntry("commun", "commun"))!.data;
+const { hero } = (await getEntry("accueil", "accueil"))!.data;
+const metiers = (await getCollection("metiers")).sort((a, b) => a.data.ordre - b.data.ordre);
+const choix = [
+  ...metiers.map((m) => ({ lien: `/${m.id}/`, nom: m.data.nom, ici: m.id === metier })),
+  { lien: "/#histoire", nom: libelles.autre, ici: false },
+];
 ---
 
 <a class="evitement" href="#contenu">Aller au contenu</a>
@@ -21,6 +29,7 @@ const { menu, bouton } = (await getEntry("commun", "commun"))!.data;
     </a>
     <nav aria-label="Navigation principale">
       <ul>
+        <li><button class="selecteur" type="button" popovertarget="metiers-choix">{libelles.menu}</button></li>
         {menu.map((m) => <li><a href={versSection(m.lien, sections)}>{m.texte}</a></li>)}
       </ul>
     </nav>
@@ -30,11 +39,25 @@ const { menu, bouton } = (await getEntry("commun", "commun"))!.data;
     </button>
   </div>
 </header>
+<nav id="metiers-choix" class="bande" popover data-theme="sombre" aria-label={libelles.menu}>
+  <div class="tete">
+    <p>{typo(hero.choix)}</p>
+    <button class="fermer" type="button" popovertarget="metiers-choix" popovertargetaction="hide" aria-label="Fermer la liste des métiers">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"></path></svg>
+    </button>
+  </div>
+  <ul>
+    {choix.map((c) => <li><a href={c.lien} aria-current={c.ici ? "page" : undefined}>{c.nom}</a></li>)}
+  </ul>
+</nav>
 <div id="menu" class="menu" popover data-theme="sombre">
   <button class="fermer" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Fermer le menu">
     <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"></path></svg>
   </button>
   <nav aria-label="Menu">
+    <ul class="metiers">
+      {choix.map((c) => <li><a href={c.lien} aria-current={c.ici ? "page" : undefined}>{c.nom}</a></li>)}
+    </ul>
     <ul>
       {menu.map((m) => <li><a href={versSection(m.lien, sections)}>{m.texte}</a></li>)}
       <li><a href={versSection("/#contact", sections)}>{bouton}</a></li>
@@ -61,9 +84,7 @@ const { menu, bouton } = (await getEntry("commun", "commun"))!.data;
     inset: 0 0 auto;
     z-index: 10;
     color: var(--texte);
-    transition:
-      transform 0.6s var(--pose),
-      color 0.35s ease;
+    transition: color 0.35s ease;
   }
   .entete::before {
     content: "";
@@ -72,13 +93,39 @@ const { menu, bouton } = (await getEntry("commun", "commun"))!.data;
     background: color-mix(in srgb, var(--fond) 82%, transparent);
     backdrop-filter: blur(14px);
     opacity: 0;
-    transition: opacity 0.35s ease;
+    transition:
+      opacity 0.35s ease,
+      transform 0.6s var(--pose);
   }
   .entete:global(.pose)::before {
     opacity: 1;
   }
+  /* En descendant, la barre s'efface mais le bouton reste : écrire est toujours à portée. */
   .entete:global(.cache):not(:focus-within) {
-    transform: translateY(-101%);
+    pointer-events: none;
+  }
+  .entete:global(.cache):not(:focus-within)::before,
+  .entete:global(.cache):not(:focus-within) .barre > :not(.appel) {
+    opacity: 0;
+    transform: translateY(-100%);
+    visibility: hidden;
+  }
+  .entete:global(.cache):not(:focus-within) .appel {
+    pointer-events: auto;
+    background: var(--fond-plein);
+    color: var(--texte-plein);
+    border-color: var(--fond-plein);
+  }
+  /* Devant le formulaire, le bouton n'a plus rien à dire. */
+  .entete:global(.arrive) .appel {
+    opacity: 0;
+    visibility: hidden;
+  }
+  .barre > :global(*) {
+    transition:
+      opacity 0.35s ease,
+      transform 0.6s var(--pose),
+      visibility 0.35s;
   }
   .barre {
     position: relative;
@@ -110,6 +157,7 @@ const { menu, bouton } = (await getEntry("commun", "commun"))!.data;
     gap: clamp(1rem, 2.4vw, 2.1rem);
   }
   nav a,
+  .selecteur,
   .appel {
     display: inline-flex;
     align-items: center;
@@ -117,7 +165,22 @@ const { menu, bouton } = (await getEntry("commun", "commun"))!.data;
     text-decoration: none;
     font-size: 1rem;
   }
-  nav a {
+  .selecteur {
+    gap: 0.5rem;
+    padding: 0;
+    border: 0;
+  }
+  .selecteur::after {
+    content: "";
+    width: 0.45rem;
+    height: 0.45rem;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    rotate: 45deg;
+    translate: 0 -0.15rem;
+  }
+  nav a,
+  .selecteur {
     background: linear-gradient(currentColor, currentColor) 0 calc(50% + 0.8em) / 0 1px no-repeat;
     transition: background-size 0.45s var(--pose);
   }
@@ -128,10 +191,76 @@ const { menu, bouton } = (await getEntry("commun", "commun"))!.data;
     white-space: nowrap;
     transition:
       background-color 0.25s,
-      color 0.25s;
+      color 0.25s,
+      opacity 0.35s,
+      transform 0.6s var(--pose),
+      visibility 0.35s;
+  }
+  /* La liste des métiers, sur toute la largeur. */
+  .bande {
+    inset: 0 0 auto;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    border: 0;
+    padding: 1.25rem max(var(--marge), calc(50vw - var(--largeur) / 2)) 2.5rem;
+    background: var(--fond);
+    border-radius: var(--sans-coupe);
+    color: var(--texte);
+    clip-path: inset(0 0 100% 0);
+    transition:
+      clip-path 0.55s var(--pose),
+      display 0.55s allow-discrete,
+      overlay 0.55s allow-discrete;
+  }
+  .bande:popover-open {
+    clip-path: inset(0);
+  }
+  @starting-style {
+    .bande:popover-open {
+      clip-path: inset(0 0 100% 0);
+    }
+  }
+  .bande .tete {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+    color: var(--discret);
+    font-size: var(--t-corps);
+  }
+  .bande .fermer {
+    display: grid;
+    margin-right: -0.6rem;
+    color: var(--texte);
+  }
+  .bande ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem 2rem;
+  }
+  .bande a {
+    min-height: 3.25rem;
+    font-size: clamp(1.25rem, 0.8rem + 1.2vw, 1.875rem);
+    font-weight: 540;
+    font-stretch: 88%;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    background: none;
+    transition: font-stretch 0.6s var(--pose);
+  }
+  .bande a:hover,
+  .bande a:focus-visible {
+    font-stretch: 106%;
+  }
+  .bande [aria-current] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
   }
   @media (hover: hover) {
-    nav a:hover {
+    nav a:hover,
+    .selecteur:hover {
       background-size: 100% 1px;
     }
     .appel:hover {
@@ -168,15 +297,25 @@ const { menu, bouton } = (await getEntry("commun", "commun"))!.data;
   }
   .menu ul {
     display: grid;
-    gap: 0.25rem;
-    padding-top: 12vh;
+    padding-top: 1.75rem;
+  }
+  .menu .metiers {
+    padding-top: 4vh;
   }
   .menu nav a {
-    min-height: 3.5rem;
-    font-size: 2.25rem;
-    font-weight: 540;
-    font-stretch: 110%;
+    min-height: 3rem;
+    font-size: 1.25rem;
     background: none;
+  }
+  .menu .metiers a {
+    min-height: 3.25rem;
+    font-size: 1.625rem;
+    font-weight: 560;
+    font-stretch: 100%;
+    line-height: 1.15;
+  }
+  .menu [aria-current] {
+    color: var(--cyan);
   }
   @media (max-width: 56rem) {
     .barre nav {
@@ -185,6 +324,10 @@ const { menu, bouton } = (await getEntry("commun", "commun"))!.data;
     .ouvrir {
       display: grid;
       margin-inline: -0.5rem;
+    }
+    /* Le bouton prend la place laissée par l'icône du menu. */
+    .entete:global(.cache):not(:focus-within) .appel {
+      transform: translateX(calc(1.75rem + clamp(1rem, 3vw, 2.5rem)));
     }
   }
   /* Sur téléphone : le nom en haut de page, puis le bouton dès qu'on avance. */

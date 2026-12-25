@@ -1,5 +1,9 @@
 ---
-/* Le même dossier, deux vitesses. Côté sombre, chaque étape demande un long défilement. Côté clair, tout tient sur un écran. */
+/*
+  Le même dossier, deux vitesses. Côté sombre, le document attend, étape après étape.
+  Il tombe dans le trou, le visiteur avec lui, et ressort de l'autre côté : tout tient sur un écran.
+*/
+import Temoin, { type Props as PropsTemoin } from "./Temoin.astro";
 import Titre from "./Titre.astro";
 import { typo } from "../scripts/texte";
 interface Etape {
@@ -13,55 +17,76 @@ interface Props {
     bascule: string;
     rapide: { titre: string; etapes: Etape[] };
   };
+  temoin: PropsTemoin["temoin"];
+  mention: string;
 }
-const { lent, bascule, rapide } = Astro.props.histoire;
+const { histoire, temoin, mention } = Astro.props;
+const { lent, bascule, rapide } = histoire;
 ---
 
-<section class="section lent" data-theme="sombre" data-univers="constat">
-  <div class="contenu aeree">
-    <Titre texte={lent.titre} />
-    <ol class="etapes">
-      {
-        lent.etapes.map((e) => (
-          <li class="etape" data-suivi>
-            <p class="moment">{typo(e.moment)}</p>
-            <p class="fait">{typo(e.fait)}</p>
-          </li>
-        ))
-      }
-    </ol>
-  </div>
-</section>
+<div class="recit" id="histoire">
+  <section class="section lent" data-theme="sombre" data-univers="constat">
+    <div class="contenu">
+      <Titre texte={lent.titre} />
+      <ol class="etapes">
+        {
+          lent.etapes.map((e) => (
+            <li class="etape" data-suivi data-moment={typo(e.moment)}>
+              <p class="moment">{typo(e.moment)}</p>
+              <p class="fait">{typo(e.fait)}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
 
-<section
-  class="section passage"
-  data-theme="sombre"
-  data-theme-vers="clair"
-  data-bascule="0.64"
-  data-univers="approche approche_fin seuil coeur sortie"
-  data-progression
->
-  <div class="cadre">
-    <p class="bascule titre">{typo(bascule)}</p>
-    <div class="rapide" data-theme="clair">
-      <div class="contenu">
-        <h2 class="titre">{typo(rapide.titre)}</h2>
-        <ol>
-          {
-            rapide.etapes.map((e, i) => (
-              <li class:list={{ humain: e.humain }} style={`--n:${i}`}>
-                <p class="moment">{typo(e.moment)}</p>
-                <p class="fait">{typo(e.fait)}</p>
-              </li>
-            ))
-          }
-        </ol>
+  <section
+    class="section passage"
+    data-theme="sombre"
+    data-theme-vers="clair"
+    data-bascule="0.64"
+    data-univers="approche approche_fin seuil coeur sortie"
+    data-progression="recit"
+  >
+    <div class="cadre">
+      <p class="bascule titre">{typo(bascule)}</p>
+      <div class="rapide" data-theme="clair">
+        <div class="contenu">
+          <h2 class="intitule">{typo(rapide.titre)}</h2>
+          <p class="duree titre">
+            <span>{typo(rapide.etapes[0]!.moment)}</span>
+            <svg viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-width="2.6" role="img" aria-label="à">
+              <path d="M0 12h45M35 2l10 10-10 10"></path>
+            </svg>
+            <span>{typo(rapide.etapes.at(-1)!.moment)}</span>
+          </p>
+          <p class="devenu"><span>{temoin.brut}</span> devient <strong>{typo(temoin.propre)}</strong></p>
+          <ol>
+            {
+              rapide.etapes.map((e, i) => (
+                <li class:list={{ humain: e.humain }} style={`--n:${i}`}>
+                  <p class="moment">{typo(e.moment)}</p>
+                  <p class="fait">{typo(e.fait)}</p>
+                </li>
+              ))
+            }
+          </ol>
+          <p class="mention">{mention}</p>
+        </div>
       </div>
     </div>
+  </section>
+
+  <div class="piste" aria-hidden="true">
+    <div class="scene"><div class="vol"><Temoin temoin={temoin} /></div></div>
   </div>
-</section>
+</div>
 
 <style>
+  .recit {
+    position: relative;
+  }
   .lent::before {
     content: "";
     position: absolute;
@@ -76,21 +101,20 @@ const { lent, bascule, rapide } = Astro.props.histoire;
   }
   .lent .contenu {
     position: relative;
-    padding-top: 22vh;
-    padding-bottom: 20vh;
+    padding-block: 18vh 14vh;
   }
   .lent :global(.titre) {
-    max-width: 13em;
+    max-width: min(12em, 56vw);
   }
   .etapes {
-    margin-top: 14vh;
+    margin-top: 9vh;
     max-width: 34rem;
     padding-left: clamp(1.25rem, 3vw, 2.5rem);
     /* La graduation du temps : ici, les traits sont très écartés. */
     background: repeating-linear-gradient(180deg, var(--discret) 0 1px, transparent 1px 7.5rem) 0 0 / 0.75rem 100% no-repeat;
   }
   .etape {
-    min-height: 46vh;
+    min-height: 30vh;
     transition: opacity 0.7s ease;
   }
   .etape:last-child {
@@ -113,7 +137,7 @@ const { lent, bascule, rapide } = Astro.props.histoire;
   }
 
   .passage {
-    height: 400vh;
+    height: 320vh;
   }
   .cadre {
     position: sticky;
@@ -132,10 +156,62 @@ const { lent, bascule, rapide } = Astro.props.histoire;
     max-width: 11.5em;
     padding-inline: 1rem;
     text-align: center;
+    /* Le document flotte à droite : la phrase lui laisse la place. */
+    translate: -13vw 0;
     font-size: clamp(1.75rem, 1.1rem + 2.4vw, 3.25rem);
-    opacity: calc(clamp(0, (var(--e, 1) - 0.84) * 7, 1) * (1 - clamp(0, (var(--p, 0) - 0.18) * 14, 1)));
+    opacity: calc(clamp(0, (var(--e, 1) - 0.84) * 7, 1) * (1 - clamp(0, (var(--p, 0) - 0.2) * 14, 1)));
     scale: calc(1 + var(--p, 0) * 0.4);
   }
+
+  /* Le document : posé près du disque, il tombe au centre, puis ressort de l'autre côté. */
+  .piste {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+  :global(html:not(.univers)) .piste {
+    display: none;
+  }
+  .scene {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: clip;
+    perspective: 1200px;
+  }
+  .vol {
+    --t: clamp(0, (var(--q, 0) - 0.2) * 3.6, 1);
+    --chute: calc(var(--t) * var(--t));
+    --s: clamp(0, (var(--q, 0) - 0.72) * 6, 1);
+    --reste: calc((1 - var(--s)) * (1 - var(--s)));
+    position: absolute;
+    left: 74%;
+    top: 50%;
+    transform: translate(-50%, -50%) translateX(calc(var(--chute) * -24vw)) rotateY(calc(-16deg - var(--chute) * 40deg)) rotateX(8deg)
+      rotateZ(calc(7deg - var(--chute) * 150deg)) scale(calc(1 - var(--chute) * 0.97), calc(1 - var(--chute) * 0.9));
+    opacity: calc(1 - clamp(0, (var(--t) - 0.9) * 10, 1));
+  }
+  .traverse .vol {
+    left: calc(50% + min(var(--largeur) / 2, 50vw - var(--marge)));
+    top: 34%;
+    transform: translate(calc(-100% + var(--reste) * -30vw), -50%) translateY(calc(var(--reste) * 16vh)) rotateZ(calc(var(--reste) * 120deg))
+      scale(calc(1 - var(--reste) * 0.96));
+    opacity: clamp(0, var(--s) * 6, 1);
+  }
+  :global(.anime) .recit:not(.traverse) .vol > :global(*) {
+    animation: flotter 9s ease-in-out infinite alternate;
+  }
+  @keyframes flotter {
+    from {
+      transform: translateY(-0.8rem) rotate(-1deg);
+    }
+    to {
+      transform: translateY(0.8rem) rotate(1.4deg);
+    }
+  }
+
   .rapide {
     --arrivee: clamp(0, calc((var(--p, 0) - 0.74) * 7), 1);
     opacity: var(--arrivee);
@@ -144,10 +220,48 @@ const { lent, bascule, rapide } = Astro.props.histoire;
   .passage:global(.traverse) .rapide {
     visibility: visible;
   }
+  .intitule {
+    max-width: 16em;
+    font-size: var(--t-moyen);
+    font-weight: 520;
+    font-stretch: calc(125% - 19% * var(--arrivee));
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+  }
+  /* Le résultat se lit d'un coup d'œil : une durée, qui s'ouvre avec la vitesse. */
+  .duree {
+    display: flex;
+    align-items: center;
+    gap: 0.24em;
+    margin-top: 0.12em;
+    font-size: clamp(3rem, 7.6vw, 7.5rem);
+    font-weight: 620;
+    font-stretch: calc(75% + 45% * var(--arrivee));
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+  }
+  .duree svg {
+    flex: none;
+    width: 0.86em;
+    height: 0.43em;
+    translate: 0 0.04em;
+    color: var(--accent);
+  }
+  .devenu {
+    display: none;
+    margin-top: 0.9rem;
+  }
+  .devenu span {
+    color: var(--discret);
+    font-stretch: 86%;
+  }
+  .devenu strong {
+    font-weight: 580;
+  }
   .rapide ol {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    margin-top: clamp(2rem, 7vh, 4.5rem);
+    margin-top: clamp(2.5rem, 13vh, 8rem);
     padding-top: 1.6rem;
     /* Même graduation, mais resserrée : ici, le temps passe quatre fois plus vite à l'écran. */
     background: repeating-linear-gradient(90deg, var(--texte) 0 1px, transparent 1px 0.75rem) 0 0 / 100% 0.6rem no-repeat;
@@ -184,39 +298,73 @@ const { lent, bascule, rapide } = Astro.props.histoire;
     font-size: 0.9375rem;
     font-weight: 520;
   }
+  .mention {
+    margin-top: 1.6rem;
+    color: var(--discret);
+    font-size: var(--t-petit);
+  }
   @media (max-width: 52rem) {
     .lent::before {
       background: color-mix(in srgb, var(--nuit) 66%, transparent);
       mask-image: linear-gradient(180deg, transparent, #000 14vh, #000 calc(100% - 60vh), transparent);
     }
-    .etapes {
-      margin-top: 10vh;
+    .lent :global(.titre) {
+      max-width: 13em;
+    }
+    .cadre > .bascule {
+      translate: 0;
+      align-self: start;
+      margin-top: 31svh;
+    }
+    /* Sur téléphone, le document n'apparaît qu'au moment de tomber : avant, il cacherait le texte. */
+    .vol {
+      left: 50%;
+      top: 72%;
+      transform: translate(-50%, -50%) translateY(calc(var(--chute) * -22svh)) rotateZ(calc(7deg - var(--chute) * 150deg))
+        scale(calc(0.6 - var(--chute) * 0.58));
+      opacity: calc(clamp(0, (var(--qe, 0) - 0.7) * 4, 1) * (1 - clamp(0, (var(--t) - 0.9) * 10, 1)));
+    }
+    .traverse .vol {
+      display: none;
+    }
+    .devenu {
+      display: block;
+    }
+    .duree {
+      font-size: clamp(2.5rem, 12.4vw, 5rem);
     }
     .rapide ol {
       grid-template-columns: 1fr;
-      gap: 1.1rem;
+      gap: 0.9rem;
       padding: 0 0 0 1.4rem;
-      margin-top: 1.75rem;
+      margin-top: 1.5rem;
       background: repeating-linear-gradient(180deg, var(--texte) 0 1px, transparent 1px 0.75rem) 0 0 / 0.6rem 100% no-repeat;
     }
     .rapide .fait {
       margin-top: 0.1rem;
+    }
+    .mention {
+      margin-top: 1.1rem;
     }
   }
 
   /* Sans l'univers 3D, les deux faces se suivent simplement. */
   :global(html:not(.univers)) .passage {
     height: auto;
-    background: linear-gradient(180deg, var(--nuit) 0%, var(--nuit) 26%, var(--jour) 62%);
+    /* Le jour est installé avant la première ligne de l'autre côté. */
+    background: linear-gradient(180deg, var(--nuit) calc(20vh + 8rem), var(--jour) calc(46vh + 8rem));
   }
   :global(html:not(.univers)) .cadre {
     position: static;
     height: auto;
-    gap: 34vh;
+    gap: 36vh;
     padding-block: 20vh var(--espace-section);
   }
   :global(html:not(.univers)) .cadre > * {
+    --arrivee: 1;
     grid-area: auto;
+    margin-top: 0;
+    translate: 0;
     opacity: 1;
     scale: 1;
     visibility: visible;
@@ -224,5 +372,8 @@ const { lent, bascule, rapide } = Astro.props.histoire;
   :global(html:not(.univers)) .rapide li {
     opacity: 1;
     translate: 0;
+  }
+  :global(html:not(.univers)) .devenu {
+    display: block;
   }
 </style>

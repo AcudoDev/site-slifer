@@ -9,12 +9,13 @@ function mettreEnScene(poste: HTMLElement, anime: boolean) {
   const horloge = $("[data-horloge]");
   const etat = $("[data-etat]");
   const valider = $<HTMLButtonElement>("[data-valider]");
-  const rejouer = $<HTMLButtonElement>("[data-rejouer]");
+  const apres = $("[data-apres]");
   const attente = "En attente de votre accord";
   const temps = { s: 0 };
+  const [heures = 9, minutes = 0] = horloge.dataset.horloge!.split(":").map(Number);
   const afficher = () => {
-    const s = Math.round(temps.s);
-    horloge.textContent = `9:${deux(10 + Math.floor(s / 60))}:${deux(s % 60)}`;
+    const s = Math.round(temps.s) + minutes * 60;
+    horloge.textContent = `${heures + Math.floor(s / 3600)}:${deux(Math.floor(s / 60) % 60)}:${deux(s % 60)}`;
   };
 
   const lignes = $$(".recu");
@@ -51,7 +52,7 @@ function mettreEnScene(poste: HTMLElement, anime: boolean) {
   return {
     lancer() {
       valider.hidden = false;
-      rejouer.hidden = true;
+      apres.hidden = true;
       temps.s = 0;
       if (anime) film.restart();
       else {
@@ -63,7 +64,8 @@ function mettreEnScene(poste: HTMLElement, anime: boolean) {
     arreter: () => film.pause(),
     accorder() {
       valider.hidden = true;
-      rejouer.hidden = !anime;
+      apres.hidden = false;
+      apres.querySelector<HTMLElement>("[data-rejouer]")!.hidden = !anime;
       etat.textContent = etat.dataset.fin!;
       gsap.to(temps, { s: 171, duration: anime ? 0.8 : 0, ease: "power2.out", onUpdate: afficher });
       if (anime) {

@@ -9,6 +9,15 @@ const seo = z.object({ titre: z.string(), description: z.string().max(170) });
 const etapeHistoire = z.object({ moment: z.string(), fait: z.string(), humain: z.boolean().optional() });
 const face = z.object({ titre: z.string(), etapes: z.array(etapeHistoire).min(2).max(5) });
 const histoire = z.object({ lent: face, bascule: z.string(), rapide: face });
+/** Le document qui attend, traverse, puis ressort traité. */
+const temoin = z.object({
+  brut: z.string(),
+  propre: z.string(),
+  titre: z.string(),
+  lignes: z
+    .array(z.object({ texte: z.string(), valeur: z.string().optional(), vide: z.boolean().optional(), signe: z.boolean().optional() }))
+    .max(6),
+});
 const question = z.object({ question: z.string(), reponse: z.string() });
 const curseur = z.object({
   libelle: z.string(),
@@ -30,8 +39,11 @@ export const collections = {
     loader: fichier("commun"),
     schema: z.object({
       menu: z.array(z.object({ texte: z.string(), lien: z.string() })),
+      metiers: z.object({ menu: z.string(), changer: z.string(), autre: z.string() }),
       bouton: z.string(),
-      demo: z.object({ titre: z.string(), texte: z.string(), mention: z.string() }),
+      bouton_note: z.string(),
+      demo: z.object({ lien: z.string(), texte: z.string(), mention: z.string(), suite: z.string() }),
+      gains: z.object({ lien: z.string() }),
       methode: z.object({
         titre: z.string(),
         etapes: z.array(z.object({ titre: z.string(), texte: z.string() })),
@@ -40,12 +52,15 @@ export const collections = {
         titre: z.string(),
         texte: z.string(),
         semaines_par_an: z.number(),
+        heures_par_semaine: z.number(),
         frequence: curseur,
         minutes: curseur,
         cout: curseur,
         trop_petit: z.string(),
         a_etudier: z.string(),
         prioritaire: z.string(),
+        equivalent: z.string(),
+        tarif: z.string(),
         bouton: z.string(),
       }),
       engagements: z.object({
@@ -60,7 +75,9 @@ export const collections = {
         texte: z.string(),
         delai: z.string().nullish(),
         exemple: z.string(),
+        discretion: z.string(),
         bouton: z.string(),
+        succes_titre: z.string(),
         succes: z.string(),
         erreur: z.string(),
       }),
@@ -70,9 +87,11 @@ export const collections = {
     loader: fichier("accueil"),
     schema: z.object({
       seo,
-      hero: z.object({ titre: z.string(), texte: z.string(), lien: z.string() }),
+      hero: z.object({ titre: z.string(), texte: z.string(), choix: z.string(), autre_situation: z.string() }),
       histoire,
-      metiers: z.object({ titre: z.string(), autre: z.string() }),
+      temoin,
+      demo: z.object({ titre: z.string() }),
+      metiers: z.object({ titre: z.string(), texte: z.string(), autre: z.string(), autre_lien: z.string() }),
     }),
   }),
   entreprise: defineCollection({
@@ -93,12 +112,22 @@ export const collections = {
     schema: z.object({
       ordre: z.number(),
       nom: z.string(),
-      accroche: z.string(),
+      situation: z.string(),
       seo,
       hero: z.object({ titre: z.string(), texte: z.string() }),
       histoire,
-      taches: z.array(z.object({ titre: z.string(), avant: z.string(), apres: z.string() })),
+      temoin,
+      gains: z.object({
+        titre: z.string(),
+        liste: z.array(z.object({ resultat: z.string(), texte: z.string(), tache: z.string() })),
+      }),
+      crainte: z.object({ titre: z.string(), texte: z.string() }),
+      estimateur: z.object({ titre: z.string(), frequence: z.number(), minutes: z.number(), cout: z.number() }),
+      methode: z.object({ decrire: z.string(), installer: z.string() }),
+      appel: z.string(),
+      exemple: z.string(),
       demo: z.object({
+        titre: z.string(),
         dossier: z.string(),
         recus: z.array(
           z.object({

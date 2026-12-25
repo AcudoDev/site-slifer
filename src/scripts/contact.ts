@@ -6,9 +6,30 @@ const FAUTES: Record<string, string> = {
   tache: "Décrivez la tâche en quelques mots.",
 };
 
+/** Ce qui est déjà écrit, gardé en mémoire tant que l'onglet reste ouvert : lire une autre page ne fait rien perdre. */
+let brouillon: Record<string, string> = {};
+/** Dernière tâche écrite par un lien « Commencer par là » : elle peut être remplacée, pas ce que le visiteur a tapé. */
+let proposee = "";
+
 export function activerContact(signal: AbortSignal) {
   const form = document.querySelector<HTMLFormElement>("[data-contact]");
   if (!form) return;
+  const champs = ["nom", "email", "tache"].map((nom) => form.elements.namedItem(nom) as HTMLInputElement | HTMLTextAreaElement);
+  for (const champ of champs) champ.value ||= brouillon[champ.name] ?? "";
+  const garder = () => (brouillon = Object.fromEntries(champs.map((c) => [c.name, c.value])));
+  form.addEventListener("input", garder, { signal });
+  for (const lien of document.querySelectorAll<HTMLElement>("[data-tache]")) {
+    lien.addEventListener(
+      "click",
+      () => {
+        const tache = champs[2]!;
+        if (tache.value.trim() && tache.value !== proposee) return;
+        tache.value = proposee = `${lien.dataset.tache}.\n`;
+        garder();
+      },
+      { signal },
+    );
+  }
   const d = form.dataset;
   const bouton = form.querySelector<HTMLButtonElement>("button[type=submit]")!;
   const reponse = form.querySelector<HTMLElement>("[data-reponse]")!;
@@ -57,7 +78,6 @@ export function activerContact(signal: AbortSignal) {
     "submit",
     async (e) => {
       e.preventDefault();
-      const champs = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input[required], textarea[required]")];
       const fautifs = champs.filter((c) => !controler(c));
       if (fautifs.length) return fautifs[0]!.focus();
 
@@ -68,8 +88,7 @@ export function activerContact(signal: AbortSignal) {
         return;
       }
       const message = [
-        `Métier : ${v.metier}`,
-        ...(v.entreprise ? [`Entreprise : ${v.entreprise}`] : []),
+        `Métier : ${v.metier || "non précisé"}`,
         ...(estimationJointe ? [`Estimation : ${estimationJointe}`] : []),
         "",
         v.tache,
@@ -94,7 +113,10 @@ export function activerContact(signal: AbortSignal) {
         if (!retour.ok) throw new Error(`${retour.status} ${await retour.text()}`);
         form.classList.add("envoye");
         reponse.textContent = `${d.succes} ${v.email}.`;
+        document.querySelector("[data-invite] .titre")!.textContent = d.succesTitre!;
+        document.querySelectorAll<HTMLElement>("[data-invite] p").forEach((p) => (p.hidden = true));
         form.reset();
+        brouillon = {};
         retirerEstimation();
       } catch (erreur) {
         console.error("Envoi du formulaire :", erreur);
@@ -106,7 +128,9 @@ export function activerContact(signal: AbortSignal) {
       } finally {
         bouton.disabled = false;
         reponse.focus({ preventScroll: true });
-        reponse.scrollIntoView({ block: "nearest" });
+        /* Le formulaire vient de rétrécir : on ramène la réponse sous les yeux, pas sous l'en-tête. */
+        if (form.classList.contains("envoye")) document.querySelector("#contact")!.scrollIntoView({ block: "start" });
+        else reponse.scrollIntoView({ block: "nearest" });
       }
     },
     { signal },

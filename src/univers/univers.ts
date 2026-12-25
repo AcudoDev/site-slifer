@@ -20,7 +20,7 @@ import { textureBruit, textureFilaments } from "./bruit";
 import { fragmentCiel, fragmentCopie, sommetsCiel } from "./ciel.glsl";
 import { creerEmbleme } from "./embleme";
 import { creerTrainees } from "./trainees";
-import { etatAu, etatDe, lireReperes, melanger, type Etat, type Vue } from "./vues";
+import { CLES, etatAu, etatDe, lireReperes, melanger, type Etat, type Vue } from "./vues";
 
 export interface OptionsUnivers {
   toile: HTMLCanvasElement;
@@ -79,6 +79,9 @@ export class Univers {
   private regard = new Vector2();
   private courant: Etat | null = null;
   private depart: { etat: Etat; debut: number } | null = null;
+  /** Vue demandée par la page (survol d'un métier), et état intermédiaire qui la rejoint en douceur. */
+  private visee: string | null = null;
+  private suivi: Etat | null = null;
   private boucle = 0;
   private arrete = false;
   private observateur: ResizeObserver;
@@ -126,6 +129,8 @@ export class Univers {
         uMonde: { value: 0 },
         uTrou: { value: 1 },
         uElan: { value: 0 },
+        uBandes: { value: new Vector2(1, 0) },
+        uCoupes: { value: new Vector2(1, 0) },
         uEtoiles: { value: 1 },
         uBruit: { value: textureBruit() },
         uFilaments: { value: textureFilaments() },
@@ -167,6 +172,7 @@ export class Univers {
   /** À rappeler quand le contenu de la page change (nouvelle page, atelier de réglage). */
   actualiser(transition = false) {
     if (transition && this.courant) this.depart = { etat: { ...this.courant }, debut: performance.now() };
+    this.visee = this.suivi = null;
     this.defilement = scrollY;
     this.lireCouleurs();
     this.preparerVues();
@@ -177,6 +183,17 @@ export class Univers {
     this.options.vues = vues;
     this.preparerVues();
     if (this.options.fige) this.rendre();
+  }
+
+  /** Tourne la caméra vers une vue sans quitter l'endroit de la page. Sans nom, elle revient. */
+  viser(nom: string | null) {
+    this.visee = nom && this.etats.has(nom) ? nom : null;
+    if (this.visee && !this.suivi && this.courant) this.suivi = { ...this.courant };
+    this.calme = 0;
+    if (this.options.fige) {
+      this.suivi = this.visee ? { ...this.etats.get(this.visee)! } : null;
+      this.rendre();
+    }
   }
 
   /** Fixe le temps et rend une image (captures, visuels). */
@@ -279,8 +296,27 @@ export class Univers {
     this.avance += dt * 0.006 + vitesse * dt * 0.09;
     this.temps += dt;
     this.regard.lerp(this.souris, 1 - Math.exp(-dt * 2.4));
+    this.rejoindreVisee(dt);
     this.rendre();
   };
+
+  private rejoindreVisee(dt: number) {
+    if (!this.suivi) return;
+    const but = (this.visee ? this.etats.get(this.visee) : null) ?? etatAu(this.defilement, this.reperes, this.etats);
+    if (!but || but.monde !== this.suivi.monde || but.trou !== this.suivi.trou) {
+      this.suivi = null;
+      return;
+    }
+    const k = 1 - Math.exp(-dt * 4.2);
+    let reste = 0;
+    for (const cle of CLES) {
+      const ecart = but[cle] - this.suivi[cle];
+      this.suivi[cle] += ecart * k;
+      reste = Math.max(reste, Math.abs(ecart));
+    }
+    this.calme = reste > 0.02 ? 0 : this.calme;
+    if (!this.visee && reste < 0.002) this.suivi = null;
+  }
 
   private adapter(ecart: number) {
     if (this.calme > 2.5) return;
@@ -316,6 +352,7 @@ export class Univers {
     let etat = etatAu(this.options.fige ? scrollY : this.defilement, this.reperes, this.etats);
     if (!etat) etat = this.etats.values().next().value ?? null;
     if (!etat) return;
+    if (this.suivi) etat = this.suivi;
     let elanTransition = 0;
     if (this.depart) {
       /* Changement de page : la caméra vole de l'ancienne vue à la nouvelle. */
@@ -341,6 +378,11 @@ export class Univers {
     u.uMonde!.value = etat.monde;
     u.uTrou!.value = etat.trou ? 1 : 0;
     u.uElan!.value = elan;
+    /* Avec la vitesse, le champ s'ouvre : les bords filent plus vite que le centre. */
+    const focale = 1.5 - 0.35 * elan;
+    u.uFocale!.value = focale;
+    u.uBandes!.value.set(etat.bandes, etat.bandes_force);
+    u.uCoupes!.value.set(etat.coupes, etat.coupes_force);
     u.uEtoiles!.value = etat.etoiles;
 
     const r = this.renderer;
@@ -361,6 +403,7 @@ export class Univers {
     t.uDecalage.value.set(etat.x, etat.y);
     t.uAvance.value = this.avance;
     t.uElan.value = elan;
+    t.uFocale.value = focale;
     t.uPixel.value = this.dpr;
     t.uForce.value = etat.etoiles;
     r.render(this.sceneTrainees, this.camera);
