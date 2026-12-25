@@ -48,6 +48,7 @@ Le site a deux directions artistiques, au même contenu, en attendant le choix (
 - Nuanceurs (`.glsl`, `matieres.ts`, `decor.ts`) : jamais `pow()`, `sqrt()` ou `log()` sur un nombre qui peut être négatif, jamais `smoothstep()` aux bornes inversées. Une puce de téléphone affiche alors une tache noire cernée de blanc que la machine de test ne montre pas ; un test la recherche.
 - Téléphone : le bouton principal est une barre au bas de l'écran, rien d'important ne se place dessous. Un bloc fixe doit tenir en 360 x 560. Dans l'usine, une vue posée derrière un texte porte un `voile` d'au moins 0,85 dans `telephone`.
 - Tout ce qui change la hauteur des sections après l'affichage passe par `garderLaLecture()` : la page ne saute pas sous les yeux du visiteur.
-- La scène est suspendue pendant un changement de page et sur les pages sans 3D (`suspendre()`). Un moteur ajouté doit offrir la même méthode.
+- Un moteur 3D n'envoie jamais plus de deux images d'avance (`FileImages`), sinon un appareil lent fige toute la page. Il s'arrête pendant un changement de page et sur les pages sans 3D (`suspendre()`), et ne remplace l'image fixe qu'une fois sa première image finie (`dessinee`).
+- Un test 3D échoue seulement sur GitHub : dans une session en ligne, le navigateur fourni calcule la 3D environ trois fois plus vite. Reproduire avec le programme brut `chrome-headless-shell.real` (dossier `/opt/pw-browsers`) comme `executablePath`.
 - Avant de livrer : `npm run verifier`, puis regarder les pages en 1440 px, 390 px et 360 px. `?forcer3d&photo` fige la scène pour une capture.
 - Sans carte graphique, lancer Chromium avec `--use-angle=swiftshader --enable-unsafe-swiftshader`.

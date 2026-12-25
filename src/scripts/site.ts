@@ -90,12 +90,15 @@ async function lancerUnivers() {
       fige: parametres.has("photo"),
       tropLent: parametres.has("forcer3d") ? undefined : abandonnerUnivers,
     });
-    /* Les hauteurs de section changent avec la classe : on relit la page juste après. */
-    if (document.body.dataset.universPage === "oui") garderLaLecture(() => racine.classList.add("univers"));
-    else univers.suspendre(true);
     univers.actualiser();
     etat.univers = univers;
     toile.addEventListener("webglcontextlost", abandonnerUnivers);
+    await univers.dessinee;
+    if (etat.univers !== univers) return;
+    if (document.body.dataset.universPage !== "oui") return univers.suspendre(true);
+    /* Les hauteurs de section changent avec la classe : on relit la page juste après. */
+    garderLaLecture(() => racine.classList.add("univers"));
+    univers.actualiser();
   } catch (erreur) {
     universImpossible = true;
     console.warn("Univers 3D indisponible, la version simple s'affiche.", erreur);

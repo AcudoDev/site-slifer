@@ -1,12 +1,10 @@
 import { defineConfig, devices } from "@playwright/test";
-import { existsSync } from "node:fs";
 
-const chromium = "/opt/pw-browsers/chromium";
 /* DIRECTION=usine contrôle la seconde direction artistique, construite dans dist-usine. */
 const usine = process.env.DIRECTION === "usine";
 const adresse = `http://localhost:${usine ? 4397 : 4398}`;
+/* Le navigateur sans fenêtre de Playwright, le même que sur GitHub : il révèle des lenteurs que Chrome complet ne montre pas. */
 const lancement = {
-  ...(existsSync(chromium) ? { executablePath: chromium } : {}),
   args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
 };
 

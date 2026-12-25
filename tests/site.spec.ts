@@ -154,6 +154,28 @@ test("l'arrivée de la 3D ne déplace pas ce que le visiteur lit", async ({ page
   expect(Math.abs(haut - 120)).toBeLessThan(40);
 });
 
+test("une carte graphique débordée ne fige pas la page", async ({ page, viewport }) => {
+  /* La carte graphique ne finit jamais son travail : le moteur ne doit pas empiler d'images derrière la première. */
+  await page.addInitScript(() => {
+    const lire = WebGL2RenderingContext.prototype.getSyncParameter;
+    WebGL2RenderingContext.prototype.getSyncParameter = function (repere: WebGLSync, nom: number) {
+      return nom === this.SYNC_STATUS ? this.UNSIGNALED : lire.call(this, repere, nom);
+    };
+  });
+  await page.setViewportSize({ width: Math.min(viewport!.width, 420), height: 560 });
+  await page.goto("/?forcer3d");
+  const temps = () => page.evaluate(() => ((window as any).__slifer.univers?.temps as number) ?? 0);
+  await expect.poll(temps, { timeout: 20_000 }).toBeGreaterThan(0);
+  /* Le temps de la scène avance à chaque image envoyée : après les toutes premières, il doit rester arrêté. */
+  await page.waitForTimeout(1000);
+  const arret = await temps();
+  await page.waitForTimeout(1500);
+  expect(await temps()).toBe(arret);
+  await expect(page.locator("html"), "l'image fixe reste en place").not.toHaveClass(/univers/);
+  await page.evaluate(() => document.querySelector<HTMLAnchorElement>("[data-choix] a")!.click());
+  await expect(page).toHaveURL(/experts-comptables/);
+});
+
 test("sans 3D, le site reste lisible", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");

@@ -20,6 +20,7 @@ import { textureBruit, textureFilaments } from "./bruit";
 import { fragmentCiel, fragmentCopie, sommetsCiel } from "./ciel.glsl";
 import { creerEmbleme } from "./embleme";
 import { creerTrainees } from "./trainees";
+import { FileImages } from "../scripts/file-images";
 import { lireReperes, type Repere } from "../scripts/reperes";
 import { CLES, etatAu, etatDe, melanger, type Etat, type Vue } from "./vues";
 
@@ -86,6 +87,7 @@ export class Univers {
   private boucle = 0;
   private arrete = false;
   private suspendue = false;
+  private file: FileImages;
   private observateur: ResizeObserver;
   private tactile = matchMedia("(pointer: coarse)").matches;
 
@@ -100,6 +102,9 @@ export class Univers {
     });
     this.renderer.autoClear = false;
     const contexte = this.renderer.getContext();
+    this.file = new FileImages(contexte as WebGL2RenderingContext);
+    /* Cette première image ne dit rien de la vitesse de l'appareil. */
+    void this.file.premiere.then(() => this.reprendreMesure());
     const flottant = !!contexte.getExtension("EXT_color_buffer_float") || !!contexte.getExtension("EXT_color_buffer_half_float");
     this.cible = new WebGLRenderTarget(4, 4, {
       format: RGBAFormat,
@@ -179,6 +184,11 @@ export class Univers {
     this.lireCouleurs();
     this.preparerVues();
     if (this.options.fige) this.rendre();
+  }
+
+  /** Une première image est dessinée : la scène peut remplacer l'image fixe. */
+  get dessinee() {
+    return this.options.fige ? Promise.resolve() : this.file.premiere;
   }
 
   /** Arrête de dessiner, l'image reste affichée : pendant un changement de page, ou quand la page n'a pas de scène. */
@@ -287,6 +297,7 @@ export class Univers {
   private image = (maintenant: number) => {
     if (this.arrete) return;
     this.boucle = requestAnimationFrame(this.image);
+    if (!this.file.libre(this.duree > 30)) return;
     const ecart = this.dernier ? maintenant - this.dernier : 16;
     /* Au repos, 30 images par seconde suffisent : la batterie dit merci. */
     if (this.calme > 2.5 && ecart < 30) return;
@@ -306,6 +317,7 @@ export class Univers {
     this.regard.lerp(this.souris, 1 - Math.exp(-dt * 2.4));
     this.rejoindreVisee(dt);
     this.rendre();
+    this.file.ajouter();
   };
 
   private rejoindreVisee(dt: number) {
@@ -332,8 +344,8 @@ export class Univers {
     this.ecoule += ecart;
     this.mesures++;
     /* Un appareil très lent affiche peu d'images : on juge alors au temps passé, pas au nombre d'images. */
-    if (this.mesures < 45 && (this.ecoule < 1500 || this.mesures < 4)) return;
     const dernierPalier = PALIERS.length - 1;
+    if (this.mesures < 45 && (this.ecoule < 1500 || this.mesures < (this.palier === dernierPalier ? 4 : 2))) return;
     if (this.palier === dernierPalier && this.duree > 45) {
       if (this.duree > 80 || ++this.echecs > 1) return this.options.tropLent?.();
       this.reprendreMesure();
