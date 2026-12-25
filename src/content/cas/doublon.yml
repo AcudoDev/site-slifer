@@ -1,0 +1,521 @@
+# Un cas concret : un dossier fictif que le visiteur ouvre, voit traiter, puis tranche.
+metier: experts-comptables
+ordre: 2
+nom: Le doublon
+
+seo:
+  titre: "Facture en double avant la saisie : cas concret"
+  description: Deux factures du même fournisseur, 1 368 € chacune, à huit jours d'écart. Ouvrez les pièces, comparez-les et décidez laquelle se saisit.
+partage:
+  titre: Deux factures à 1 368 €. Une livraison, ou deux ?
+  description: Le fournisseur réclame les deux. Ouvrez les pièces, comparez, puis choisissez quoi répondre à la cliente. Exemple fictif.
+
+hero:
+  titre: Deux factures à 1 368 €. Vous tranchez avant la saisie.
+  texte: "Jeudi 8 juillet 2027, 9 h 05. Votre cliente demande ce qu'elle doit payer. Son fournisseur réclame les deux, et menace de ne plus livrer en pleine saison des mariages."
+  texte_court: "Votre cliente demande ce qu'elle doit payer. Son fournisseur réclame les deux et menace de ne plus livrer."
+  bouton: Ouvrir les fichiers
+  mention: Exemple fictif, inventé pour la démonstration
+
+# Durée réelle du traitement de ces fichiers, mesurée une fois. Vide : rien ne s'affiche.
+temps: 1 minute 22
+
+envoi:
+  dossier: Maubrasse Traiteur, dossier fictif
+  decor: Deux factures superposées devant la lumière. Toutes les lignes se recouvrent, sauf le numéro et la date.
+  lien_messages: L'e-mail
+  titre_messages: L'e-mail de la cliente
+  client: Maubrasse Traiteur. TVA déclarée chaque mois, celle de juin au plus tard le mercredi 21 juillet. D'habitude, deux ou trois commandes par an chez Emballages Corvelin.
+  messages:
+    - quand: Mardi 6 juillet, 22 h 41
+      texte: Bonjour, voici juin. Grosse période avec les mariages, j'ai repris des cartons chez Corvelin, vous devriez tout avoir. La facture de la hotte de mai était restée chez moi, je vous la mets aussi. Corvelin me réclame de l'argent. Vous pouvez me dire ce que je leur dois ? Ils veulent être payés pour jeudi. Merci, Sophie Maubrasse
+    - quand: Mercredi 9 juin, par la plateforme de facturation
+      texte: Facture électronique reçue de Voltabrise Énergie.
+
+etapes:
+  - phrase: Elle demande ce qu'elle doit. Le fournisseur presse.
+    preuve: "« Ils veulent être payés pour jeudi. » Ouvrez un fichier pour vérifier."
+    etat: 8 fichiers reçus
+  - phrase: Les huit fichiers sont lus. Trois paires se ressemblent.
+    preuve: Même fournisseur et même montant, trois fois.
+    etat: 3 paires
+  - phrase: L'électricité est arrivée deux fois. Elle compte une fois.
+    preuve: Même numéro, VB-27-0688134, par la plateforme et par e-mail
+    etat: 2 paires à voir
+  - phrase: La hotte se paie chaque mois. Les deux factures comptent.
+    preuve: "« Période : mai 2027 » sur l'une, « Période : juin 2027 » sur l'autre"
+    etat: 1 paire à voir
+  - phrase: Les cartons ont les mêmes lignes, mais deux numéros.
+    preuve: "FA-4417 le 3 juin, 2027-00019 le 11 juin. 1 368,00 € chacune"
+    etat: 1 paire en doute
+  - phrase: Un seul bon de livraison est signé, celui du 3 juin.
+    preuve: Rien ne prouve une livraison le 11 juin. Rien ne l'exclut.
+    etat: 1 368 € en doute
+bouton_lancer: Comparer les pièces
+bouton_decider: Passer à la décision
+annonce_fin: Lecture terminée. Deux paires sont réglées. Reste une facture de 1 368 € en doute. Une décision vous attend.
+
+poste:
+  electricite: { nom: Électricité, montant: "494,40 €", copie: Copie }
+  hotte: { nom: Hotte, mai: Hotte mai, juin: Hotte juin, montant: "186,00 €" }
+  # Les deux feuilles comparées. Les lignes communes se recouvrent, les autres restent côte à côte.
+  premiere: &premiere { numero: FA-4417, date: 3 juin, bon: Bon signé }
+  seconde: &seconde { numero: 2027-00019, date: 11 juin, bon: Aucun bon }
+  communes: [Commande du 1er juin, 12 boîtes, 12 couvercles, 6 barquettes]
+  total: &total "1 368,00 €"
+  bon: { nom: Bon 5521, detail: Reçu le 3 juin }
+  releve: { nom: Relevé, detail: "2 736,00 €" }
+  annulee: Annulée
+
+# Pour la scène 3D : les paires et le bon de livraison, par leur rang dans la liste des pièces, puis ce qui est écrit sur les deux grandes feuilles.
+scene:
+  paires: [[8, 7], [5, 6], [1, 2]]
+  bon: 3
+  emetteur: Emballages Corvelin
+  feuilles: [*premiere, *seconde]
+  lignes: [[12 boîtes, "558,00"], [12 couvercles, "336,00"], [6 barquettes, "186,00"], [Livraison, "60,00"]]
+  total: *total
+  avoir: { numero: 2027-A-0003, date: 9 juillet }
+
+arrivee:
+  nom: Avoir Corvelin
+  arrive: "1 368,00 €"
+  fichier: Reçu le vendredi 9 juillet, exemple fictif
+  annonce: L'avoir est arrivé. La seconde facture est annulée.
+  papier:
+    de: Emballages Corvelin
+    nature: Avoir n° 2027-A-0003
+    infos:
+      - "Date : 09/07/2027"
+      - "Client C-0188 : Maubrasse Traiteur, 00000 Valmorin"
+      - "**Annule la facture 2027-00019 du 11/06/2027**"
+    colonnes: [Désignation, Montant]
+    lignes:
+      - [Facture 2027-00019 annulée en totalité, "- 1 140,00"]
+    totaux:
+      - [Total HT, "- 1 140,00"]
+      - ["TVA 20 %", "- 228,00"]
+      - [Total TTC, "- 1 368,00"]
+    pied: Une seule livraison. La facture a été éditée une seconde fois au changement de logiciel.
+  lu: Une seule livraison. La seconde facture n'a plus à être payée.
+
+# « reçu tel quel » d'abord, « lu » ensuite. Entre deux doubles étoiles : la preuve, surlignée une fois la pièce lue.
+pieces:
+  - fichier: Facture 4417.pdf
+    case: { nom: FA-4417, place: 1 }
+    envoi: 1
+    genre: feuille
+    propre: Corvelin, facture FA-4417
+    date: 3 juin
+    montants: ["1 140,00", "228,00", "1 368,00"]
+    note: Livraison prouvée par le bon 5521
+    papier:
+      de: EMBALLAGES CORVELIN
+      nature: "Facture n° **FA-4417**"
+      infos:
+        - "Date : **03/06/2027**"
+        - "Client : Maubrasse Traiteur, 00000 Valmorin"
+        - Commande par téléphone du 01/06/2027
+        - "**Bon de livraison n° 5521 du 03/06/2027**"
+        - "SIREN : numéro fictif"
+      colonnes: [Désignation, Qté, "P.U. HT", Total HT]
+      lignes:
+        - ["Boîte traiteur kraft 1 100 ml, les 200", "12", "46,50", "558,00"]
+        - ["Couvercle pour boîte 1 100 ml, les 200", "12", "28,00", "336,00"]
+        - ["Barquette kraft 750 ml, les 200", "6", "31,00", "186,00"]
+        - [Livraison, "1", "60,00", "60,00"]
+      totaux:
+        - [Total HT, "", "", "1 140,00"]
+        - ["TVA 20 %", "", "", "228,00"]
+        - [Total TTC, "", "", "1 368,00"]
+      pied: "Règlement à 30 jours. Échéance : 03/07/2027"
+    lu: Elle cite son bon de livraison.
+  - fichier: FAC-2027-00019.pdf
+    case: { nom: 2027-00019, place: 2 }
+    envoi: 1
+    genre: feuille
+    propre: Corvelin, facture 2027-00019
+    date: 11 juin
+    etat: question
+    montants: ["1 140,00", "228,00", "1 368,00"]
+    note: Aucun bon de livraison
+    papier:
+      de: Emballages Corvelin
+      nature: "Facture **2027-00019**"
+      infos:
+        - "Émise le **11/06/2027**"
+        - "Client C-0188 : Maubrasse Traiteur, 00000 Valmorin"
+        - Votre commande du 01/06/2027
+        - "SIREN : numéro fictif"
+      colonnes: [Libellé, PU HT, Qté, Montant HT]
+      lignes:
+        - [BTK1100 BTE KRAFT 1100ML X200, "46,50", "12", "558,00"]
+        - [CVK1100 COUV KRAFT 1100ML X200, "28,00", "12", "336,00"]
+        - [BQK0750 BARQ KRAFT 750ML X200, "31,00", "6", "186,00"]
+        - [PORT FRAIS DE LIVRAISON, "60,00", "1", "60,00"]
+      totaux:
+        - [Total HT, "", "", "1 140,00"]
+        - ["TVA 20,00 %", "", "", "228,00"]
+        - [Total TTC, "", "", "1 368,00"]
+      pied: "À régler avant le 11/07/2027. **Depuis le 7 juin 2027, nos factures sont éditées avec un nouveau logiciel.** Leur présentation et leur numérotation changent."
+    lu: Ni bon, ni date de livraison. Elle ne dit pas qu'elle en remplace une autre.
+  - fichier: BL 5521 signé.jpg
+    case: { nom: Bon 5521 }
+    envoi: 1
+    genre: photo
+    propre: Corvelin, bon de livraison 5521
+    date: 3 juin
+    note: Signé par la cliente
+    description: Photo d'un bon de livraison en papier, posé sur une table et signé au stylo.
+    papier:
+      de: EMBALLAGES CORVELIN
+      nature: "Bon de livraison n° **5521**"
+      infos:
+        - "Date : 03/06/2027"
+        - "Livré à : Maubrasse Traiteur, 00000 Valmorin"
+        - Commande par téléphone du 01/06/2027
+      colonnes: [Désignation, Qté]
+      lignes:
+        - ["Boîte traiteur kraft 1 100 ml, les 200", "12"]
+        - ["Couvercle pour boîte 1 100 ml, les 200", "12"]
+        - ["Barquette kraft 750 ml, les 200", "6"]
+      stylo: "Reçu le 3/06, 7 h 20. S. Maubrasse"
+    lu: La livraison du 3 juin est prouvée.
+  - fichier: Releve Corvelin juin.pdf
+    case: { nom: Relevé }
+    envoi: 1
+    genre: feuille
+    propre: Corvelin, relevé de compte
+    date: 30 juin
+    note: Réclame les deux factures
+    papier:
+      de: EMBALLAGES CORVELIN
+      nature: Relevé de compte client C-0188
+      infos:
+        - Maubrasse Traiteur, 00000 Valmorin
+        - Arrêté au 30/06/2027
+      colonnes: [Date, Libellé, Débit, Crédit]
+      lignes:
+        - ["31/05", Solde antérieur, "0,00", ""]
+        - ["03/06", Facture FA-4417, "1 368,00", ""]
+        - ["11/06", Facture 2027-00019, "1 368,00", ""]
+      totaux:
+        - ["", "**Total à régler**", "**2 736,00**", ""]
+      pied: Merci de régler sous huit jours. Au-delà, les prochaines livraisons pourront être suspendues.
+    lu: Il montre que le fournisseur réclame les deux. Il ne montre pas qu'il a livré deux fois.
+  - fichier: hotte mai.pdf
+    case: { nom: Hotte mai }
+    envoi: 1
+    genre: feuille
+    propre: Aéroclair, hotte de mai
+    date: 31 mai
+    montants: ["155,00", "31,00", "186,00"]
+    note: À saisir. 31,00 € de TVA à reprendre ligne 21
+    papier:
+      de: AÉROCLAIR MAINTENANCE
+      nature: "Facture n° M-2027-05-212"
+      infos:
+        - "Date : 31/05/2027"
+        - "Client : Maubrasse Traiteur, 00000 Valmorin"
+        - "SIREN : numéro fictif"
+      colonnes: [Désignation, Total HT]
+      lignes:
+        - ["Contrat d'entretien hotte et extraction. **Période : mai 2027**", "155,00"]
+      totaux:
+        - [Total HT, "155,00"]
+        - ["TVA 20 %", "31,00"]
+        - [Total TTC, "186,00"]
+      pied: Option pour le paiement de la taxe d'après les débits
+    lu: Une facture de mai, arrivée après la déclaration de mai.
+  - fichier: hotte juin.pdf
+    case: { nom: Hotte juin }
+    envoi: 1
+    genre: feuille
+    propre: Aéroclair, hotte de juin
+    date: 30 juin
+    montants: ["155,00", "31,00", "186,00"]
+    note: À saisir
+    papier:
+      de: AÉROCLAIR MAINTENANCE
+      nature: "Facture n° M-2027-06-218"
+      infos:
+        - "Date : 30/06/2027"
+        - "Client : Maubrasse Traiteur, 00000 Valmorin"
+        - "SIREN : numéro fictif"
+      colonnes: [Désignation, Total HT]
+      lignes:
+        - ["Contrat d'entretien hotte et extraction. **Période : juin 2027**", "155,00"]
+      totaux:
+        - [Total HT, "155,00"]
+        - ["TVA 20 %", "31,00"]
+        - [Total TTC, "186,00"]
+      pied: Option pour le paiement de la taxe d'après les débits
+  - fichier: Voltabrise_juin.pdf
+    case: { nom: Électricité }
+    envoi: 1
+    genre: feuille
+    propre: Voltabrise, copie en PDF
+    date: 9 juin
+    etat: ecarte
+    note: Copie, conservée derrière la facture reçue par la plateforme
+    papier:
+      de: VOLTABRISE ÉNERGIE
+      nature: "Facture n° **VB-27-0688134**"
+      infos:
+        - "Date : 09/06/2027"
+        - "Client : Maubrasse Traiteur, 00000 Valmorin"
+        - "SIREN : numéro fictif"
+      colonnes: [Désignation, Total HT]
+      lignes:
+        - ["Électricité, laboratoire. Période : du 08/05/2027 au 07/06/2027", "412,00"]
+      totaux:
+        - [Total HT, "412,00"]
+        - ["TVA 20 %", "82,40"]
+        - [Total TTC, "494,40"]
+      pied: TVA acquittée sur les débits
+  - fichier: VB-27-0688134.xml
+    case: { nom: Électricité }
+    envoi: 2
+    genre: feuille
+    propre: Voltabrise, facture électronique
+    date: 9 juin
+    montants: ["412,00", "82,40", "494,40"]
+    note: À saisir, une seule fois
+    papier:
+      de: VOLTABRISE ÉNERGIE
+      nature: "Facture électronique n° **VB-27-0688134**"
+      infos:
+        - "Date : 09/06/2027"
+        - "Client : Maubrasse Traiteur, 00000 Valmorin"
+        - "Période : du 08/05/2027 au 07/06/2027"
+      colonnes: [Désignation, Montant]
+      totaux:
+        - [Total HT, "412,00"]
+        - [TVA, "82,40"]
+        - [Total TTC, "494,40"]
+      pied: Affichage lisible d'un fichier reçu par la plateforme agréée du client.
+
+decision:
+  titre: Une facture attend. Les pièces ne tranchent pas.
+  texte: Même commande, mêmes quantités, un seul bon signé. Mais deux numéros, et votre cliente écrit qu'elle a « repris des cartons ».
+  doutes:
+    - texte: La facture du 3 juin, livraison prouvée
+      montant: "1 368,00 €"
+      fichier: Facture 4417.pdf
+    - texte: Celle du 11 juin, aucun bon
+      montant: "1 368,00 €"
+      fichier: FAC-2027-00019.pdf
+  question: Une livraison, ou deux ?
+  note: Les trois messages sont déjà écrits.
+  voir: Voir ce qui est prêt
+  revenir: Revenir à la décision
+  choix:
+    - onglet: Écarter
+      choix: Une seule livraison. J'écarte la seconde
+      effet: Elle doit 1 368 €. Si c'était deux, une vraie facture manque.
+      si: Si vous écartez la seconde facture
+      joint: écarter la seconde facture
+      titre: Votre cliente sait qu'elle doit 1 368 €.
+      texte: Elle peut les régler aujourd'hui. Le texte pour demander l'annulation de l'autre facture est dans le message.
+      risque_titre: Si c'était deux livraisons
+      risque: Il manque 1 140 € de charge et 228 € de TVA. Le fournisseur se croit impayé et peut suspendre ses livraisons.
+      principal: message_a
+      autres: [controle_a, indices, traitement]
+    - onglet: Garder
+      choix: Deux livraisons. Je garde les deux
+      effet: Elle doit 2 736 €. Si c'était une, elle paie 1 368 € pour rien.
+      si: Si vous gardez les deux
+      joint: garder les deux factures
+      titre: Votre cliente sait qu'elle doit 2 736 €.
+      texte: Elle vérifie qu'elle a bien reçu les cartons du 11 juin, et vous envoie le bon qui manque.
+      risque_titre: Si c'était une seule livraison
+      risque: 1 368 € payés pour rien, à récupérer. Et 228 € de TVA à reverser, avec un intérêt de retard.
+      principal: message_b
+      autres: [controle_b, indices, traitement]
+    - onglet: Demander
+      choix: Je demande avant de saisir
+      effet: Elle répond en deux mots. D'ici là, le fournisseur attend.
+      si: Si vous demandez avant de saisir
+      joint: demander avant de saisir
+      titre: Votre cliente n'a qu'une question à lire.
+      texte: Elle répond « une fois » ou « deux fois ». La facture du 3 juin, certaine, peut se régler aujourd'hui.
+      risque_titre: Si elle ne répond pas
+      risque: Lundi 19 juillet, la question remonte en tête de votre liste, deux jours avant la TVA. Sans réponse le 21, 228 € de TVA attendent la déclaration suivante.
+      principal: message_c
+      autres: [controle_c, indices, traitement]
+
+# Une ligne vide sépare deux paragraphes. « - » ou « 1. » : une liste. Quatre traits bas : un blanc à remplir.
+documents:
+  - id: message_a
+    nom: Le message
+    detail: Un e-mail, prêt à partir
+    a: Sophie Maubrasse
+    objet: "Corvelin : vous leur devez 1 368,00 €"
+    texte: |
+      Bonjour Madame Maubrasse,
+
+      Vous devez **1 368,00 €** à Emballages Corvelin, pour la facture FA-4417 du 3 juin. Son échéance était le 3 juillet : vous pouvez la régler dès aujourd'hui.
+
+      Leur relevé affiche 2 736,00 €, car une seconde facture y figure : la 2027-00019 du 11 juin. Elle porte la même commande, les mêmes quantités et le même montant. Nous avons un seul bon de livraison, celui que vous avez signé le 3 juin. Nous ne l'avons donc pas saisie.
+
+      Si vous avez reçu des cartons une seconde fois vers le 11 juin, dites-le-nous avant de répondre à Corvelin.
+
+      Sinon, voici un texte à leur envoyer :
+
+      « Bonjour, vos factures FA-4417 du 3 juin 2027 et 2027-00019 du 11 juin 2027 portent sur la même commande du 1er juin et sur le même montant, 1 368,00 € TTC. Nous avons un seul bon de livraison, le n° 5521 du 3 juin. Nous réglons la facture FA-4417. Merci de nous adresser un avoir annulant la facture 2027-00019, avec son numéro et sa date. Si une seconde livraison a eu lieu, merci de nous envoyer le bon signé. »
+
+      Bonne journée,
+      Cabinet Aubrelin
+  - id: message_b
+    nom: Le message
+    detail: Un e-mail, prêt à partir
+    a: Sophie Maubrasse
+    objet: "Corvelin : vous leur devez 2 736,00 €"
+    texte: |
+      Bonjour Madame Maubrasse,
+
+      Vous devez **2 736,00 €** à Emballages Corvelin :
+
+      - 1 368,00 € pour la facture FA-4417 du 3 juin, échue depuis le 3 juillet ;
+      - 1 368,00 € pour la facture 2027-00019 du 11 juin, à régler avant le 11 juillet.
+
+      Nous avons compté deux livraisons, puisque vous nous dites avoir repris des cartons. Il nous manque le bon de livraison de la seconde. Avant de la régler, vérifiez que vous avez bien reçu ces cartons, puis envoyez-nous le bon.
+
+      Si vous ne le retrouvez pas, voici un texte à envoyer à Corvelin :
+
+      « Bonjour, pourriez-vous nous envoyer le bon de livraison signé qui correspond à votre facture 2027-00019 du 11 juin 2027, d'un montant de 1 368,00 € TTC ? Elle n'en mentionne aucun. »
+
+      Bonne journée,
+      Cabinet Aubrelin
+  - id: message_c
+    nom: Le message
+    detail: Un e-mail, prêt à partir
+    a: Sophie Maubrasse
+    objet: "Corvelin : une question avant de tout payer"
+    texte: |
+      Bonjour Madame Maubrasse,
+
+      Vous pouvez régler dès aujourd'hui **1 368,00 €** à Emballages Corvelin, pour la facture FA-4417 du 3 juin. Celle-là est certaine.
+
+      Pour les 1 368,00 € restants, nous avons un doute. La seconde facture, datée du 11 juin, est identique à la première. Une seule question :
+
+      **En juin, Corvelin vous a-t-il livré des cartons une fois, le 3, ou une seconde fois vers le 11 ?**
+
+      Répondez simplement « une fois » ou « deux fois ». Nous nous occupons du reste. Ne réglez pas la seconde facture d'ici là.
+
+      Bonne journée,
+      Cabinet Aubrelin
+  - id: controle_a
+    nom: Le contrôle avant saisie
+    detail: "À saisir : 2 234,40 €"
+    titre: Maubrasse Traiteur, pièces de juin 2027
+    sous_titre: "Contrôle du 8 juillet 2027, seconde facture Corvelin écartée"
+    groupes: &controle
+      - titre: À saisir
+        lignes:
+          - &fa { nom: "Corvelin, FA-4417", date: "3 juin, dont TVA 228,00 €", montant: "1 368,00 €", note: Livraison prouvée par le bon 5521, fichier: Facture 4417.pdf }
+          - &volt { nom: "Voltabrise, VB-27-0688134", date: "9 juin, dont TVA 82,40 €", montant: "494,40 €", note: Reçue par la plateforme, fichier: VB-27-0688134.xml }
+          - &mai { nom: "Aéroclair, hotte de mai", date: "31 mai, dont TVA 31,00 €", montant: "186,00 €", note: TVA à reprendre ligne 21, fichier: hotte mai.pdf }
+          - &juin { nom: "Aéroclair, hotte de juin", date: "30 juin, dont TVA 31,00 €", montant: "186,00 €", fichier: hotte juin.pdf }
+        total: &certain [Total à saisir, "2 234,40 €", "dont TVA 372,40 €"]
+      - titre: Gardé, non saisi
+        lignes:
+          - { nom: "Corvelin, 2027-00019", date: 11 juin, montant: "1 368,00 €", note: "Écartée : même commande que FA-4417, un seul bon signé. Avoir à demander", fichier: FAC-2027-00019.pdf }
+          - &copie { nom: "Voltabrise, copie en PDF", date: 9 juin, note: Même numéro que la facture de la plateforme, fichier: Voltabrise_juin.pdf }
+  - id: controle_b
+    nom: Le contrôle avant saisie
+    detail: "À saisir : 3 602,40 €"
+    titre: Maubrasse Traiteur, pièces de juin 2027
+    sous_titre: "Contrôle du 8 juillet 2027, les deux factures Corvelin gardées"
+    groupes:
+      - titre: À saisir
+        lignes:
+          - *fa
+          - { nom: "Corvelin, 2027-00019", date: "11 juin, dont TVA 228,00 €", montant: "1 368,00 €", note: Bon de livraison demandé à la cliente, fichier: FAC-2027-00019.pdf }
+          - *volt
+          - *mai
+          - *juin
+        total: [Total à saisir, "3 602,40 €", "dont TVA 600,40 €"]
+      - titre: Gardé, non saisi
+        lignes:
+          - *copie
+  - id: controle_c
+    nom: Le contrôle avant saisie
+    detail: "À saisir : 2 234,40 €"
+    titre: Maubrasse Traiteur, pièces de juin 2027
+    sous_titre: "Contrôle du 8 juillet 2027, une facture en attente"
+    groupes:
+      - titre: À saisir
+        lignes:
+          - *fa
+          - *volt
+          - *mai
+          - *juin
+        total: *certain
+      - titre: En attente de la réponse
+        lignes:
+          - { nom: "Corvelin, 2027-00019", date: 11 juin, montant: "1 368,00 €", note: Question posée à la cliente, fichier: FAC-2027-00019.pdf }
+      - titre: Gardé, non saisi
+        lignes:
+          - *copie
+  - id: indices
+    nom: Les indices, des deux côtés
+    detail: Ce que disent les pièces, sans conclure
+    titre: Une livraison, ou deux ?
+    groupes:
+      - titre: Vers une seule livraison
+        lignes:
+          - { nom: Les deux factures citent la même commande, note: Celle du 1er juin }
+          - { nom: "Les quantités et le total sont identiques, au centime" }
+          - { nom: Un seul bon de livraison est au dossier, fichier: BL 5521 signé.jpg }
+          - { nom: Le fournisseur a changé de logiciel le 7 juin, note: "Entre les deux factures", fichier: FAC-2027-00019.pdf }
+          - { nom: Elle commande deux ou trois fois par an d'habitude }
+      - titre: Vers deux livraisons
+        lignes:
+          - { nom: Les deux factures ont des numéros différents }
+          - { nom: La seconde ne dit pas qu'elle en remplace une autre, note: "Une facture de remplacement doit le dire, avec le numéro d'origine" }
+          - { nom: La seconde n'indique aucune date de livraison, note: "En principe, la livraison a alors eu lieu le jour de la facture" }
+          - { nom: Votre cliente écrit qu'elle a « repris des cartons » }
+          - { nom: Le fournisseur réclame les deux, fichier: Releve Corvelin juin.pdf }
+  - id: traitement
+    nom: Ce qui a été fait
+    detail: Huit contrôles, chacun avec sa preuve
+    titre: Ce qui a été fait, avec les preuves
+    lignes:
+      - ["Huit fichiers lus, trois paires repérées", "", "Même fournisseur et même montant : 494,40 €, 186,00 € et 1 368,00 €"]
+      - ["L'électricité comptée une seule fois", "", "N° VB-27-0688134, 9 juin 2027 et 494,40 € sur les deux. La facture de la plateforme sert de référence, le PDF est conservé"]
+      - ["Les deux factures de la hotte gardées", "", "N° 05-212 pour mai, n° 06-218 pour juin"]
+      - ["31,00 € de TVA de mai signalés", "", "Facture du 31 mai, absente de la déclaration de mai : à reprendre ligne 21"]
+      - ["Les deux factures de cartons comparées ligne à ligne", "", "Mêmes quantités, 12, 12 et 6. Même total, 1 368,00 €. Numéros et dates différents"]
+      - ["La livraison du 3 juin rattachée à FA-4417", "", "Bon n° 5521, signé le 3 juin à 7 h 20"]
+      - ["Aucune livraison trouvée pour le 11 juin", "", "Ni bon, ni date de livraison sur la facture 2027-00019"]
+      - ["Les indices rangés en deux colonnes, sans conclure", "", "Cinq vers une livraison, cinq vers deux"]
+
+apres_resultat:
+  question: Et avec vos dossiers ?
+  tache: Repérer les factures en double avant la saisie et préparer la question au client
+
+suite:
+  titre: Vendredi 9 juillet. Le fournisseur répond.
+  texte: Une seule livraison. La facture a été éditée une seconde fois au changement de logiciel, et il envoie l'avoir. Si vous aviez gardé les deux, une écriture se corrige avant la TVA du 21.
+  fin: Le système ne le savait pas plus que vous. Un second bon signé était tout aussi possible.
+  lien: Ouvrir l'avoir
+
+retenir:
+  titre: Vous n'avez tranché qu'une fois, là où votre avis comptait.
+  points:
+    - Les deux paires évidentes étaient déjà réglées.
+    - La question s'est posée avant la saisie, quand elle ne coûte encore rien.
+    - Rien n'est supprimé. Une pièce écartée reste au dossier, avec son motif.
+  plus:
+    - titre: Ce que le système ne fait pas
+      points:
+        - Il compare des documents. Il ne sait pas ce qui a été déchargé du camion.
+        - Il n'écrit pas au fournisseur de votre client. Il prépare le texte, votre client l'envoie.
+        - Pour une facture saisie avant son arrivée, il faut lui ouvrir l'historique.
+    - titre: Avec la facture électronique, il en restera
+      points:
+        - La plateforme reconnaît un numéro. Elle ne sait pas si les cartons ont été livrés une fois ou deux.
+        - Le PDF envoyé en plus de la facture électronique continuera d'arriver.
+
+appel: Combien de factures vous font hésiter chaque mois ?

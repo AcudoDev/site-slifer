@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { cas, comparerPuce, lirePremierEcran, metiers, surveiller } from "./outils";
 
-const pages = ["/", ...metiers.map((m) => `/${m}/`), ...cas, "/mentions-legales/", "/confidentialite/", "/404.html"];
+const pages = ["/", ...metiers.map((m) => `/${m}/`), "/cas-concrets/", ...cas, "/mentions-legales/", "/confidentialite/", "/404.html"];
 
 for (const chemin of pages) {
   test(`${chemin} : contenu, largeur, accessibilité`, async ({ page }) => {
@@ -64,7 +64,7 @@ test("la scène 3D démarre et suit le défilement", async ({ page, viewport }) 
   expect(erreurs).toEqual([]);
 });
 
-for (const chemin of ["/", "/syndics-gestion-locative/"])
+for (const chemin of ["/", "/cas-concrets/", "/syndics-gestion-locative/"])
   test(`${chemin} : le texte du premier écran se lit devant la scène 3D`, async ({ page, viewport }) => {
     test.slow();
     await lirePremierEcran(page, viewport!.width, chemin);
@@ -180,6 +180,25 @@ test("le choix du métier tient dans le premier écran et mène à sa page", asy
   await choix.filter({ hasText: "Courtiers" }).click();
   await expect(page).toHaveURL(/courtiers-assurance/);
   await expect(page.locator("#metier")).toHaveValue("Courtiers en assurance");
+});
+
+test("la page des cas concrets mène à chaque dossier", async ({ page, viewport }) => {
+  const plan = page.locator(".lignes a.cas");
+  if (viewport!.width > 900) {
+    for (const [width, height] of [[1440, 900], [1100, 640]]) {
+      await page.setViewportSize({ width: width!, height: height! });
+      await page.goto("/cas-concrets/");
+      await expect(plan).toHaveCount(cas.length);
+      for (const lien of await plan.all()) await expect(lien).toBeInViewport({ ratio: 1 });
+    }
+  } else {
+    await page.goto("/cas-concrets/");
+    await expect(plan.first()).toBeHidden();
+  }
+  const liens = await page.locator(".galerie li a").evaluateAll((a) => a.map((x) => x.getAttribute("href")));
+  expect(liens.sort()).toEqual([...cas].sort());
+  await page.locator(".galerie li a").first().click();
+  await expect(page).toHaveURL(new RegExp(cas.join("|")));
 });
 
 test("changer de métier est possible depuis une page métier", async ({ page }) => {

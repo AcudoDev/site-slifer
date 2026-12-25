@@ -53,7 +53,7 @@ export interface Etat extends Reglages {
 export const LIMITES: Record<keyof Reglages, [min: number, max: number, pas: number, nom: string]> = {
   voie: [-2, 2, 1, "Ligne"],
   x: [-12, 12, 0.05, "Caméra x"],
-  y: [0.2, 30, 0.05, "Caméra hauteur"],
+  y: [0.2, 60, 0.05, "Caméra hauteur"],
   s: [-10, 220, 0.1, "Caméra avancée"],
   vers_x: [-12, 12, 0.05, "Regard x"],
   vers_y: [-2, 10, 0.05, "Regard hauteur"],
@@ -77,10 +77,13 @@ export const CLES: (keyof Etat)[] = [...REGLAGES, "ligne"];
 export function etatDe(vue: Vue, portrait: boolean, voie: number): Etat {
   const etat = {} as Etat;
   for (const cle of REGLAGES) etat[cle] = (portrait ? vue.telephone?.[cle] : undefined) ?? vue[cle] ?? 0;
-  if (!vue.nom.startsWith("metier_") && vue.nom !== "accueil") etat.voie = voie;
+  if (!/^(metier_|accueil$)/.test(vue.nom)) etat.voie = voie;
   etat.ligne = etat.voie;
   return etat;
 }
+
+/** L'usine vue de haut, en plan : les lignes traversent l'écran, et les deux halls se voient ensemble. */
+export const enPlan = (e: Etat) => e.y > 25;
 
 export function melanger(a: Etat, b: Etat, k: number): Etat {
   const etat = {} as Etat;

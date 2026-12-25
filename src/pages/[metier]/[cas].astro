@@ -51,7 +51,7 @@ const rang = freres.length > 1 ? mots.rang.replace("{n}", String(cas.ordre)).rep
     <Decision cas={cas} />
     <Passage />
     <Resultat cas={cas} />
-    <Suite cas={cas} id={c.id} />
+    <Suite cas={cas} id={c.id} freres={freres.filter((x) => x.id !== c.id)} />
     <Liseuse cas={cas} id={c.id} />
   </div>
   <Contact metier={metier.data.nom} appel={cas.appel} exemple={metier.data.exemple} bref />
