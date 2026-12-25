@@ -166,6 +166,13 @@ const { suite, retenir } = cas;
     :global(.univers) .arrivee {
       align-content: start;
     }
+    /* Rien du décor ne passe derrière le texte : ni lampe, ni câble. */
+    :global(.univers) .arrivee > :first-child {
+      margin-inline: calc(-1 * var(--marge));
+      padding: 0 var(--marge) 1.5rem;
+      background: linear-gradient(var(--fond) calc(100% - 1.5rem), transparent);
+      border-radius: var(--sans-coupe);
+    }
     .bac {
       margin-inline: calc(-0.4 * var(--marge));
     }

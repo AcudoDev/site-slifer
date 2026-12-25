@@ -33,7 +33,9 @@ for (const chemin of cas) {
       for (let n = 0; n <= fin; n++) {
         await etape(page, n);
         await expect(page.locator(bac)).toHaveAttribute("data-etape", String(n));
-        const fautes = await page.evaluate(() => {
+        const fautes = await page.evaluate(async () => {
+          /* Les pièces ont fini de glisser à leur place. */
+          await Promise.allSettled(document.querySelector("[data-bac]")!.getAnimations({ subtree: true }).map((a) => a.finished));
           const visible = (e: Element) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden";
           const bas = [...document.querySelectorAll('a[href$="#contact"]')]
             .filter((a) => getComputedStyle(a.closest("header, nav, .barre") ?? a).position === "fixed" || getComputedStyle(a).position === "fixed")

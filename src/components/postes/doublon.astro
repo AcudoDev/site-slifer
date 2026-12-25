@@ -1,0 +1,482 @@
+---
+/*
+  Le doublon. Trois paires qui se ressemblent : la première se fond en une seule, la deuxième se sépare en deux mois,
+  la troisième se superpose. Les lignes communes se recouvrent exactement, seuls le numéro, la date et la livraison restent côte à côte.
+*/
+import type { CollectionEntry } from "astro:content";
+import { classesA } from "../../scripts/postes";
+import { typo } from "../../scripts/texte";
+interface Props {
+  cas: CollectionEntry<"cas">["data"];
+  /** Une fois l'avoir arrivé. */
+  arrive?: boolean;
+}
+const { cas, arrive = false } = Astro.props;
+const p = cas.poste as {
+  electricite: { nom: string; montant: string; copie: string };
+  hotte: { nom: string; mai: string; juin: string; montant: string };
+  premiere: Record<"numero" | "date" | "bon", string>;
+  seconde: Record<"numero" | "date" | "bon", string>;
+  communes: string[];
+  total: string;
+  bon: { nom: string; detail: string };
+  releve: { nom: string; detail: string };
+  annulee: string;
+};
+const fin = cas.etapes.length - 1;
+const rang = (fichier: string) => cas.pieces.findIndex((x) => x.fichier === fichier);
+const petites = [
+  { fichier: "Voltabrise_juin.pdf", place: "elec1", nom: p.electricite.nom, detail: p.electricite.montant, ensuite: p.electricite.copie, des: 2, regles: "vu:2-2 derriere:2" },
+  { fichier: "VB-27-0688134.xml", place: "elec2", nom: p.electricite.nom, detail: p.electricite.montant, regles: "vu:2-2 devant:2" },
+  { fichier: "hotte mai.pdf", place: "mai", nom: p.hotte.nom, detail: p.hotte.montant, ensuite: p.hotte.mai, des: 3, regles: "vu:3-3 separee:3" },
+  { fichier: "hotte juin.pdf", place: "juin", nom: p.hotte.nom, detail: p.hotte.montant, ensuite: p.hotte.juin, des: 3, regles: "vu:3-3 separee:3" },
+  { fichier: "BL 5521 signé.jpg", place: "bon", nom: p.bon.nom, detail: p.bon.detail, regles: "vu:5-5" },
+  { fichier: "Releve Corvelin juin.pdf", place: "releve", nom: p.releve.nom, detail: p.releve.detail, regles: "" },
+];
+const grandes = [
+  { fichier: "Facture 4417.pdf", place: "une", x: p.premiere },
+  { fichier: "FAC-2027-00019.pdf", place: "deux", x: p.seconde },
+];
+---
+
+<ul class:list={["paires", classesA("triees:1 posees:4 prouvees:5", fin), { arrive }]} aria-label="Fichiers reçus" data-poste data-ordre="1" data-classes="triees:1 lecture:1-1 comparees:4-4 posees:4 prouvees:5">
+  {
+    petites.map((x) => (
+      <li class:list={["petite", x.place, classesA(x.regles, fin)]} style={`--i:${rang(x.fichier)}`} data-classes={x.regles} data-rang={rang(x.fichier)} data-bouge>
+        <a class="piece" href={`#piece-${rang(x.fichier) + 1}`} data-ouvrir>
+          <span class="visuellement-cache">Ouvrir </span>
+          <span class="brut">{x.fichier}</span>
+          <b class="nom">
+            {x.ensuite ? (
+              <Fragment>
+                <span class="avant">{x.nom}</span>
+                <span class="apres">{typo(x.ensuite)}</span>
+              </Fragment>
+            ) : (
+              typo(x.nom)
+            )}
+          </b>
+          <small>{typo(x.detail)}</small>
+        </a>
+      </li>
+    ))
+  }
+  {
+    grandes.map(({ fichier, place, x }) => (
+      <li class:list={["grande", place]} style={`--i:${rang(fichier)}`} data-rang={rang(fichier)} data-bouge>
+        <a class="piece" href={`#piece-${rang(fichier) + 1}`} data-ouvrir>
+          <span class="visuellement-cache">Ouvrir </span>
+          <span class="brut">{fichier}</span>
+          <b class="numero">{x.numero}</b>
+          <span class="propre">{typo(x.date)}</span>
+          <span class="propre bon">{arrive && place === "deux" ? typo(p.annulee) : typo(x.bon)}</span>
+        </a>
+        <span class="communes">
+          {p.communes.map((c) => (
+            <span>{typo(c)}</span>
+          ))}
+          <b>{typo(p.total)}</b>
+        </span>
+      </li>
+    ))
+  }
+  {
+    arrive && (
+      <li class="avoir">
+        <a class="piece" href="#piece-arrivee" data-ouvrir data-arrivant>
+          <b class="nom">{typo(cas.arrivee.nom)}</b>
+          <small>{typo(cas.arrivee.arrive ?? "")}</small>
+        </a>
+      </li>
+    )
+  }
+</ul>
+
+<style>
+  .paires {
+    --h: clamp(5rem, 11.5svh, 6.2rem);
+    --trou: 0.5rem;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(2, calc(var(--h) * 1.5 + var(--trou) / 2));
+    gap: var(--trou);
+    isolation: isolate;
+  }
+  .triees {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    grid-template-rows: repeat(3, var(--h));
+    grid-template-areas:
+      "e1 e1 e2 e2 g1 g1 g1 g2 g2 g2"
+      "m m j j g1 g1 g1 g2 g2 g2"
+      "b b r r g1 g1 g1 g2 g2 g2";
+  }
+  li {
+    min-width: 0;
+  }
+  .triees .elec1 {
+    grid-area: e1;
+  }
+  .triees .elec2 {
+    grid-area: e2;
+  }
+  .triees .mai {
+    grid-area: m;
+  }
+  .triees .juin {
+    grid-area: j;
+  }
+  .triees .bon {
+    grid-area: b;
+  }
+  .triees .releve {
+    grid-area: r;
+  }
+  .triees .une {
+    grid-area: g1;
+  }
+  .triees .deux {
+    grid-area: g2;
+  }
+  /* La copie passe derrière sa jumelle : il ne reste qu'une facture. */
+  .triees .derriere,
+  .triees .devant {
+    grid-area: e1 / e1 / e1 / e2;
+  }
+  .derriere {
+    margin: 0 0 0.9rem 32%;
+  }
+  .devant {
+    z-index: 1;
+    margin: 0.9rem 22% 0 0;
+  }
+  /* Les deux feuilles l'une sur l'autre : l'encre de l'une se voit à travers l'autre. */
+  .posees .grande {
+    grid-area: g1 / g1 / g1 / g2;
+  }
+  .posees .deux {
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+  .posees .deux .piece {
+    pointer-events: auto;
+  }
+
+  .piece {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 0.1rem;
+    height: 100%;
+    padding: 0.55rem 0.65rem;
+    overflow: hidden;
+    background: var(--nuit-texte);
+    color: var(--nuit);
+    line-height: 1.2;
+    text-decoration: none;
+    transition:
+      background-color 0.6s ease,
+      color 0.4s ease,
+      rotate 0.7s var(--pose),
+      translate 0.5s var(--pose);
+  }
+  .petite .piece::before,
+  .avoir .piece::before,
+  .paires:not(.posees) .piece::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 2.1rem;
+    height: 0.35rem;
+    background: #b3c0c8;
+    transition: background-color 0.35s ease;
+  }
+  .nom {
+    font-weight: 560;
+  }
+  small {
+    color: #43525a;
+    font-size: 0.875rem;
+  }
+  .brut {
+    display: none;
+  }
+  .paires:not(.triees) {
+    .piece {
+      justify-content: center;
+      height: 100%;
+    }
+    .brut {
+      display: block;
+      color: #28343b;
+      font-size: 1rem;
+      font-stretch: 84%;
+      overflow-wrap: anywhere;
+    }
+    :is(.nom, small, .numero, .propre, .communes) {
+      display: none;
+    }
+    li:nth-child(3n) .piece {
+      rotate: -1.6deg;
+      translate: 0 3px;
+    }
+    li:nth-child(4n + 1) .piece {
+      rotate: 1.3deg;
+    }
+  }
+  .apres,
+  .derriere .avant,
+  .separee .avant {
+    display: none;
+  }
+  .derriere .apres,
+  .separee .apres {
+    display: inline;
+  }
+  .derriere .piece {
+    justify-content: flex-start;
+    background: #39454d;
+    color: var(--nuit-texte);
+    text-align: right;
+  }
+  .derriere small {
+    display: none;
+  }
+  .lecture .piece::before,
+  .vu .piece::before {
+    background: var(--cyan) !important;
+  }
+  .lecture .piece::before {
+    transition-delay: calc(var(--i) * 45ms);
+  }
+
+  /* Une feuille à comparer : ce qui lui est propre en haut, ce qui est commun dessous. */
+  .triees .grande {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    background: var(--nuit-texte);
+    color: var(--nuit);
+  }
+  .triees .grande .piece {
+    justify-content: start;
+    gap: 0;
+    height: auto;
+    padding: 0.7rem 0.9rem 0.5rem;
+    background: none;
+  }
+  .numero {
+    font-size: 1.1875rem;
+    font-weight: 620;
+    line-height: 1.3;
+  }
+  .propre {
+    font-weight: 540;
+    line-height: 1.45;
+  }
+  .triees:not(.prouvees) .grande .bon {
+    visibility: hidden;
+  }
+  .communes {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    margin: 0 0.9rem 0.6rem;
+    border-top: 1px solid #8d9aa2;
+    line-height: 1.3;
+    white-space: nowrap;
+    font-stretch: 84%;
+  }
+  .communes b {
+    font-size: 1.1875rem;
+    font-weight: 620;
+  }
+  /* Superposées, les lignes communes n'en font plus qu'une. Le numéro, la date et la livraison se font face. */
+  .posees .grande .piece {
+    width: 50%;
+  }
+  .posees .deux .piece {
+    justify-self: end;
+    text-align: right;
+  }
+  .posees .communes {
+    font-stretch: 100%;
+    text-align: center;
+  }
+  .posees .deux :is(.numero, .propre),
+  .posees .une :is(.numero, .propre) {
+    width: fit-content;
+    padding-inline: 0.35rem;
+    margin-inline: -0.35rem;
+    background: transparent;
+    transition: background-color 0.5s ease 0.45s;
+  }
+  .posees .deux :is(.numero, .propre) {
+    align-self: flex-end;
+  }
+  .comparees .grande :is(.numero, .propre:not(.bon)),
+  .prouvees:not(.arrive) .deux .bon {
+    background: color-mix(in srgb, var(--cyan) 62%, #fff);
+  }
+
+  /* Fenêtre basse : la ligne de la livraison ne prend sa place que lorsqu'elle est connue. */
+  @media (max-height: 43rem) {
+    .triees:not(.prouvees) .grande .bon {
+      display: none;
+    }
+  }
+  @media (max-width: 52rem) and (max-height: 43rem) {
+    .prouvees .communes span:first-child {
+      display: none;
+    }
+    .prouvees .grande .piece {
+      padding-block: 0.2rem 0.05rem;
+    }
+    .prouvees .communes {
+      margin-bottom: 0.1rem;
+      line-height: 1.12;
+    }
+  }
+
+  @media (hover: hover) {
+    .petite a.piece:hover {
+      translate: 0 -4px;
+    }
+    .grande a.piece:hover .numero {
+      text-decoration: underline;
+    }
+  }
+  a.piece:focus-visible {
+    outline: 3px solid var(--texte);
+    outline-offset: 2px;
+  }
+  .grande a.piece:focus-visible {
+    outline-color: var(--nuit);
+    outline-offset: -3px;
+  }
+
+  /* Vendredi : l'avoir se pose sur la seconde facture, qui s'efface. */
+  .arrive .grande,
+  .arrive .piece {
+    background: #fff;
+  }
+  .arrive .grande .piece {
+    background: none;
+    color: var(--jour-texte);
+  }
+  .arrive .derriere .piece {
+    background: #dbe2e5;
+    color: var(--jour-texte);
+  }
+  .arrive .une {
+    grid-area: g1;
+  }
+  .arrive .deux {
+    grid-area: g2;
+    background: #dbe2e5;
+    mix-blend-mode: normal;
+  }
+  .arrive .grande .piece {
+    width: auto;
+    text-align: left;
+    justify-self: stretch;
+  }
+  .arrive .grande :is(.numero, .propre) {
+    align-self: flex-start;
+  }
+  .arrive .communes {
+    text-align: left;
+  }
+  .arrive .deux .communes {
+    visibility: hidden;
+  }
+  .avoir {
+    grid-area: g2;
+    align-self: end;
+    height: 46%;
+    z-index: 2;
+  }
+  .arrive .avoir .piece {
+    background: var(--jour-texte);
+    color: #fff;
+  }
+  .avoir .piece::before {
+    background: var(--cyan);
+  }
+  .arrive .avoir small {
+    color: #d6dee2;
+  }
+  :global(.anime) .arrive:not(.rempli) .avoir {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  :global(.anime) .arrive:not(.rempli) .avoir .piece {
+    visibility: hidden;
+  }
+
+  @media (max-width: 52rem) {
+    .paires {
+      --h: clamp(2.6rem, 6.6svh, 3.5rem);
+      --trou: 0.3rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(4, calc((var(--h) * 5 + var(--trou)) / 4));
+    }
+    .triees {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-rows: var(--h) calc(var(--h) * 3 + var(--trou) * 2) var(--h);
+      grid-template-areas: "e1 e2 m j" "g1 g1 g2 g2" "b b r r";
+    }
+    .triees .derriere,
+    .triees .devant {
+      grid-area: e1 / e1 / e1 / e2;
+    }
+    .derriere {
+      margin: 0 0 0.35rem 44%;
+    }
+    .devant {
+      margin: 0.2rem 32% 0 0;
+    }
+    .derriere .piece,
+    .devant .piece {
+      padding-block: 0.15rem;
+    }
+    .piece {
+      gap: 0;
+      padding: 0.3rem 0.4rem;
+      font-size: 0.875rem;
+      font-stretch: 86%;
+      line-height: 1.15;
+    }
+    .petite .piece::before,
+    .avoir .piece::before,
+    .paires:not(.triees) .piece::before {
+      width: 1.5rem;
+      height: 0.25rem;
+    }
+    small {
+      font-size: 0.8125rem;
+    }
+    .paires:not(.triees) .brut {
+      font-size: 0.8125rem;
+      font-stretch: 84%;
+      line-height: 1.12;
+    }
+    .triees .grande .piece {
+      padding: 0.35rem 0.6rem 0.2rem;
+      font-stretch: 94%;
+    }
+    .numero,
+    .communes b {
+      font-size: 1rem;
+      line-height: 1.25;
+    }
+    .propre {
+      line-height: 1.3;
+    }
+    .communes {
+      margin: 0 0.6rem 0.25rem;
+      font-size: 0.8125rem;
+      font-stretch: 86%;
+      line-height: 1.2;
+    }
+  }
+</style>
