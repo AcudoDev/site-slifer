@@ -1,0 +1,171 @@
+---
+/* Le soulagement : la pièce arrive, la case se remplit. Puis ce que le visiteur retient, et ce qu'il faut savoir. */
+import type { CollectionEntry } from "astro:content";
+import Titre from "../Titre.astro";
+import Casiers from "./Casiers.astro";
+import { typo } from "../../scripts/texte";
+interface Props {
+  cas: CollectionEntry<"cas">["data"];
+}
+const { cas } = Astro.props;
+const { suite, retenir } = cas;
+---
+
+<section id="suite" class="section" data-theme="clair">
+  {/* Le voile ne se lève, puis ne retombe, qu'une fois les textes passés : aucun ne se lit devant le mur. */}
+  <div class="seuil" data-univers="mur_dos" aria-hidden="true"></div>
+  <div class="seuil vue" data-univers="mur_jour" aria-hidden="true"></div>
+  <div class="contenu aeree arrivee">
+    <div>
+      <Titre texte={suite.titre} />
+      <p class="chapo suit">{typo(suite.texte)}</p>
+      <p class="solde suit">{typo(suite.fin)}</p>
+      <p class="suit"><a class="ouvrir" href="#piece-manquante" data-ouvrir>{typo(suite.lien)}</a></p>
+    </div>
+    <div class="bac" data-arrivee data-annonce={cas.manque.annonce}>
+      <Casiers cas={cas} arrive />
+      <p class="visuellement-cache" role="status"></p>
+    </div>
+  </div>
+</section>
+
+<div class="seuil apres" data-univers="mur_dos" aria-hidden="true"></div>
+<section id="retenir" class="section" data-theme="clair" data-univers="mur_dos mur_sortie">
+  <div class="contenu aeree retenu">
+    <Titre texte={retenir.titre} />
+    <div>
+      <ul class="points">
+        {retenir.points.map((p) => <li class="suit">{typo(p)}</li>)}
+      </ul>
+      {
+        retenir.plus.map((p) => (
+          <details>
+            <summary>{typo(p.titre)}</summary>
+            <ul>
+              {p.points.map((t) => (
+                <li>{typo(t)}</li>
+              ))}
+            </ul>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  #suite {
+    position: relative;
+  }
+  /* Le mur se découvre quand le bas de la section touche le bas de l'écran : le texte, plus long sur un petit téléphone, est passé. */
+  .seuil {
+    position: absolute;
+    bottom: 130svh;
+    width: 1px;
+    pointer-events: none;
+  }
+  .vue {
+    bottom: 0;
+    height: 100svh;
+  }
+  .apres {
+    position: relative;
+    bottom: 70svh;
+  }
+  .arrivee,
+  .retenu {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 2rem clamp(2.5rem, 6vw, 5rem);
+    align-items: center;
+  }
+  /* La scène 3D montre ici le même mur, avec sa place vide : un seul des deux se voit. */
+  :global(.univers) .bac :global(.casiers) {
+    visibility: hidden;
+  }
+  :global(.univers) .arrivee {
+    min-height: 100svh;
+  }
+  .retenu {
+    align-items: start;
+    padding-top: 0;
+  }
+  .chapo {
+    margin-top: 1.2rem;
+    color: var(--texte);
+  }
+  .solde {
+    margin-top: 1rem;
+    font-size: var(--t-grand);
+    font-weight: 580;
+    line-height: 1.35;
+  }
+  .ouvrir {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-top: 0.6rem;
+  }
+  .points li {
+    padding-block: 1rem;
+    border-top: 1px solid var(--filet);
+    font-size: var(--t-grand);
+    line-height: 1.35;
+  }
+  .points {
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--filet);
+  }
+  details {
+    border-bottom: 1px solid var(--filet);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3.25rem;
+    padding-block: 0.6rem;
+    font-weight: 560;
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: "";
+    flex: none;
+    width: 0.6rem;
+    height: 0.6rem;
+    margin-right: 0.3rem;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    rotate: 45deg;
+    transition: rotate 0.4s var(--pose);
+  }
+  [open] summary::after {
+    rotate: 225deg;
+  }
+  details ul {
+    display: grid;
+    gap: 0.6rem;
+    max-width: 38em;
+    padding-bottom: 1.2rem;
+  }
+  @media (max-width: 52rem) {
+    .arrivee,
+    .retenu {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .seuil:not(.vue, .apres) {
+      bottom: 114svh;
+    }
+    :global(.univers) .arrivee {
+      align-content: start;
+    }
+    .bac {
+      margin-inline: calc(-0.4 * var(--marge));
+    }
+  }
+</style>

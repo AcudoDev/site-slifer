@@ -6,7 +6,7 @@ export function typo(texte: string): string {
     .replace(/« /g, "«\u00a0")
     .replace(/ (-\d)/g, "\u00a0$1")
     .replace(/(\d) (\d{3})(?!\d)/g, "$1\u202f$2")
-    .replace(/(\d) (€|h\b|%)/g, "$1\u00a0$2")
+    .replace(/(\d) (€|h\b|%|minutes?\b)/g, "$1\u00a0$2")
     .replace(/€ HT/g, "€\u00a0HT")
     .replace(/(\bh) (\d{2})\b/g, "$1\u00a0$2");
 }
@@ -16,3 +16,24 @@ export const euros = (montant: number) => new Intl.NumberFormat("fr-FR").format(
 /** Lien vers une section : celle de la page si elle y figure, sinon celle de l'accueil. */
 export const versSection = (lien: string, sections: string[]) =>
   sections.includes(lien.replace("/#", "")) ? lien.slice(1) : lien;
+
+const echapper = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/** Une ligne de document : **ceci** ressort (ou se surligne, avec « mark »), et quatre traits bas font un blanc à remplir. */
+export const enLigne = (texte: string, balise: "strong" | "mark" = "strong") =>
+  typo(echapper(texte))
+    .replace(/\*\*(.+?)\*\*/g, `<${balise}>$1</${balise}>`)
+    .replace(/____/g, '<span class="blanc"><span class="visuellement-cache">à remplir</span></span>');
+
+/** Texte d'un document : une ligne vide sépare les paragraphes, « - » et « 1. » font des listes. */
+export const enBlocs = (texte: string) =>
+  texte
+    .trim()
+    .split(/\n\s*\n/)
+    .map((bloc) => {
+      const lignes = bloc.split("\n").map((l) => l.trim());
+      const liste = /^- /.test(lignes[0]!) ? "ul" : /^\d+\. /.test(lignes[0]!) ? "ol" : null;
+      if (!liste) return `<p>${lignes.map((l) => enLigne(l)).join("<br>")}</p>`;
+      return `<${liste}>${lignes.map((l) => `<li>${enLigne(l.replace(/^(- |\d+\. )/, ""))}</li>`).join("")}</${liste}>`;
+    })
+    .join("");

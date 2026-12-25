@@ -1,4 +1,4 @@
-import { estimationJointe, retirerEstimation } from "./estimateur";
+import { joindre, jointes } from "./jointes";
 
 const FAUTES: Record<string, string> = {
   nom: "Indiquez votre nom.",
@@ -33,16 +33,21 @@ export function activerContact(signal: AbortSignal) {
   const d = form.dataset;
   const bouton = form.querySelector<HTMLButtonElement>("button[type=submit]")!;
   const reponse = form.querySelector<HTMLElement>("[data-reponse]")!;
-  const encart = form.querySelector<HTMLElement>("[data-estimation]")!;
   const ouverture = performance.now();
 
-  const montrerEstimation = () => {
-    encart.hidden = !estimationJointe;
-    encart.querySelector("span")!.textContent = estimationJointe ? `Estimation jointe : ${estimationJointe}` : "";
+  const encarts = [...form.querySelectorAll<HTMLElement>("[data-jointe]")];
+  const montrerJointes = () => {
+    for (const encart of encarts) {
+      const texte = jointes.get(encart.dataset.jointe!);
+      encart.hidden = !texte;
+      encart.querySelector("span")!.textContent = texte ? `${encart.dataset.intitule} : ${texte}` : "";
+    }
   };
-  montrerEstimation();
-  document.addEventListener("estimation", montrerEstimation, { signal });
-  form.querySelector("[data-retirer]")!.addEventListener("click", () => (retirerEstimation(), montrerEstimation()), { signal });
+  montrerJointes();
+  document.addEventListener("jointe", montrerJointes, { signal });
+  for (const encart of encarts) {
+    encart.querySelector("button")!.addEventListener("click", () => joindre(encart.dataset.jointe!, ""), { signal });
+  }
 
   const controler = (champ: HTMLInputElement | HTMLTextAreaElement) => {
     const vide = champ.required && !champ.value.trim();
@@ -89,7 +94,7 @@ export function activerContact(signal: AbortSignal) {
       }
       const message = [
         `Métier : ${v.metier || "non précisé"}`,
-        ...(estimationJointe ? [`Estimation : ${estimationJointe}`] : []),
+        ...[...jointes].map(([cle, texte]) => `${cle} : ${texte}`),
         "",
         v.tache,
         "",
@@ -118,7 +123,7 @@ export function activerContact(signal: AbortSignal) {
         document.querySelectorAll<HTMLElement>("[data-invite] p").forEach((p) => (p.hidden = true));
         form.reset();
         brouillon = {};
-        retirerEstimation();
+        for (const cle of [...jointes.keys()]) joindre(cle, "");
       } catch (erreur) {
         console.error("Envoi du formulaire :", erreur);
         const lien = document.createElement("a");

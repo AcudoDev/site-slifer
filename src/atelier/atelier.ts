@@ -39,6 +39,7 @@ export function ouvrirAtelier() {
     reglages = dossierVues.addFolder({ title: choix.telephone ? `${vue.nom} (téléphone)` : vue.nom, index: 2 }) as Dossier;
     const valeurs = choix.telephone ? { ...vue, ...vue.telephone } : vue;
     for (const [cle, [min, max, step, label]] of Object.entries(LIMITES)) {
+      if (!(cle in valeurs)) continue;
       reglages.addBinding(valeurs, cle as keyof typeof LIMITES, { min, max, step, label }).on("change", ({ value }) => {
         if (choix.telephone) (vue.telephone ??= {})[cle as keyof typeof LIMITES] = value as number;
         appliquer();

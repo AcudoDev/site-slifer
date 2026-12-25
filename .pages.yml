@@ -202,6 +202,145 @@ content:
           - { name: questions, label: Questions propres au métier, component: questions }
           - { name: seo, label: Google, component: seo }
 
+      # Les fichiers reçus et les documents préparés contiennent des tableaux que cet outil effacerait en enregistrant :
+      # ils ne sont donc pas proposés ici, et se modifient dans src/content/cas.
+      - name: cas
+        label: Cas concrets
+        type: collection
+        path: src/content/cas
+        filename: { template: "{primary}.yml", field: create }
+        view: { fields: [nom, metier, ordre], primary: nom, sort: [metier, ordre], default: { sort: metier, order: asc } }
+        fields:
+          - { name: nom, label: Nom du cas, type: string, required: true }
+          - { name: metier, label: "Métier (nom du fichier, par exemple experts-comptables)", type: string, required: true }
+          - { name: ordre, label: Rang dans le métier, type: number, required: true }
+          - { name: temps, label: "Temps mesuré sur un vrai passage (vide : rien n'est affiché)", type: string }
+          - name: hero
+            label: Premier écran
+            type: object
+            fields:
+              - { name: titre, label: Titre, type: string, required: true }
+              - { name: texte, label: Texte, type: text, required: true }
+              - { name: texte_court, label: Texte sur téléphone, type: text, required: true }
+              - { name: bouton, label: Bouton, type: string, required: true }
+              - { name: mention, label: Mention, type: string, required: true }
+          - name: envoi
+            label: Ce que le client envoie
+            type: object
+            fields:
+              - { name: dossier, label: Nom du dossier, type: string, required: true }
+              - { name: decor, label: Description lue par les lecteurs d'écran, type: text, required: true }
+              - { name: lien_messages, label: Lien vers les e-mails, type: string, required: true }
+              - { name: titre_messages, label: Titre des e-mails, type: string, required: true }
+              - { name: client, label: Ce que l'on sait du client, type: text, required: true }
+              - name: messages
+                label: E-mails
+                type: object
+                list: { collapsible: { collapsed: true, summary: "{fields.quand}" } }
+                fields:
+                  - { name: quand, label: Quand, type: string, required: true }
+                  - { name: texte, label: Texte, type: text, required: true }
+          - name: etapes
+            label: Étapes du traitement (six)
+            type: object
+            list: { min: 6, max: 6, collapsible: { collapsed: true, summary: "{fields.phrase}" } }
+            fields:
+              - { name: phrase, label: Phrase (63 caractères au plus), type: string, required: true }
+              - { name: preuve, label: Preuve (75 caractères au plus), type: string, required: true }
+              - { name: etat, label: État affiché sur le dossier, type: string, required: true }
+          - { name: bouton_lancer, label: Bouton qui lance la ligne, type: string, required: true }
+          - { name: bouton_decider, label: Bouton vers la décision, type: string, required: true }
+          - { name: annonce_fin, label: Phrase de fin lue par les lecteurs d'écran, type: text, required: true }
+          - name: manque
+            label: La pièce qui manque
+            type: object
+            fields:
+              - { name: nom, label: Nom, type: string, required: true }
+              - { name: absent, label: Mot quand elle manque, type: string, required: true }
+              - { name: arrive, label: Mot quand elle arrive, type: string, required: true }
+              - { name: fichier, label: Ligne sous le nom, type: string, required: true }
+              - { name: annonce, label: Phrase lue par les lecteurs d'écran, type: string, required: true }
+              - { name: lu, label: Ce que le système y a lu, type: text, required: true }
+          - name: deja_la
+            label: Pièces déjà au dossier
+            type: object
+            list: { collapsible: { collapsed: true, summary: "{fields.propre}" } }
+            fields:
+              - { name: propre, label: Nom, type: string, required: true }
+              - { name: date, label: Date, type: string, required: true }
+              - { name: montants, label: "Montants : HT, TVA, TTC", type: string, list: true }
+              - { name: note, label: Note, type: string, required: true }
+          - { name: total, label: "Total : HT, TVA, TTC", type: string, list: true }
+          - name: decision
+            label: La décision laissée au visiteur
+            type: object
+            fields:
+              - { name: titre, label: Titre, type: string, required: true }
+              - { name: texte, label: Texte, type: text, required: true }
+              - name: doutes
+                label: Points signalés
+                type: object
+                list: { collapsible: { collapsed: true, summary: "{fields.texte}" } }
+                fields:
+                  - { name: texte, label: Texte, type: string, required: true }
+                  - { name: montant, label: Montant, type: string, required: true }
+                  - { name: fichier, label: Nom du fichier à ouvrir, type: string, required: true }
+              - { name: question, label: Question, type: string, required: true }
+              - { name: note, label: Phrase sous les choix, type: string, required: true }
+              - { name: voir, label: Bouton au clavier, type: string, required: true }
+              - { name: revenir, label: Lien de retour, type: string, required: true }
+              - name: choix
+                label: Les trois choix
+                type: object
+                list: { min: 3, max: 3, collapsible: { collapsed: true, summary: "{fields.choix}" } }
+                fields:
+                  - { name: onglet, label: Onglet (12 caractères), type: string, required: true }
+                  - { name: choix, label: Choix (48 caractères), type: string, required: true }
+                  - { name: effet, label: Conséquence (72 caractères), type: string, required: true }
+                  - { name: si, label: "Phrase « Si vous… »", type: string, required: true }
+                  - { name: joint, label: Mots repris dans la demande, type: string, required: true }
+                  - { name: titre, label: Titre du résultat, type: string, required: true }
+                  - { name: texte, label: Texte du résultat, type: text, required: true }
+                  - { name: risque_titre, label: Question sur le risque, type: string, required: true }
+                  - { name: risque, label: Réponse, type: text, required: true }
+                  - { name: principal, label: Document montré sur la page, type: string, required: true }
+                  - { name: autres, label: Documents à ouvrir, type: string, list: true }
+          - name: apres_resultat
+            label: Après le résultat
+            type: object
+            fields:
+              - { name: question, label: Question, type: string, required: true }
+              - { name: tache, label: Tâche écrite dans le formulaire, type: string, required: true }
+          - name: suite
+            label: La pièce arrive
+            type: object
+            fields:
+              - { name: titre, label: Titre, type: string, required: true }
+              - { name: texte, label: Texte, type: text, required: true }
+              - { name: fin, label: Phrase forte, type: string, required: true }
+              - { name: lien, label: Lien vers la pièce, type: string, required: true }
+          - name: retenir
+            label: À retenir
+            type: object
+            fields:
+              - { name: titre, label: Titre, type: string, required: true }
+              - { name: points, label: Points, type: string, list: true }
+              - name: plus
+                label: Questions qui se déplient
+                type: object
+                list: { collapsible: { collapsed: true, summary: "{fields.titre}" } }
+                fields:
+                  - { name: titre, label: Titre, type: string, required: true }
+                  - { name: points, label: Points, type: string, list: true }
+          - { name: appel, label: Question avant le formulaire, type: string, required: true }
+          - name: partage
+            label: Aperçu quand la page est partagée
+            type: object
+            fields:
+              - { name: titre, label: Titre, type: string, required: true }
+              - { name: description, label: Description, type: text, required: true }
+          - { name: seo, label: Google, component: seo }
+
       - name: commun
         label: Sections communes
         type: file

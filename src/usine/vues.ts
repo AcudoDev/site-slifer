@@ -33,8 +33,14 @@ export interface Reglages {
   voile: number;
   /** Assemblage de l'emblème, de 0 à 1. */
   embleme: number;
+  /** Mur de casiers d'un cas concret : 1 = tout est rangé, 0 = les pièces sont au bac. */
+  rangement: number;
+  /** Réponse prête d'un cas concret : elle monte de 0 à 1, puis suit le choix du visiteur de 1 à 2. */
+  lettre: number;
 }
-export interface Vue extends Reglages {
+/** Ces deux réglages ne servent qu'aux vues des cas concrets : ailleurs, ils valent 0. */
+type DesCas = "rangement" | "lettre";
+export interface Vue extends Omit<Reglages, DesCas>, Partial<Pick<Reglages, DesCas>> {
   nom: string;
   /** Valeurs différentes sur un écran en hauteur (téléphone). */
   telephone?: Partial<Reglages>;
@@ -61,6 +67,8 @@ export const LIMITES: Record<keyof Reglages, [min: number, max: number, pas: num
   brume: [0, 0.08, 0.001, "Brume"],
   voile: [0, 1, 0.01, "Voile"],
   embleme: [0, 1, 0.01, "Assemblage"],
+  rangement: [0, 1, 0.01, "Pièces rangées"],
+  lettre: [0, 2, 0.01, "Réponse prête"],
 };
 const REGLAGES = Object.keys(LIMITES) as (keyof Reglages)[];
 export const CLES: (keyof Etat)[] = [...REGLAGES, "ligne"];
@@ -68,7 +76,7 @@ export const CLES: (keyof Etat)[] = [...REGLAGES, "ligne"];
 /** « voie » vaut pour toute la page : le dossier suivi reste sur sa ligne. */
 export function etatDe(vue: Vue, portrait: boolean, voie: number): Etat {
   const etat = {} as Etat;
-  for (const cle of REGLAGES) etat[cle] = (portrait ? vue.telephone?.[cle] : undefined) ?? vue[cle];
+  for (const cle of REGLAGES) etat[cle] = (portrait ? vue.telephone?.[cle] : undefined) ?? vue[cle] ?? 0;
   if (!vue.nom.startsWith("metier_") && vue.nom !== "accueil") etat.voie = voie;
   etat.ligne = etat.voie;
   return etat;

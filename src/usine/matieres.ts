@@ -24,6 +24,8 @@ export const partages = {
   /** 1 pendant le calcul du reflet : les lampes y sont plus fortes qu'à l'œil, où trop de lumière créerait des bords en escalier. */
   uMiroir: { value: 0 },
   uBrume: { value: 0.016 },
+  /** Jour qui passe par la porte de la ligne éclairée : force, puis largeur. À (1, 1), la porte est grande ouverte. */
+  uPasse: { value: new Vector2(1, 1) },
   uNuit: { value: new Color() },
   uJour: { value: new Color() },
   uCyan: { value: new Color() },
@@ -43,7 +45,7 @@ export function piece(g: BufferGeometry, sorte: Sorte) {
 
 const n = (v: number) => v.toFixed(3);
 export const commun = /* glsl */ `
-  uniform float uTemps; uniform float uAllumage; uniform float uFront; uniform float uVoie; uniform float uBrume; uniform vec2 uFoyer; uniform float uMiroir;
+  uniform float uTemps; uniform float uAllumage; uniform float uFront; uniform float uVoie; uniform float uBrume; uniform vec2 uFoyer; uniform float uMiroir; uniform vec2 uPasse;
   uniform vec3 uNuit; uniform vec3 uJour; uniform vec3 uCyan; uniform vec3 uCyanJour; uniform vec3 uMurs[2]; uniform vec3 uSols[2];
   /* pow() d'un nombre négatif n'a pas de résultat sur les puces de téléphone : l'objet s'affiche en noir, cerné d'un halo. */
   float carre(float x) { return x * x; }
@@ -69,7 +71,10 @@ export const commun = /* glsl */ `
       total += lampe(k + float(i), l) / (1.0 + d * d * 0.9);
     }
     float avant = max(0.0, ${n(PORTE_1)} - s);
-    total += 1.3 * foyerDe(l) * exp(-p.y * p.y * 0.12) * step(s, ${n(PORTE_1)}) * exp(-avant * 0.14) * (1.0 - smoothstep(1.1, 2.4 + avant * 0.12, abs(dx)));
+    /* Quand un mur de casiers se ferme, il ne reste du jour qu'un chemin au sol, de la largeur d'une place. */
+    float w = uPasse.y;
+    total += 1.3 * uPasse.x * foyerDe(l) * exp(-p.y * p.y * mix(14.0, 0.12, w)) * step(s, ${n(PORTE_1)}) * exp(-avant * mix(0.2, 0.14, w))
+      * mix(smoothstep(0.45, 1.1, avant), 1.0, w) * (1.0 - smoothstep(mix(0.12, 1.1, w), mix(0.42, 2.4, w) + avant * mix(0.035, 0.12, w), abs(dx)));
     return 0.1 + 3.0 * total;
   }
   vec3 embrumer(vec3 c, float distance, float jour) {
@@ -94,6 +99,8 @@ interface Matiere {
   rugosite?: number;
   reflets?: number;
   carte?: Texture;
+  /** La carte est une planche : l'attribut iCase donne la place de chaque exemplaire, et ce qu'il a perdu de blanc (vPale). */
+  planche?: boolean;
   /** Liseré de lumière sur les bords, dans le noir. */
   contour?: number;
   /** Le trait de lecture du portique passe sur ces objets. */
@@ -125,8 +132,12 @@ export function matiere(o: Matiere) {
         "attribute float aPiece; varying float vPiece; centroid varying vec3 vMonde;\nvoid main() {\n  vPiece = aPiece;",
       )
       .replace("#include <fog_vertex>", lieuSommet);
+    if (o.planche)
+      p.vertexShader = p.vertexShader
+        .replace("void main() {", "attribute vec3 iCase; varying float vPale;\nvoid main() {\n  vPale = iCase.z;")
+        .replace("#include <uv_vertex>", "#include <uv_vertex>\n  vMapUv += iCase.xy;");
     p.fragmentShader = p.fragmentShader
-      .replace("void main() {", `varying float vPiece; centroid varying vec3 vMonde; ${site ? "" : "uniform vec3 uTeintes[6];"}\n${commun}\n${o.entete ?? ""}\nvoid main() {`)
+      .replace("void main() {", `varying float vPiece; centroid varying vec3 vMonde; ${site ? "" : "uniform vec3 uTeintes[6];"}\n${commun}\n${o.planche ? "varying float vPale;" : ""}\n${o.entete ?? ""}\nvoid main() {`)
       .replace(
         "#include <color_fragment>",
         `float jour = jourDe(-vMonde.z);
@@ -161,7 +172,7 @@ export function matiere(o: Matiere) {
          #include <opaque_fragment>`,
       );
   };
-  m.customProgramCacheKey = () => JSON.stringify([o.contour, o.metal, o.lu, o.fin, o.entete, site]);
+  m.customProgramCacheKey = () => JSON.stringify([o.contour, o.metal, o.lu, o.fin, o.entete, o.planche, site]);
   return m;
 }
 

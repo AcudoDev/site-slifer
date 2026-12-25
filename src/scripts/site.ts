@@ -5,7 +5,13 @@ import { activerEstimateur } from "./estimateur";
 
 declare global {
   interface Window {
-    __slifer?: { univers: Usine | null; defilement: Lenis | null; retour?: (e: PopStateEvent) => boolean };
+    __slifer?: {
+      univers: Usine | null;
+      defilement: Lenis | null;
+      retour?: (e: PopStateEvent) => boolean;
+      /** Page de cas : la fenêtre de lecture suit l'historique. Rend vrai si elle a traité le retour. */
+      liseuse?: (() => boolean) | undefined;
+    };
   }
 }
 
@@ -112,22 +118,15 @@ function lancerDefilement(signal: AbortSignal) {
     "click",
     (e) => {
       const lien = (e.target as Element).closest?.<HTMLAnchorElement>("a[href*='#']");
-      if (!lien || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+      /* Une pièce s'ouvre dans la liseuse, elle ne fait pas défiler la page. */
+      if (!lien || lien.hasAttribute("data-ouvrir") || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
       const url = new URL(lien.href);
       if (url.pathname !== location.pathname || url.origin !== location.origin) return;
       const cible = url.hash ? document.getElementById(url.hash.slice(1)) : null;
       if (!cible) return;
       e.preventDefault();
       document.querySelectorAll<HTMLElement>("[popover]:popover-open").forEach((p) => p.hidePopover());
-      /* Une entrée d'historique par section : le bouton Retour ramène à l'endroit quitté, pas hors du site. */
-      if (url.hash !== location.hash) {
-        history.replaceState({ ...history.state, scrollY }, "");
-        history.pushState(history.state, "", url.hash);
-      }
-      voyager(cible);
-      if (!cible.hasAttribute("tabindex")) cible.tabIndex = -1;
-      cible.focus({ preventScroll: true });
-      cible.style.outline = "none";
+      allerA(cible, url.hash);
     },
     { capture: true, signal },
   );
@@ -135,24 +134,57 @@ function lancerDefilement(signal: AbortSignal) {
   const { pathname } = location;
   etat.retour = (e) => {
     if (location.pathname !== pathname) return false;
+    if (etat.liseuse?.()) return true;
     voyager((location.hash && document.getElementById(location.hash.slice(1))) || (e.state?.scrollY ?? 0));
     return true;
   };
 }
 
-/** Traverse la page jusqu'à une section ou une hauteur. */
-function voyager(cible: HTMLElement | number) {
+/** Mène à une section. Une entrée d'historique par section : le bouton Retour ramène à l'endroit quitté, pas hors du site. */
+function allerA(cible: HTMLElement, hash: string, foyer = cible, duree?: number) {
+  if (hash !== location.hash) {
+    history.replaceState({ ...history.state, scrollY }, "");
+    history.pushState(history.state, "", hash);
+  }
+  voyager(cible, duree);
+  if (!foyer.hasAttribute("tabindex")) foyer.tabIndex = -1;
+  foyer.focus({ preventScroll: true });
+  foyer.style.outline = "none";
+}
+
+const elan = (t: number) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2);
+
+/** Traverse la page jusqu'à une section ou une hauteur. `duree`, en secondes : pour un passage qui se regarde. */
+function voyager(cible: HTMLElement | number, duree?: number) {
   const ecart = Math.abs(typeof cible === "number" ? cible - scrollY : cible.getBoundingClientRect().top) / innerHeight;
   if (etat.defilement) {
     etat.defilement.scrollTo(cible, {
-      duration: Math.min(3.2, 0.9 + ecart * 0.11),
-      easing: (t: number) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2),
+      duration: duree ?? Math.min(3.2, 0.9 + ecart * 0.11),
+      easing: duree ? (t: number) => t * t * (3 - 2 * t) : elan,
     });
     return;
   }
+  if (duree && !calme.matches) return glisser(cible, duree);
   const behavior = calme.matches || ecart > 8 ? "auto" : "smooth";
   if (typeof cible === "number") scrollTo({ top: cible, behavior });
   else cible.scrollIntoView({ behavior });
+}
+
+/** Au doigt, le navigateur ne laisse pas choisir la durée d'un défilement. Celui-ci s'arrête dès que le visiteur reprend la main. */
+function glisser(cible: HTMLElement | number, duree: number) {
+  const { signal } = nettoyer;
+  const depart = scrollY;
+  const but = typeof cible === "number" ? cible : depart + cible.getBoundingClientRect().top;
+  const debut = performance.now();
+  let repris = false;
+  for (const geste of ["touchstart", "wheel", "keydown"]) addEventListener(geste, () => (repris = true), { once: true, passive: true, signal });
+  const avancer = (maintenant: number) => {
+    if (repris || signal.aborted) return;
+    const t = Math.min(1, Math.max(0, (maintenant - debut) / duree / 1000));
+    scrollTo({ top: depart + (but - depart) * t * t * (3 - 2 * t), behavior: "instant" });
+    if (t < 1) requestAnimationFrame(avancer);
+  };
+  requestAnimationFrame(avancer);
 }
 
 function suivreDefilement(signal: AbortSignal) {
@@ -285,6 +317,16 @@ function lancerDemonstration(signal: AbortSignal) {
   signal.addEventListener("abort", () => approche.disconnect());
 }
 
+/** Page d'un cas concret : le dossier qui se range, la liseuse et la décision. */
+function lancerCas(signal: AbortSignal) {
+  etat.liseuse = undefined;
+  const cas = document.querySelector<HTMLElement>("[data-cas]");
+  if (!cas) return;
+  void import("./cas").then(({ activerCas }) => {
+    if (!signal.aborted) activerCas(cas, signal, { etat, allerA, voyager, garderLaLecture, anime: !calme.matches });
+  });
+}
+
 function page() {
   nettoyer.abort();
   nettoyer = new AbortController();
@@ -295,6 +337,7 @@ function page() {
   reveler(signal);
   lancerChoix(signal);
   lancerDemonstration(signal);
+  lancerCas(signal);
   activerEstimateur(signal);
   activerContact(signal);
   if (parametres.has("atelier")) void import("../atelier/atelier").then((m) => m.ouvrirAtelier());

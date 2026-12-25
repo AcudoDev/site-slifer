@@ -9,6 +9,8 @@ interface Props {
   metier?: string;
   appel?: string;
   exemple?: string;
+  /** La page a déjà passé une porte : le retour vers le hall sombre est plus bref. */
+  bref?: boolean;
 }
 const { metier } = Astro.props;
 const { appel, contact } = (await getEntry("commun", "commun"))!.data;
@@ -17,7 +19,7 @@ const metiers = (await getCollection("metiers")).sort((a, b) => a.data.ordre - b
 ---
 
 <section
-  class="section retour"
+  class:list={["section retour", { bref: Astro.props.bref }]}
   data-theme="clair"
   data-theme-vers="sombre"
   data-bascule="0.42"
@@ -77,10 +79,17 @@ const metiers = (await getCollection("metiers")).sort((a, b) => a.data.ordre - b
         <textarea id="tache" name="tache" rows="5" required maxlength="4000" aria-describedby="exemple"></textarea>
         <p id="exemple" class="exemple">{typo(Astro.props.exemple ?? contact.exemple)} {typo(contact.discretion)}</p>
       </div>
-      <p class="estimation large" data-estimation hidden>
-        <span></span>
-        <button type="button" data-retirer>Retirer</button>
-      </p>
+      {
+        [
+          ["Estimation", "Estimation jointe"],
+          ["Cas essayé", "Cas essayé"],
+        ].map(([cle, intitule]) => (
+          <p class="jointe large" data-jointe={cle} data-intitule={intitule} hidden>
+            <span />
+            <button type="button">Retirer</button>
+          </p>
+        ))
+      }
       <p class="piege" aria-hidden="true">
         <label for="site-web">Ne pas remplir</label>
         <input id="site-web" name="site_web" type="text" tabindex="-1" autocomplete="off" />
@@ -99,6 +108,9 @@ const metiers = (await getCollection("metiers")).sort((a, b) => a.data.ordre - b
 <style>
   .retour {
     height: 210vh;
+  }
+  .retour.bref {
+    height: 160vh;
   }
   .cadre {
     position: sticky;
@@ -199,7 +211,7 @@ const metiers = (await getCollection("metiers")).sort((a, b) => a.data.ordre - b
     font-size: var(--t-petit);
     text-wrap: pretty;
   }
-  .estimation {
+  .jointe {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -208,10 +220,10 @@ const metiers = (await getCollection("metiers")).sort((a, b) => a.data.ordre - b
     border: 1px solid var(--filet);
     color: var(--cyan);
   }
-  .estimation[hidden] {
+  .jointe[hidden] {
     display: none;
   }
-  .estimation button {
+  .jointe button {
     min-height: 2.75rem;
     padding-inline: 0.9rem;
     border: 0;

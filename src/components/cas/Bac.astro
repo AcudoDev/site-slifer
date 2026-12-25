@@ -1,0 +1,281 @@
+---
+/*
+  L'envoi et son traitement, en une section épinglée. La hauteur défilée dit l'étape : le bouton ne fait qu'avancer à la place
+  du visiteur. Sans animation, sans script ou dans une fenêtre trop basse, le bac et les six phrases sont posés l'un sous l'autre.
+*/
+import { getEntry, type CollectionEntry } from "astro:content";
+import Casiers from "./Casiers.astro";
+import { enTroisColonnes } from "../../scripts/casiers";
+import { typo } from "../../scripts/texte";
+interface Props {
+  cas: CollectionEntry<"cas">["data"];
+  /** Ligne du métier dans l'usine, de -2 à 2. */
+  voie: number;
+}
+const { cas, voie } = Astro.props;
+const { cas: mots } = (await getEntry("commun", "commun"))!.data;
+const derniere = cas.etapes.length - 1;
+/* La scène 3D range les mêmes pièces, avec les mêmes mots. Elle suit data-etape, data-choix et data-arrive. */
+const mur = {
+  pieces: cas.pieces.map(({ case: k }) => ({ mot: k.nom, place: k.place ? enTroisColonnes(k.place) : 0, apart: !!k.apart, pale: !!k.pale })),
+  manque: cas.manque.nom,
+  lettres: cas.decision.choix.map((c) => cas.documents.find((d) => d.id === c.principal)!.nom),
+};
+---
+
+<section id="dossier" class="section ligne" data-theme="sombre" data-univers="mur_rang" data-bac data-mur={JSON.stringify(mur)} data-voie={voie} data-etape={derniere} style={`--pas:${derniere}`}>
+  <div class="cadre">
+    <div class="contenu scene">
+      <h2 class="visuellement-cache">{typo(cas.envoi.dossier)}</h2>
+      <p class="visuellement-cache">{typo(cas.envoi.decor)}</p>
+      <ol class="crans" aria-label="Étapes du traitement">
+        {
+          cas.etapes.map((e, i) => (
+            <li class:list={{ ici: i === derniere }} data-cran={i}>
+              <b>{typo(e.phrase)}</b>
+              <span>{typo(e.preuve)}</span>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="poste">
+        <p class="tete">
+          <b>{typo(cas.envoi.dossier)}</b>
+          <span data-etat>{cas.etapes[derniere]!.etat}</span>
+        </p>
+        <Casiers cas={cas} />
+      </div>
+      <div class="commande">
+        <button type="button" class="bouton blanc" data-lancer data-pause={mots.pause} data-reprendre={mots.reprendre} hidden>
+          <span class="libelle">{cas.bouton_lancer}</span>
+        </button>
+        <a class="bouton blanc" href="#decision" data-decider><span class="libelle">{cas.bouton_decider}</span></a>
+        <a class="second" href="#messages" data-ouvrir>{cas.envoi.lien_messages}</a>
+        <button type="button" class="second" data-revoir hidden>{mots.revoir}</button>
+      </div>
+      {cas.temps && <p class="temps">{typo(mots.temps.replace("{duree}", cas.temps))}</p>}
+      <p class="visuellement-cache" role="status" data-annonce data-fin={cas.annonce_fin}></p>
+      <script type="application/json" data-etats set:html={JSON.stringify(cas.etapes.map((e) => ({ etat: e.etat, phrase: typo(e.phrase) })))} />
+    </div>
+  </div>
+</section>
+
+<style>
+  .ligne {
+    --cran: 36svh;
+  }
+  .scene {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 25rem) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 1.5rem 3.5rem;
+    align-items: end;
+    padding-block: 5rem 2.75rem;
+  }
+  .cadre::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--nuit) 86%, transparent),
+      color-mix(in srgb, var(--nuit) 68%, transparent) 40%,
+      transparent 60%
+    );
+  }
+  .crans {
+    display: grid;
+    gap: 0.85rem;
+  }
+  .crans b {
+    display: block;
+    font-size: 1.25rem;
+    font-weight: 540;
+    line-height: 1.22;
+    letter-spacing: -0.01em;
+  }
+  .crans span {
+    display: block;
+    margin-top: 0.25rem;
+    color: var(--discret);
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+  .poste {
+    grid-area: 1 / 2 / span 2;
+    padding: 0 1.25rem 1.5rem;
+    background: linear-gradient(168deg, #182026, var(--nuit) 62%);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%);
+  }
+  .tete {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.8rem;
+    font-size: 0.9375rem;
+  }
+  .tete b {
+    font-weight: 560;
+    font-stretch: 106%;
+  }
+  .tete span {
+    color: var(--discret);
+    white-space: nowrap;
+  }
+  .commande {
+    grid-column: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
+  }
+  .commande [hidden] {
+    display: none;
+  }
+  .second {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--texte);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+  .temps {
+    grid-column: 1 / -1;
+    color: var(--discret);
+    font-size: 1rem;
+  }
+
+  /* Épinglé : seulement si les animations sont permises et si tout tient dans la fenêtre. */
+  @media (min-height: 31.25rem) {
+    :global(.anime) .ligne:not(.libre) {
+      height: calc(100svh + var(--pas) * var(--cran));
+    }
+    :global(.anime) .ligne:not(.libre) .cadre {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      overflow: clip;
+    }
+    :global(.anime) .ligne:not(.libre) .scene {
+      height: 100%;
+    }
+    :global(.anime) .ligne:not(.libre) .crans li {
+      color: var(--retrait);
+      transition: color 0.4s ease;
+    }
+    :global(.anime) .ligne:not(.libre) .crans li:not(.ici) span {
+      display: none;
+    }
+    :global(.anime) .ligne:not(.libre) .crans .passe {
+      color: var(--discret);
+    }
+    :global(.anime) .ligne:not(.libre) .crans .ici {
+      color: var(--texte);
+    }
+    :global(.anime) .ligne:not(.libre) .crans .ici b {
+      font-size: var(--t-moyen);
+      font-stretch: 108%;
+      line-height: 1.12;
+    }
+  }
+
+  /* De la tablette au petit portable : la phrase au-dessus, le bac sur toute la largeur. */
+  @media (max-width: 75rem) {
+    .scene {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) auto auto;
+      gap: 1.25rem;
+    }
+    .poste {
+      grid-area: auto;
+    }
+    .cadre::before {
+      background: linear-gradient(180deg, transparent 10%, color-mix(in srgb, var(--nuit) 84%, transparent) 36%);
+    }
+  }
+  @media (max-width: 75rem) and (min-height: 31.25rem) {
+    :global(.anime) .ligne:not(.libre) .crans li {
+      grid-area: 1 / 1;
+      align-self: end;
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    :global(.anime) .ligne:not(.libre) .crans .ici {
+      visibility: visible;
+      opacity: 1;
+    }
+    /* Toutes les preuves gardent leur place : le bac ne bouge pas quand la phrase change de longueur. */
+    :global(.anime) .ligne:not(.libre) .crans li:not(.ici) span {
+      display: block;
+    }
+  }
+  @media (max-width: 52rem) {
+    .scene {
+      gap: 0;
+      padding: 5rem 0 3.375rem;
+    }
+    :global(.anime) .ligne:not(.libre) .scene {
+      padding-top: 0;
+      padding-bottom: calc(3.375rem + env(safe-area-inset-bottom));
+    }
+    .crans {
+      padding: 0 var(--marge) 0.85rem;
+    }
+    :global(.anime) .ligne:not(.libre) .crans .ici b {
+      font-size: clamp(1.25rem, 2.9svh, 1.5rem);
+      font-stretch: 100%;
+    }
+    .crans span {
+      font-size: clamp(0.9375rem, 1.9svh, 1rem);
+      line-height: 1.35;
+    }
+    .poste {
+      padding: 0 var(--marge) 0.7rem;
+      clip-path: none;
+      border-radius: var(--sans-coupe);
+    }
+    .tete {
+      padding-block: 0.55rem 0.45rem;
+      font-size: 0.875rem;
+    }
+    .commande {
+      flex-wrap: nowrap;
+      justify-content: space-between;
+      padding: 0.1rem var(--marge) 0.8rem;
+      background: var(--nuit);
+      border-radius: var(--sans-coupe);
+    }
+    .commande :global(.bouton) {
+      min-height: 2.875rem;
+      padding-block: 0.4rem;
+      font-size: 1rem;
+    }
+    .temps {
+      padding: 0 var(--marge) 0.8rem;
+      background: var(--nuit);
+    }
+  }
+  /* Sur un très petit téléphone, la place va au dossier. */
+  @media (max-width: 52rem) and (max-height: 37.5rem) {
+    :global(.anime) .temps {
+      display: none;
+    }
+  }
+  @media (max-width: 52rem) and (max-height: 42rem) {
+    .cadre::before {
+      background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--nuit) 74%, transparent),
+        color-mix(in srgb, var(--nuit) 88%, transparent) 24%
+      );
+    }
+  }
+</style>

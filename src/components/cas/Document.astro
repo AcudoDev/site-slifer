@@ -1,0 +1,198 @@
+---
+/* Un document fini : e-mail, note, fiche ou tableau. La même feuille sur la page et dans la liseuse. */
+import type { CollectionEntry } from "astro:content";
+import { enBlocs, enLigne, typo } from "../../scripts/texte";
+type Cas = CollectionEntry<"cas">["data"];
+interface Props {
+  doc: Cas["documents"][number];
+  cas: Cas;
+}
+const { doc, cas } = Astro.props;
+const rang = (fichier: string) => cas.pieces.findIndex((p) => p.fichier === fichier) + 1;
+interface Ligne {
+  nom: string;
+  date: string;
+  montants?: string[];
+  note: string;
+  lien?: string;
+}
+const ligne = (p: Cas["pieces"][number]): Ligne => ({ nom: p.propre, date: p.date, montants: p.montants, note: p.note, lien: `#piece-${rang(p.fichier)}` });
+const aRegler = cas.pieces.filter((p) => p.etat === "question" || p.genre === "tableur");
+const groupes: { titre: string; lignes: Ligne[]; total?: string[] }[] = doc.etat
+  ? [
+      { titre: "À régler", lignes: [{ nom: cas.manque.nom, date: "rien reçu", note: cas.manque.absent }, ...aRegler.map(ligne)] },
+      {
+        titre: "En ordre",
+        lignes: [
+          ...cas.pieces.filter((p) => p.etat === "pret" && !aRegler.includes(p)).map(ligne),
+          ...cas.deja_la.map((d) => ({ nom: d.propre, date: `${d.date}, déjà au dossier`, montants: d.montants, note: d.note })),
+        ],
+        total: cas.total,
+      },
+      { titre: "Mis à part", lignes: cas.pieces.filter((p) => p.etat === "ecarte").map(ligne) },
+    ]
+  : [];
+---
+
+<div class="document">
+  {doc.a && <p class="petit">À : {doc.a}</p>}
+  {doc.objet && <p class="objet">{typo(doc.objet)}</p>}
+  {doc.titre && <p class="objet sans">{typo(doc.titre)}</p>}
+  {doc.sous_titre && <p class="petit">{typo(doc.sous_titre)}</p>}
+  {doc.texte && <div class="texte" set:html={enBlocs(doc.texte)} />}
+  {
+    doc.lignes && (
+      <dl class="compte">
+        {[...doc.lignes, ...(doc.total ? [doc.total] : [])].map(([intitule, montant, detail], i) => (
+          <div class:list={{ total: doc.total && i === doc.lignes!.length }}>
+            <dt>{typo(intitule!)}</dt>
+            <dd>
+              {montant && <span class="montant">{typo(montant)}</span>}
+              <span class="petit">{typo(detail!)}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    )
+  }
+  {
+    groupes.map((g) => (
+      <div class="groupe">
+        <h4>{g.titre}</h4>
+        <ul>
+          {g.lignes.map((l) => (
+            <li>
+              <span class="nom">{l.lien ? <a href={l.lien} data-ouvrir>{typo(l.nom)}</a> : typo(l.nom)}</span>
+              {l.montants?.[2] && <span class="montant">{typo(`${l.montants[2]} €`)}</span>}
+              <span class="petit">
+                {typo(l.montants?.[1] && l.montants[1] !== "0,00" ? `${l.date}, dont TVA ${l.montants[1]} €` : l.date)}
+              </span>
+              <span class="petit note" set:html={enLigne(l.note)} />
+            </li>
+          ))}
+          {g.total && (
+            <li class="total">
+              <span class="nom">Total des achats</span>
+              <span class="montant">{typo(`${g.total[2]} €`)}</span>
+              <span class="petit">{typo(`dont TVA ${g.total[1]} €`)}</span>
+            </li>
+          )}
+        </ul>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .document {
+    color: var(--jour-texte);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+  }
+  .petit {
+    color: var(--jour-discret);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+  .objet {
+    margin-block: 0.35rem 1rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 2px solid var(--jour-texte);
+    font-size: 1.1875rem;
+    font-weight: 580;
+    line-height: 1.3;
+  }
+  .sans {
+    margin-block: 0 0.35rem;
+    padding: 0;
+    border: 0;
+  }
+  .texte {
+    display: grid;
+    gap: 0.85rem;
+  }
+  .petit + .texte {
+    margin-top: 1rem;
+  }
+  .texte :global(ul),
+  .texte :global(ol) {
+    display: grid;
+    gap: 0.35rem;
+    padding-left: 1.3rem;
+  }
+  .texte :global(ul) {
+    list-style: disc;
+  }
+  .texte :global(ol) {
+    list-style: decimal;
+  }
+  .texte :global(strong) {
+    font-weight: 620;
+  }
+  .texte :global(.blanc) {
+    display: inline-block;
+    width: 7rem;
+    border-bottom: 1px solid currentColor;
+  }
+  .compte {
+    margin-top: 1rem;
+  }
+  .compte > div {
+    position: relative;
+    display: grid;
+    padding-block: 0.75rem;
+    border-top: 1px solid var(--filet-papier);
+  }
+  .compte dt {
+    padding-right: 6rem;
+    line-height: 1.35;
+  }
+  .compte .montant {
+    position: absolute;
+    top: 0.75rem;
+    right: 0;
+  }
+  .montant {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .compte .total {
+    border-top: 2px solid var(--jour-texte);
+    font-size: 1.25rem;
+    font-weight: 620;
+  }
+  .groupe {
+    margin-top: 1.6rem;
+  }
+  h4 {
+    margin: 0 0 0.2rem;
+    font-size: 1.0625rem;
+    font-weight: 620;
+  }
+  .groupe li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.1rem 1rem;
+    padding-block: 0.55rem;
+    border-top: 1px solid var(--filet-papier);
+  }
+  .groupe .montant {
+    grid-column: 2;
+  }
+  .groupe .petit {
+    grid-column: 1 / -1;
+  }
+  .groupe a {
+    text-decoration-thickness: 1px;
+  }
+  .groupe .total {
+    border-top-width: 2px;
+    border-color: var(--jour-texte);
+    font-weight: 620;
+  }
+  @media (min-width: 40rem) {
+    .groupe li {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+  }
+</style>

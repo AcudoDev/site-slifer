@@ -1,0 +1,211 @@
+---
+/* L'arrêt et la décision. Rien n'est présélectionné ni conseillé : c'est la part du visiteur, en blanc et noir. */
+import type { CollectionEntry } from "astro:content";
+import Titre from "../Titre.astro";
+import { typo } from "../../scripts/texte";
+interface Props {
+  cas: CollectionEntry<"cas">["data"];
+}
+const { cas } = Astro.props;
+const { decision } = cas;
+const rang = (fichier: string) => cas.pieces.findIndex((p) => p.fichier === fichier) + 1;
+---
+
+<section id="decision" class="section" data-theme="sombre" data-univers="mur_arret" data-decision>
+  <div class="contenu aeree grille">
+    <div class="pourquoi">
+      <Titre texte={decision.titre} />
+      <p class="chapo suit">{typo(decision.texte)}</p>
+      <ul class="doutes suit">
+        {
+          decision.doutes.map((d) => (
+            <li>
+              <a href={`#piece-${rang(d.fichier)}`} data-ouvrir>
+                <span>{typo(d.texte)}</span>
+                <span class="montant">{typo(d.montant)}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <form class="choix" novalidate>
+      <fieldset aria-describedby="note-choix">
+        <legend>{typo(decision.question)}</legend>
+        {
+          decision.choix.map((c, i) => (
+            <label>
+              <input type="radio" name="choix" value={i} />
+              <span class="lettre" aria-hidden="true">{"ABC"[i]}</span>
+              <span class="corps">
+                <b>{typo(c.choix)}</b>
+                <span>{typo(c.effet)}</span>
+              </span>
+            </label>
+          ))
+        }
+      </fieldset>
+      <p id="note-choix" class="note">{typo(decision.note)}</p>
+      <button type="submit" class="bouton blanc voir"><span class="libelle">{decision.voir}</span></button>
+    </form>
+  </div>
+</section>
+
+<style>
+  .grille {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 2.5rem clamp(2.5rem, 6vw, 5.5rem);
+    align-items: center;
+    min-height: 100svh;
+  }
+  /* La ligne reste devinée derrière, jamais sous un texte sans voile. */
+  :global(.univers) section::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--nuit) 78%, transparent) 14%, color-mix(in srgb, var(--nuit) 78%, transparent));
+  }
+  .contenu {
+    position: relative;
+  }
+  .chapo {
+    margin-top: 1.3rem;
+  }
+  .doutes {
+    margin-top: 1.6rem;
+    border-top: 1px solid var(--filet);
+  }
+  .doutes a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    min-height: 3rem;
+    padding-block: 0.4rem;
+    border-bottom: 1px solid var(--filet);
+    text-decoration: none;
+  }
+  .doutes a > span:first-child {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+  .montant {
+    white-space: nowrap;
+  }
+  fieldset {
+    min-width: 0;
+  }
+  legend {
+    padding: 0;
+    margin-bottom: 1.1rem;
+    font-size: var(--t-moyen);
+    font-weight: 540;
+    font-stretch: 104%;
+    line-height: 1.14;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  label {
+    position: relative;
+    display: flex;
+    gap: 1.1rem;
+    padding: 1.1rem 1.25rem;
+    border: 1px solid color-mix(in srgb, var(--texte) 45%, transparent);
+    background: color-mix(in srgb, var(--nuit) 70%, transparent);
+    cursor: pointer;
+    transition:
+      background-color 0.25s ease,
+      color 0.25s ease;
+  }
+  label + label {
+    border-top: 0;
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .lettre {
+    flex: none;
+    width: 1.2rem;
+    font-size: 1.375rem;
+    font-weight: 380;
+    line-height: 1.2;
+  }
+  .corps {
+    display: grid;
+    gap: 0.2rem;
+  }
+  .corps b {
+    font-size: 1.1875rem;
+    font-weight: 560;
+    line-height: 1.25;
+  }
+  .corps span {
+    color: var(--discret);
+    font-size: 1rem;
+    line-height: 1.4;
+    transition: color 0.25s ease;
+  }
+  label:has(:checked) {
+    background: var(--texte);
+    color: var(--nuit);
+  }
+  label:has(:checked) .corps span {
+    color: #37434a;
+  }
+  label:has(:focus-visible) {
+    outline: 3px solid var(--texte);
+    outline-offset: 3px;
+    z-index: 1;
+  }
+  @media (hover: hover) {
+    label:hover:not(:has(:checked)) {
+      background: color-mix(in srgb, var(--texte) 14%, var(--nuit));
+    }
+  }
+  .note {
+    margin-top: 1rem;
+    color: var(--discret);
+    font-size: 1rem;
+  }
+  .voir {
+    margin-top: 1rem;
+  }
+  /* Au doigt et à la souris, le choix suffit. Au clavier, on confirme. */
+  :global(.anime) form:not(.clavier) .voir {
+    display: none;
+  }
+  @media (max-width: 52rem) {
+    .grille {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2rem;
+      min-height: 0;
+    }
+    legend {
+      font-size: 1.375rem;
+      margin-bottom: 0.8rem;
+    }
+    label {
+      gap: 0.8rem;
+      padding: 0.65rem 0.85rem;
+    }
+    .corps {
+      gap: 0.1rem;
+    }
+    .corps b {
+      font-size: 1.0625rem;
+      line-height: 1.2;
+    }
+    .corps span {
+      font-size: 0.9375rem;
+      line-height: 1.33;
+    }
+    :global(.univers) section::before {
+      background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--nuit) 86%, transparent) 10%, color-mix(in srgb, var(--nuit) 86%, transparent));
+    }
+  }
+</style>

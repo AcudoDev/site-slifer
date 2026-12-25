@@ -35,6 +35,46 @@ const tarif = z.object({
   contenu: z.array(z.string()),
 });
 
+/** Un document reçu, tel qu'il est imprimé. Entre deux doubles étoiles : la preuve, surlignée une fois la pièce lue. */
+const papier = z.object({
+  de: z.string(),
+  nature: z.string(),
+  infos: z.array(z.string()).default([]),
+  colonnes: z.array(z.string()).default([]),
+  lignes: z.array(z.array(z.string())).default([]),
+  totaux: z.array(z.array(z.string())).default([]),
+  pied: z.string().optional(),
+  stylo: z.string().optional(),
+});
+const montants = z.array(z.string()).length(3).optional();
+const papierRecu = z.object({
+  fichier: z.string(),
+  case: z.object({
+    nom: z.string().max(13, "Un nom de case tient en 13 caractères"),
+    detail: z.string().max(13, "Un détail de case tient en 13 caractères"),
+    /** Place dans le bac, de 1 à 12. Absente : la pièce est mise à part. */
+    place: z.number().min(1).max(12).optional(),
+    /** Ce que la case affiche tant que la pièce n'est pas mise à part. */
+    doute: z.string().optional(),
+    apart: z.number().min(1).max(3).optional(),
+    /** Étapes où la pièce passe à part, et où elle pâlit. */
+    des: z.number().optional(),
+    pale: z.number().optional(),
+  }),
+  envoi: z.number(),
+  genre: z.enum(["feuille", "ticket", "photo", "tableur"]),
+  langue: z.string().optional(),
+  pali: z.boolean().optional(),
+  propre: z.string(),
+  date: z.string(),
+  etat: z.enum(["pret", "ecarte", "question"]),
+  montants,
+  note: z.string(),
+  lu: z.string().optional(),
+  description: z.string().optional(),
+  papier,
+});
+
 export const collections = {
   commun: defineCollection({
     loader: fichier("commun"),
@@ -44,6 +84,23 @@ export const collections = {
       bouton: z.string(),
       bouton_note: z.string(),
       demo: z.object({ lien: z.string(), texte: z.string(), mention: z.string(), suite: z.string() }),
+      cas: z.object({
+        rang: z.string(),
+        pause: z.string(),
+        reprendre: z.string(),
+        revoir: z.string(),
+        temps: z.string(),
+        toutes: z.string(),
+        fictif: z.string(),
+        recu: z.string(),
+        sur_la_photo: z.string(),
+        fermer: z.string(),
+        precedente: z.string(),
+        suivante: z.string(),
+        sur: z.string(),
+        lire_entier: z.string(),
+        complet: z.string(),
+      }),
       gains: z.object({ lien: z.string() }),
       methode: z.object({
         titre: z.string(),
@@ -145,6 +202,101 @@ export const collections = {
         fin: z.string(),
       }),
       questions: z.array(question),
+    }),
+  }),
+  /** Un cas concret par fichier : le dossier reçu, son traitement, la décision laissée au visiteur, le résultat. */
+  cas: defineCollection({
+    loader: glob({ pattern: "*.yml", base: "./src/content/cas" }),
+    schema: z.object({
+      metier: z.string(),
+      ordre: z.number(),
+      nom: z.string(),
+      seo,
+      partage: z.object({ titre: z.string(), description: z.string() }),
+      hero: z.object({ titre: z.string(), texte: z.string(), texte_court: z.string(), bouton: z.string(), mention: z.string() }),
+      temps: z.string(),
+      envoi: z.object({
+        dossier: z.string(),
+        decor: z.string(),
+        lien_messages: z.string(),
+        titre_messages: z.string(),
+        client: z.string(),
+        messages: z.array(z.object({ quand: z.string(), texte: z.string() })),
+      }),
+      etapes: z
+        .array(
+          z.object({
+            phrase: z.string().max(63, "Une phrase d'étape tient en 63 caractères, soit deux lignes sur un petit téléphone"),
+            preuve: z.string().max(75, "Une preuve tient en 75 caractères"),
+            etat: z.string().max(20, "Un état tient en 20 caractères"),
+          }),
+        )
+        .length(6),
+      bouton_lancer: z.string().max(20),
+      bouton_decider: z.string().max(22),
+      annonce_fin: z.string(),
+      manque: z.object({
+        nom: z.string().max(14),
+        absent: z.string().max(13),
+        arrive: z.string().max(13),
+        fichier: z.string(),
+        annonce: z.string(),
+        papier,
+        lu: z.string(),
+      }),
+      pieces: z.array(papierRecu).max(15),
+      deja_la: z.array(z.object({ propre: z.string(), date: z.string(), montants, note: z.string() })),
+      total: z.array(z.string()).length(3),
+      decision: z.object({
+        titre: z.string(),
+        texte: z.string(),
+        doutes: z.array(z.object({ texte: z.string(), montant: z.string(), fichier: z.string() })),
+        question: z.string(),
+        note: z.string(),
+        voir: z.string(),
+        revenir: z.string(),
+        choix: z
+          .array(
+            z.object({
+              onglet: z.string().max(12),
+              choix: z.string().max(48, "Un choix tient en 48 caractères"),
+              effet: z.string().max(72, "Une conséquence tient en 72 caractères"),
+              si: z.string(),
+              joint: z.string(),
+              titre: z.string(),
+              texte: z.string(),
+              risque_titre: z.string(),
+              risque: z.string(),
+              principal: z.string(),
+              autres: z.array(z.string()),
+            }),
+          )
+          .length(3),
+      }),
+      documents: z.array(
+        z.object({
+          id: z.string(),
+          nom: z.string(),
+          detail: z.string(),
+          a: z.string().optional(),
+          objet: z.string().optional(),
+          titre: z.string().optional(),
+          sous_titre: z.string().optional(),
+          texte: z.string().optional(),
+          lignes: z.array(z.array(z.string()).length(3)).optional(),
+          total: z.array(z.string()).length(3).optional(),
+          /** Le tableau de toutes les pièces, composé à partir de la liste. */
+          etat: z.boolean().optional(),
+        }),
+      ),
+      apres_resultat: z.object({ question: z.string(), tache: z.string() }),
+      suite: z.object({ titre: z.string(), texte: z.string(), fin: z.string(), lien: z.string() }),
+      retenir: z.object({
+        titre: z.string(),
+        points: z.array(z.string()),
+        plus: z.array(z.object({ titre: z.string(), points: z.array(z.string()) })),
+      }),
+      appel: z.string(),
     }),
   }),
   pages: defineCollection({

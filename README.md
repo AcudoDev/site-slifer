@@ -34,6 +34,7 @@ Le site s'ouvre sur <http://localhost:4321> et se met à jour à chaque enregist
 | --- | --- |
 | `npm run dev` | Site en direct pendant le travail |
 | `npm run verifier` | Types, construction et tests, comme avant une mise en ligne |
+| `npm run photos` | Refait les photos de téléphone des dossiers fictifs, à partir des textes des cas |
 | `npm run images` | Refait les affiches, les images de partage et les icônes à partir de la vraie scène 3D |
 
 Compter quatre minutes pour toutes les images, ou une minute pour une seule page : `npm run images -- avocats`. Les relancer après un changement de titre, de couleur ou de vue d'accueil.
@@ -44,6 +45,7 @@ Compter quatre minutes pour toutes les images, ou une minute pour une seule page
 src/content/       Tous les textes et réglages (aucun code)
   site/            Accueil, sections communes, coordonnées
   metiers/         Une page par fichier
+  cas/             Un cas concret par fichier
   pages/           Mentions légales, confidentialité
   apparence.yml    Couleurs
   usine.json       Vues de la scène 3D
@@ -65,6 +67,15 @@ Un lien envoyé à un professionnel doit mener à la page de son métier, pas à
 1. Dans Pages CMS, ouvrir « Pages métier », ajouter, remplir tous les champs. Un champ oublié bloque la mise en ligne et son nom s'affiche dans l'onglet Actions du dépôt.
 2. La page fonctionne tout de suite avec la ligne et l'image de partage de l'accueil.
 3. Pour lui donner sa propre ligne : dupliquer une vue `metier_` dans `src/content/usine.json`, dessiner son document dans `src/usine/documents.ts`, la numéroter comme l'ordre du métier, puis lancer `npm run images`.
+
+## Ajouter un cas concret
+
+Un cas est un dossier fictif que le visiteur ouvre, voit traiter, puis tranche. Sa page est à `/<métier>/<cas>/`.
+
+1. Copier `src/content/cas/releve-manquant.yml` sous un nouveau nom et le remplir. Un champ oublié bloque la mise en ligne et son nom s'affiche.
+2. Donner une place de 1 à 12 à chaque pièce rangée, et aucune à celles mises à part. Le mur de casiers de la scène 3D se construit seul avec ces mots.
+3. Faire traiter les fichiers une fois pour de vrai, comparer le résultat à la page, puis écrire la durée dans `temps`. Tant qu'elle est vide, rien ne s'affiche.
+4. Lancer `npm run photos` si le dossier contient des photos ou des tickets, puis `npm run images -- <cas>`.
 
 ## Ajouter une section
 

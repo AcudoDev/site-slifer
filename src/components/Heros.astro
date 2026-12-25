@@ -8,13 +8,17 @@ interface Props {
   titre: string;
   texte: string;
   vue?: string;
+  /** Image fixe, si elle ne porte pas le nom de la vue. */
+  affiche?: string;
   /** Page métier : son identifiant et son nom. */
   metier?: { id: string; nom: string };
+  /** Page d'un cas concret : son rang, une phrase plus courte pour le téléphone, et le bouton qui ouvre le dossier. */
+  cas?: { rang: string; texte_court: string; bouton: string; mention: string };
   /** Accueil : question posée au-dessus des métiers, et phrase de la dernière ligne. */
   choix?: string;
   autre_situation?: string;
 }
-const { titre, texte, vue = "accueil", metier, choix, autre_situation } = Astro.props;
+const { titre, texte, vue = "accueil", affiche = vue, metier, cas, choix, autre_situation } = Astro.props;
 const { bouton, bouton_note, demo, metiers: libelles } = (await getEntry("commun", "commun"))!.data;
 const metiers = (await getCollection("metiers")).sort((a, b) => a.data.ordre - b.data.ordre);
 const lignes = [
@@ -30,25 +34,52 @@ const lignes = [
 ---
 
 <section class:list={["section heros", { accueil: !metier }]} data-theme="sombre" data-univers={vue}>
-  <picture class="affiche">
-    <source media="(max-aspect-ratio: 4/5)" srcset={`/usine/${vue}-haut.webp`} />
-    <img src={`/usine/${vue}-large.webp`} alt="" width="2400" height="1000" fetchpriority="high" />
+  <picture class:list={["affiche", { mur: cas }]}>
+    <source media="(max-aspect-ratio: 4/5)" srcset={`/usine/${affiche}-haut.webp`} />
+    <img src={`/usine/${affiche}-large.webp`} alt="" width="2400" height="1000" fetchpriority="high" />
   </picture>
   <div class="contenu">
     {
       metier ? (
-        <div class="propos">
-          <p class="metier">
-            <span transition:name={`metier-${metier.id}`} transition:animate="initial">{metier.nom}</span>
-            <button type="button" popovertarget="metiers-choix">{libelles.changer}</button>
+        <div class:list={["propos", { cote: cas }]}>
+          <p class:list={["metier", { repere: cas }]}>
+            {cas ? (
+              <>
+                <a href={`/${metier.id}/`} transition:name={`metier-${metier.id}`} transition:animate="initial">{metier.nom}</a>
+                <span class="rang">{cas.rang}</span>
+              </>
+            ) : (
+              <>
+                <span transition:name={`metier-${metier.id}`} transition:animate="initial">{metier.nom}</span>
+                <button type="button" popovertarget="metiers-choix">{libelles.changer}</button>
+              </>
+            )}
           </p>
           <Titre texte={titre} niveau="h1" class="grand" />
-          <p class="chapo suit" style="--retard:420ms">{typo(texte)}</p>
+          <p class:list={["chapo suit", { serre: cas }]} style="--retard:420ms">
+            {cas ? (
+              <>
+                <span class="long">{typo(texte)}</span>
+                <span class="court">{typo(cas.texte_court)}</span>
+              </>
+            ) : (
+              typo(texte)
+            )}
+          </p>
           <div class="actions suit" style="--retard:560ms">
-            <Bouton href="#contact">{bouton}</Bouton>
-            <Bouton href="#demonstration" discret>{demo.lien}</Bouton>
+            {cas ? (
+              <>
+                <Bouton href="#dossier" class="blanc">{cas.bouton}</Bouton>
+                <Bouton href="#contact" discret>{bouton}</Bouton>
+              </>
+            ) : (
+              <>
+                <Bouton href="#contact">{bouton}</Bouton>
+                <Bouton href="#demonstration" discret>{demo.lien}</Bouton>
+              </>
+            )}
           </div>
-          <p class="note suit" style="--retard:680ms">{typo(bouton_note)}</p>
+          <p class="note suit" style="--retard:680ms">{typo(cas?.mention ?? bouton_note)}</p>
         </div>
       ) : (
         <div class="propos">
@@ -87,6 +118,12 @@ const lignes = [
     height: 100%;
     object-fit: cover;
     transition: opacity 0.9s ease;
+  }
+  /* Le mur d'un cas est aux trois quarts de l'image : il reste entier et à la même place que dans la scène 3D. */
+  @media (min-aspect-ratio: 4/5) {
+    .mur img {
+      object-position: 75% 50%;
+    }
   }
   :global(.univers) .affiche img {
     opacity: 0;
@@ -165,10 +202,36 @@ const lignes = [
   .metier button:hover {
     color: var(--texte);
   }
+  /* Le repère d'un cas : une seule ligne, pour laisser le titre et le bouton sur le premier écran. */
+  .repere {
+    flex-wrap: nowrap;
+    font-size: var(--t-corps);
+    font-stretch: 100%;
+    letter-spacing: 0;
+  }
+  .repere a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 560;
+    white-space: nowrap;
+  }
+  .rang {
+    color: var(--discret);
+    font-weight: 440;
+    white-space: nowrap;
+  }
+  .court {
+    display: none;
+  }
   .chapo {
     margin-top: 1.4rem;
     max-width: 31em;
     color: color-mix(in srgb, var(--texte) 78%, var(--nuit));
+  }
+  /* Le mur de casiers est plus près du texte que la ligne d'un métier. */
+  .serre {
+    max-width: 26em;
   }
   .actions {
     display: flex;
@@ -253,33 +316,50 @@ const lignes = [
       max-width: 40rem;
     }
   }
+  /* Tablette couchée, fenêtre presque carrée : le texte reste à gauche du mur. */
+  @media (min-aspect-ratio: 4/5) and (max-aspect-ratio: 3/2) and (min-width: 52rem) {
+    .cote {
+      max-width: 50vw;
+    }
+  }
   @media (max-aspect-ratio: 4/5), (max-width: 52rem) {
     .propos::before {
       inset: 0 -100vw -100vh;
       background: linear-gradient(
         180deg,
         transparent,
-        color-mix(in srgb, var(--nuit) 66%, transparent) var(--elan),
-        color-mix(in srgb, var(--nuit) 82%, transparent) calc(var(--elan) + 11rem)
+        color-mix(in srgb, var(--nuit) 66%, transparent) var(--montee),
+        color-mix(in srgb, var(--nuit) 82%, transparent) calc(var(--montee) + 11rem)
       );
     }
     /* Hauteur au-dessus du texte où le voile monte : la ligne se voit sans voile plus haut. */
     .heros {
-      --elan: 9svh;
+      --montee: 9svh;
     }
     .accueil {
-      --elan: 4svh;
+      --montee: 4svh;
     }
     .propos {
       align-self: end;
       max-width: 46rem;
-      padding-block: calc(var(--elan) + 0.5rem) 1.25rem;
+      padding-block: calc(var(--montee) + 0.5rem) 1.25rem;
     }
     .heros :global(.grand) {
       font-size: calc(var(--t-heros) * 0.92);
     }
     .metier {
       margin-bottom: 0.4rem;
+    }
+    .repere {
+      margin-bottom: 0;
+      gap: 0.75rem;
+      font-size: 1rem;
+    }
+    .long {
+      display: none;
+    }
+    .court {
+      display: inline;
     }
     .chapo {
       margin-top: 1rem;
@@ -297,7 +377,7 @@ const lignes = [
     }
     .accueil .propos {
       max-width: 46rem;
-      padding-block: var(--elan) 1rem;
+      padding-block: var(--montee) 1rem;
     }
     .accueil :global(.grand) {
       font-size: clamp(2.125rem, 9.4vw, 3.5rem);

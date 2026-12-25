@@ -1,8 +1,6 @@
-const nombre = new Intl.NumberFormat("fr-FR");
+import { joindre } from "./jointes";
 
-/** Ce que le formulaire de contact joint à la demande. */
-export let estimationJointe = "";
-export const retirerEstimation = () => (estimationJointe = "");
+const nombre = new Intl.NumberFormat("fr-FR");
 
 export function activerEstimateur(signal: AbortSignal) {
   const form = document.querySelector<HTMLFormElement>("[data-estimateur]");
@@ -40,13 +38,6 @@ export function activerEstimateur(signal: AbortSignal) {
   };
   form.addEventListener("input", calculer, { signal });
   form.addEventListener("submit", (e) => e.preventDefault(), { signal });
-  form.querySelector("[data-joindre]")!.addEventListener(
-    "click",
-    () => {
-      estimationJointe = resume;
-      document.dispatchEvent(new CustomEvent("estimation"));
-    },
-    { signal },
-  );
+  form.querySelector("[data-joindre]")!.addEventListener("click", () => joindre("Estimation", resume), { signal });
   calculer();
 }

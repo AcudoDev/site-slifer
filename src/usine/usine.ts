@@ -26,8 +26,9 @@ import {
 } from "three";
 import { FileImages } from "../scripts/file-images";
 import { lireReperes, type Repere } from "../scripts/reperes";
+import { creerCasier } from "./casier";
 import { creerDecor } from "./decor";
-import { partages, PORTE_1, PORTE_2, VOIE } from "./matieres";
+import { partages, PAS, PORTE_1, PORTE_2, VOIE } from "./matieres";
 import { creerPoste } from "./poste";
 import { CLES, etatAu, etatDe, melanger, type Etat, type Vue } from "./vues";
 
@@ -97,6 +98,10 @@ export class Usine {
   private flou: ShaderMaterial;
   private finale: ShaderMaterial;
   private decor: ReturnType<typeof creerDecor>;
+  /** Page d'un cas concret : la section qui porte data-mur, et le mur de casiers une fois prêt. */
+  private mur: HTMLElement | null = null;
+  private casier: ReturnType<typeof creerCasier> | null = null;
+  private casierPose = false;
   private poste: ReturnType<typeof creerPoste> | null = null;
   private posteDemande = false;
   private etats = new Map<string, Etat>();
@@ -187,6 +192,8 @@ export class Usine {
         float large = step(1.2, uFormat) * uCote * step(0.3, uVoile);
         /* Sous la ligne d'étapes, qui prend toute la largeur, le voile va d'un bord à l'autre. */
         float clair = mix(0.12, 0.7, smoothstep(0.4, 0.7, uVoile));
+        /* À 1, plus rien ne se devine : la page est unie. */
+        clair = mix(clair, 1.0, smoothstep(0.9, 1.0, uVoile));
         float etapes = step(0.5, uVoile) * smoothstep(0.2, 0.28, lieu.y) * (1.0 - smoothstep(0.42, 0.5, lieu.y));
         float texte = max(1.0 - smoothstep(0.34, 0.66, lieu.x), etapes);
         e = mix(e, mix(uNuit, uJour, uCote), mix(uVoile, mix(clair, max(uVoile, 0.9), texte), large));
@@ -236,7 +243,17 @@ export class Usine {
     this.defilement = scrollY;
     this.lireCouleurs();
     this.preparerVues();
+    if (transition) this.rapprocher();
     if (this.options.fige) this.rendre();
+  }
+
+  /** Le hall se répète tous les quatre mètres quatre-vingts : on part de plus près sans que cela se voie, pour ne pas traverser la ligne à toute allure. */
+  private rapprocher() {
+    const arrivee = this.mur && etatAu(scrollY, this.reperes, this.etats);
+    if (!arrivee || !this.depart) return;
+    const saut = Math.max(0, Math.floor((arrivee.s - this.depart.etat.s - 20) / PAS)) * PAS;
+    this.depart.etat.s += saut;
+    this.depart.etat.vers_s += saut;
   }
 
   /** Une première image est dessinée : la scène peut remplacer l'image fixe. */
@@ -307,7 +324,8 @@ export class Usine {
     this.reperes = lireReperes(innerHeight, noms);
     /* La page suit la ligne de son métier. L'accueil suit celle du milieu. */
     const premiere = this.options.vues.find((v) => v.nom === this.reperes[0]?.vue);
-    const voie = premiere?.voie ?? 0;
+    this.preparerMur();
+    const voie = this.mur ? Number(this.mur.dataset.voie) : (premiere?.voie ?? 0);
     partages.uVoie.value = voie;
     this.etats = new Map(this.options.vues.map((v) => [v.nom, etatDe(v, this.portrait, voie)]));
     const utile = this.reperes.some((r) => (this.etats.get(r.vue)?.embleme ?? 0) > 0);
@@ -327,6 +345,24 @@ export class Usine {
     };
     if (this.options.fige) creer();
     else setTimeout(creer, 900);
+  }
+
+  /** Le mur de casiers n'est construit que pour les pages qui en ont un. Il prend les pièces écrites dans la page. */
+  private preparerMur() {
+    this.mur = document.querySelector<HTMLElement>("[data-mur]");
+    if (this.casier) this.casier.groupe.visible = !!this.mur;
+    if (!this.mur) return;
+    if (!this.casier) {
+      const { groupe } = (this.casier = creerCasier(this.tactile));
+      const poser = () => {
+        this.decor.monde.add(groupe);
+        this.casierPose = true;
+      };
+      /* Première page visitée : il se prépare avec le reste de la scène. */
+      if (this.options.fige || !this.pret) poser();
+      else void this.preparer(groupe).then(poser);
+    }
+    this.casier.charger(this.mur.dataset.mur!);
   }
 
   private dimensionner = () => {
@@ -521,7 +557,10 @@ export class Usine {
     partages.uAllumage.value = etat.allumage;
     partages.uBrume.value = etat.brume;
     partages.uFoyer.value.set(etat.ligne, etat.foyer);
-    this.decor.placer(etat.s, x0, this.avance, this.allure, this.temps, this.envoi === null ? -1 : this.temps - this.envoi, this.vue.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse));
+    partages.uPasse.value.set(1, 1);
+    const mur = this.mur && this.casierPose ? this.casier!.placer(x0, etat, this.temps, this.mur.dataset, !!this.options.fige) : undefined;
+    this.vue.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse);
+    this.decor.placer(etat.s, x0, this.avance, this.allure, this.temps, this.envoi === null ? -1 : this.temps - this.envoi, this.vue, mur);
     this.poste?.placer(etat.embleme, etat.voie, etat.s, this.temps);
 
     const r = this.renderer;

@@ -21,6 +21,8 @@ Une ligne de dossiers qui avance toute seule. Dans le hall sombre, les dossiers 
 - Les pages métier partagent les mêmes sections, avec leurs propres mots. Une section commune reçoit ses précisions du fichier du métier.
 - Le bouton principal porte le même texte partout et reste visible pendant la lecture.
 
+- Un cas concret (`src/content/cas`) : des documents fictifs en désordre, la ligne qui les traite, une décision qui revient au visiteur, puis le résultat fini. Le traitement a vraiment été fait une fois sur ces fichiers : la durée affichée est mesurée, le tri et les montants sont ceux de ce passage. Les lettres peuvent être relues, jamais leurs faits.
+
 ## Textes
 
 - On ne vend pas ce qu'on fait mais ce que le client obtient : le résultat, le temps retrouvé, la tranquillité. Un titre dit ce qui change pour lui. Le fonctionnement vient après, en petit.
@@ -42,6 +44,7 @@ Une ligne de dossiers qui avance toute seule. Dans le hall sombre, les dossiers 
 - Contenu masqué avant animation : seulement sous `.anime`, posée par le script de la page.
 - Nuanceurs (`matieres.ts`, `decor.ts`, `usine.ts`) : jamais `pow()`, `sqrt()` ou `log()` sur un nombre qui peut être négatif, jamais `smoothstep()` aux bornes inversées. Une puce de téléphone affiche alors une tache noire cernée de blanc que la machine de test ne montre pas ; un test la recherche.
 - Téléphone : le bouton principal est une barre au bas de l'écran, rien d'important ne se place dessous. Un bloc fixe doit tenir en 360 x 560. Dans le hall clair, une vue posée derrière un texte porte un `voile` d'au moins 0,85 dans `telephone`. Dans le hall sombre, 0,75 suffit.
+- Cas concret : la scène lit la page, jamais l'inverse. `data-mur` donne les pièces, `data-etape`, `data-choix` et `data-arrive` disent où en est le visiteur (`src/usine/casier.ts`). Les vues `mur_` servent à tous les cas. Avec la 3D, les casiers HTML du jeudi sont masqués mais gardent leur place.
 - Tout ce qui change la hauteur des sections après l'affichage passe par `garderLaLecture()` : la page ne saute pas sous les yeux du visiteur.
 - Un moteur 3D n'envoie jamais plus de deux images d'avance (`FileImages`), sinon un appareil lent fige toute la page. Il s'arrête pendant un changement de page et sur les pages sans 3D (`suspendre()`), et ne remplace l'image fixe qu'une fois sa première image finie (`dessinee`).
 - Un test 3D échoue seulement sur GitHub : dans une session en ligne, le navigateur fourni calcule la 3D environ trois fois plus vite. Reproduire avec le programme brut `chrome-headless-shell.real` (dossier `/opt/pw-browsers`) comme `executablePath`.

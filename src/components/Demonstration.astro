@@ -11,6 +11,9 @@ const { demo: textes, bouton } = (await getEntry("commun", "commun"))!.data;
 const metiers = (await getCollection("metiers"))
   .filter((m) => !Astro.props.metier || m.id === Astro.props.metier)
   .sort((a, b) => a.data.ordre - b.data.ordre);
+/** Les cas concrets du métier, avec toutes leurs pièces. */
+const cas = (await getCollection("cas")).filter((c) => c.data.metier === Astro.props.metier).sort((a, b) => a.data.ordre - b.data.ordre);
+const { cas: motsCas } = (await getEntry("commun", "commun"))!.data;
 const plusieurs = metiers.length > 1;
 /** L'horloge part de l'heure racontée dans l'histoire du métier : « 8 h 40 » devient 8:40. */
 const heure = (moment: string) => {
@@ -115,11 +118,57 @@ const heure = (moment: string) => {
         <p class="mention">{textes.mention}</p>
         <p class="relais">{typo(textes.suite)} <a href="#contact">{bouton}</a></p>
       </div>
+      {
+        cas.length > 0 && (
+          <ul class="cas" aria-label={motsCas.complet}>
+            {cas.map((c) => (
+              <li>
+                <a href={`/${c.data.metier}/${c.id}/`}>
+                  <span class="etiquette">{motsCas.complet}</span>
+                  <b>{typo(c.data.nom)}</b>
+                  <span>{typo(c.data.partage.description)}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
     </div>
   </div>
 </section>
 
 <style>
+  .cas {
+    display: grid;
+    margin-top: 2.5rem;
+    border-top: 1px solid var(--filet);
+  }
+  .cas a {
+    display: grid;
+    grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+    gap: 0.3rem 2rem;
+    padding-block: 1.4rem;
+    border-bottom: 1px solid var(--filet);
+    text-decoration: none;
+  }
+  .cas .etiquette {
+    grid-row: span 2;
+    color: var(--discret);
+  }
+  .cas b {
+    font-size: var(--t-moyen);
+    font-weight: 540;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+  @media (max-width: 52rem) {
+    .cas a {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
   .tete {
     display: grid;
     gap: 1.2rem;

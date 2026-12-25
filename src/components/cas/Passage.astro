@@ -1,0 +1,23 @@
+---
+/* La traversée : on passe dans le hall clair par la place restée vide. La réponse choisie précède le visiteur. Sans la 3D, un simple fondu. */
+---
+
+<div
+  class="section passage"
+  data-theme="sombre"
+  data-theme-vers="clair"
+  data-bascule="0.73"
+  data-univers="mur_devant mur_geste mur_trou mur_dedans"
+  aria-hidden="true"
+>
+</div>
+
+<style>
+  .passage {
+    height: 180svh;
+  }
+  :global(html:not(.univers)) .passage {
+    height: 40vh;
+    background: linear-gradient(180deg, var(--nuit), var(--jour));
+  }
+</style>

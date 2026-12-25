@@ -1,0 +1,267 @@
+---
+/* Une pièce reçue, en HTML : elle se lit à toutes les tailles, se sélectionne, et sa preuve s'y surligne. */
+import type { CollectionEntry } from "astro:content";
+import { enLigne } from "../../scripts/texte";
+interface Props {
+  papier: CollectionEntry<"cas">["data"]["manque"]["papier"];
+  genre?: string;
+  langue?: string;
+}
+const { papier: p, genre = "feuille", langue } = Astro.props;
+const forme = p.colonnes.includes("Débit") ? "releve" : p.colonnes.length >= 6 ? "tableur" : p.colonnes.length === 4 ? "facture" : "simple";
+const l = (t: string) => enLigne(t, "mark");
+const CLASSES: Record<string, string[]> = {
+  releve: ["date", "libelle", "debit", "credit"],
+  facture: ["libelle", "qte", "prix", "montant"],
+  simple: ["libelle", "montant"],
+  tableur: ["cle", "", "libelle", "", "", "montant", "", "suite"],
+};
+const classe = (i: number) => CLASSES[forme]![i] ?? "";
+---
+
+<div class:list={["papier", genre, forme]} lang={langue}>
+  <p class="de" set:html={l(p.de)} />
+  <p class="nature" set:html={l(p.nature)} />
+  {p.infos.length > 0 && <ul class="infos">{p.infos.map((t) => <li set:html={l(t)} />)}</ul>}
+  {
+    (p.lignes.length > 0 || p.totaux.length > 0) && (
+      <table role="table" class:list={{ repliee: forme === "tableur" }}>
+        {p.colonnes.length > 0 && (
+          <thead role="rowgroup">
+            <tr role="row">
+              {p.colonnes.map((c, i) => (
+                <th role="columnheader" class={classe(i)} set:html={l(c)} />
+              ))}
+            </tr>
+          </thead>
+        )}
+        <tbody role="rowgroup">
+          {[...p.lignes.map((x) => ({ x, total: false })), ...p.totaux.map((x) => ({ x, total: true }))].map(({ x, total }, k) => (
+            <tr role="row" class:list={{ total, premier: total && k === p.lignes.length }}>
+              {x.map((c, i) => (
+                <td role="cell" class:list={[classe(i), { rien: !c }]} data-nom={p.colonnes[i]} set:html={l(c)} />
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )
+  }
+  {p.pied && <p class="pied" set:html={l(p.pied)} />}
+  {p.stylo && <p class="stylo"><span class="visuellement-cache">Écrit au stylo : </span>{p.stylo}</p>}
+</div>
+
+<style>
+  .papier {
+    container-type: inline-size;
+    color: var(--jour-texte);
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+  .de {
+    font-size: 1.125rem;
+    font-weight: 620;
+    font-stretch: 104%;
+  }
+  .nature {
+    font-weight: 540;
+  }
+  .infos {
+    margin-top: 0.8rem;
+  }
+  .papier :global(mark) {
+    background: none;
+    color: inherit;
+  }
+  table {
+    width: 100%;
+    margin-top: 1.1rem;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+  th {
+    padding: 0.4rem 0;
+    border-bottom: 2px solid var(--jour-texte);
+    font-weight: 600;
+    text-align: left;
+    vertical-align: bottom;
+  }
+  td {
+    padding: 0.45rem 0;
+    border-bottom: 1px solid var(--filet-papier);
+    vertical-align: top;
+  }
+  th + th,
+  td + td {
+    padding-left: 0.9rem;
+  }
+  .montant,
+  .prix,
+  .qte,
+  .debit,
+  .credit {
+    text-align: right;
+    white-space: nowrap;
+  }
+  .date,
+  .cle {
+    white-space: nowrap;
+  }
+  .total td {
+    font-weight: 600;
+  }
+  .premier td {
+    border-top: 2px solid var(--jour-texte);
+  }
+  .pied {
+    margin-top: 1rem;
+    color: var(--jour-discret);
+    font-size: 0.9375rem;
+  }
+  .stylo {
+    margin-top: 1rem;
+    color: #1f3f8f;
+    font-size: 1.125rem;
+    font-style: italic;
+    font-weight: 480;
+    rotate: -1.5deg;
+    transform-origin: 0 0;
+  }
+  .ticket {
+    max-width: 22rem;
+  }
+  .tableur table {
+    font-size: 0.875rem;
+  }
+
+  /* Sur une feuille étroite, chaque ligne se replie : rien ne défile de côté. */
+  @container (max-width: 30rem) {
+    table,
+    tbody {
+      display: block;
+    }
+    thead {
+      display: none;
+    }
+    tr {
+      display: grid;
+      padding-block: 0.5rem;
+      border-bottom: 1px solid var(--filet-papier);
+    }
+    td,
+    td + td {
+      padding: 0;
+      border: 0 !important;
+    }
+    .premier {
+      border-top: 2px solid var(--jour-texte);
+    }
+    .rien {
+      display: none;
+    }
+    .simple tr {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0 1rem;
+    }
+    .releve tr {
+      grid-template-columns: 3.1rem minmax(0, 1fr) auto;
+      gap: 0 0.6rem;
+    }
+    .releve .libelle {
+      grid-column: 2;
+    }
+    .releve :is(.debit, .credit) {
+      grid-column: 3;
+    }
+    .releve .credit::before {
+      content: "+ ";
+    }
+    .releve .total {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .releve .total .libelle {
+      grid-column: 1;
+    }
+    .releve .total :is(.debit, .credit) {
+      grid-column: 2;
+    }
+    .facture tr {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 0 0.35rem;
+    }
+    .facture .libelle {
+      grid-column: 1 / 3;
+      grid-row: 1;
+    }
+    .facture .montant {
+      grid-column: 3;
+      grid-row: 1;
+    }
+    .facture :is(.qte, .prix) {
+      color: var(--jour-discret);
+      text-align: left;
+    }
+    .facture .prix::before {
+      content: "x ";
+    }
+  }
+  /* Le tableur a huit colonnes : il se replie plus tôt. */
+  @container (max-width: 46rem) {
+    .repliee,
+    .repliee tbody {
+      display: block;
+    }
+    .repliee thead {
+      display: none;
+    }
+    .repliee tr {
+      display: grid;
+      border-bottom: 1px solid var(--filet-papier);
+    }
+    .repliee td,
+    .repliee td + td {
+      padding: 0;
+      border: 0 !important;
+    }
+    .repliee .premier {
+      border-top: 2px solid var(--jour-texte);
+    }
+    .repliee .rien {
+      display: none;
+    }
+    .tableur tr {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.1rem 1rem;
+      padding-block: 0.7rem;
+    }
+    .tableur td {
+      grid-column: 1 / -1;
+      color: var(--jour-discret);
+      font-size: 0.9375rem;
+    }
+    .tableur td::before {
+      content: attr(data-nom) " : ";
+    }
+    .tableur :is(.cle, .montant, .libelle) {
+      color: inherit;
+      font-weight: 600;
+    }
+    .tableur :is(.cle, .montant, .libelle)::before {
+      content: none;
+    }
+    .tableur .cle {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .tableur .montant {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .tableur .libelle {
+      grid-row: 2;
+    }
+    .tableur .suite {
+      color: var(--jour-texte);
+    }
+  }
+</style>

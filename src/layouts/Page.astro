@@ -9,6 +9,8 @@ import Pied from "../components/Pied.astro";
 interface Props {
   titre: string;
   description: string;
+  /** Titre et texte affichés quand la page est partagée, s'ils diffèrent de ceux de Google. */
+  apercu?: { titre: string; description: string };
   /** Nom de l'image de partage, dans public/partage. */
   partage?: string;
   /** Les pages de texte seul n'ont pas besoin de la scène 3D. */
@@ -20,7 +22,7 @@ interface Props {
   metier?: string;
   donnees?: Record<string, unknown>[];
 }
-const { titre, description, partage = "accueil", sansUnivers = false, indexer = true, sections = [], metier, donnees = [] } = Astro.props;
+const { titre, description, apercu = { titre, description }, partage = "accueil", sansUnivers = false, indexer = true, sections = [], metier, donnees = [] } = Astro.props;
 const couleurs = (await getEntry("apparence", "apparence"))!.data;
 const variables = Object.entries(couleurs)
   .map(([nom, valeur]) => `--${nom.replaceAll("_", "-")}:${valeur}`)
@@ -44,8 +46,8 @@ const image = new URL(`/partage/${partage}.jpg`, Astro.site).href;
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fr_FR" />
     <meta property="og:site_name" content="Slifer Solutions" />
-    <meta property="og:title" content={titre} />
-    <meta property="og:description" content={description} />
+    <meta property="og:title" content={apercu.titre} />
+    <meta property="og:description" content={apercu.description} />
     <meta property="og:url" content={adresse} />
     <meta property="og:image" content={image} />
     <meta property="og:image:width" content="1200" />
