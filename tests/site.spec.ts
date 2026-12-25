@@ -332,5 +332,18 @@ test("passer d'une page à l'autre garde la scène", async ({ page, viewport }) 
   await expect(page.locator("h1")).toContainText("pièces");
   expect(await page.evaluate(() => (document.querySelector(".toile") as any).marque)).toBe(true);
   await expect(page.locator("html")).toHaveClass(/univers/);
+  /* La scène s'arrête pendant l'échange et sur les pages qui n'en ont pas : elle doit repartir ensuite. */
+  const temps = () => page.evaluate(() => (window as any).__slifer.univers.temps as number);
+  const repart = async () => {
+    const avant = await temps();
+    await expect.poll(temps, { timeout: 15_000 }).toBeGreaterThan(avant);
+  };
+  await repart();
+  await page.evaluate(() => document.querySelector<HTMLAnchorElement>(".pied a[href*='mentions-legales']")!.click());
+  await expect(page).toHaveURL(/mentions-legales/);
+  await page.goBack();
+  await expect(page).toHaveURL(/experts-comptables/);
+  await expect(page.locator("html")).toHaveClass(/univers/);
+  await repart();
   expect(erreurs).toEqual([]);
 });

@@ -85,6 +85,7 @@ export class Univers {
   private suivi: Etat | null = null;
   private boucle = 0;
   private arrete = false;
+  private suspendue = false;
   private observateur: ResizeObserver;
   private tactile = matchMedia("(pointer: coarse)").matches;
 
@@ -180,6 +181,12 @@ export class Univers {
     if (this.options.fige) this.rendre();
   }
 
+  /** Arrête de dessiner, l'image reste affichée : pendant un changement de page, ou quand la page n'a pas de scène. */
+  suspendre(oui: boolean) {
+    this.suspendue = oui;
+    this.surVisibilite();
+  }
+
   definirVues(vues: Vue[]) {
     this.options.vues = vues;
     this.preparerVues();
@@ -272,7 +279,7 @@ export class Univers {
 
   private surVisibilite = () => {
     cancelAnimationFrame(this.boucle);
-    if (document.hidden || this.options.fige) return;
+    if (document.hidden || this.options.fige || this.suspendue) return;
     this.dernier = 0;
     this.boucle = requestAnimationFrame(this.image);
   };

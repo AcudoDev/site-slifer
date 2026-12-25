@@ -73,6 +73,7 @@ async function lancerUnivers() {
   if (etat.univers) {
     racine.classList.add("univers");
     etat.univers.actualiser(true);
+    etat.univers.suspendre(false);
     return;
   }
   /* Le visiteur a changé de page pendant le chargement : la scène se posera sur la nouvelle. */
@@ -91,6 +92,7 @@ async function lancerUnivers() {
     });
     /* Les hauteurs de section changent avec la classe : on relit la page juste après. */
     if (document.body.dataset.universPage === "oui") garderLaLecture(() => racine.classList.add("univers"));
+    else univers.suspendre(true);
     univers.actualiser();
     etat.univers = univers;
     toile.addEventListener("webglcontextlost", abandonnerUnivers);
@@ -302,6 +304,8 @@ function page() {
 }
 
 document.addEventListener("astro:page-load", page);
+/* La scène s'arrête le temps de changer de page : sur un appareil lent, elle retardait l'échange de plusieurs secondes. */
+document.addEventListener("astro:before-preparation", () => etat.univers?.suspendre(true));
 document.addEventListener("astro:after-swap", () => {
   if (!calme.matches) racine.classList.add("anime");
   if (etat.univers && document.body.dataset.universPage === "oui") racine.classList.add("univers");

@@ -129,6 +129,7 @@ export class Usine {
   readonly pret: Promise<unknown>;
   private boucle = 0;
   private arrete = false;
+  private suspendue = false;
   private observateur: ResizeObserver;
   private tactile = matchMedia("(pointer: coarse)").matches;
 
@@ -223,6 +224,12 @@ export class Usine {
     this.lireCouleurs();
     this.preparerVues();
     if (this.options.fige) this.rendre();
+  }
+
+  /** Arrête de dessiner, l'image reste affichée : pendant un changement de page, ou quand la page n'a pas de scène. */
+  suspendre(oui: boolean) {
+    this.suspendue = oui;
+    this.surVisibilite();
   }
 
   definirVues(vues: Vue[]) {
@@ -336,7 +343,7 @@ export class Usine {
 
   private surVisibilite = () => {
     cancelAnimationFrame(this.boucle);
-    if (document.hidden || this.options.fige || this.arrete) return;
+    if (document.hidden || this.options.fige || this.arrete || this.suspendue) return;
     this.dernier = 0;
     this.boucle = requestAnimationFrame(this.animer);
   };
