@@ -142,6 +142,16 @@ main,
   z-index: 1;
 }
 
+@media (max-width: 52rem) {
+  :root {
+    --espace-section: clamp(4rem, 10vh, 5.5rem);
+  }
+  /* Le bouton du bas ne doit pas couvrir l'élément atteint au clavier. */
+  html {
+    scroll-padding-bottom: 5rem;
+  }
+}
+
 /* Une section prend la couleur de son côté. Sans l'univers 3D, elle a son propre fond. */
 [data-theme] {
   color: var(--texte);

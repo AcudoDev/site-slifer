@@ -104,20 +104,27 @@ const etapes = methode.etapes.map((e, i) => ({ ...e, texte: (i === 0 ? precision
     :global(.anime.univers) ol {
       margin-top: 50vh;
     }
-    :global(.anime.univers) li,
-    :global(.anime.univers) li:last-child {
-      min-height: 56svh;
+    :global(.anime.univers) li {
+      display: contents;
     }
-    :global(.anime.univers) li:not(:global(.actif)) {
-      opacity: 1;
-    }
+    /* Chaque étape s'arrête au même endroit : elle s'efface quand la suivante arrive, sans passer sur la scène. */
     :global(.anime.univers) .etape {
       position: sticky;
       top: 54svh;
-      padding-bottom: 2rem;
+      margin: 0 0 30svh 3rem;
       transition: opacity 0.35s ease;
     }
-    :global(.anime.univers) .etape:not(:has(:global(.actif))) {
+    /* La dernière tient le temps que l'emblème se termine. */
+    :global(.anime.univers) li:last-child .etape {
+      margin-bottom: 0;
+    }
+    :global(.anime.univers) ol::after {
+      content: "";
+      display: block;
+      height: 24svh;
+    }
+    :global(.anime.univers) .etape:not(:has(:global(.actif))),
+    :global(.anime.univers) li:has(~ li :global(.actif)) .etape {
       opacity: 0;
     }
     .repli {

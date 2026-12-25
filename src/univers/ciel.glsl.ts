@@ -89,7 +89,9 @@ float nettete = 1.0;
 
 vec3 cielSombre(vec3 d, vec3 axe, float pixel) {
   vec3 c = uNuit;
-  float bande = exp(-pow(dot(d, normalize(vec3(0.35, 0.86, 0.38))), 2.0) * 7.0);
+  /* Pas de pow() ici : le nombre peut être négatif, et les puces de téléphone rendraient alors un ciel noir. */
+  float ecart = dot(d, normalize(vec3(0.35, 0.86, 0.38)));
+  float bande = exp(-ecart * ecart * 7.0);
   float nuee = fbm(d * 2.6 + 3.1);
   float fil = fbm(d * 7.0 + nuee * 2.0);
   c += vec3(0.40, 0.46, 0.50) * bande * smoothstep(0.38, 0.85, nuee) * (0.35 + 0.65 * fil) * 0.16;
@@ -152,7 +154,7 @@ vec4 disque(vec3 p, vec3 v, float lod) {
   vec3 argent = mix(vec3(0.62, 0.68, 0.72), vec3(1.0, 1.0, 1.0), exp(-(r - RAYON_INT) * 0.5));
   float versNous = smoothstep(1.0, 1.55, g);
   vec3 teinte = mix(argent, uCyan * 1.15, versNous * 0.82);
-  float eloigne = smoothstep(0.95, 0.5, g);
+  float eloigne = 1.0 - smoothstep(0.5, 0.95, g);
   teinte = mix(teinte, vec3(0.47, 0.51, 0.545), eloigne * 0.7);
   return vec4(teinte * vif * chaleur, clamp(densite * 1.5, 0.0, 1.0));
 }
@@ -249,7 +251,7 @@ void main() {
       float relief = uMonde < 0.5 ? 1.0 - 0.72 * pow(bb, 9.0) : 1.0;
       vec3 vide = uMonde < 0.5 ? vec3(0.0) : vec3(0.02, 0.027, 0.035);
       fond = mix(vide, autre * relief, iris);
-      float lisere = smoothstep(0.03, 0.0, abs(uPassage * 1.06 - 0.03 - bb)) * smoothstep(0.02, 0.08, uPassage) * (1.0 - smoothstep(0.80, 0.97, bb));
+      float lisere = (1.0 - smoothstep(0.0, 0.03, abs(uPassage * 1.06 - 0.03 - bb))) * smoothstep(0.02, 0.08, uPassage) * (1.0 - smoothstep(0.80, 0.97, bb));
       fond = mix(fond, mix(vec3(1.0), uCyan, 0.6), lisere * 0.8);
     } else {
       if (uTrou > 0.5) nettete = smoothstep(1.01, 1.16, b / B_CRIT);

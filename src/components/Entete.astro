@@ -325,19 +325,25 @@ const choix = [
       display: grid;
       margin-inline: -0.5rem;
     }
-    /* Le bouton prend la place laissée par l'icône du menu. */
+    /* Le bouton quitte l'en-tête : une barre au bas de l'écran, sous le pouce, qui ne couvre plus les titres. */
+    .entete .appel,
     .entete:global(.cache):not(:focus-within) .appel {
-      transform: translateX(calc(1.75rem + clamp(1rem, 3vw, 2.5rem)));
+      position: fixed;
+      inset: auto 0 0;
+      justify-content: center;
+      min-height: calc(3.375rem + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      border: 0;
+      border-radius: var(--sans-coupe);
+      background: var(--fond-plein);
+      color: var(--texte-plein);
+      pointer-events: auto;
     }
-  }
-  /* Sur téléphone : le nom en haut de page, puis le bouton dès qu'on avance. */
-  @media (max-width: 30rem) {
-    .entete:not(:global(.pose)) .appel {
-      display: none;
-    }
-    .entete:global(.pose) .marque span {
-      position: absolute;
-      clip-path: inset(50%);
+    .entete:not(:global(.avance)) .appel,
+    .entete:global(.arrive) .appel {
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(150%);
     }
   }
 </style>

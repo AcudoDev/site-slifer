@@ -45,7 +45,7 @@ const { lent, bascule, rapide } = histoire;
     class="section passage"
     data-theme="sombre"
     data-theme-vers="clair"
-    data-bascule="0.64"
+    data-bascule="0.5"
     data-univers="approche approche_fin seuil coeur sortie"
     data-progression="recit"
   >
@@ -336,8 +336,26 @@ const { lent, bascule, rapide } = histoire;
   }
   @media (max-width: 52rem) {
     .lent::before {
-      background: color-mix(in srgb, var(--nuit) 66%, transparent);
-      mask-image: linear-gradient(180deg, transparent, #000 14vh, #000 calc(100% - 60vh), transparent);
+      /* Le haut reprend la teinte du bas du premier écran : aucune coupure entre les deux. */
+      top: -1px;
+      background: linear-gradient(180deg, var(--nuit), color-mix(in srgb, var(--nuit) 80%, transparent) 45vh);
+      mask-image: linear-gradient(180deg, #000 calc(100% - 20vh), transparent);
+    }
+    .lent .contenu {
+      padding-block: 12vh 18vh;
+    }
+    .etapes {
+      margin-top: 6vh;
+    }
+    .etape {
+      min-height: 22vh;
+    }
+    .passage {
+      height: 290vh;
+    }
+    .cadre {
+      /* La place du bouton, posé en bas de l'écran. */
+      padding-bottom: 3.375rem;
     }
     .lent :global(.titre) {
       max-width: 13em;
@@ -366,20 +384,33 @@ const { lent, bascule, rapide } = histoire;
       display: block;
     }
     .duree {
-      font-size: clamp(2.5rem, 12.4vw, 5rem);
+      font-size: clamp(2.25rem, min(12.4vw, 8svh), 5rem);
+    }
+    .intitule {
+      font-size: 1.25rem;
     }
     .rapide ol {
       grid-template-columns: 1fr;
-      gap: 0.9rem;
+      gap: clamp(0.25rem, 3svh - 0.75rem, 1rem);
       padding: 0 0 0 1.4rem;
-      margin-top: 1.5rem;
+      margin-top: clamp(0.75rem, 2.4svh, 1.5rem);
       background: repeating-linear-gradient(180deg, var(--texte) 0 1px, transparent 1px 0.75rem) 0 0 / 0.6rem 100% no-repeat;
     }
+    .devenu {
+      margin-top: clamp(0.4rem, 1.4svh, 0.9rem);
+      line-height: 1.35;
+    }
+    .rapide .moment {
+      font-size: 1.125rem;
+      line-height: 1.25;
+    }
     .rapide .fait {
-      margin-top: 0.1rem;
+      margin-top: 0;
+      font-size: clamp(1rem, 2.9svh, 1.0625rem);
+      line-height: 1.3;
     }
     .mention {
-      margin-top: 1.1rem;
+      margin-top: clamp(0.4rem, 1.6svh, 1.1rem);
     }
   }
 

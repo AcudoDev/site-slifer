@@ -34,6 +34,8 @@ const n = (v: number) => v.toFixed(3);
 export const commun = /* glsl */ `
   uniform float uTemps; uniform float uAllumage; uniform float uFront; uniform float uVoie; uniform float uBrume; uniform vec2 uFoyer; uniform float uMiroir;
   uniform vec3 uNuit; uniform vec3 uJour; uniform vec3 uCyan; uniform vec3 uCyanJour;
+  /* pow() d'un nombre négatif n'a pas de résultat sur les puces de téléphone : l'objet s'affiche en noir, cerné d'un halo. */
+  float carre(float x) { return x * x; }
   float hasard(float a) { return fract(sin(a * 91.345) * 47453.545); }
   /* 1 dans le hall clair, 0 dans les deux halls sombres. */
   float jourDe(float s) { return step(${n(PORTE_1)}, s) * step(s, ${n(PORTE_2)}); }
@@ -56,11 +58,11 @@ export const commun = /* glsl */ `
       total += lampe(k + float(i), l) / (1.0 + d * d * 0.9);
     }
     float avant = max(0.0, ${n(PORTE_1)} - s);
-    total += 1.3 * foyerDe(l) * exp(-p.y * p.y * 0.12) * step(s, ${n(PORTE_1)}) * exp(-avant * 0.24) * smoothstep(2.4 + avant * 0.12, 1.1, abs(dx));
+    total += 1.3 * foyerDe(l) * exp(-p.y * p.y * 0.12) * step(s, ${n(PORTE_1)}) * exp(-avant * 0.24) * (1.0 - smoothstep(1.1, 2.4 + avant * 0.12, abs(dx)));
     return 0.02 + 1.12 * total;
   }
   vec3 embrumer(vec3 c, float distance, float jour) {
-    float b = 1.0 - exp(-pow(distance * uBrume, 2.0));
+    float b = 1.0 - exp(-carre(distance * uBrume));
     return mix(c, mix(uNuit, uJour, jour), b);
   }
 `;

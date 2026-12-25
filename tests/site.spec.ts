@@ -72,6 +72,88 @@ test("la scène 3D démarre et suit le défilement", async ({ page, viewport }) 
   expect(erreurs).toEqual([]);
 });
 
+test("la 3D s'affiche pareil sur une puce de téléphone", async ({ page, viewport }) => {
+  /* Sur ces puces, un calcul indéfini (racine ou puissance d'un nombre négatif) donne une tache noire cernée de blanc. La machine de test
+     le tolère : on compare donc la scène normale à la même scène où pow() refuse les nombres négatifs. */
+  await page.setViewportSize({ width: Math.min(viewport!.width, 420), height: 560 });
+  const images = async (strict: boolean) => {
+    await page.goto(strict ? "/?forcer3d&photo&strict" : "/?forcer3d&photo");
+    await expect(page.locator("html")).toHaveClass(/univers/, { timeout: 30_000 });
+    return page.evaluate(() => {
+      const s = window as unknown as { __slifer: { univers: { rendreA(t: number): void } } };
+      return [".heros", ".passage", "#demonstration", "#contact"].map((cible) => {
+        scrollTo({ top: document.querySelector(cible)!.getBoundingClientRect().top + scrollY, behavior: "instant" });
+        s.__slifer.univers.rendreA(40);
+        const petite = document.createElement("canvas");
+        [petite.width, petite.height] = [36, 48];
+        const c = petite.getContext("2d")!;
+        c.drawImage(document.querySelector<HTMLCanvasElement>(".toile")!, 0, 0, 36, 48);
+        return [...c.getImageData(0, 0, 36, 48).data];
+      });
+    });
+  };
+  await page.addInitScript(() => {
+    if (!location.search.includes("strict")) return;
+    const lire = WebGL2RenderingContext.prototype.shaderSource;
+    WebGL2RenderingContext.prototype.shaderSource = function (nuanceur: WebGLShader, code: string) {
+      const composantes = ["x", "y", "z", "w"];
+      const puissances = [
+        "float powStrict(float x, float y) { return x < 0.0 ? uintBitsToFloat(0x7fc00000u) : pow(x, y); }",
+        ...[2, 3, 4].map((n) => {
+          const parts = composantes.slice(0, n).map((c) => `powStrict(x.${c}, y.${c})`);
+          return `vec${n} powStrict(vec${n} x, vec${n} y) { return vec${n}(${parts.join(", ")}); }`;
+        }),
+      ];
+      const lignes = code.split("\n");
+      const debut = lignes.findLastIndex((l) => /^\s*(#version|#extension|precision)/.test(l)) + 1;
+      const corps = lignes.slice(debut).map((l) => l.replace(/\bpow\s*\(/g, "powStrict("));
+      lire.call(this, nuanceur, [...lignes.slice(0, debut), ...puissances, ...corps].join("\n"));
+    };
+  });
+  const normales = await images(false);
+  const strictes = await images(true);
+  const ecarts = normales.map((image, i) => image.reduce((pire, v, k) => Math.max(pire, Math.abs(v - strictes[i]![k]!)), 0));
+  expect(Math.max(...ecarts), `écarts par section : ${ecarts.join(", ")}`).toBeLessThan(12);
+});
+
+test("sur téléphone, le bouton reste en bas et rien n'est coupé", async ({ page, viewport }) => {
+  test.skip(viewport!.width > 900, "propre au téléphone");
+  /* Le plus petit écran courant, barre d'adresse affichée. */
+  await page.setViewportSize({ width: 360, height: 560 });
+  for (const chemin of pages.slice(0, metiers.length + 1)) {
+    await page.goto(chemin);
+    /* La mise en page de la 3D suffit ici : pas besoin de calculer la scène. */
+    await page.evaluate(() => {
+      document.documentElement.classList.add("univers");
+      const p = document.querySelector<HTMLElement>(".passage")!;
+      scrollTo({ top: p.getBoundingClientRect().top + scrollY + (p.offsetHeight - innerHeight) * 0.97, behavior: "instant" });
+    });
+    await expect(page.locator(".entete .appel")).toBeInViewport({ ratio: 1 });
+    await page.waitForTimeout(700);
+    const [bouton, bloc] = await Promise.all([page.locator(".entete .appel").boundingBox(), page.locator(".rapide .contenu").boundingBox()]);
+    expect(bouton!.y + bouton!.height, chemin).toBeCloseTo(560, 0);
+    expect(bloc!.y, chemin).toBeGreaterThanOrEqual(0);
+    expect(bloc!.y + bloc!.height, chemin).toBeLessThanOrEqual(bouton!.y + 1);
+  }
+});
+
+test("l'arrivée de la 3D ne déplace pas ce que le visiteur lit", async ({ page, viewport }) => {
+  await page.setViewportSize({ width: Math.min(viewport!.width, 420), height: 560 });
+  /* Le moteur 3D arrive en retard, comme sur une connexion mobile. */
+  await page.route(/usine\.|univers\./, async (r) => {
+    await new Promise((suite) => setTimeout(suite, 2500));
+    await r.continue();
+  });
+  await page.goto("/?forcer3d&photo");
+  /* Comme dans Safari, qui ne rattrape pas de lui-même ces déplacements. */
+  await page.addStyleTag({ content: "html { overflow-anchor: none }" });
+  await page.evaluate(() => scrollTo({ top: document.querySelector("#prix .titre")!.getBoundingClientRect().top + scrollY - 120, behavior: "instant" }));
+  await expect(page.locator("html")).not.toHaveClass(/univers/);
+  await expect(page.locator("html")).toHaveClass(/univers/, { timeout: 30_000 });
+  const haut = await page.evaluate(() => document.querySelector("#prix .titre")!.getBoundingClientRect().top);
+  expect(Math.abs(haut - 120)).toBeLessThan(40);
+});
+
 test("sans 3D, le site reste lisible", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");

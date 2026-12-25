@@ -26,7 +26,10 @@ function mettreEnScene(poste: HTMLElement, anime: boolean) {
   });
   film.set($$(".rayon"), { x: 0, xPercent: -101 }, 0);
   film.set($$(".propre"), { yPercent: 110 }, 0);
-  film.set($$(".detail, .action, .constat, .brouillon > *"), { autoAlpha: 0 }, 0);
+  /* Ce qui va être fait se devine déjà : sur téléphone, où tout est en colonne, le poste ne montre jamais un grand vide noir. */
+  film.set($$(".detail, .constat"), { autoAlpha: 0 }, 0);
+  film.set($$(".action"), { autoAlpha: 0.34 }, 0);
+  film.set($$(".brouillon > *"), { autoAlpha: 0.16, x: 0 }, 0);
   film.set($$(".brut"), { opacity: 1, yPercent: 0 }, 0);
   film.set($$(".action path"), { strokeDashoffset: 1 }, 0);
   film.to(temps, { s: 104, duration: 5.6, ease: "none", onUpdate: afficher }, 0.3);
@@ -39,11 +42,11 @@ function mettreEnScene(poste: HTMLElement, anime: boolean) {
   });
   $$(".action").forEach((action, i) => {
     const t = 1.3 + i * 0.72;
-    film.fromTo(action, { x: 18 }, { autoAlpha: 1, x: 0, duration: 0.6 }, t);
+    film.to(action, { autoAlpha: 1, duration: 0.6 }, t);
     film.to(action.querySelector("path"), { strokeDashoffset: 0, duration: 0.45, ease: "power2.inOut" }, t + 0.25);
   });
   film.fromTo($(".constat"), { y: 14 }, { autoAlpha: 1, y: 0, duration: 0.8 }, 4.3);
-  film.fromTo($$(".brouillon > *"), { y: 14 }, { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.12 }, 5);
+  film.to($$(".brouillon > *"), { autoAlpha: 1, duration: 0.8, stagger: 0.12 }, 5);
   film.call(() => {
     etat.textContent = attente;
     valider.disabled = false;
@@ -70,7 +73,13 @@ function mettreEnScene(poste: HTMLElement, anime: boolean) {
       gsap.to(temps, { s: 171, duration: anime ? 0.8 : 0, ease: "power2.out", onUpdate: afficher });
       if (anime) {
         gsap.fromTo(etat, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: "power3.out" });
-        gsap.to(poste.querySelectorAll(".brouillon > *"), { x: 46, autoAlpha: 0, duration: 0.55, stagger: 0.06, ease: "power3.in" });
+        /* Le message part, sa copie reste. */
+        const message = poste.querySelectorAll(".brouillon > *");
+        gsap
+          .timeline()
+          .to(message, { x: 46, autoAlpha: 0, duration: 0.55, stagger: 0.06, ease: "power3.in" })
+          .set(message, { x: 0 })
+          .to(message, { autoAlpha: 0.45, duration: 0.8 });
       }
     },
   };

@@ -33,15 +33,11 @@ function universPossible() {
   return !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(moteur);
 }
 
-/** Revient aux images fixes sans perdre l'endroit que le visiteur est en train de lire. */
-function abandonnerUnivers() {
-  if (!etat.univers) return;
+/** Des sections changent de hauteur avec la 3D : le visiteur doit garder sous les yeux ce qu'il était en train de lire. */
+function garderLaLecture(changer: () => void) {
   const lue = [...document.querySelectorAll<HTMLElement>("main .section, .pied")].find((s) => s.getBoundingClientRect().bottom > innerHeight * 0.4);
   const avant = lue?.getBoundingClientRect();
-  etat.univers.detruire();
-  etat.univers = null;
-  universImpossible = true;
-  racine.classList.remove("univers");
+  changer();
   if (!lue || !avant || scrollY === 0) return;
   const apres = lue.getBoundingClientRect();
   const part = Math.min(1, Math.max(0, -avant.top / avant.height));
@@ -49,6 +45,15 @@ function abandonnerUnivers() {
   etat.defilement?.resize();
   if (etat.defilement) etat.defilement.scrollTo(y, { immediate: true, force: true });
   else scrollTo({ top: y, behavior: "instant" });
+}
+
+/** Revient aux images fixes. */
+function abandonnerUnivers() {
+  if (!etat.univers) return;
+  etat.univers.detruire();
+  etat.univers = null;
+  universImpossible = true;
+  garderLaLecture(() => racine.classList.remove("univers"));
 }
 
 /** Seul le moteur de la direction choisie est téléchargé par le visiteur (voir src/direction.ts). */
@@ -85,7 +90,7 @@ async function lancerUnivers() {
       tropLent: parametres.has("forcer3d") ? undefined : abandonnerUnivers,
     });
     /* Les hauteurs de section changent avec la classe : on relit la page juste après. */
-    if (document.body.dataset.universPage === "oui") racine.classList.add("univers");
+    if (document.body.dataset.universPage === "oui") garderLaLecture(() => racine.classList.add("univers"));
     univers.actualiser();
     etat.univers = univers;
     toile.addEventListener("webglcontextlost", abandonnerUnivers);
@@ -157,8 +162,22 @@ function suivreDefilement(signal: AbortSignal) {
   const contact = document.querySelector("#contact");
   const progressions = [...document.querySelectorAll<HTMLElement>("[data-progression]")];
   const signature = document.querySelector<HTMLElement>(".signature");
+  const appel = entete.querySelector<HTMLElement>(".appel")!;
+  const appelEnBas = matchMedia("(max-width: 56rem)");
   let dernier = scrollY;
   let attente = false;
+
+  const postes = [...document.querySelectorAll<HTMLElement>("[data-demo] .poste")];
+  /** Côté affiché à cette hauteur de l'écran. */
+  const themeA = (repere: number, h: number, liste = sections) => {
+    for (const s of liste) {
+      const b = s.getBoundingClientRect();
+      if (b.top > repere || b.bottom <= repere) continue;
+      const passe = s.dataset.themeVers && -b.top / Math.max(1, b.height - h) > Number(s.dataset.bascule);
+      return passe ? s.dataset.themeVers : s.dataset.theme;
+    }
+    return undefined;
+  };
 
   const mettreAJour = () => {
     attente = false;
@@ -182,21 +201,17 @@ function suivreDefilement(signal: AbortSignal) {
       const b = signature.getBoundingClientRect();
       signature.style.setProperty("--p", Math.min(1, Math.max(0, (h - b.top) / (b.height * 1.15))).toFixed(3));
     }
-    /* L'en-tête prend la couleur de la face qui passe derrière lui. */
-    const repere = 36;
-    for (const s of sections) {
-      const b = s.getBoundingClientRect();
-      if (b.top > repere || b.bottom <= repere) continue;
-      let theme = s.dataset.theme!;
-      if (s.dataset.themeVers && -b.top / Math.max(1, b.height - h) > Number(s.dataset.bascule)) theme = s.dataset.themeVers;
-      if (entete.dataset.theme !== theme) entete.dataset.theme = theme;
-      break;
-    }
+    /* L'en-tête prend la couleur de la face qui passe derrière lui. Sur téléphone, le bouton est en bas : il suit la sienne. */
+    const theme = themeA(36, h);
+    if (theme && entete.dataset.theme !== theme) entete.dataset.theme = theme;
+    const themeAppel = (appelEnBas.matches && themeA(h - 40, h, [...postes, ...sections])) || entete.dataset.theme!;
+    if (appel.dataset.theme !== themeAppel) appel.dataset.theme = themeAppel;
     if (Math.abs(y - dernier) > 6) {
       entete.classList.toggle("cache", y > dernier && y > h * 0.5);
       dernier = y;
     }
     entete.classList.toggle("pose", y > 40);
+    entete.classList.toggle("avance", y > h * 0.5);
     if (contact) entete.classList.toggle("arrive", contact.getBoundingClientRect().top < h * 0.5);
   };
   const demander = () => {

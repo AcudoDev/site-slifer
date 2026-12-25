@@ -61,12 +61,12 @@ export function creerTrainees(nombre: number) {
         float l = length(sens) * norme;
         vec2 u = l > 0.001 ? sens / length(sens) : vec2(1.0, 0.0);
         vec2 n = vec2(-u.y, u.x);
-        float demi = uPixel * (0.55 + 0.75 * grain.w * smoothstep(20.0, 2.0, z));
+        float demi = uPixel * (0.55 + 0.75 * grain.w * (1.0 - smoothstep(2.0, 20.0, z)));
         vec2 p = mix(a - u * demi / norme, b + u * demi / norme, position.x) + n * position.y * demi / norme;
         p += uDecalage;
         gl_Position = vec4(p * norme / uRes * 2.0, 0.0, 1.0);
         vLong = position.x; vCote = position.y;
-        vForce = smoothstep(FOND, FOND * 0.45, z) * smoothstep(0.6, 3.0, z);
+        vForce = (1.0 - smoothstep(FOND * 0.45, FOND, z)) * smoothstep(0.6, 3.0, z);
         vTeinte = step(0.86, grain.w);
       }
     `,

@@ -180,9 +180,9 @@ export function creerDecor(reflet: Texture, projection: Matrix4, leger: boolean)
     new PlaneGeometry(1.1, 1).rotateX(-Math.PI / 2).translate(0, 0.012, 0.5),
     tapis(
       AdditiveBlending,
-      `float bord = exp(-pow((abs(vLieu.x - 0.5) - 0.44) * 26.0, 2.0)) + 0.05;
-       float queue = pow(vLieu.y, 2.2);
-       float a = bord * queue * vElan * (0.25 + 0.75 * foyerDe(ligneDe(vMonde.x))) * exp(-pow(vDistance * uBrume, 2.0));
+      `float bord = exp(-carre((abs(vLieu.x - 0.5) - 0.44) * 26.0)) + 0.05;
+       float queue = pow(max(vLieu.y, 0.0), 2.2);
+       float a = bord * queue * vElan * (0.25 + 0.75 * foyerDe(ligneDe(vMonde.x))) * exp(-carre(vDistance * uBrume));
        vec3 c = mix(uCyan * 0.85, (uCyanJour - uJour) * 0.75, jour);
        gl_FragColor = vec4(c * a, 1.0);`,
     ),
