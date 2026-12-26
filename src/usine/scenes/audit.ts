@@ -306,8 +306,8 @@ export default function creer(leger: boolean): Scene {
       const t = fait(2, i * 0.24, 0.7);
       /* 4. Son année est fausse : elle monte d'un cran, sa date s'éclaire, elle reprend sa place. */
       const faux = i === 2 ? doux(borne(depuis(3) / 0.45)) * (1 - doux(borne(depuis(3, 0.95) / 0.45))) : 0;
-      /* Déclarer : les cinq montent ensemble. */
-      const montre = jour ? 0 : (choix === 0 ? 0.12 : 0) * doux(borne(g * 1.6));
+      /* Déclarer : les cinq montent ensemble, et passent la porte ainsi. */
+      const montre = retourne ? 0 : (choix === 0 ? 0.12 : 0) * doux(borne(g * 1.6));
       const lue = !jour && (bref(depuis(2, i * 0.24), 0.75) || faux > 0.02);
       if (t > 0) page(i + 2, profondeur(k), angles(k), XF, sortie(LEVE, t) + 0.2 * faux + montre, 0.03, lue);
       if (faux > 0.02) eclairer(LF - 0.08, HF / 2 - 0.225, 0.008);

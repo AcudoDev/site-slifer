@@ -98,3 +98,22 @@ test("audit : la date de 2026 s'éclaire sur la grille, pas au-dessus", async ({
   expect(lignes).toBeGreaterThan(5);
   expect(dehors).toEqual([]);
 });
+
+test("audit : les grilles levées passent la porte sans retomber d'un coup", async ({ page }) => {
+  await ouvrirScene(page, "/organismes-de-formation/audit/");
+  const hauteurs = await page.evaluate(() => {
+    const { cas, etats } = (window as unknown as Fenetre).__slifer.univers!;
+    const { scene } = cas!;
+    const donnees = document.querySelector<HTMLElement>("[data-scene]")!.dataset;
+    const series: InstancedMesh[] = [];
+    scene.groupe.traverse((o: Object3D) => (o as InstancedMesh).isInstancedMesh && series.push(o as InstancedMesh));
+    /* La porte est à 60 m : le même instant de la traversée, un millimètre avant et un millimètre après. */
+    const lire = (s: number, choix: number) => {
+      scene.placer(0, { ...etats.get("cas_trou")!, s }, 1000, { ...donnees, choix: String(choix) }, true);
+      return series.map((m) => Array.from({ length: m.count }, (_, i) => m.instanceMatrix.array[i * 16 + 13]!));
+    };
+    return [0, 1, 2].map((choix) => ({ avant: lire(59.999, choix), apres: lire(60.001, choix) }));
+  });
+  for (const [choix, { avant, apres }] of hauteurs.entries())
+    avant.forEach((serie, i) => serie.forEach((y, k) => expect(Math.abs(y - (apres[i]![k] ?? 99)), `choix ${choix}, série ${i}, objet ${k}`).toBeLessThan(0.01)));
+});
