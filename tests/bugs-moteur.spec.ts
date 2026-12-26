@@ -101,3 +101,16 @@ test("scène qui ne se télécharge pas : le moteur 3D s'arrête et rend sa mém
   expect(await dessins()).toBe(avant);
   expect(await page.evaluate(() => document.querySelector<HTMLCanvasElement>(".toile")!.getContext("webgl2")!.isContextLost())).toBe(true);
 });
+
+test("carte graphique trop ancienne pour les images intermédiaires : pas d'écran noir", async ({ page }) => {
+  await page.addInitScript(() => {
+    const lire = WebGL2RenderingContext.prototype.getExtension;
+    WebGL2RenderingContext.prototype.getExtension = function (nom: string) {
+      return nom.startsWith("EXT_color_buffer") ? null : lire.call(this, nom);
+    } as typeof lire;
+  });
+  const averti = page.waitForEvent("console", { predicate: annonce, timeout: 10_000 }).catch(() => null);
+  await page.goto("/?forcer3d");
+  await averti;
+  await expect(page.locator("html")).not.toHaveClass(/univers/);
+});

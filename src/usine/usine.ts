@@ -156,8 +156,9 @@ export class Usine {
     this.file = new FileImages(r.getContext() as WebGL2RenderingContext);
     /* Cette première image ne dit rien de la vitesse de l'appareil. */
     void this.file.premiere.then(() => this.reprendreMesure());
-    r.getContext().getExtension("EXT_color_buffer_float");
-    r.getContext().getExtension("EXT_color_buffer_half_float");
+    /* Sans l'une d'elles, aucune image intermédiaire ne se dessine : la page serait noire, ses textes illisibles. */
+    const flottantes = ["EXT_color_buffer_float", "EXT_color_buffer_half_float"].map((e) => r.getContext().getExtension(e));
+    if (!flottantes.some(Boolean)) throw new Error("la carte graphique ne dessine pas en virgule flottante");
     const cible = (o: object = {}) => new WebGLRenderTarget(4, 4, { type: HalfFloatType, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false, ...o });
     this.image = cible({ depthBuffer: true, samples: 4 });
     this.reflet = cible({ depthBuffer: true });
