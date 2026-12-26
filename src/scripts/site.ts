@@ -24,6 +24,10 @@ const etat: NonNullable<Window["__slifer"]> = (window.__slifer = { univers: null
 let universImpossible = false;
 let universEnRoute = false;
 let nettoyer = new AbortController();
+/** Corps de la dernière page mise en route : chacune ne l'est qu'une fois. */
+let enPlace: HTMLElement | undefined;
+/** Première annonce du routeur : le document est entier, images et police comprises, ou le visiteur est déjà passé à une autre page. */
+const annonce = new Promise<unknown>((suite) => document.addEventListener("astro:page-load", suite, { once: true }));
 
 /** La scène 3D n'est lancée que si l'appareil peut la montrer correctement. */
 function universPossible() {
@@ -254,6 +258,7 @@ function suivreDefilement(signal: AbortSignal) {
   };
   addEventListener("scroll", demander, { passive: true, signal });
   addEventListener("resize", demander, { signal });
+  void annonce.then(demander);
   mettreAJour();
 }
 
@@ -307,17 +312,20 @@ function lancerCas(signal: AbortSignal) {
   etat.liseuse = undefined;
   const cas = document.querySelector<HTMLElement>("[data-cas]");
   if (!cas) return;
-  void import("./cas").then(({ activerCas }) => {
+  /* Le bac mesure ses textes : il lui faut la police. */
+  void Promise.all([import("./cas"), annonce]).then(([{ activerCas }]) => {
     if (!signal.aborted) activerCas(cas, signal, { etat, allerA, voyager, garderLaLecture, anime: anime() });
   });
 }
 
 function page() {
+  if (enPlace === document.body) return;
+  enPlace = document.body;
   nettoyer.abort();
   nettoyer = new AbortController();
   const { signal } = nettoyer;
   lancerDefilement(signal);
-  const univers = lancerUnivers();
+  const univers = annonce.then(lancerUnivers);
   suivreDefilement(signal);
   reveler(signal);
   lancerChoix(signal);
@@ -335,3 +343,5 @@ document.addEventListener("astro:after-swap", () => {
   if (etat.univers && document.body.dataset.universPage === "oui") racine.classList.add("univers");
 });
 calme.addEventListener("change", () => location.reload());
+/* Le routeur n'annonce la première page qu'une fois toutes ses images reçues : sur une connexion lente, le texte resterait masqué jusque-là. */
+page();
