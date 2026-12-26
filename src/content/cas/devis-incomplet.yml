@@ -18,7 +18,7 @@ hero:
   mention: Exemple fictif, inventé pour la démonstration
 
 # Durée réelle du traitement, une fois mesurée. Vide : rien ne s'affiche.
-temps: ""
+temps: 2 minutes 47
 
 envoi:
   dossier: Rayonville, dossier fictif
@@ -40,10 +40,10 @@ etapes:
     etat: 5 points sur 12
   - phrase: Son local fait 183 m². Il en avait compté 120.
     preuve: "Bail, article 2 : la réserve en sous-sol compte aussi. À lui confirmer."
-    etat: 8 points sur 12
+    etat: 8 dont 1 à confirmer
   - phrase: Le chiffre d'affaires vient des comptes, au centime près.
     preuve: "Il a écrit 412 000 €. Ses comptes disent 412 386,20 €."
-    etat: 9 points sur 12
+    etat: 9 dont 1 à confirmer
   - phrase: Deux points restent vides. Sans eux, aucun prix ne sort.
     preuve: La valeur du contenu, et le relevé de sinistralité de son assureur.
     etat: 9 sur 12, 2 vides
@@ -52,7 +52,7 @@ etapes:
     etat: 1 écart à éclaircir
 bouton_lancer: Voir ce qui bloque
 bouton_decider: Passer à la décision
-annonce_fin: Lecture terminée. Neuf points remplis, deux vides, un en suspens. Une décision vous attend.
+annonce_fin: Lecture terminée. Neuf points renseignés, dont un à confirmer, deux vides, un en suspens. Une décision vous attend.
 
 # Les douze points que la compagnie demande. « des » : l'étape où le point se remplit. « piece » : son rang dans « pieces », pour l'ouvrir.
 # « mini » et « courte » : le nom et la valeur sur téléphone.
@@ -65,7 +65,7 @@ poste:
     - { nom: Identité, valeur: SARL Cycles Rayonville, courte: Rayonville, piece: 1, source: Questionnaire, des: 1 }
     - { nom: Activité, valeur: "Vélos, 6 postes de charge", courte: "Vélos, atelier", piece: 1, source: Questionnaire, des: 1 }
     - { nom: Adresse, valeur: 14 rue des Trois Moulinets, courte: Trois Moulinets, piece: 2, source: "Bail, article 1", des: 2 }
-    - { nom: Surface, valeur: "183,00 m²", piece: 2, source: "Bail, article 2", des: 2 }
+    - { nom: Surface, valeur: "183,00 m², à confirmer", courte: À confirmer, fin_valeur: "183,00 m²", piece: 2, source: "Bail, article 2", des: 2 }
     - { nom: Occupation, valeur: "Locataire, renonciation à recours", courte: Locataire, piece: 2, source: "Bail, article 9", des: 2 }
     - { nom: Chiffre d'affaires, mini: CA hors taxes, valeur: "412 386,20 €", piece: 3, source: Comptes, des: 3 }
     - { nom: Valeur du contenu, mini: Contenu, etat: vide, fin: Reçue, fin_source: Son message }
@@ -227,20 +227,20 @@ pieces:
     note: Doublon, écarté et conservé
     lu: Même contenu que contrat_actuel.pdf, mot pour mot. Une seule copie est lue.
     papier: *contrat
-  # Une vraie photo de façade, dans public/cas : « npm run photos » ne fabrique que des photos de documents, d'où le genre « feuille ».
+  # Une image de façade, dans public/cas : « npm run photos » ne fabrique que des photos de documents, d'où le genre « feuille ».
   - fichier: IMG_2093.jpg
     case: { nom: Façade, detail: Photo }
     envoi: 1
     genre: feuille
     propre: Photo de la façade
-    date: 17 janvier
+    date: Sans date
     etat: pret
-    note: Jointe au dossier
-    lu: Un rideau baissé. La photo ne montre ni la serrure, ni l'intérieur, ni le sous-sol.
-    description: "Photo de la façade du nouveau local, un dimanche. Le rideau métallique est baissé, l'enseigne est vide."
+    note: "Gardée au dossier, pas envoyée"
+    lu: "Un rideau baissé, sans nom ni numéro. Rien n'y prouve l'adresse. On ne voit ni la porte, ni la serrure."
+    description: "Photo d'une façade de boutique. Le rideau métallique est baissé, l'enseigne est vide."
     papier:
-      de: Façade du nouveau local
-      nature: Photo prise au téléphone, dimanche 17 janvier 2027
+      de: Une façade de boutique
+      nature: Photo prise au téléphone
       infos:
         - Rideau métallique baissé
         - Enseigne vide
@@ -269,9 +269,9 @@ decision:
       titre: Tout ce qui vous manque tient dans un seul message.
       texte: Votre client sait ce qu'il doit envoyer, pourquoi la somme compte, et pour quelle date. Le message à copier pour son assureur est au bas du vôtre.
       risque_titre: Et s'il ne répond pas ?
-      risque: Le rappel est posé au jeudi 21 janvier, au matin. La demande à Aubépine est rédigée, trois points restent à compléter.
+      risque: Le rappel est posé au jeudi 21 janvier, 9 h, le jour où il reçoit l'autre prix. Le dossier s'ouvre chez Aubépine dès que ses réponses sont là.
       principal: demande
-      autres: [note-demande, aubepine, etat, traitement]
+      autres: [note-demande, etat, traitement]
     - onglet: Ouvrir
       choix: J'ouvre le dossier à la compagnie aujourd'hui
       effet: Le local est étudié tout de suite. La compagnie lit d'abord une réserve.
@@ -280,7 +280,7 @@ decision:
       titre: La compagnie étudie le local pendant que votre client répond.
       texte: Elle sait ce qui manque, et qu'un point est en cours de vérification. Elle attend votre accord écrit pour donner un prix.
       risque_titre: Avant d'envoyer
-      risque: Les comptes ne sont pas joints, car votre client n'a pas encore pu expliquer la ligne 7587. La réserve écrite prévient la compagnie. À vous de dire s'il faut les ajouter.
+      risque: Seul le bail est joint. Les comptes ne partent pas, car votre client n'a pas encore pu expliquer la ligne 7587. La réserve écrite prévient la compagnie. À vous de dire s'il faut les ajouter.
       principal: reserve
       autres: [demande-avancer, note-avancer, etat, traitement]
     - onglet: Attendre
@@ -291,9 +291,9 @@ decision:
       titre: Votre client n'a que deux éléments à vous envoyer.
       texte: Rien n'est dit de la somme pour l'instant. Le relevé de son assureur répondra peut-être seul.
       risque_titre: Si le relevé montre un sinistre
-      risque: Il faudra revenir vers lui et faire corriger le questionnaire signé, plus près du 1er février. Le rappel est posé au lundi 25 janvier au plus tard.
+      risque: Votre client n'est pas prévenu, ni pour la somme, ni pour la surface. Il faudra revenir vers lui et faire corriger le questionnaire signé, plus près du 1er février. Le rappel est posé au lundi 25 janvier, 9 h.
       principal: courte
-      autres: [note-attendre, aubepine, etat, traitement]
+      autres: [note-attendre, etat, traitement]
 
 # Une ligne vide sépare deux paragraphes. « - » ou « 1. » : une liste. Quatre traits bas : un blanc à remplir.
 documents:
@@ -307,7 +307,7 @@ documents:
 
       Merci pour votre envoi, il est presque complet. Votre bail demande une attestation d'assurance le lundi 1er février, à la remise des clés. Pour tenir cette date, j'ai besoin de trois réponses.
 
-      1. **La valeur de ce que contiendra le local, au plus haut de la saison.** Comptez les vélos et les accessoires, l'outillage, et les vélos que vos clients vous confient. Repère : votre bilan indique 71 260,00 € de marchandises au 30 septembre 2026 pour la boutique actuelle.
+      1. **La valeur de ce que contiendra le local, au plus haut de la saison.** Comptez les vélos et les accessoires, l'outillage, et les vélos que vos clients vous confient.
       2. **Le relevé de sinistralité de votre assureur actuel, sur les 36 derniers mois.** Le message à lui envoyer est prêt, en bas de celui-ci.
       3. **Une précision sur vos comptes.** Le questionnaire indique qu'aucun sinistre n'a été déclaré sur vos locaux depuis 36 mois. Vos comptes font apparaître 6 840,00 € d'indemnités d'assurance sur le dernier exercice. À quoi correspond cette somme ? Il peut s'agir d'un autre contrat ou d'un sinistre plus ancien. Je vous pose la question maintenant parce que votre déclaration sert de base au contrat, et qu'une réponse inexacte peut réduire votre indemnité le jour d'un sinistre.
 
@@ -330,39 +330,11 @@ documents:
     texte: |
       Écart relevé entre la question 11 du questionnaire (0 sinistre) et le compte 7587 (6 840,00 €). Question posée au client par écrit.
 
-      Aucune compagnie interrogée à ce jour. La demande à Aubépine est rédigée, points 7, 9 et 10 en attente.
+      Trois autres demandes dans le même message : la valeur du contenu, le relevé de sinistralité, et la surface (120 m² à la question 6, 183,00 m² au bail).
 
-      Rappel : jeudi 21 janvier au matin, sans réponse du client.
-  - id: aubepine
-    nom: La demande à Aubépine
-    detail: "Rédigée, trois blancs à remplir"
-    a: souscription@aubepine-assurances.example
-    objet: "Multirisque commerce, vente et réparation de cycles, effet souhaité le 1er février 2027"
-    texte: |
-      Bonjour,
+      Rien n'est envoyé à Aubépine Assurances. Le dossier s'ouvre chez elle dès que les réponses sont là.
 
-      Je vous soumets une demande pour la SARL Cycles Rayonville, qui ouvre un second local.
-
-      **Le risque**
-
-      - Activité : vente et réparation de vélos, vélos électriques compris. Six postes de charge de batteries à l'atelier, au rez-de-chaussée.
-      - Adresse : 14 rue des Trois Moulinets, 00000 Valbrume. Immeuble en maçonnerie.
-      - Surface développée : 183,00 m² d'après le bail, dont 118,40 m² au rez-de-chaussée et 64,60 m² de réserve en sous-sol.
-      - Occupation : locataire. L'article 9 du bail prévoit une renonciation à recours réciproque entre preneur, bailleur et assureurs.
-      - Chiffre d'affaires : 412 386,20 € hors taxes sur l'exercice clos le 30 septembre 2026.
-      - Protections : rideau métallique à lames pleines, serrure 3 points, pas d'alarme.
-      - Résiliation par un assureur précédent : non, sur déclaration du client.
-      - Date d'effet souhaitée : lundi 1er février 2027. Le bailleur demande l'attestation ce jour-là.
-
-      **À compléter avant l'envoi**
-
-      - Valeur du contenu au plus haut de l'année : ____
-      - Sinistres des 36 derniers mois : ____
-      - Relevé de sinistralité, daté du : ____
-
-      Pièces jointes : bail, photo de la façade, relevé de sinistralité.
-
-      Pluvier Courtage
+      Rappel : jeudi 21 janvier, 9 h, si une réponse manque.
   - id: reserve
     nom: Le dossier à Aubépine
     detail: "Un e-mail, avec sa réserve"
@@ -399,7 +371,7 @@ documents:
       3. Acceptez-vous la renonciation à recours de l'article 9 ?
       4. Vous faut-il une autre pièce pour chiffrer ?
 
-      Pièces jointes : bail, photo de la façade.
+      Pièce jointe : le bail.
 
       Pluvier Courtage
   - id: demande-avancer
@@ -412,7 +384,7 @@ documents:
 
       Merci pour votre envoi, il est presque complet. Votre bail demande une attestation d'assurance le lundi 1er février, à la remise des clés. Pour tenir cette date, j'ai besoin de trois réponses.
 
-      1. **La valeur de ce que contiendra le local, au plus haut de la saison.** Comptez les vélos et les accessoires, l'outillage, et les vélos que vos clients vous confient. Repère : votre bilan indique 71 260,00 € de marchandises au 30 septembre 2026 pour la boutique actuelle.
+      1. **La valeur de ce que contiendra le local, au plus haut de la saison.** Comptez les vélos et les accessoires, l'outillage, et les vélos que vos clients vous confient.
       2. **Le relevé de sinistralité de votre assureur actuel, sur les 36 derniers mois.** Le message à lui envoyer est prêt, en bas de celui-ci.
       3. **Une précision sur vos comptes.** Le questionnaire indique qu'aucun sinistre n'a été déclaré sur vos locaux depuis 36 mois. Vos comptes font apparaître 6 840,00 € d'indemnités d'assurance sur le dernier exercice. À quoi correspond cette somme ? Il peut s'agir d'un autre contrat ou d'un sinistre plus ancien. Je vous pose la question maintenant parce que votre déclaration sert de base au contrat, et qu'une réponse inexacte peut réduire votre indemnité le jour d'un sinistre.
 
@@ -429,15 +401,21 @@ documents:
       « Bonjour, merci de m'adresser le relevé de sinistralité de mon contrat Multirisque commerce n° EXEMPLE-0001, souscrit par la SARL Cycles Rayonville pour le local du 9 rue du Moyeu à Valbrume, sur les 36 derniers mois. J'en ai besoin pour assurer un second local à partir du 1er février 2027. Merci de me préciser la date à laquelle je peux l'attendre. »
   - id: note-avancer
     nom: La note au dossier
-    detail: "L'écart, la réserve écrite, le rappel de jeudi"
+    detail: "La réserve écrite, ce qui n'est pas envoyé, le rappel"
     titre: Note au dossier Cycles Rayonville
     sous_titre: Mardi 19 janvier 2027
     texte: |
       Écart relevé entre la question 11 du questionnaire (0 sinistre) et le compte 7587 (6 840,00 €). Question posée au client par écrit.
 
-      Aubépine saisie le même jour, avec réserve écrite sur les antécédents et demande de ne pas chiffrer avant confirmation.
+      Aubépine saisie le même jour, avec le bail, une réserve écrite sur les antécédents et la demande de ne pas chiffrer avant confirmation.
 
-      Rappel : jeudi 21 janvier au matin.
+      Ce qui n'est pas envoyé :
+
+      - le questionnaire, car ses réponses 6 et 11 sont à revoir ;
+      - les comptes, car le client n'a pas encore répondu sur le compte 7587 ;
+      - la photo, car rien n'y prouve l'adresse.
+
+      Rappel : jeudi 21 janvier, 9 h.
   - id: courte
     nom: La demande courte
     detail: Un e-mail, prêt à partir
@@ -448,10 +426,8 @@ documents:
 
       Merci pour votre envoi, il est presque complet. Votre bail demande une attestation d'assurance le lundi 1er février, à la remise des clés. Pour tenir cette date, j'ai besoin de deux éléments.
 
-      1. **La valeur de ce que contiendra le local, au plus haut de la saison.** Comptez les vélos et les accessoires, l'outillage, et les vélos que vos clients vous confient. Repère : votre bilan indique 71 260,00 € de marchandises au 30 septembre 2026 pour la boutique actuelle.
+      1. **La valeur de ce que contiendra le local, au plus haut de la saison.** Comptez les vélos et les accessoires, l'outillage, et les vélos que vos clients vous confient.
       2. **Le relevé de sinistralité de votre assureur actuel, sur les 36 derniers mois.** Aucune compagnie ne me donnera de prix ferme sans lui. Le message à lui envoyer est prêt, en bas de celui-ci.
-
-      Pouvez-vous aussi me confirmer la surface ? Le bail indique 183,00 m², soit 118,40 m² au rez-de-chaussée et 64,60 m² de réserve en sous-sol. Vous m'aviez écrit 120 m².
 
       Un point utile pour comparer les prix que vous recevrez : l'article 9 de votre bail contient une renonciation à recours. Demandez à chacun si son contrat l'accepte.
 
@@ -462,16 +438,23 @@ documents:
       « Bonjour, merci de m'adresser le relevé de sinistralité de mon contrat Multirisque commerce n° EXEMPLE-0001, souscrit par la SARL Cycles Rayonville pour le local du 9 rue du Moyeu à Valbrume, sur les 36 derniers mois. J'en ai besoin pour assurer un second local à partir du 1er février 2027. Merci de me préciser la date à laquelle je peux l'attendre. »
   - id: note-attendre
     nom: La note au dossier
-    detail: "L'écart, votre décision, le rappel du 25"
+    detail: "Les deux écarts laissés ouverts, le rappel du 25"
     titre: Note au dossier Cycles Rayonville
     sous_titre: Mardi 19 janvier 2027
     texte: |
-      Écart relevé entre la question 11 du questionnaire (0 sinistre) et le compte 7587 (6 840,00 €). Non évoqué avec le client à ce stade, sur décision du cabinet.
+      Deux écarts restent ouverts et n'ont pas été évoqués avec le client, sur décision du cabinet :
 
-      À reprendre à réception du relevé, au plus tard le lundi 25 janvier.
+      - les sinistres : 0 à la question 11 du questionnaire, 6 840,00 € au compte 7587 ;
+      - la surface : 120 m² à la question 6, 183,00 m² au bail.
 
-      - Si le relevé montre un sinistre : faire corriger et signer de nouveau le questionnaire avant tout envoi à une compagnie.
+      Rien n'est envoyé à Aubépine Assurances.
+
+      À la réception du relevé, le comparer au compte 7587.
+
+      - S'il montre un sinistre : faire corriger et signer de nouveau le questionnaire, avant tout envoi à une compagnie.
       - S'il n'en montre pas : demander l'origine des 6 840,00 €.
+
+      Rappel : lundi 25 janvier, 9 h.
   - id: etat
     nom: L'état du dossier
     detail: "Les douze points, chacun avec sa source"
@@ -487,10 +470,10 @@ documents:
         - ["1. Identité", SARL Cycles Rayonville, "Questionnaire, 1 et 2", Rempli]
         - ["2. Activité", "Vente et réparation de vélos, vélos électriques compris. 6 postes de charge à l'atelier", "Questionnaire, 3 et 10", Rempli]
         - ["3. Adresse", "14 rue des Trois Moulinets, 00000 Valbrume", "Bail, article 1", Rempli]
-        - ["4. Surface développée", "183,00 m², dont 64,60 m² en sous-sol. Le client écrit 120 m²", "Bail, article 2", "Rempli, à confirmer"]
+        - ["4. Surface développée", "183,00 m², dont 64,60 m² en sous-sol. Le client écrit 120 m²", "Bail, article 2", "**À confirmer**"]
         - ["5. Occupation et recours", Locataire. Renonciation à recours réciproque, "Questionnaire, 5. Bail, article 9", Rempli]
         - ["6. Chiffre d'affaires", "412 386,20 € hors taxes, exercice clos le 30 septembre 2026. Le client écrit 412 000 €", Comptes, Rempli]
-        - ["7. Valeur du contenu", "Non renseignée. Repère : 71 260,00 € de stock au 30 septembre 2026, pour l'autre boutique", "Questionnaire, 8. Bilan", "**Manque**"]
+        - ["7. Valeur du contenu", "Non renseignée. Écarté : 71 260,00 € de stock au 30 septembre 2026. Ce n'est pas le plus haut de l'année, et il y manque le matériel et les vélos confiés", "Questionnaire, 8. Bilan", "**Manque**"]
         - ["8. Protections contre le vol", "Rideau à lames pleines, serrure 3 points, sans alarme", "Questionnaire, 9", Rempli]
         - ["9. Sinistres sur 36 mois", "Déclaré : 0. Les comptes montrent 6 840,00 € d'indemnités d'assurance", "Questionnaire, 11. Comptes, 7587", "**En suspens**"]
         - ["10. Relevé de sinistralité", Non joint, "Questionnaire, 12", "**Manque**"]
@@ -498,7 +481,7 @@ documents:
         - ["12. Date d'effet", Lundi 1er février 2027, "Questionnaire, 14", Rempli]
   - id: traitement
     nom: Ce qui a été fait
-    detail: "Huit contrôles, chacun avec sa preuve"
+    detail: "Dix contrôles, chacun avec sa preuve"
     titre: "Ce qui a été fait, avec les preuves"
     lignes:
       - ["Chaque pièce ouverte, lue et renommée", "", "Demande, questionnaire, bail, comptes 2025-2026, contrat actuel, photo de façade"]
@@ -506,7 +489,9 @@ documents:
       - ["Les dates qui comptent relevées", "", "Jeudi 21 janvier, prix du concurrent. Lundi 1er février, clés et effet du contrat"]
       - ["La surface reprise du bail", "", "Article 2 : 118,40 m² au rez-de-chaussée et 64,60 m² en sous-sol, soit 183,00 m². À confirmer par le client"]
       - ["Deux clauses du bail signalées", "", "Article 8, attestation à la remise des clés. Article 9, renonciation à recours"]
-      - ["Les douze points de la liste d'Aubépine remplis, avec leur source", "", "Neuf remplis, deux vides (7 et 10), un en suspens (9)"]
+      - ["L'exemplaire du bail passe de l'article 5 à l'article 8", "", "Les articles 6 et 7 sont à demander, s'ils existent"]
+      - ["La photo de façade ne prouve pas l'adresse", "", "Ni nom, ni numéro, ni date, ni lieu. Elle reste au dossier"]
+      - ["Les douze points de la liste d'Aubépine remplis, avec leur source", "", "Huit remplis, un à confirmer (4), deux vides (7 et 10), un en suspens (9)"]
       - ["Les réponses du client comparées à ses comptes", "", "Le chiffre d'affaires concorde. Les sinistres ne concordent pas : 0 déclaré, 6 840,00 € au compte 7587"]
       - ["Rien reporté au point 9, rien envoyé", "", "Aucune pièce reçue ne dit à quoi correspond la somme. La question vous revient"]
 
@@ -517,7 +502,7 @@ apres_resultat:
 suite:
   titre: Vendredi 22 janvier, 10 h 05. Le relevé arrive.
   texte: "Il montre un sinistre réglé 6 840,00 €, dans la boutique actuelle. La somme aurait pu venir d'un autre contrat, et la déclaration serait restée juste. Vous l'auriez su le même jour."
-  fin: "Le questionnaire se corrige et se signe de nouveau. Les douze points sont remplis : vous pouvez demander le prix."
+  fin: "Le questionnaire se corrige, surface comprise, et se signe de nouveau. Les douze points sont remplis : vous pouvez demander le prix."
   lien: Ouvrir le relevé de sinistralité
 
 retenir:

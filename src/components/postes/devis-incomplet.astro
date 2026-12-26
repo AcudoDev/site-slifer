@@ -24,6 +24,8 @@ interface Point {
   /** Une fois le relevé arrivé. */
   fin?: string;
   fin_source?: string;
+  /** La même valeur, une fois confirmée. */
+  fin_valeur?: string;
   attendu?: boolean;
 }
 interface Extrait {
@@ -87,7 +89,7 @@ const regle = (p: Point) =>
     {
       points.map((p, i) => {
         const venue = arrive && !!p.attendu;
-        const valeur = venue ? cas.arrivee.arrive : (arrive && p.fin) || p.valeur;
+        const valeur = venue ? cas.arrivee.arrive : (arrive && (p.fin ?? p.fin_valeur)) || p.valeur;
         const source = arrive && p.fin ? p.fin_source : p.source;
         const lien = venue ? "#piece-arrivee" : p.piece ? `#piece-${p.piece}` : undefined;
         const Balise = lien ? "a" : "span";
@@ -113,7 +115,7 @@ const regle = (p: Point) =>
                 </b>
                 <span class="valeur">
                   <span class="long">{typo(valeur)}</span>
-                  <span class="mini">{typo(arrive && (p.fin || venue) ? valeur : (p.courte ?? valeur))}</span>
+                  <span class="mini">{typo(arrive && (p.fin || p.fin_valeur || venue) ? valeur : (p.courte ?? valeur))}</span>
                 </span>
                 {source && <small class="source">{source}</small>}
               </Balise>
