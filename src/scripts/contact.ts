@@ -13,6 +13,8 @@ const ATTENTE = 20_000;
 let brouillon: Record<string, string> = {};
 /** Dernière tâche écrite par un lien « Commencer par là » : elle peut être remplacée, pas ce que le visiteur a tapé. */
 let proposee = "";
+/** Métier choisi dans la liste. Il l'emporte sur celui d'une page métier lue ensuite. */
+let choisi = "";
 /** La demande en route. Elle survit au changement de page : son résultat attend le prochain formulaire que le visiteur a sous les yeux. */
 interface Envoi {
   depuis: HTMLFormElement;
@@ -29,7 +31,14 @@ export function activerContact(signal: AbortSignal) {
   if (!form) return;
   const champs = ["nom", "email", "tache"].map((nom) => form.elements.namedItem(nom) as HTMLInputElement | HTMLTextAreaElement);
   for (const champ of champs) champ.value ||= brouillon[champ.name] ?? "";
-  const garder = () => (brouillon = Object.fromEntries(champs.map((c) => [c.name, c.value])));
+  const metier = form.elements.namedItem("metier") as HTMLSelectElement | HTMLInputElement;
+  const liste = metier instanceof HTMLSelectElement;
+  if (liste) metier.value ||= brouillon.metier ?? "";
+  else metier.value = choisi || metier.value;
+  const garder = () => {
+    brouillon = Object.fromEntries([...champs, metier].map((c) => [c.name, c.value]));
+    if (liste) choisi = metier.value;
+  };
   form.addEventListener("input", garder, { signal });
   for (const lien of document.querySelectorAll<HTMLElement>("[data-tache]")) {
     lien.addEventListener(
@@ -167,6 +176,7 @@ export function activerContact(signal: AbortSignal) {
         if (!retour.ok) throw new Error(`${retour.status} ${await retour.text()}`);
         demande.etat = "parti";
         brouillon = {};
+        choisi = "";
         for (const cle of [...jointes.keys()]) joindre(cle, "");
       } catch (erreur) {
         console.error("Envoi du formulaire :", erreur);

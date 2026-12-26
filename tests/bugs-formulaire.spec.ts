@@ -128,3 +128,27 @@ test("revenir de la page Confidentialité et envoyer aussitôt", async ({ page }
   await bouton(page).click();
   await expect(reponse(page)).toContainText("camille@example.com");
 });
+
+test("le métier choisi suit le visiteur d'une page à l'autre", async ({ page }) => {
+  let message = "";
+  await page.route(SERVICE, (r) => ((message = r.request().postDataJSON().template_params.message), r.fulfill({ status: 200, body: "OK" })));
+  await remplir(page, "/");
+  await page.locator("#metier").selectOption("Avocats");
+  await suivre(page, "/methode-et-prix/");
+  await expect(page.locator("#tache")).toHaveValue(TACHE);
+  await expect(page.locator("#metier")).toHaveValue("Avocats");
+  /* Une page métier lue par curiosité ne remplace pas ce qu'il a dit de lui. */
+  await suivre(page, "/syndics-gestion-locative/");
+  await expect(page.locator("#tache")).toHaveValue(TACHE);
+  await patienter(page);
+  await bouton(page).click();
+  await expect(reponse(page)).toContainText("camille@example.com");
+  expect(message).toContain("Métier : Avocats");
+});
+
+test("le métier de la page suit la tâche écrite sur cette page", async ({ page }) => {
+  await remplir(page, "/avocats/");
+  await suivre(page, "/methode-et-prix/");
+  await expect(page.locator("#tache")).toHaveValue(TACHE);
+  await expect(page.locator("#metier")).toHaveValue("Avocats");
+});
