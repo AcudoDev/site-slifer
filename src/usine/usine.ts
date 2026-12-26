@@ -592,7 +592,7 @@ export class Usine {
     const place = this.cas?.pose ? this.cas.scene.placer(x0, etat, this.temps, this.page!.dataset, !!this.options.fige) : undefined;
     this.vue.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse);
     /* Le plan montre aussi ce qui est derrière la caméra. */
-    this.decor.placer(plan ? etat.s - 30 : etat.s, x0, this.avance, this.allure, this.temps, this.envoi === null ? -1 : this.temps - this.envoi, this.vue, plan, place);
+    this.decor.placer(plan ? etat.s - 30 : etat.s, x0, this.avance, this.allure, this.temps, this.envoi === null ? -1 : this.temps - this.envoi, this.vue, plan, place, this.cas?.scene.libre);
     this.poste?.placer(etat.embleme, etat.voie, etat.s, this.temps);
 
     const r = this.renderer;

@@ -68,7 +68,7 @@ export const LIMITES: Record<keyof Reglages, [min: number, max: number, pas: num
   voile: [0, 1, 0.01, "Voile"],
   embleme: [0, 1, 0.01, "Assemblage"],
   rangement: [0, 1, 0.01, "Pièces rangées"],
-  lettre: [0, 2, 0.01, "Réponse prête"],
+  lettre: [0, 3, 0.01, "Réponse prête"],
 };
 const REGLAGES = Object.keys(LIMITES) as (keyof Reglages)[];
 export const CLES: (keyof Etat)[] = [...REGLAGES, "ligne"];

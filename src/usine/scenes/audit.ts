@@ -261,7 +261,9 @@ export default function creer(leger: boolean): Scene {
     const choix = Number(donnees.choix ?? 0) % 3;
 
     const ouvert = Math.max(doux(borne(film / 1.7)), doux(borne(range * 1.5)));
-    const emporte = retourne ? 0 : Math.max(0, s0 - PRISE) * (etat.lettre > 1 || jour ? 1 : 0);
+    /* La porte passée, il file devant le visiteur : rien de lisible ne reste derrière le texte qui arrive. */
+    const depart = doux(borne(etat.lettre - 2)) * 11;
+    const emporte = retourne ? 0 : Math.max(0, s0 - PRISE) * (etat.lettre > 1 || jour ? 1 : 0) + depart;
     const facade = retourne ? JOUR : va(RENTRE, OUVERT, ouvert) + emporte;
     tiroir.position.set(x, 0, -facade);
     tiroir.rotation.y = retourne ? Math.PI : 0;
@@ -350,5 +352,5 @@ export default function creer(leger: boolean): Scene {
     return null;
   }
 
-  return { groupe, charger, placer };
+  return { groupe, charger, placer, libre: 24 };
 }

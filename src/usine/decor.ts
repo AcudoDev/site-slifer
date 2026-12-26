@@ -211,9 +211,9 @@ export function creerDecor(reflet: Texture, projection: Matrix4, leger: boolean)
    * Remplit l'usine autour de la caméra. `avance` compte les places parcourues, `allure` les places par seconde.
    * `envoi` : secondes depuis l'envoi du formulaire (négatif : rien d'envoyé). Une demande se pose alors sur le bac, qui part.
    * `plan` : l'usine est vue de haut, les murs s'abaissent pour montrer les deux halls.
-   * `place` : page d'un cas concret. Autour de sa scène, la ligne n'a qu'un bac, à la place donnée (null : aucun).
+   * `place` : page d'un cas concret. Autour de sa scène, la ligne n'a qu'un bac, à la place donnée (null : aucun). Elle reprend `libre` mètres après la porte.
    */
-  function placer(s0: number, x0: number, avance: number, allure: number, temps: number, envoi: number, vue: Matrix4, plan: boolean, place?: number | null) {
+  function placer(s0: number, x0: number, avance: number, allure: number, temps: number, envoi: number, vue: Matrix4, plan: boolean, place?: number | null, libre = 12) {
     for (const m of murs) m.scale.y = plan ? 0.08 : 1;
     champ.setFromProjectionMatrix(vue);
     soleil.position.set(x0 + 5, 20, -(s0 + 11) + 3);
@@ -240,7 +240,7 @@ export function creerDecor(reflet: Texture, projection: Matrix4, leger: boolean)
 
     /* Les lecteurs dorment quand la ligne est arrêtée. */
     const eveil = Math.min(1, allure / 0.12);
-    const enScene = (l: number, s: number) => place !== undefined && l === ligne && s > PORTE_1 - 19 && s < PORTE_1 + 12;
+    const enScene = (l: number, s: number) => place !== undefined && l === ligne && s > PORTE_1 - 19 && s < PORTE_1 + libre;
     dossiers.vider();
     n = 0;
     const parti = Math.max(0, envoi - 1.1);

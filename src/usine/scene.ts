@@ -29,6 +29,8 @@ export interface Scene {
    * `fige` : image unique, sans animation. Rend la place du bac sur la ligne (en mètres), ou null s'il n'y en a pas.
    */
   placer(x: number, etat: Etat, temps: number, page: DOMStringMap, fige: boolean): number | null;
+  /** Longueur de ligne sans bac après la porte, en mètres. 12 si rien n'est dit. */
+  libre?: number;
 }
 
 /** Ce que la page écrit dans data-pieces, pour toutes les scènes. Un cas y ajoute ses propres données (champ « scene »). */
