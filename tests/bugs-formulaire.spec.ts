@@ -101,3 +101,30 @@ test("changer de page pendant l'envoi : un échec se voit au retour, avec le tex
   await expect(page.locator("#tache")).toHaveValue(TACHE);
   await expect(bouton(page)).toBeEnabled();
 });
+
+test("un visiteur dont le champ caché a été rempli tout seul peut quand même écrire", async ({ page }) => {
+  let envois = 0;
+  await page.route(SERVICE, (r) => (envois++, r.fulfill({ status: 200, body: "OK" })));
+  await remplir(page);
+  await page.evaluate(() => ((document.querySelector("[name=site_web]") as HTMLInputElement).value = "https://exemple.fr"));
+  await patienter(page);
+  await bouton(page).click();
+  await expect(reponse(page).locator("a")).toHaveAttribute("href", /^mailto:/);
+  await expect(reponse(page)).toBeFocused();
+  expect(envois).toBe(0);
+  await bouton(page).click();
+  await expect(reponse(page)).toContainText("camille@example.com");
+  expect(envois).toBe(1);
+});
+
+test("revenir de la page Confidentialité et envoyer aussitôt", async ({ page }) => {
+  await page.route(SERVICE, (r) => r.fulfill({ status: 200, body: "OK" }));
+  await remplir(page);
+  await patienter(page);
+  await page.locator("[data-contact] a[href='/confidentialite/']").click();
+  await expect(page.locator("h1")).toContainText("Confidentialité");
+  await page.goBack();
+  await expect(page.locator("#tache")).toHaveValue(TACHE);
+  await bouton(page).click();
+  await expect(reponse(page)).toContainText("camille@example.com");
+});

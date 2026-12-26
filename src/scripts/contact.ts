@@ -46,7 +46,6 @@ export function activerContact(signal: AbortSignal) {
   const d = form.dataset;
   const bouton = form.querySelector<HTMLButtonElement>("button[type=submit]")!;
   const reponse = form.querySelector<HTMLElement>("[data-reponse]")!;
-  const ouverture = performance.now();
 
   const encarts = [...form.querySelectorAll<HTMLElement>("[data-jointe]")];
   const montrerJointes = () => {
@@ -131,11 +130,6 @@ export function activerContact(signal: AbortSignal) {
       if (fautifs.length) return fautifs[0]!.focus();
 
       const v = Object.fromEntries(new FormData(form)) as Record<string, string>;
-      /* Un robot remplit le champ caché, ou répond en moins de trois secondes. */
-      if (v.site_web || performance.now() - ouverture < 3000) {
-        reponse.textContent = d.erreur!;
-        return;
-      }
       const message = [
         `Métier : ${v.metier || "non précisé"}`,
         ...[...jointes].map(([cle, texte]) => `${cle} : ${texte}`),
@@ -148,9 +142,14 @@ export function activerContact(signal: AbortSignal) {
 
       const corps = encodeURIComponent(`${message}\n\n${v.nom}`);
       const secours = `mailto:${d.email}?subject=${encodeURIComponent("Une tâche à alléger")}&body=${corps}`;
-      const demande: Envoi = { depuis: form, etat: "en cours", email: v.email!, secours };
+      /* Un robot remplit le champ caché, ou répond moins de trois secondes après être arrivé sur le site. Un gestionnaire de mots de passe
+         remplit parfois ce champ aussi : il est vidé, pour que le second essai d'un vrai visiteur parte. */
+      const robot = v.site_web || performance.now() < 3000;
+      (form.elements.namedItem("site_web") as HTMLInputElement).value = "";
+      const demande: Envoi = { depuis: form, etat: robot ? "manque" : "en cours", email: v.email!, secours };
       envoi = demande;
       montrerEnvoi();
+      if (robot) return;
       const coupure = new AbortController();
       const minuterie = setTimeout(() => coupure.abort(), ATTENTE);
       try {
