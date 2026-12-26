@@ -48,9 +48,12 @@ Une ligne de dossiers qui avance toute seule. Dans le hall sombre, les dossiers 
 - Cas concret : chaque cas a sa scène, son poste et ses vues, sous son nom (voir README, « Ajouter un cas concret »). Le geste montré est celui du cas : jamais la scène d'un autre cas avec d'autres mots. La scène lit la page, jamais l'inverse : `data-pieces` donne les pièces, `data-etape`, `data-choix` et `data-arrive` disent où en est le visiteur. Avec la 3D, le poste HTML de la fin est masqué mais garde sa place.
 - Un voile fixe derrière un texte ne vaut que pendant sa lecture (`:has(.actif)`) : laissé en place, il barre la scène suivante.
 - Tout ce qui change la hauteur des sections après l'affichage passe par `garderLaLecture()` : la page ne saute pas sous les yeux du visiteur.
+- Un endroit de la page se retient par sa section, jamais en pixels : la 3D change les hauteurs après coup (`promettre()`, dans `site.ts`).
+- Une feuille à lire posée dans la lumière garde un plafond de clarté, sinon son texte disparaît.
 - Un moteur 3D n'envoie jamais plus de deux images d'avance (`FileImages`), sinon un appareil lent fige toute la page. Il s'arrête pendant un changement de page et sur les pages sans 3D (`suspendre()`), et ne remplace l'image fixe qu'une fois sa première image finie (`dessinee`).
 - Un test 3D échoue seulement sur GitHub : dans une session en ligne, le navigateur fourni calcule la 3D environ trois fois plus vite. Reproduire avec le programme brut `chrome-headless-shell.real` (dossier `/opt/pw-browsers`) comme `executablePath`.
 - Le voile du premier écran part du bloc de texte (`.propos::before`), pas d'un pourcentage de l'écran. Un test mesure le contraste réel : 4,5 au moins.
 - Une étape en retrait prend la couleur `--retrait`, jamais une transparence : elle reste lisible.
+- Un bug corrigé laisse un test qui échouait avant (`tests/bugs-*.spec.ts`). Un test qui ouvre plusieurs pages utilise `allerSur()`, et l'envoi du formulaire y est toujours intercepté.
 - Avant de livrer : `npm run verifier`, puis regarder les pages en 1440 px, 390 px et 360 px. `?forcer3d&photo` fige la scène pour une capture.
 - Sans carte graphique, lancer Chromium avec `--use-angle=swiftshader --enable-unsafe-swiftshader`.
