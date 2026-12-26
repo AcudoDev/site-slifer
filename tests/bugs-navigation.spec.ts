@@ -73,3 +73,24 @@ test("d'une page à l'autre avec la 3D, on arrive et on revient au bon endroit",
     expect(Math.abs((await haut(page, "#contact")) - 100), `retour${ancrage}`).toBeLessThan(40);
   }
 });
+
+/** La carte graphique ne finit sa première image qu'une fois `window.finie` posé. */
+const retenirLaScene = () => {
+  const lire = WebGL2RenderingContext.prototype.getSyncParameter;
+  WebGL2RenderingContext.prototype.getSyncParameter = function (repere: WebGLSync, nom: number) {
+    return nom === this.SYNC_STATUS && !(window as any).finie ? this.UNSIGNALED : lire.call(this, repere, nom);
+  };
+};
+
+test("changer de page avant la première image 3D garde l'image fixe", async ({ page, viewport }) => {
+  await page.setViewportSize({ width: Math.min(viewport!.width, 420), height: 560 });
+  await page.addInitScript(retenirLaScene);
+  await page.goto("/?forcer3d");
+  await page.waitForFunction(() => (window as any).__slifer.univers, null, { timeout: 30_000 });
+  await clic(page, "[data-choix] a");
+  await expect(page).toHaveURL(/experts-comptables/);
+  await page.waitForTimeout(600);
+  await expect(page.locator("html")).not.toHaveClass(/univers/);
+  await page.evaluate(() => ((window as any).finie = true));
+  await expect(page.locator("html")).toHaveClass(/univers/, { timeout: 30_000 });
+});

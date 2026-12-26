@@ -23,6 +23,8 @@ const anime = () => racine.classList.contains("anime");
 const etat: NonNullable<Window["__slifer"]> = (window.__slifer = { univers: null, defilement: null });
 let universImpossible = false;
 let universEnRoute = false;
+/** La première image de la scène est finie : elle peut remplacer l'image fixe, sur cette page et les suivantes. */
+let universDessine = false;
 let nettoyer = new AbortController();
 /** Une autre page est demandée, celle-ci est encore affichée. */
 let enPartance = false;
@@ -79,7 +81,7 @@ async function creerUsine(options: { toile: HTMLCanvasElement; fige: boolean; tr
 async function lancerUnivers() {
   if (document.body.dataset.universPage !== "oui") return;
   if (etat.univers) {
-    racine.classList.add("univers");
+    if (universDessine) racine.classList.add("univers");
     etat.univers.actualiser(true);
     etat.univers.suspendre(false);
     return;
@@ -103,6 +105,7 @@ async function lancerUnivers() {
     toile.addEventListener("webglcontextlost", abandonnerUnivers);
     await univers.dessinee;
     if (etat.univers !== univers) return;
+    universDessine = true;
     if (document.body.dataset.universPage !== "oui") return univers.suspendre(true);
     /* Les hauteurs de section changent avec la classe : on relit la page juste après. */
     garderLaLecture(() => racine.classList.add("univers"));
@@ -357,7 +360,7 @@ function rester() {
 document.addEventListener("astro:before-swap", ({ newDocument }) => {
   const { classList } = newDocument.documentElement;
   if (!calme.matches) classList.add("anime");
-  if (etat.univers && newDocument.body.dataset.universPage === "oui") classList.add("univers");
+  if (etat.univers && universDessine && newDocument.body.dataset.universPage === "oui") classList.add("univers");
 });
 calme.addEventListener("change", () => location.reload());
 /* Le routeur n'annonce la première page qu'une fois toutes ses images reçues : sur une connexion lente, le texte resterait masqué jusque-là. */
