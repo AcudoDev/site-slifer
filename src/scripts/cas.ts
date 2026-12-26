@@ -116,6 +116,9 @@ function activerBac(bac: HTMLElement, signal: AbortSignal, { etat, voyager, gard
   };
   const avancer = () => {
     film = 0;
+    /* La page est partie ailleurs sans un geste reconnu, par la barre de défilement par exemple : le film ne la ramène pas. */
+    const { top, bottom } = bac.getBoundingClientRect();
+    if (etape >= fin || !epingle() || top >= innerHeight || bottom <= 0) return boutons();
     sauter(etape + 1);
     if (etape < fin) film = window.setTimeout(avancer, lecture(etape));
     boutons();
@@ -140,6 +143,8 @@ function activerBac(bac: HTMLElement, signal: AbortSignal, { etat, voyager, gard
   );
   /* Le visiteur reprend la main : le film s'arrête là où il est. */
   for (const geste of ["wheel", "touchmove"]) addEventListener(geste, pause, { passive: true, signal });
+  /* Un lien suivi pendant le film mène à sa section, sans être ramené au bac. */
+  addEventListener("click", (e) => (e.target as Element).closest?.("a") && pause(), { capture: true, signal });
   addEventListener("keydown", (e) => /^(Arrow|Page|Home|End|Escape)/.test(e.key) && pause(), { signal });
 
   /* Une fenêtre trop basse ou un texte agrandi : rien n'est épinglé, tout se lit à la suite. */
