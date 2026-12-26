@@ -48,6 +48,8 @@ export interface Vue extends Omit<Reglages, DesCas | "voie">, Partial<Pick<Regla
 export interface Etat extends Reglages {
   /** Ligne mise en lumière. C'est « voie », sauf quand un métier est survolé depuis l'accueil. */
   ligne: number;
+  /** Quart de tour de la caméra : 1 quand l'usine est vue en plan, 0 ailleurs, entre les deux pendant un trajet. */
+  quart: number;
 }
 
 export const LIMITES: Record<keyof Reglages, [min: number, max: number, pas: number, nom: string]> = {
@@ -71,7 +73,7 @@ export const LIMITES: Record<keyof Reglages, [min: number, max: number, pas: num
   lettre: [0, 3, 0.01, "Réponse prête"],
 };
 const REGLAGES = Object.keys(LIMITES) as (keyof Reglages)[];
-export const CLES: (keyof Etat)[] = [...REGLAGES, "ligne"];
+export const CLES: (keyof Etat)[] = [...REGLAGES, "ligne", "quart"];
 
 /** « voie » vaut pour toute la page : le dossier suivi reste sur sa ligne. */
 export function etatDe(vue: Vue, portrait: boolean, voie: number): Etat {
@@ -79,6 +81,7 @@ export function etatDe(vue: Vue, portrait: boolean, voie: number): Etat {
   for (const cle of REGLAGES) etat[cle] = (portrait ? vue.telephone?.[cle] : undefined) ?? vue[cle] ?? 0;
   if (!/^(metier_|accueil$)/.test(vue.nom)) etat.voie = voie;
   etat.ligne = etat.voie;
+  etat.quart = enPlan(etat) ? 1 : 0;
   return etat;
 }
 

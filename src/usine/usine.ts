@@ -579,9 +579,10 @@ export class Usine {
     const cote = etat.vers_x - etat.x;
     const long = etat.vers_s - etat.s;
     const plan = enPlan(etat);
-    if (plan) c.up.set(-1, 0, 0);
-    else if (Math.hypot(cote, long) < Math.abs(etat.y - etat.vers_y) * 0.4) c.up.set(0, 0.6, -1).normalize();
+    if (Math.hypot(cote, long) < Math.abs(etat.y - etat.vers_y) * 0.4) c.up.set(0, etat.quart ? 0 : 0.6, -1).normalize();
     c.lookAt(x0 + etat.vers_x, etat.vers_y, -etat.vers_s);
+    /* En plan, les lignes sont couchées : la caméra tourne en chemin, sans basculer d'un coup. */
+    if (etat.quart) c.rotateZ((etat.quart * Math.PI) / 2);
     c.updateProjectionMatrix();
     c.projectionMatrix.elements[8] = -2 * etat.decal_x;
     c.projectionMatrix.elements[9] = -2 * etat.decal_y;

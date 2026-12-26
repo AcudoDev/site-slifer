@@ -114,3 +114,26 @@ test("carte graphique trop ancienne pour les images intermédiaires : pas d'écr
   await averti;
   await expect(page.locator("html")).not.toHaveClass(/univers/);
 });
+
+test("quitter la vue en plan : la caméra tourne en chemin, sans basculer d'un coup", async ({ page }) => {
+  await page.goto("/cas-concrets/?forcer3d");
+  await avecScene(page);
+  const sauts = await page.evaluate(() => {
+    const u = (window as any).__slifer.univers;
+    u.suspendre(true);
+    /* Le trajet vers une page métier, rejoué image par image. */
+    const plan = { ...u.etats.get("plan") };
+    u.suivi = { ...u.etats.get("metier_1") };
+    const angles = [];
+    for (let t = 0; t <= 1500; t += 25) {
+      u.depart = { etat: plan, debut: performance.now() - t };
+      u.rendre();
+      /* Le sens de la ligne, tel qu'il se voit à l'écran. */
+      const [a, b] = [0, 1].map((d) => u.camera.localToWorld(u.camera.position.clone().set(d ? 1 : 0, 0, 0)));
+      angles.push((Math.atan2(b.z - a.z, b.x - a.x) * 180) / Math.PI);
+    }
+    return angles.slice(1).map((v, i) => Math.abs(((v - angles[i]! + 540) % 360) - 180));
+  });
+  expect(sauts.length).toBeGreaterThan(50);
+  expect(Math.max(...sauts)).toBeLessThan(25);
+});
