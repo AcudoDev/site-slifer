@@ -30,7 +30,7 @@ import { creerDecor } from "./decor";
 import { partages, PAS, PORTE_1, PORTE_2, VOIE } from "./matieres";
 import { creerPoste } from "./poste";
 import type { Scene as SceneCas } from "./scene";
-import { CLES, etatAu, etatDe, melanger, type Etat, type Vue } from "./vues";
+import { CLES, etatAu, etatDe, enPlan, melanger, type Etat, type Vue } from "./vues";
 
 export interface OptionsUsine {
   toile: HTMLCanvasElement;
@@ -464,7 +464,7 @@ export class Usine {
     const ici = etatAu(this.options.fige ? scrollY : this.defilement, this.reperes, this.etats);
     if (!vue || !ici) return ici;
     /* Même cadrage, sur la ligne du métier : le clic continue ensuite tout droit vers sa page. */
-    return { ...ici, voie: vue.voie, ligne: vue.voie, foyer: 1, cadence: 0.7 };
+    return { ...ici, voie: enPlan(ici) ? ici.voie : vue.voie, ligne: vue.voie, foyer: 1, cadence: 0.7 };
   }
 
   private rejoindreVisee(dt: number) {
@@ -558,7 +558,11 @@ export class Usine {
     c.position.set(x0 + etat.x + this.regard.x * recul * 0.018, Math.max(0.15, etat.y - this.regard.y * recul * 0.01), -etat.s);
     c.up.set(0, 1, 0);
     /* Vue de dessus : la verticale n'oriente plus l'image, c'est le sens de la ligne qui compte. */
-    if (Math.hypot(etat.vers_x - etat.x, etat.vers_s - etat.s) < Math.abs(etat.y - etat.vers_y) * 0.4) c.up.set(0, 0.6, -1).normalize();
+    const cote = etat.vers_x - etat.x;
+    const long = etat.vers_s - etat.s;
+    const plan = enPlan(etat);
+    if (plan) c.up.set(-1, 0, 0);
+    else if (Math.hypot(cote, long) < Math.abs(etat.y - etat.vers_y) * 0.4) c.up.set(0, 0.6, -1).normalize();
     c.lookAt(x0 + etat.vers_x, etat.vers_y, -etat.vers_s);
     c.updateProjectionMatrix();
     c.projectionMatrix.elements[8] = -2 * etat.decal_x;
@@ -587,7 +591,8 @@ export class Usine {
     partages.uPasse.value.set(1, 1);
     const place = this.cas?.pose ? this.cas.scene.placer(x0, etat, this.temps, this.page!.dataset, !!this.options.fige) : undefined;
     this.vue.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse);
-    this.decor.placer(etat.s, x0, this.avance, this.allure, this.temps, this.envoi === null ? -1 : this.temps - this.envoi, this.vue, place);
+    /* Le plan montre aussi ce qui est derrière la caméra. */
+    this.decor.placer(plan ? etat.s - 30 : etat.s, x0, this.avance, this.allure, this.temps, this.envoi === null ? -1 : this.temps - this.envoi, this.vue, plan, place);
     this.poste?.placer(etat.embleme, etat.voie, etat.s, this.temps);
 
     const r = this.renderer;

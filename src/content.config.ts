@@ -107,6 +107,8 @@ export const collections = {
         sur: z.string(),
         lire_entier: z.string(),
         complet: z.string(),
+        autre: z.string(),
+        tous: z.string(),
       }),
       gains: z.object({ lien: z.string() }),
       methode: z.object({
@@ -157,6 +159,16 @@ export const collections = {
       temoin,
       demo: z.object({ titre: z.string() }),
       metiers: z.object({ titre: z.string(), texte: z.string(), autre: z.string(), autre_lien: z.string() }),
+    }),
+  }),
+  casConcrets: defineCollection({
+    loader: fichier("cas-concrets"),
+    schema: z.object({
+      seo,
+      partage: z.object({ titre: z.string(), description: z.string() }),
+      hero: z.object({ titre: z.string(), texte: z.string(), mention: z.string() }),
+      galerie: z.object({ titre: z.string(), lien: z.string() }),
+      appel: z.string(),
     }),
   }),
   entreprise: defineCollection({

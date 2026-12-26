@@ -1,14 +1,17 @@
 ---
 /* Le soulagement : la pièce attendue arrive, le dossier se referme. Puis ce que le visiteur retient, et ce qu'il faut savoir. */
-import type { CollectionEntry } from "astro:content";
+import { getEntry, type CollectionEntry } from "astro:content";
 import Titre from "../Titre.astro";
 import { posteDe } from "./postes";
 import { typo } from "../../scripts/texte";
 interface Props {
   cas: CollectionEntry<"cas">["data"];
   id: string;
+  /** Les autres cas du même métier. */
+  freres: CollectionEntry<"cas">[];
 }
-const { cas, id } = Astro.props;
+const { cas, id, freres } = Astro.props;
+const { cas: mots } = (await getEntry("commun", "commun"))!.data;
 const Poste = posteDe(id);
 const { suite, retenir } = cas;
 ---
@@ -51,6 +54,17 @@ const { suite, retenir } = cas;
           </details>
         ))
       }
+      <ul class="autres">
+        {freres.map((f) => (
+          <li>
+            <a href={`/${f.data.metier}/${f.id}/`}>
+              <span>{typo(mots.autre)}</span>
+              <b>{typo(f.data.nom)}</b>
+            </a>
+          </li>
+        ))}
+        <li><a href="/cas-concrets/">{typo(mots.tous)}</a></li>
+      </ul>
     </div>
   </div>
 </section>
@@ -118,6 +132,32 @@ const { suite, retenir } = cas;
     margin-bottom: 1.5rem;
     border-bottom: 1px solid var(--filet);
   }
+  .autres {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: 2.5rem;
+  }
+  .autres a {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 1rem;
+    min-height: 2.75rem;
+    text-decoration: none;
+  }
+  .autres b,
+  .autres li:last-child a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+  .autres span {
+    color: var(--discret);
+  }
+  .autres b {
+    font-size: var(--t-grand);
+    font-weight: 560;
+  }
   details {
     border-bottom: 1px solid var(--filet);
   }
@@ -165,6 +205,13 @@ const { suite, retenir } = cas;
     }
     :global(.univers) .arrivee {
       align-content: start;
+    }
+    /* Rien du décor ne passe derrière le texte : ni lampe, ni câble. */
+    :global(.univers) .arrivee > :first-child {
+      margin-inline: calc(-1 * var(--marge));
+      padding: 0 var(--marge) 1.5rem;
+      background: linear-gradient(var(--fond) calc(100% - 1.5rem), transparent);
+      border-radius: var(--sans-coupe);
     }
     .bac {
       margin-inline: calc(-0.4 * var(--marge));
