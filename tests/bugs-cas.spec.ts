@@ -214,3 +214,18 @@ for (const [width, height] of [[320, 568], [390, 844], [844, 390], [1024, 768], 
       for (const i of [0, 1]) expect.soft(await bacs.nth(i).evaluate(illisibles), `${adresse} ${i ? "le lendemain" : "dernière étape"}`).toEqual([]);
     }
   });
+
+test("sans animation, les bacs changent d'étape sans mouvement", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const adresse of cas) {
+    await page.goto(adresse);
+    await expect(lancer(page)).toBeVisible();
+    /* Juste après le clic, rien ne bouge encore : tout est déjà à sa place. */
+    const mouvements = await page.evaluate(() => {
+      document.querySelector<HTMLElement>("[data-lancer]")!.click();
+      const poste = document.querySelector("[data-bac] [data-poste]")!;
+      return poste.getAnimations({ subtree: true }).map((a) => (a as CSSTransition).transitionProperty);
+    });
+    expect.soft([...new Set(mouvements)], adresse).toEqual([]);
+  }
+});

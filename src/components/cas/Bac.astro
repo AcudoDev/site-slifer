@@ -127,6 +127,14 @@ const pieces = {
     color: var(--discret);
     white-space: nowrap;
   }
+  /* Les réglages de chaque poste sont plus précis que cette règle : sans « !important », elle ne ferait rien. */
+  @media (prefers-reduced-motion: reduce) {
+    .poste :global(*),
+    .poste :global(*)::before,
+    .poste :global(*)::after {
+      transition: none !important;
+    }
+  }
   .commande {
     grid-column: 1;
     display: flex;
