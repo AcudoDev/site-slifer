@@ -110,3 +110,21 @@ test("l'arrivée de la 3D pendant un trajet n'en change pas l'arrivée", async (
   await page.waitForTimeout(4500);
   expect(Math.abs(await haut(page, "#cas"))).toBeLessThan(20);
 });
+
+test("un cas rouvert par Retour ou rechargé se retrouve à l'endroit quitté", async ({ page }) => {
+  await page.goto("/avocats/renvoi-faux/");
+  await expect(page.locator("[data-selecteur]")).not.toHaveAttribute("hidden");
+  const suite = "main a[href='/avocats/pieces-numerotees/']";
+  await page.evaluate((s) => scrollTo({ top: document.querySelector(s)!.getBoundingClientRect().top + scrollY - 200, behavior: "instant" }), suite);
+  await page.waitForTimeout(300);
+  await clic(page, suite);
+  await expect(page).toHaveURL(/pieces-numerotees/);
+  await page.waitForTimeout(800);
+  await page.goBack();
+  await expect(page).toHaveURL(/renvoi-faux/);
+  await page.waitForTimeout(1000);
+  expect(Math.abs((await haut(page, suite)) - 200), "retour").toBeLessThan(40);
+  await page.reload();
+  await page.waitForTimeout(1000);
+  expect(Math.abs((await haut(page, suite)) - 200), "rechargement").toBeLessThan(40);
+});

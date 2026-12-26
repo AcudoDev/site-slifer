@@ -52,16 +52,30 @@ function garderLaLecture(changer: () => void) {
   const lue = [...document.querySelectorAll<HTMLElement>("main .section, .pied")].find((s) => s.getBoundingClientRect().bottom > innerHeight * 0.4);
   const avant = lue?.getBoundingClientRect();
   changer();
-  etat.defilement?.resize();
   if (lue && avant && scrollY !== 0) {
     const apres = lue.getBoundingClientRect();
     const part = Math.min(1, Math.max(0, -avant.top / avant.height));
-    const y = scrollY + apres.top + (avant.top > 0 ? -avant.top : part * apres.height);
-    if (etat.defilement) etat.defilement.scrollTo(y, { immediate: true, force: true });
-    else scrollTo({ top: y, behavior: "instant" });
+    seTenirA(scrollY + apres.top + (avant.top > 0 ? -avant.top : part * apres.height));
   }
   /* Un trajet était en cours : il reprend vers sa section, qui vient de changer de place. */
-  if (voyage && performance.now() < voyage.fin) voyager(voyage.cible, voyage.duree);
+  if (!voyage || performance.now() > voyage.fin) return;
+  etat.defilement?.resize();
+  voyager(voyage.cible, voyage.duree);
+}
+
+/** Va tout de suite à une hauteur, sans trajet. */
+function seTenirA(y: number) {
+  etat.defilement?.resize();
+  if (etat.defilement) etat.defilement.scrollTo(y, { immediate: true, force: true });
+  else scrollTo({ top: y, behavior: "instant" });
+}
+
+/** Retour sur une page, ou page rechargée : le visiteur retrouve la hauteur quittée. */
+let revient = performance.getEntriesByType("navigation").some((n) => (n as PerformanceNavigationTiming).type !== "navigate");
+/** Cette hauteur vaut pour la page une fois en place : ses scripts retirent ou remplissent des blocs. Oubliée dès que le visiteur bouge. */
+let quittee: number | null = null;
+function reprendreLaLecture() {
+  if (quittee !== null) seTenirA(quittee);
 }
 
 /** Revient aux images fixes. */
@@ -169,7 +183,7 @@ function allerA(cible: HTMLElement, hash: string, foyer = cible, duree?: number)
 
 /** Trajet en cours vers une section, tant que le visiteur ne reprend pas la main. */
 let voyage: { cible: HTMLElement; duree?: number; fin: number } | null = null;
-for (const geste of ["wheel", "touchstart", "keydown"]) addEventListener(geste, () => (voyage = null), { passive: true });
+for (const geste of ["wheel", "pointerdown", "keydown"]) addEventListener(geste, () => (voyage = quittee = null), { passive: true });
 
 const elan = (t: number) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2);
 
@@ -177,6 +191,7 @@ const elan = (t: number) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2);
 function voyager(cible: HTMLElement | number, duree?: number) {
   const ecart = Math.abs(typeof cible === "number" ? cible - scrollY : cible.getBoundingClientRect().top) / innerHeight;
   const temps = duree ?? Math.min(3.2, 0.9 + ecart * 0.11);
+  quittee = null;
   voyage = typeof cible === "number" ? null : { cible, duree, fin: performance.now() + temps * 1000 };
   if (etat.defilement) {
     etat.defilement.scrollTo(cible, {
@@ -330,7 +345,9 @@ function lancerCas(signal: AbortSignal) {
   if (!cas) return;
   /* Le bac mesure ses textes : il lui faut la police. */
   void Promise.all([import("./cas"), annonce]).then(([{ activerCas }]) => {
-    if (!signal.aborted) activerCas(cas, signal, { etat, allerA, voyager, garderLaLecture, anime: anime() });
+    if (signal.aborted) return;
+    activerCas(cas, signal, { etat, allerA, voyager, garderLaLecture, anime: anime() });
+    reprendreLaLecture();
   });
 }
 
@@ -339,6 +356,7 @@ function page() {
   enPlace = document.body;
   enPartance = false;
   voyage = null;
+  quittee = revient ? scrollY : null;
   nettoyer.abort();
   nettoyer = new AbortController();
   const { signal } = nettoyer;
@@ -350,6 +368,7 @@ function page() {
   lancerCas(signal);
   activerEstimateur(signal);
   activerContact(signal);
+  reprendreLaLecture();
   if (parametres.has("atelier")) void univers.then(() => import("../atelier/atelier")).then((m) => m.ouvrirAtelier());
 }
 
@@ -368,7 +387,8 @@ function rester() {
   etat.univers?.suspendre(document.body.dataset.universPage !== "oui");
 }
 /* Ces classes changent la hauteur des sections : posées avant l'échange, elles laissent le routeur ramener au bon endroit. */
-document.addEventListener("astro:before-swap", ({ newDocument }) => {
+document.addEventListener("astro:before-swap", ({ newDocument, navigationType }) => {
+  revient = navigationType === "traverse";
   const { classList } = newDocument.documentElement;
   if (!calme.matches) classList.add("anime");
   if (etat.univers && universDessine && newDocument.body.dataset.universPage === "oui") classList.add("univers");
