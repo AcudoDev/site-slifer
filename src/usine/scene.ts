@@ -168,6 +168,9 @@ export interface Pose {
   onglet?: number;
 }
 
+/** Le plus clair qu'un papier puisse être. Sans cette limite, la lumière de la porte efface l'encre et confond les chemises. */
+const ENCRE = "min(diffuseColor.rgb * 1.22, vec3(0.98))";
+
 /** Chemises debout, à onglet, avec leur page : `n` au plus, seize pages différentes. Origine d'une chemise : le milieu de son bord bas. */
 export function creerChemises(leger: boolean, n = 16, l = 0.6, h = 0.5, e = 0.012) {
   const chemise = matiere({
@@ -178,7 +181,7 @@ export function creerChemises(leger: boolean, n = 16, l = 0.6, h = 0.5, e = 0.01
     ],
     rugosite: 0.8,
     reflets: 0.5,
-    fin: `outgoingLight = min(outgoingLight * mix(1.75, 1.3, jour), vec3(0.96));`,
+    fin: `outgoingLight = min(outgoingLight * mix(1.75, 1.3, jour), ${ENCRE});`,
   });
   const onglet = (c: number) => new BoxGeometry(0.13, 0.036, e).translate((c - 1) * 0.2, h + 0.018, 0);
   const corps = [0, 1, 2].map((c) => instances(mergeGeometries([piece(new BoxGeometry(l, h, e).translate(0, h / 2, 0), 0), piece(onglet(c), 2)])!, chemise, n));
@@ -195,7 +198,7 @@ export function creerChemises(leger: boolean, n = 16, l = 0.6, h = 0.5, e = 0.01
       reflets: 0.4,
       carte: planche.texture,
       planche: true,
-      fin: `outgoingLight = min(outgoingLight * mix(1.75, 1.3, jour), vec3(0.98)) * (1.0 - vPale);`,
+      fin: `outgoingLight = min(outgoingLight * mix(1.75, 1.3, jour), ${ENCRE}) * (1.0 - vPale);`,
     }),
     n,
   );
