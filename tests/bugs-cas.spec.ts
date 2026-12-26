@@ -229,3 +229,15 @@ test("sans animation, les bacs changent d'étape sans mouvement", async ({ page 
     expect.soft([...new Set(mouvements)], adresse).toEqual([]);
   }
 });
+
+test.describe("sans script", () => {
+  test.use({ javaScriptEnabled: false });
+  test("la pièce choisie dans le bac s'ouvre sous l'en-tête", async ({ page }) => {
+    await page.goto(chemin);
+    await page.locator("[data-bac] a.piece").first().click();
+    const titre = (await page.locator(".feuillet:target h3").boundingBox())!;
+    const logo = (await page.locator("header .barre > a").first().boundingBox())!;
+    expect(titre.y).toBeGreaterThanOrEqual(logo.y + logo.height);
+    expect(titre.y).toBeLessThan(page.viewportSize()!.height / 2);
+  });
+});
