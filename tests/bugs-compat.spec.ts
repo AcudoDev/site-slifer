@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { parse } from "yaml";
 import { cas } from "./outils";
 
 /* Ce qui ne se voit pas dans Chromium : Safari, Firefox, l'éditeur en ligne. */
@@ -16,4 +18,34 @@ test("Safari : les liens restent soulignés", async ({ page, request }) => {
   await page.goto("/mentions-legales/");
   const lien = page.locator("main a").first();
   await expect(lien).toHaveCSS("text-decoration-line", "underline");
+});
+
+type Champ = { name: string; type?: string; component?: string; required?: boolean; list?: boolean | { min?: number; max?: number }; fields?: Champ[] };
+type Fiche = { name: string; path: string; fields?: Champ[] };
+
+test("l'éditeur en ligne peut enregistrer chaque fichier sans casser le site", () => {
+  const editeur = parse(readFileSync(".pages.yml", "utf8")) as { components: Record<string, Champ>; content: { items: Fiche[] }[] };
+  const soucis: string[] = [];
+  const lire = (champs: Champ[], valeur: Record<string, unknown>, ou: string) => {
+    for (const c of champs) {
+      const { name, type, required, list, fields } = { ...editeur.components[c.component ?? ""], ...c };
+      const v = valeur[name];
+      const ici = `${ou}.${name}`;
+      if (v === undefined || v === null || v === "") {
+        if (required) soucis.push(`${ici} : obligatoire dans l'éditeur, absent du fichier`);
+        /* L'éditeur écrit une liste ou un bloc vide à la place de ce qui manque. Seul « deja_la » l'accepte. */
+        else if ((list || type === "object") && name !== "deja_la") soucis.push(`${ici} : serait écrit vide`);
+        continue;
+      }
+      const bornes = typeof list === "object" ? list : {};
+      if (list && !Array.isArray(v)) soucis.push(`${ici} : une liste est attendue`);
+      if (Array.isArray(v) && (v.length < (bornes.min ?? 0) || v.length > (bornes.max ?? Infinity))) soucis.push(`${ici} : ${v.length} éléments refusés`);
+      if (fields) for (const o of (list ? v : [v]) as Record<string, unknown>[]) lire(fields, o, ici);
+    }
+  };
+  for (const { path, fields } of editeur.content.flatMap((g) => g.items)) {
+    const fichiers = statSync(path).isDirectory() ? readdirSync(path).map((f) => `${path}/${f}`) : [path];
+    if (fields) for (const f of fichiers.filter((f) => f.endsWith(".yml"))) lire(fields, parse(readFileSync(f, "utf8"), { merge: true }) as Record<string, unknown>, f);
+  }
+  expect(soucis).toEqual([]);
 });

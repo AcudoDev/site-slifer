@@ -271,9 +271,9 @@ content:
                   - { name: quand, label: Quand, type: string, required: true }
                   - { name: texte, label: Texte, type: text, required: true }
           - name: etapes
-            label: Étapes du traitement (six)
+            label: Étapes du traitement (de 5 à 7)
             type: object
-            list: { min: 6, max: 6, collapsible: { collapsed: true, summary: "{fields.phrase}" } }
+            list: { min: 5, max: 7, collapsible: { collapsed: true, summary: "{fields.phrase}" } }
             fields:
               - { name: phrase, label: Phrase (63 caractères au plus), type: string, required: true }
               - { name: preuve, label: Preuve (75 caractères au plus), type: string, required: true }
@@ -281,13 +281,13 @@ content:
           - { name: bouton_lancer, label: Bouton qui lance la ligne, type: string, required: true }
           - { name: bouton_decider, label: Bouton vers la décision, type: string, required: true }
           - { name: annonce_fin, label: Phrase de fin lue par les lecteurs d'écran, type: text, required: true }
-          - name: manque
-            label: La pièce qui manque
+          - name: arrivee
+            label: La pièce qui arrive après la décision
             type: object
             fields:
               - { name: nom, label: Nom, type: string, required: true }
-              - { name: absent, label: Mot quand elle manque, type: string, required: true }
-              - { name: arrive, label: Mot quand elle arrive, type: string, required: true }
+              - { name: absent, label: Mot quand elle manque (13 caractères), type: string }
+              - { name: arrive, label: Mot quand elle arrive (13 caractères), type: string }
               - { name: fichier, label: Ligne sous le nom, type: string, required: true }
               - { name: annonce, label: Phrase lue par les lecteurs d'écran, type: string, required: true }
               - { name: lu, label: Ce que le système y a lu, type: text, required: true }
@@ -300,20 +300,21 @@ content:
               - { name: date, label: Date, type: string, required: true }
               - { name: montants, label: "Montants : HT, TVA, TTC", type: string, list: true }
               - { name: note, label: Note, type: string, required: true }
-          - { name: total, label: "Total : HT, TVA, TTC", type: string, list: true }
+          # « total » et « decision.refus » n'existent pas dans tous les cas. L'éditeur les écrirait vides dans les autres, et le site ne se construirait plus : ils se changent dans le fichier.
           - name: decision
             label: La décision laissée au visiteur
             type: object
             fields:
               - { name: titre, label: Titre, type: string, required: true }
               - { name: texte, label: Texte, type: text, required: true }
+              - { name: avant, label: "Ce qui passe avant les choix, quelle que soit la réponse", type: text }
               - name: doutes
                 label: Points signalés
                 type: object
                 list: { collapsible: { collapsed: true, summary: "{fields.texte}" } }
                 fields:
                   - { name: texte, label: Texte, type: string, required: true }
-                  - { name: montant, label: Montant, type: string, required: true }
+                  - { name: montant, label: Montant, type: string }
                   - { name: fichier, label: Nom du fichier à ouvrir, type: string, required: true }
               - { name: question, label: Question, type: string, required: true }
               - { name: note, label: Phrase sous les choix, type: string, required: true }
@@ -401,6 +402,26 @@ content:
               - { name: texte, label: Texte, type: text, required: true }
               - { name: ouvrir, label: Lien sous chaque dossier, type: string, required: true }
               - { name: mention, label: Mention des exemples fictifs, type: string, required: true }
+          - name: cas
+            label: Pages des cas concrets
+            type: object
+            fields:
+              - { name: rang, label: "Rang du cas ({n} et {total} se calculent)", type: string, required: true }
+              - { name: pause, label: Bouton pause, type: string, required: true }
+              - { name: reprendre, label: Bouton reprendre, type: string, required: true }
+              - { name: revoir, label: Bouton revoir, type: string, required: true }
+              - { name: temps, label: "Temps mesuré ({duree} vient du cas)", type: string, required: true }
+              - { name: toutes, label: Titre de la liste des pièces, type: string, required: true }
+              - { name: fictif, label: Mention des exemples fictifs, type: string, required: true }
+              - { name: recu, label: "Nom reçu ({fichier} vient de la pièce)", type: string, required: true }
+              - { name: sur_la_photo, label: Titre sous une photo, type: string, required: true }
+              - { name: fermer, label: Bouton fermer, type: string, required: true }
+              - { name: precedente, label: Bouton précédente, type: string, required: true }
+              - { name: suivante, label: Bouton suivante, type: string, required: true }
+              - { name: sur, label: "Place dans la liste ({n} et {total} se calculent)", type: string, required: true }
+              - { name: lire_entier, label: Lien pour lire en entier, type: string, required: true }
+              - { name: autre, label: Lien vers l'autre cas du métier, type: string, required: true }
+              - { name: tous, label: Lien vers tous les cas, type: string, required: true }
           - name: gains
             label: Ce que le client y gagne
             type: object
