@@ -273,3 +273,14 @@ for (const [l, h] of [[1366, 640], [1280, 720], [1024, 768]] as const) {
     }
   });
 }
+
+test("les engagements en 320 x 568 : aucun texte ne passe sous le bouton", async ({ page }) => {
+  await ouvrirAvecMiseEnPage3d(page, "/methode-et-prix/", 320, 568);
+  const barre = await page.locator(".entete .appel").evaluate((e) => e.getBoundingClientRect().height);
+  const etapes = page.locator("#engagements .etape");
+  /* La dernière étape défile normalement : elle finit toujours par se montrer. */
+  for (let i = 0; i < 3; i++) {
+    const place = await etapes.nth(i).evaluate((e) => parseFloat(getComputedStyle(e).top) + (e as HTMLElement).offsetHeight);
+    expect(place, `engagement ${i + 1}`).toBeLessThanOrEqual(568 - barre);
+  }
+});

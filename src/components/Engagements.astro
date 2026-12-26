@@ -105,8 +105,10 @@ const { engagements } = (await getEntry("commun", "commun"))!.data;
     }
     /* Chaque étape s'arrête au même endroit : elle s'efface quand la suivante arrive, sans passer sur la scène. */
     :global(.anime.univers) .etape {
+      --place: 13.5rem;
       position: sticky;
-      top: 54svh;
+      /* Sur un petit écran, le texte remonte pour finir au-dessus du bouton posé en bas. */
+      top: min(54svh, 100svh - var(--place));
       margin: 0 0 30svh 3rem;
       transition: opacity 0.35s ease;
     }
@@ -122,6 +124,11 @@ const { engagements } = (await getEntry("commun", "commun"))!.data;
     :global(.anime.univers) .etape:not(:has(:global(.actif))),
     :global(.anime.univers) li:has(~ li :global(.actif)) .etape {
       opacity: 0;
+    }
+    @media (max-width: 22rem) {
+      :global(.anime.univers) .etape {
+        --place: 18rem;
+      }
     }
     .repli {
       position: static;
