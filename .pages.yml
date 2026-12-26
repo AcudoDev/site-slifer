@@ -124,6 +124,33 @@ content:
               - { name: autre_lien, label: Lien vers le formulaire, type: string, required: true }
           - { name: seo, label: Google, component: seo }
 
+      - name: cas-concrets
+        label: Page « Cas concrets »
+        type: file
+        path: src/content/site/cas-concrets.yml
+        fields:
+          - name: hero
+            label: Premier écran
+            type: object
+            fields:
+              - { name: titre, label: Titre, type: string, required: true }
+              - { name: texte, label: Texte, type: text, required: true }
+              - { name: mention, label: Mention des exemples fictifs, type: text, required: true }
+          - name: galerie
+            label: Liste des dossiers
+            type: object
+            fields:
+              - { name: titre, label: Titre, type: string, required: true }
+              - { name: lien, label: Lien sous chaque dossier, type: string, required: true }
+          - { name: appel, label: Phrase avant le formulaire, type: string, required: true }
+          - name: partage
+            label: Partage d'un lien
+            type: object
+            fields:
+              - { name: titre, label: Titre, type: string, required: true }
+              - { name: description, label: Description, type: string, required: true }
+          - { name: seo, label: Google, component: seo }
+
       - name: metiers
         label: Pages métier
         type: collection
