@@ -331,6 +331,8 @@ export class Usine {
     document.removeEventListener("visibilitychange", this.surVisibilite);
     for (const c of [this.image, this.reflet, ...this.reflets, ...this.halos]) c.dispose();
     this.renderer.dispose();
+    /* La toile reste dans la page jusqu'à la fin de la visite : sans cela, la carte graphique garderait toute la scène en mémoire. */
+    this.renderer.forceContextLoss();
   }
 
   private lireCouleurs() {

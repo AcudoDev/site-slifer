@@ -99,4 +99,5 @@ test("scène qui ne se télécharge pas : le moteur 3D s'arrête et rend sa mém
   await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
   await page.waitForTimeout(1500);
   expect(await dessins()).toBe(avant);
+  expect(await page.evaluate(() => document.querySelector<HTMLCanvasElement>(".toile")!.getContext("webgl2")!.isContextLost())).toBe(true);
 });
