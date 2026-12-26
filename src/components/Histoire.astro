@@ -326,6 +326,73 @@ const { lent, bascule, rapide } = histoire;
     color: var(--discret);
     font-size: var(--t-petit);
   }
+  /* Le document se pose à droite, au-dessus de la dernière étape. Il ne doit jamais la couvrir : c'est là que le visiteur valide. */
+  @media (min-width: 52.01rem) and (max-width: 80rem) {
+    .traverse .vol {
+      top: 29%;
+    }
+  }
+  /* Fenêtre basse, comme sur un ordinateur portable : le texte se pose en bas, le document s'arrête au-dessus, plus petit s'il le faut. */
+  @media (min-width: 52.01rem) and (max-height: 56rem) {
+    :global(.univers) .rapide {
+      align-self: end;
+      padding-bottom: 1.5rem;
+    }
+    .traverse .vol {
+      --echelle: 1;
+      --bord: calc(-100% + (1 - var(--echelle)) * 50%);
+      top: calc(100svh - 18.25rem);
+      transform: translate(calc(var(--bord) + var(--reste) * -30vw), var(--bord)) translateY(calc(var(--reste) * 14vh))
+        rotateX(calc(var(--reste) * 66deg)) scale(calc((1 - var(--reste) * 0.94) * var(--echelle)));
+    }
+  }
+  @media (min-width: 52.01rem) and (max-height: 45.5rem) {
+    .traverse .vol {
+      --echelle: 0.75;
+    }
+  }
+  /* Le nom du document reste sous le bouton de l'en-tête. */
+  @media (min-width: 52.01rem) and (max-height: 42rem) {
+    .traverse .vol {
+      --echelle: 0.66;
+    }
+  }
+  @media (min-width: 52.01rem) and (max-height: 39rem) {
+    .traverse .vol {
+      display: none;
+    }
+    .devenu {
+      display: block;
+    }
+    .rapide ol {
+      margin-top: 1.5rem;
+    }
+    .mention {
+      margin-top: 1rem;
+    }
+  }
+  /* Téléphone couché : l'essentiel, au-dessus du bouton posé en bas. */
+  @media (min-width: 52.01rem) and (max-height: 32rem) {
+    .devenu {
+      display: none;
+    }
+    .rapide ol {
+      margin-top: 1rem;
+      padding-top: 1.2rem;
+    }
+    .rapide .fait {
+      font-size: 1.0625rem;
+    }
+  }
+  /* À cette largeur, le bouton est déjà au bas de l'écran. */
+  @media (min-width: 52.01rem) and (max-width: 56rem) and (max-height: 56rem) {
+    :global(.univers) .rapide {
+      padding-bottom: 4.4rem;
+    }
+    .traverse .vol {
+      top: calc(100svh - 21.2rem);
+    }
+  }
   @media (max-width: 52rem) {
     .lent::before {
       /* Le haut reprend la teinte du bas du premier écran : aucune coupure entre les deux. */

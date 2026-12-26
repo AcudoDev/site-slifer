@@ -258,3 +258,18 @@ for (const [l, h] of [[844, 390], [667, 375], [1024, 768], [1180, 820]] as const
     }
   });
 }
+
+for (const [l, h] of [[1366, 640], [1280, 720], [1024, 768]] as const) {
+  test(`l'histoire en ${l} x ${h} : le document ne couvre pas l'étape où le visiteur valide`, async ({ page }) => {
+    for (const chemin of ["/", "/avocats/", "/organismes-de-formation/"]) {
+      await ouvrirAvecMiseEnPage3d(page, chemin, l, h);
+      await defiler(page, ".passage", 1);
+      await expect(page.locator(".passage")).toHaveClass(/traverse/);
+      const feuille = (await page.locator(".piste .feuille").boundingBox())!;
+      const etape = (await page.locator(".rapide .humain .moment").boundingBox())!;
+      expect(feuille.y + feuille.height, chemin).toBeLessThanOrEqual(etape.y);
+      const titre = (await page.locator(".rapide .intitule").boundingBox())!;
+      expect(titre.y, chemin).toBeGreaterThanOrEqual(0);
+    }
+  });
+}
