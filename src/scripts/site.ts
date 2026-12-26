@@ -158,6 +158,15 @@ function lancerDefilement(signal: AbortSignal) {
     },
     { capture: true, signal },
   );
+  /* Le menu couvre la page : il se ferme quand le clavier en sort, sinon le visiteur avance sans rien voir. Le bouton qui l'ouvre le ferme déjà. */
+  document.addEventListener(
+    "focusin",
+    ({ target }) => {
+      for (const p of document.querySelectorAll<HTMLElement>("[popover]:popover-open"))
+        if (!p.contains(target as Node) && (target as Element).getAttribute("popovertarget") !== p.id) p.hidePopover();
+    },
+    { signal },
+  );
   /* Bouton Retour vers la même page : on y retourne en défilant, sans que le routeur recharge tout (voir l'en-tête de Page.astro). */
   const { pathname } = location;
   etat.retour = (e) => {

@@ -147,3 +147,19 @@ test("dans une fenêtre basse, le menu défile et la page derrière ne bouge pas
   await page.mouse.wheel(0, 200);
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(100);
 });
+
+test("au clavier, sortir du menu le ferme", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto("/avocats/");
+  const menu = page.locator("#menu");
+  await page.locator(".entete .ouvrir").focus();
+  await page.keyboard.press("Enter");
+  await expect(menu).toBeVisible();
+  await menu.locator("a").last().focus();
+  await expect(menu).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(menu).toBeHidden();
+  const foyer = page.locator(":focus");
+  await expect(foyer).toBeInViewport();
+  expect(await foyer.evaluate((e) => !!e.closest("main"))).toBe(true);
+});
