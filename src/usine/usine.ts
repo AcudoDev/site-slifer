@@ -231,7 +231,22 @@ export class Usine {
     document.addEventListener("visibilitychange", this.surVisibilite);
     this.defilement = scrollY;
     this.dimensionner();
-    this.pret = options.fige ? this.chargement : Promise.all([this.preparer(this.decor.scene), this.chargement]).then(() => this.surVisibilite());
+    /* Contexte perdu avant la première image : personne ne l'écoute encore dans la page. */
+    let perdu = false;
+    options.toile.addEventListener("webglcontextlost", () => (perdu = true), { once: true });
+    this.pret = Promise.all([options.fige || this.preparer(this.decor.scene), this.chargement]).then(
+      () => {
+        if (perdu) this.renoncer(new Error("contexte WebGL perdu"));
+        this.surVisibilite();
+      },
+      (erreur) => this.renoncer(erreur),
+    );
+  }
+
+  /** La scène ne pourra pas se montrer : le moteur s'arrête pour de bon, même après un onglet repris, et la page garde ses images fixes. */
+  private renoncer(erreur: unknown): never {
+    this.detruire();
+    throw erreur;
   }
 
   /** Prépare les matières en arrière-plan : la page reste réactive pendant ce temps. */

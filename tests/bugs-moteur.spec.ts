@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type ConsoleMessage, type Page } from "@playwright/test";
 import { surveiller } from "./outils";
 
 /* Le moteur 3D dans les situations rares : changement de page pendant un chargement, panne de la carte graphique, connexion lente. */
@@ -41,4 +41,62 @@ test("quitter un cas pendant son chargement ne laisse pas de scène fantôme", a
   await aller(page, "/avocats/");
   await expect.poll(scenes).toEqual({ pose: false, visibles: 0 });
   expect(erreurs).toEqual([]);
+});
+
+/** Le site dit en console qu'il se passe de la 3D. */
+const annonce = (m: ConsoleMessage) => m.text().includes("Univers 3D indisponible");
+
+/** Toutes les images dessinées par la page, à compter de maintenant. */
+const compterDessins = () => {
+  const s = window as any;
+  s.dessins = 0;
+  const dessiner = WebGL2RenderingContext.prototype.drawElements;
+  WebGL2RenderingContext.prototype.drawElements = function (...a) {
+    s.dessins++;
+    return dessiner.apply(this, a);
+  };
+};
+
+test("contexte 3D perdu pendant la préparation : les images fixes restent, page après page", async ({ page }) => {
+  await page.addInitScript(() => {
+    const lier = WebGL2RenderingContext.prototype.linkProgram;
+    let coupe = false;
+    WebGL2RenderingContext.prototype.linkProgram = function (programme) {
+      lier.call(this, programme);
+      if (coupe) return;
+      coupe = true;
+      setTimeout(() => {
+        this.getExtension("WEBGL_lose_context")!.loseContext();
+        (window as any).coupe = true;
+      });
+    };
+  });
+  /* La scène du cas arrive après la panne. */
+  await page.route(/_astro\/doublon\./, async (r) => {
+    await new Promise((suite) => setTimeout(suite, 1500));
+    await r.continue();
+  });
+  const averti = page.waitForEvent("console", { predicate: annonce, timeout: 8000 }).catch(() => null);
+  await page.goto("/experts-comptables/doublon/?forcer3d");
+  await page.waitForFunction(() => (window as any).coupe, null, { timeout: 20_000 });
+  await averti;
+  await expect(page.locator("html")).not.toHaveClass(/univers/);
+  await aller(page, "/avocats/");
+  await page.waitForTimeout(500);
+  await expect(page.locator("html")).not.toHaveClass(/univers/);
+  await expect(page.locator(".affiche img").first()).toHaveCSS("opacity", "1");
+});
+
+test("scène qui ne se télécharge pas : le moteur 3D s'arrête et rend sa mémoire, même après un onglet repris", async ({ page }) => {
+  await page.addInitScript(compterDessins);
+  await page.route(/_astro\/doublon\./, (r) => r.abort());
+  const averti = page.waitForEvent("console", { predicate: annonce, timeout: 30_000 });
+  await page.goto("/experts-comptables/doublon/?forcer3d");
+  await averti;
+  await expect(page.locator("html")).not.toHaveClass(/univers/);
+  const dessins = () => page.evaluate(() => (window as any).dessins as number);
+  const avant = await dessins();
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await page.waitForTimeout(1500);
+  expect(await dessins()).toBe(avant);
 });
