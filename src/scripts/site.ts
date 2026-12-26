@@ -53,6 +53,7 @@ function universPossible() {
 function garderLaLecture(changer: () => void) {
   const lue = [...document.querySelectorAll<HTMLElement>("main .section, .pied")].find((s) => s.getBoundingClientRect().bottom > innerHeight * 0.4);
   const avant = lue?.getBoundingClientRect();
+  const trajet = voyage && performance.now() < voyage.fin && etat.defilement?.isScrolling !== false ? voyage : null;
   changer();
   if (lue && avant && scrollY !== 0) {
     const apres = lue.getBoundingClientRect();
@@ -60,9 +61,9 @@ function garderLaLecture(changer: () => void) {
     seTenirA(scrollY + apres.top + (avant.top > 0 ? -avant.top : part * apres.height));
   }
   /* Un trajet était en cours : il reprend vers sa section, qui vient de changer de place. */
-  if (!voyage || performance.now() > voyage.fin) return;
+  if (!trajet) return;
   etat.defilement?.resize();
-  voyager(voyage.cible, voyage.duree);
+  voyager(trajet.cible, trajet.duree);
 }
 
 /** Va tout de suite à une hauteur, sans trajet. */
