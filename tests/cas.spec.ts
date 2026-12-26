@@ -87,7 +87,9 @@ for (const chemin of cas) {
     expect(new URL(page.url()).pathname).toBe(chemin);
     expect(Math.abs((await page.evaluate(() => scrollY)) - y)).toBeLessThan(3);
 
-    await etape(page, await derniere(page));
+    const fin = await derniere(page);
+    await etape(page, fin);
+    await expect(page.locator(bac)).toHaveAttribute("data-etape", String(fin));
     await page.locator(`${bac} a.piece`).first().click();
     await expect(liseuse.locator("h3, .nom").first()).not.toHaveText(/\.\w{3,4}$/);
     await page.keyboard.press("Escape");

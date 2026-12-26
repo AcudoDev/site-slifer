@@ -1,0 +1,634 @@
+---
+/*
+  L'audit. Un tiroir à dossiers vu de face : un intercalaire pour la procédure, un par stagiaire présent. Ce que l'auditrice demande en sort,
+  fiche par fiche. La dernière se présente, puis passe en retrait : l'intercalaire reste vide. Chaque rangée cache le bas de la précédente.
+*/
+import type { CollectionEntry } from "astro:content";
+import { classesA } from "../../scripts/postes";
+interface Props {
+  cas: CollectionEntry<"cas">["data"];
+  /** Le dossier une fois les notes de la formatrice arrivées. */
+  arrive?: boolean;
+}
+interface Mots {
+  nom: string;
+  detail: string;
+}
+interface Fiche extends Mots {
+  fichier: string;
+  ligne: number;
+  des: number;
+  apart?: number;
+  faux?: number;
+  preuve?: string;
+  signee?: boolean;
+  retrait?: [string, string];
+}
+const { cas, arrive = false } = Astro.props;
+const poste = cas.poste as {
+  titre: string;
+  intercalaires: { prenom?: string; nom: string }[];
+  fiches: Fiche[];
+  signature: string;
+  etiquettes: (Mots & { fichier: string })[];
+  manque: { ligne: number; nom: string; des: number };
+  trace: Mots;
+  pret: Mots;
+};
+const fin = cas.etapes.length - 1;
+const n = poste.intercalaires.length;
+const rang = (fichier: string) => cas.pieces.findIndex((p) => p.fichier === fichier);
+const vus = new Set<string>();
+/** Une fiche par feuille. Un même scan en donne six : la première le représente dans le vrac de l'envoi. */
+const fiches = poste.fiches
+  .map((f) => {
+    const premiere = !vus.has(f.fichier);
+    vus.add(f.fichier);
+    const attente = premiere ? (f.des > 1 ? `basse:1-${f.des - 1}` : "") : `basse:0-${f.des - 1}`;
+    const regles = [attente, `lue:${f.des}-${f.faux ?? f.des}`, f.apart ? `apart:${f.apart}${f.retrait ? ` retiree:${f.apart}` : ""}` : "", f.faux ? `fausse:${f.faux}${f.apart ? `-${f.apart - 1}` : ""}` : "", f.faux && f.apart ? `seule:${f.faux}-${f.apart - 1}` : ""];
+    return { f, i: rang(f.fichier), regles: regles.filter(Boolean).join(" ") };
+  })
+  .filter(({ f }) => !arrive || !f.apart);
+const etiquettes = poste.etiquettes.map((e, k) => ({ e, k, i: rang(e.fichier) }));
+/** Ce que le dossier garde sans que l'auditrice l'ait demandé : visible dans l'envoi seulement. */
+const autres = arrive ? [] : cas.pieces.map((p, i) => ({ p, i })).filter(({ p }) => !vus.has(p.fichier) && !poste.etiquettes.some((e) => e.fichier === p.fichier));
+const place = (i: number) => `--vl:${Math.floor(i / 3) + 1};--vc:${(i % 3) + 1}`;
+const bouts = (fichier: string) => fichier.split(/(?<=_)|(?=\.)/);
+---
+
+<div class:list={["tiroir", { arrive }]} data-poste data-classes="vrac:0-0 monte:1-1" style={`--n:${n}`}>
+  <ol class="fonds" aria-label={poste.titre}>
+    {
+      poste.intercalaires.map((x, k) => (
+        <li class:list={classesA("leve:1", fin)} data-classes="leve:1" style={`--k:${k + 1}`}>
+          <span class="nom">
+            {x.prenom && <span class="prenom">{x.prenom} </span>}
+            {x.nom}
+          </span>
+          {k + 1 === poste.manque.ligne && (
+            <span class:list={["manque", classesA(`montre:${poste.manque.des}`, fin)]} data-classes={`montre:${poste.manque.des}`}>
+              {!arrive && poste.manque.nom}
+            </span>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+  <div class="facade" aria-hidden="true"></div>
+  <ul class="fiches" aria-label="Pièces" data-ordre="1">
+    {
+      etiquettes
+        .filter(({ k }) => !arrive || k === 0)
+        .map(({ e, k, i }) => (
+          <li class:list={["etiquette", classesA("lue:1-1", fin)]} style={`--c:${k + 1};${place(i)}`} data-rang={i} data-classes="lue:1-1" data-bouge>
+            <a class="piece" href={`#piece-${i + 1}`} data-ouvrir>
+              <span class="visuellement-cache">Ouvrir </span>
+              <span class="brut">{bouts(e.fichier).map((b) => <>{b}<wbr /></>)}</span>
+              <span class="mots">
+                <b>{e.nom}</b> <small>{e.detail}</small>
+              </span>
+            </a>
+          </li>
+        ))
+    }
+    {
+      fiches.map(({ f, i, regles }) => (
+        <li class:list={classesA(regles, fin)} style={`--k:${f.ligne};${place(i)}`} data-rang={i} data-classes={regles}>
+          <a class="piece" href={`#piece-${i + 1}`} data-ouvrir>
+            <span class="visuellement-cache">Ouvrir </span>
+            <span class="brut">{bouts(f.fichier).map((b) => <>{b}<wbr /></>)}</span>
+            <span class:list={["mots", { devant: f.retrait }]}>
+              <b>{f.nom}</b> <small>{f.detail}</small>
+              {f.preuve && <small class="preuve">{f.preuve}</small>}
+            </span>
+            {f.signee && (
+              <svg viewBox="0 0 64 24" aria-hidden="true">
+                <path d={poste.signature} />
+              </svg>
+            )}
+            {f.retrait && (
+              <span class="mots retrait">
+                <b>{f.retrait[0]}</b> <small>{f.retrait[1]}</small>
+              </span>
+            )}
+          </a>
+        </li>
+      ))
+    }
+    {
+      autres.map(({ p, i }) => (
+        <li class:list={classesA("absente:1", fin)} style={`--k:3;${place(i)}`} data-rang={i} data-classes="absente:1">
+          <a class="piece" href={`#piece-${i + 1}`} data-ouvrir>
+            <span class="visuellement-cache">Ouvrir </span>
+            <span class="brut">{bouts(p.fichier).map((b) => <>{b}<wbr /></>)}</span>
+          </a>
+        </li>
+      ))
+    }
+    {
+      arrive && (
+        <>
+          <li class="trace" style={`--k:${poste.manque.ligne}`}>
+            <a class="piece" href="#piece-arrivee" data-ouvrir data-arrivant>
+              <span class="mots">
+                <b>{poste.trace.nom}</b> <small>{poste.trace.detail}</small>
+              </span>
+            </a>
+          </li>
+          <li class="etiquette pret" style="--c:2">
+            <span class="piece">
+              <span class="mots">
+                <b>{poste.pret.nom}</b> <small>{poste.pret.detail}</small>
+              </span>
+            </span>
+          </li>
+        </>
+      )
+    }
+  </ul>
+</div>
+
+<style>
+  .tiroir {
+    --l: clamp(1.85rem, 3.95svh, 2.2rem);
+    --facade: clamp(3.3rem, 6.9svh, 3.8rem);
+    /* Le corps d'un intercalaire commence un peu plus bas que son onglet. */
+    --pan: 0.45rem;
+    /* Entre deux fiches, on voit le bord de l'intercalaire. */
+    --bord: 4px;
+    --fuite: 0.3rem;
+    --onglet: 25%;
+    --bout: 22%;
+    --cote: 28%;
+    --papier: var(--nuit-texte);
+    --encre: var(--nuit);
+    --fond-onglet: #46555f;
+    --ombre: 14 19 23;
+    --tole: #55656f;
+    position: relative;
+    isolation: isolate;
+    container-type: inline-size;
+    height: calc(var(--n) * var(--l) + var(--pan) + var(--facade));
+    font-size: 0.9375rem;
+    line-height: 1.2;
+  }
+  .fonds,
+  .fiches {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: var(--onglet) minmax(0, 1fr) var(--cote);
+    grid-template-rows: repeat(var(--n), var(--l)) var(--pan) var(--facade);
+  }
+  .fonds {
+    overflow: hidden;
+  }
+  .fonds,
+  .facade {
+    pointer-events: none;
+  }
+
+  /* Un intercalaire : son onglet à gauche, puis un pan qui descend jusqu'au fond du tiroir. */
+  .fonds li {
+    position: relative;
+    z-index: calc(var(--k) * 2);
+    grid-area: var(--k) / 1 / -1 / -1;
+    margin-inline: calc((var(--n) - var(--k)) * var(--fuite));
+    visibility: hidden;
+    transform: translateY(100%);
+    transition:
+      transform 0.45s ease,
+      visibility 0s 0.45s;
+  }
+  .fonds .leve {
+    visibility: visible;
+    transform: none;
+    transition:
+      transform 0.8s var(--pose) calc((var(--n) - var(--k)) * 60ms),
+      visibility 0s;
+  }
+  .fonds li::before,
+  .fonds li::after {
+    --biais: 0.6rem;
+    content: "";
+    position: absolute;
+    inset: 0 0 calc(-1 * var(--pan));
+    z-index: -1;
+    background: rgb(255 255 255 / calc(0.42 - (var(--n) - var(--k)) * 0.03));
+    clip-path: polygon(0 0, var(--bout) 0, calc(var(--bout) + var(--biais)) var(--pan), 100% var(--pan), 100% 100%, 0 100%);
+  }
+  .fonds li::after {
+    top: 1px;
+    background: linear-gradient(rgb(var(--ombre) / calc((var(--n) - var(--k)) * 0.085)) 0 100%), var(--fond-onglet);
+  }
+  .nom {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.25em;
+    height: calc(var(--l) + var(--pan));
+    padding-left: 0.75rem;
+    color: var(--nuit-texte);
+    font-weight: 540;
+    white-space: nowrap;
+  }
+  .prenom {
+    font-weight: 400;
+  }
+
+  /* La façade du tiroir, avec sa poignée. */
+  .facade {
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 30;
+    height: var(--facade);
+    background: linear-gradient(rgb(255 255 255 / 0.32) 0 1px, transparent 1px), var(--tole);
+  }
+  .facade::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 1rem;
+    width: min(22%, 8rem);
+    height: 0.6rem;
+    translate: 0 -50%;
+    background: var(--nuit);
+  }
+
+  /* Les fiches. Au repos dans leur intercalaire, elles montent quand elles sont trouvées. */
+  .fiches li {
+    position: relative;
+    z-index: calc(var(--k) * 2 + 1);
+    grid-area: var(--k) / 2;
+    min-width: 0;
+    height: calc(100% + var(--pan));
+    transition:
+      opacity 0.35s ease,
+      visibility 0s;
+  }
+  .piece {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: calc(100% - var(--pan) - var(--bord));
+    margin-top: calc(var(--pan) + var(--bord));
+    padding: 0 0.75rem;
+    overflow: hidden;
+    background: var(--papier);
+    color: var(--encre);
+    text-decoration: none;
+    transition:
+      transform 0.75s var(--pose),
+      background-color 0.45s ease,
+      color 0.45s ease,
+      rotate 0.7s var(--pose);
+  }
+  .piece::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 2.1rem;
+    height: 0.2rem;
+    background: transparent;
+    transition: background-color 0.35s ease;
+  }
+  .lue .piece::before {
+    background: var(--cyan);
+  }
+  .mots {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5em;
+    white-space: nowrap;
+  }
+  .piece b {
+    font-weight: 580;
+  }
+  .piece small {
+    color: #43525a;
+    font-size: 0.9375rem;
+  }
+  svg {
+    flex: none;
+    width: 4rem;
+    height: 78%;
+    margin-left: auto;
+    overflow: visible;
+  }
+  path {
+    fill: none;
+    stroke: #28343b;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .fiches .basse {
+    visibility: hidden;
+    transition: visibility 0s 0.5s;
+  }
+  /* Quand le tiroir se range, les fichiers en vrac laissent la place d'un coup : ils ne traversent pas l'écran. */
+  .fiches .absente,
+  .monte .basse {
+    transition: none;
+  }
+  .basse .piece {
+    transform: translateY(115%);
+  }
+  .tiroir:not(.vrac) .fiches li:not(.basse, .etiquette) .piece {
+    transition-delay: calc((var(--k) - 1) * 90ms), 0s, 0s, 0s;
+  }
+  /* Une date qui ne tient pas : soulignée, jamais barrée ni corrigée, avec ce qui la dément à côté. */
+  .preuve {
+    opacity: 0;
+    transition: opacity 0.4s ease 0.35s;
+  }
+  .fausse small {
+    color: var(--encre);
+  }
+  .fausse small:not(.preuve) {
+    font-weight: 580;
+    text-decoration: underline 2px;
+    text-underline-offset: 0.2em;
+  }
+  .fausse .preuve {
+    margin-left: 0.4em;
+    font-weight: 580;
+    opacity: 1;
+  }
+  .tiroir:not(.vrac) .seule {
+    grid-column: 2 / 4;
+    margin-right: 0.5rem;
+  }
+  /* En retrait : la fiche existe, elle ne compte pas. */
+  .tiroir:not(.vrac) .apart {
+    grid-column: 3;
+    margin-right: calc((var(--n) - var(--k)) * var(--fuite) + 0.5rem);
+    margin-left: 0.5rem;
+  }
+  .tiroir:not(.vrac) .apart .piece {
+    background: #7f8d96;
+    color: var(--nuit);
+  }
+  .tiroir:not(.vrac) .apart small {
+    color: var(--nuit);
+  }
+  :global(.anime) .retiree .piece {
+    animation: retirer 0.8s var(--pose) both;
+  }
+  @keyframes retirer {
+    from {
+      transform: translateX(-160%);
+    }
+  }
+  .retrait,
+  .vrac svg,
+  .apart .devant {
+    display: none;
+  }
+  .apart .retrait {
+    display: flex;
+  }
+
+  /* L'intercalaire resté vide : le seul cyan du tiroir à ce moment-là. */
+  .manque {
+    position: absolute;
+    top: calc(var(--pan) + var(--bord));
+    left: var(--onglet);
+    right: var(--cote);
+    display: flex;
+    align-items: center;
+    height: calc(var(--l) - var(--bord));
+    padding-left: 0.75rem;
+    background: var(--nuit);
+    color: var(--cyan);
+    font-weight: 580;
+    outline: 2px solid var(--cyan);
+    outline-offset: -2px;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  .manque.montre {
+    opacity: 1;
+  }
+
+  /* Les étiquettes de la façade. */
+  .tiroir:not(.vrac) .etiquette {
+    z-index: 31;
+    grid-area: -2 / 1 / -1 / -1;
+    justify-self: start;
+    width: 24%;
+    height: 100%;
+    margin-left: calc(0.6rem + (var(--c) - 1) * 25%);
+    padding-block: 0.4rem;
+  }
+  .tiroir:not(.vrac) .etiquette .piece {
+    height: 100%;
+    margin: 0;
+    padding: 0 0.7rem;
+  }
+  .etiquette .mots {
+    display: block;
+  }
+  .etiquette :is(b, small) {
+    display: block;
+  }
+  .etiquette small {
+    font-size: 0.875rem;
+  }
+
+  /* L'envoi : neuf fichiers debout dans le tiroir, sous leur nom d'origine. */
+  .vrac .fiches {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr)) var(--facade);
+    column-gap: 0.5rem;
+    padding-top: 0.2rem;
+  }
+  .vrac .fiches li {
+    z-index: var(--vl);
+    grid-area: var(--vl) / var(--vc);
+    height: calc(100% + 0.6rem);
+  }
+  .vrac .piece {
+    align-items: flex-start;
+    height: 100%;
+    margin: 0;
+    padding-top: 0.8rem;
+    background: color-mix(in srgb, var(--papier), #8fa0ab calc((3 - var(--vl)) * 27%));
+  }
+  .vrac .piece::before {
+    height: 0.3rem;
+    background: #8d9aa2;
+  }
+  .vrac li:nth-child(3n) .piece {
+    rotate: -0.8deg;
+  }
+  .vrac li:nth-child(4n + 1) .piece {
+    rotate: 0.7deg;
+  }
+  .brut {
+    color: #28343b;
+    font-stretch: 84%;
+    overflow-wrap: anywhere;
+  }
+  .tiroir:not(.vrac) .brut,
+  .vrac .mots {
+    display: none;
+  }
+  .absente {
+    visibility: hidden;
+    opacity: 0;
+  }
+  .tiroir:not(.vrac) .absente {
+    grid-column: 2;
+  }
+  @media (hover: hover) {
+    a.piece:hover {
+      background: #fff;
+    }
+    .tiroir:not(.vrac) .apart a.piece:hover {
+      background: #96a3ab;
+    }
+  }
+  a.piece:focus-visible {
+    outline: 3px solid var(--nuit);
+    outline-offset: -5px;
+  }
+
+  /* Dans le hall clair : une page de juin entre dans l'intercalaire vide, et le dossier est prêt. */
+  .arrive {
+    --papier: #fff;
+    --encre: var(--jour-texte);
+    --fond-onglet: #b4c0c6;
+    --ombre: 238 241 242;
+    --tole: #93a1a9;
+  }
+  .arrive .nom {
+    color: var(--jour-texte);
+  }
+  .arrive .manque {
+    display: none;
+  }
+  .arrive .trace .piece {
+    background: var(--jour-texte);
+    color: #fff;
+  }
+  .arrive .trace .piece::before {
+    background: var(--cyan);
+  }
+  .arrive .trace small {
+    color: #d6dee2;
+  }
+  .arrive .trace {
+    grid-column: 2 / 4;
+    margin-right: 0.5rem;
+  }
+  .arrive .pret {
+    transition: opacity 0.5s ease 0.9s;
+  }
+  :global(.anime) .arrive:not(.rempli) .trace::before {
+    content: "";
+    position: absolute;
+    inset: calc(var(--pan) + var(--bord)) 0 0;
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  :global(.anime) .arrive:not(.rempli) .trace .piece {
+    visibility: hidden;
+  }
+  :global(.anime) .arrive:not(.rempli) .pret {
+    opacity: 0;
+  }
+
+  /* Tiroir étroit : la preuve prend la place de la signature, une fiche en retrait garde seulement son nom. */
+  @container (max-width: 52rem) {
+    .fausse svg,
+    li:not(.fausse) .preuve {
+      display: none;
+    }
+  }
+  @container (max-width: 46rem) {
+    .apart small {
+      display: none;
+    }
+  }
+  @media (max-width: 52rem) {
+    .tiroir {
+      --l: clamp(1.78rem, 5.05svh, 2.75rem);
+      --facade: clamp(2.7rem, 7.1svh, 3.75rem);
+      --pan: 0.3rem;
+      --bord: 3px;
+      --fuite: 0.12rem;
+      --onglet: 29%;
+      --bout: 26.5%;
+      --cote: 28%;
+      font-size: 0.875rem;
+      font-stretch: 86%;
+    }
+    .prenom {
+      display: none;
+    }
+    .fonds li::before,
+    .fonds li::after {
+      --biais: 0.35rem;
+    }
+    .nom,
+    .manque {
+      padding-left: 0.45rem;
+    }
+    .piece {
+      padding-inline: 0.5rem 0.3rem;
+    }
+    .piece::before {
+      width: 1.5rem;
+    }
+    .piece small {
+      font-size: 0.8125rem;
+    }
+    .mots {
+      gap: 0.35em;
+    }
+    /* La largeur manque pour la preuve : elle ne s'affiche que là où la place à côté est libre. */
+    svg,
+    li:not(.seule) .preuve {
+      display: none;
+    }
+    /* La fiche en retrait garde son nom, le reste se lit en l'ouvrant. */
+    .tiroir:not(.vrac) .seule {
+      margin-right: 0.25rem;
+      font-stretch: 80%;
+    }
+    .tiroir:not(.vrac) .apart {
+      margin-right: calc((var(--n) - var(--k)) * var(--fuite) + 0.25rem);
+      margin-left: 0.3rem;
+    }
+    .tiroir:not(.vrac) .etiquette {
+      width: 31%;
+      margin-left: calc(0.35rem + (var(--c) - 1) * 32.5%);
+      padding-block: 0.25rem;
+    }
+    .tiroir:not(.vrac) .etiquette .piece {
+      padding: 0 0.3rem 0 0.45rem;
+    }
+    .vrac .fiches {
+      column-gap: 0.3rem;
+    }
+    .vrac .piece {
+      padding-top: 0.6rem;
+    }
+    .brut {
+      font-size: 0.8125rem;
+      font-stretch: 80%;
+      line-height: 1.12;
+    }
+  }
+  @media (max-width: 21rem) {
+    .tiroir {
+      font-stretch: 76%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tiroir :is(*, *::before, *::after) {
+      transition: none;
+    }
+  }
+</style>

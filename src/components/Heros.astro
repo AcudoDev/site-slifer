@@ -355,6 +355,10 @@ const lignes = [
       gap: 0.75rem;
       font-size: 1rem;
     }
+    /* Après un long nom de métier, le rang passe devant les dossiers clairs : il lui faut la couleur pleine. */
+    .rang {
+      color: var(--texte);
+    }
     .long {
       display: none;
     }
@@ -404,6 +408,13 @@ const lignes = [
     .situation {
       font-size: 0.9375rem;
       line-height: 1.25;
+    }
+  }
+  /* Le nom de métier le plus long tient sur la ligne du repère : sinon il élargit toute la page. */
+  @media (max-width: 24rem) {
+    .repere {
+      gap: 0.5rem;
+      font-stretch: 78%;
     }
   }
 </style>

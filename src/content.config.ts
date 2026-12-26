@@ -37,6 +37,8 @@ const tarif = z.object({
 
 /** Un document reçu, tel qu'il est imprimé. Entre deux doubles étoiles : la preuve, surlignée une fois la pièce lue. */
 const papier = z.object({
+  /** « grille » : un tableau à colonnes libres (présences, notes). Replié, chaque case garde le titre de sa colonne. */
+  forme: z.enum(["grille"]).optional(),
   de: z.string(),
   nature: z.string(),
   infos: z.array(z.string()).default([]),

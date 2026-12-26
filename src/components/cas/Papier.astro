@@ -8,13 +8,14 @@ interface Props {
   langue?: string;
 }
 const { papier: p, genre = "feuille", langue } = Astro.props;
-const forme = p.colonnes.includes("Débit") ? "releve" : p.colonnes.length >= 6 ? "tableur" : p.colonnes.length === 4 ? "facture" : "simple";
+const forme = p.forme ?? (p.colonnes.includes("Débit") ? "releve" : p.colonnes.length >= 6 ? "tableur" : p.colonnes.length === 4 ? "facture" : "simple");
 const l = (t: string) => enLigne(t, "mark");
 const CLASSES: Record<string, string[]> = {
   releve: ["date", "libelle", "debit", "credit"],
   facture: ["libelle", "qte", "prix", "montant"],
   simple: ["libelle", "montant"],
   tableur: ["cle", "", "libelle", "", "", "montant", "", "suite"],
+  grille: [],
 };
 const classe = (i: number) => CLASSES[forme]![i] ?? "";
 ---
@@ -72,6 +73,12 @@ const classe = (i: number) => CLASSES[forme]![i] ?? "";
   .papier :global(mark) {
     background: none;
     color: inherit;
+  }
+  /* Un blanc à remplir, resté vide sur la pièce reçue. */
+  .papier :global(.blanc) {
+    display: inline-block;
+    width: 5rem;
+    border-bottom: 1px solid currentColor;
   }
   table {
     width: 100%;
@@ -132,6 +139,13 @@ const classe = (i: number) => CLASSES[forme]![i] ?? "";
   }
   .tableur table {
     font-size: 0.875rem;
+  }
+
+  .grille table {
+    line-height: 1.35;
+  }
+  .grille :is(th, td) {
+    vertical-align: middle;
   }
 
   /* Sur une feuille étroite, chaque ligne se replie : rien ne défile de côté. */
@@ -262,6 +276,30 @@ const classe = (i: number) => CLASSES[forme]![i] ?? "";
     }
     .tableur .suite {
       color: var(--jour-texte);
+    }
+  }
+  .papier.grille td {
+    color: inherit;
+  }
+  .papier.grille td::before {
+    content: none;
+  }
+  @container (max-width: 30rem) {
+    .papier.grille tr {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.1rem 1rem;
+      padding-block: 0.7rem;
+    }
+    .papier.grille td {
+      grid-column: auto;
+    }
+    /* Dans la dernière colonne, une case vide se voit : son titre reste, suivi de rien. */
+    .papier.grille .rien:last-child {
+      display: block;
+    }
+    .papier.grille td::before {
+      content: attr(data-nom) " : ";
+      color: var(--jour-discret);
     }
   }
 </style>
