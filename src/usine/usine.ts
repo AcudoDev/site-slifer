@@ -106,7 +106,7 @@ export class Usine {
   private page: HTMLElement | null = null;
   private cas: { scene: SceneCas; vues: Vue[]; pose: boolean } | null = null;
   private connus = new Map<string, NonNullable<Usine["cas"]>>();
-  private demandee = "";
+  private demandees = new Set<string>();
   private chargement: Promise<unknown> = Promise.resolve();
   private poste: ReturnType<typeof creerPoste> | null = null;
   private posteDemande = false;
@@ -366,8 +366,8 @@ export class Usine {
     this.cas = this.connus.get(nom) ?? null;
     for (const c of this.connus.values()) c.scene.groupe.visible = c === this.cas;
     if (this.cas) this.cas.scene.charger(this.page!.dataset.pieces!);
-    else if (nom && nom !== this.demandee) {
-      this.demandee = nom;
+    else if (nom && !this.demandees.has(nom)) {
+      this.demandees.add(nom);
       this.chargement = this.chargerCas(nom);
       /* Téléchargement coupé : l'image fixe du cas prend le relais. */
       this.chargement.catch(() => this.options.tropLent?.());
@@ -378,15 +378,15 @@ export class Usine {
     const [creer, vues] = await Promise.all([SCENES[`./scenes/${nom}.ts`]!(), VUES[`../content/scenes/${nom}.json`]!()]);
     if (this.arrete) return;
     const cas = { scene: creer(this.tactile), vues, pose: false };
+    cas.scene.groupe.visible = false;
     this.connus.set(nom, cas);
-    this.demandee = "";
     const poser = () => {
       this.decor.monde.add(cas.scene.groupe);
       cas.pose = true;
     };
-    /* La caméra part vers ses vues tout de suite ; la scène se montre quand ses matières sont prêtes. */
+    /* La caméra part vers ses vues tout de suite ; la scène se montre quand ses matières sont prêtes. Le visiteur peut déjà lire une autre page. */
     if (this.options.fige) poser();
-    this.actualiser(!this.options.fige);
+    if (this.page?.dataset.scene === nom) this.actualiser(!this.options.fige);
     if (!this.options.fige) await this.preparer(cas.scene.groupe).then(poser);
   }
 
