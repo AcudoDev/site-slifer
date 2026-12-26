@@ -100,3 +100,18 @@ test("une pièce rechargée puis fermée au clavier rend la page", async ({ page
   await page.mouse.wheel(0, 700);
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(avant + 300);
 });
+
+test("de retour d'un autre site, la page suit le choix gardé par le navigateur", async ({ page }) => {
+  await ouvrir(page);
+  await page.locator("#decision input").first().focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(page.locator("#decision input").nth(1)).toBeChecked();
+  /* Une page que le navigateur ne garde pas en mémoire : elle est rechargée au retour, et lui recoche la case. */
+  await page.evaluate(() => addEventListener("unload", () => {}));
+  await page.goto("about:blank");
+  await page.goBack();
+  await expect(page.locator("#decision input").nth(1)).toBeChecked();
+  await expect(page.locator("[data-choisir]").nth(1)).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("[data-issue]").nth(1)).toBeVisible();
+  await expect(page.locator("[data-issue]").first()).toBeHidden();
+});

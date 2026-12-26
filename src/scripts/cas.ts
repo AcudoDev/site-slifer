@@ -336,6 +336,9 @@ function activerDecision(racine: HTMLElement, signal: AbortSignal, { allerA }: S
     );
   }
   signal.addEventListener("abort", () => clearTimeout(depart));
+  /* De retour d'un autre site, le navigateur a gardé la case cochée : la page suit ce choix. */
+  const garde = champs.findIndex((c) => c.checked);
+  if (garde >= 0) choisir(garde);
 
   return {
     depuisAdresse() {
