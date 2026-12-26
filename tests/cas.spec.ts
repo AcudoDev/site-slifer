@@ -19,6 +19,8 @@ for (const chemin of cas) {
   });
 
   test(`${chemin} : la 3D s'affiche pareil sur une puce de téléphone`, async ({ page, viewport }) => {
+    /* Dix images de la scène : près de 45 secondes sur une machine sans carte graphique. */
+    test.slow();
     await comparerPuce(page, viewport!.width, chemin, [".heros", "#dossier", "#decision", ".passage", "#suite"]);
   });
 
@@ -34,8 +36,11 @@ for (const chemin of cas) {
         await etape(page, n);
         await expect(page.locator(bac)).toHaveAttribute("data-etape", String(n));
         const fautes = await page.evaluate(async () => {
-          /* Les pièces ont fini de glisser à leur place. */
-          await Promise.allSettled(document.querySelector("[data-bac]")!.getAnimations({ subtree: true }).map((a) => a.finished));
+          /* Chaque pièce est amenée tout de suite à sa place finale, une transition pouvant en lancer une autre. */
+          for (let tour = 0; tour < 3; tour++) {
+            for (const a of document.querySelector("[data-bac]")!.getAnimations({ subtree: true })) a.finish();
+            await new Promise(requestAnimationFrame);
+          }
           const visible = (e: Element) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden";
           const bas = [...document.querySelectorAll('a[href$="#contact"]')]
             .filter((a) => getComputedStyle(a.closest("header, nav, .barre") ?? a).position === "fixed" || getComputedStyle(a).position === "fixed")
