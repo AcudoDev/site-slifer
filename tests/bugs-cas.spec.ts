@@ -115,3 +115,37 @@ test("de retour d'un autre site, la page suit le choix gardé par le navigateur"
   await expect(page.locator("[data-issue]").nth(1)).toBeVisible();
   await expect(page.locator("[data-issue]").first()).toBeHidden();
 });
+
+test("le bouton Retour ramène à la réponse quittée, même après un changement d'avis", async ({ page }) => {
+  const reponse = (i: number) => page.locator("[data-issue]").nth(i);
+  await ouvrir(page);
+  await page.locator("#decision label").nth(1).click();
+  await expect(page).toHaveURL(/#issue-b$/);
+  await arriver(page, "#resultat");
+  /* Changement d'avis par l'onglet, puis départ vers une autre section. */
+  await page.locator("[data-choisir]").nth(2).click();
+  await expect(reponse(2)).toBeVisible();
+  await page.locator('header a[href$="#contact"]').filter({ visible: true }).first().click();
+  await arriver(page, "#contact");
+  await page.goBack();
+  await arriver(page, "#resultat");
+  await expect(reponse(2)).toBeVisible();
+  /* Changement d'avis par la décision : le Retour rouvre la réponse que nomme l'adresse. */
+  const revenir = page.locator(".revenir").filter({ visible: true }).first();
+  /* Le défilement et le clic dans la même image : un visiteur ne le fait pas, et le défilement adouci partirait d'une hauteur périmée. */
+  await revenir.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  await revenir.click();
+  await expect(page).toHaveURL(/#decision$/);
+  await arriver(page, "#decision");
+  await page.locator("#decision label").first().click();
+  await expect(page).toHaveURL(/#issue-a$/);
+  await expect(reponse(0)).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/#decision$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/#issue-c$/);
+  await expect(reponse(2)).toBeVisible();
+  await expect(page.locator("#decision input").nth(2)).toBeChecked();
+  await arriver(page, "#resultat");
+});

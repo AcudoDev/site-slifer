@@ -15,10 +15,13 @@ const LECTURE = [900, 2200, 2400, 2600];
 const lecture = (n: number) => LECTURE[Math.min(n, LECTURE.length - 1)];
 
 export function activerCas(racine: HTMLElement, signal: AbortSignal, site: Site) {
+  const { etat } = site;
   const bac = activerBac(racine.querySelector<HTMLElement>("[data-bac]")!, signal, site);
   const liseuse = activerLiseuse(racine, signal, site, bac);
   const decision = activerDecision(racine, signal, site, bac.element);
   activerArrivee(racine.querySelector<HTMLElement>("[data-arrivee]")!, signal, site.anime, bac.element);
+  const lire = etat.liseuse!;
+  etat.liseuse = () => lire() || (decision.revenir(), false);
   /* Arrivée par un lien vers une pièce ou vers une réponse. */
   liseuse.depuisAdresse();
   decision.depuisAdresse();
@@ -292,6 +295,8 @@ function activerDecision(racine: HTMLElement, signal: AbortSignal, { allerA }: S
   const issues = [...resultat.querySelectorAll<HTMLElement>("[data-issue]")];
   let depart = 0;
   selecteur.hidden = false;
+  /** La réponse que désigne l'adresse, ou -1. */
+  const adressee = () => issues.findIndex((issue) => `#${issue.id}` === location.hash);
 
   const montrer = (i: number) => issues.forEach((issue, k) => (issue.hidden = k !== i));
   const choisir = (i: number) => {
@@ -321,7 +326,17 @@ function activerDecision(racine: HTMLElement, signal: AbortSignal, { allerA }: S
     );
   });
   form.addEventListener("submit", (e) => (e.preventDefault(), voir(Math.max(0, champs.findIndex((c) => c.checked)))), { signal });
-  onglets.forEach((o, i) => o.addEventListener("click", () => choisir(i), { signal }));
+  onglets.forEach((o, i) =>
+    o.addEventListener(
+      "click",
+      () => {
+        /* L'adresse suit l'onglet : revenir ici montre la réponse quittée. */
+        if (adressee() >= 0) history.replaceState(history.state, "", `#${issues[i]!.id}`);
+        choisir(i);
+      },
+      { signal },
+    ),
+  );
   for (const feuille of resultat.querySelectorAll<HTMLElement>("[data-feuille]")) {
     const bouton = feuille.querySelector<HTMLButtonElement>("[data-entier]")!;
     bouton.addEventListener(
@@ -342,10 +357,15 @@ function activerDecision(racine: HTMLElement, signal: AbortSignal, { allerA }: S
 
   return {
     depuisAdresse() {
-      const i = issues.findIndex((issue) => `#${issue.id}` === location.hash);
+      const i = adressee();
       if (i < 0) return;
       choisir(i);
       resultat.scrollIntoView({ behavior: "instant" });
+    },
+    /** Bouton Retour vers une réponse masquée depuis : elle se montre, et la page peut y défiler. */
+    revenir() {
+      const i = adressee();
+      if (i >= 0) choisir(i);
     },
   };
 }
