@@ -236,7 +236,7 @@ export default function creer(leger: boolean): Scene {
     else if (fige) arrivee = 1;
     else if (apres && etat.voile < 0.45) arrivee = Math.min(1, arrivee + dt / 2.6);
     /* La porte passée, l'enfilade est derrière le visiteur. Elle l'attend plus loin, le lendemain. */
-    groupe.visible = apres || s0 < PORTE_1 + 1.4;
+    groupe.visible = apres || s0 < PORTE_1 + 2.2;
     if (!groupe.visible) return null;
 
     const range = borne(etat.rangement);
@@ -254,7 +254,7 @@ export default function creer(leger: boolean): Scene {
     const aligne = fait(0, 0, 0.7);
     d!.cadres.forEach((q, i) => {
       /* Ouvrir : les neuf avancent d'un pas dans la porte, les trois restent en arrière. */
-      const s = apres ? lendemain(i) : PLACE[i]! + (choix === 1 && i < FAITS ? effet * 0.95 : 0);
+      const s = apres ? lendemain(i) : PLACE[i]! + (choix === 1 && i < FAITS ? effet * 1.7 : 0);
       place[i] = s;
       /* La course : les trois panneaux fermés s'effacent sur le côté, sans s'ouvrir. */
       const ecart = apres || i < FAITS ? 0 : doux(borne((s0 - 46.9) / 2.4)) * (2.5 + (i - FAITS) * 0.12);
