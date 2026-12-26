@@ -24,6 +24,8 @@ const etat: NonNullable<Window["__slifer"]> = (window.__slifer = { univers: null
 let universImpossible = false;
 let universEnRoute = false;
 let nettoyer = new AbortController();
+/** Une autre page est demandée, celle-ci est encore affichée. */
+let enPartance = false;
 /** Corps de la dernière page mise en route : chacune ne l'est qu'une fois. */
 let enPlace: HTMLElement | undefined;
 /** Première annonce du routeur : le document est entier, images et police comprises, ou le visiteur est déjà passé à une autre page. */
@@ -139,7 +141,8 @@ function lancerDefilement(signal: AbortSignal) {
   /* Bouton Retour vers la même page : on y retourne en défilant, sans que le routeur recharge tout (voir l'en-tête de Page.astro). */
   const { pathname } = location;
   etat.retour = (e) => {
-    if (location.pathname !== pathname) return false;
+    /* Une autre page est demandée : seul le routeur peut y renoncer, sinon elle s'afficherait sous l'adresse de celle-ci. */
+    if (enPartance || location.pathname !== pathname) return false;
     if (etat.liseuse?.()) return true;
     voyager((location.hash && document.getElementById(location.hash.slice(1))) || (e.state?.scrollY ?? 0));
     return true;
@@ -321,6 +324,7 @@ function lancerCas(signal: AbortSignal) {
 function page() {
   if (enPlace === document.body) return;
   enPlace = document.body;
+  enPartance = false;
   nettoyer.abort();
   nettoyer = new AbortController();
   const { signal } = nettoyer;
@@ -337,7 +341,18 @@ function page() {
 
 document.addEventListener("astro:page-load", page);
 /* La scène s'arrête le temps de changer de page : sur un appareil lent, elle retardait l'échange de plusieurs secondes. */
-document.addEventListener("astro:before-preparation", () => etat.univers?.suspendre(true));
+document.addEventListener("astro:before-preparation", ({ signal }) => {
+  enPartance = true;
+  etat.univers?.suspendre(true);
+  signal.addEventListener("abort", rester, { once: true });
+});
+/* Hors connexion, le navigateur affiche sa page d'erreur puis rend celle-ci telle qu'elle était, scène arrêtée. */
+addEventListener("pageshow", (e) => e.persisted && rester());
+/** On ne part plus : la page affichée reprend, avec sa scène si elle en a une. */
+function rester() {
+  enPartance = false;
+  etat.univers?.suspendre(document.body.dataset.universPage !== "oui");
+}
 document.addEventListener("astro:after-swap", () => {
   if (!calme.matches) racine.classList.add("anime");
   if (etat.univers && document.body.dataset.universPage === "oui") racine.classList.add("univers");

@@ -27,3 +27,21 @@ test("sur une connexion lente, le texte n'attend pas l'image", async ({ page }) 
   await page.waitForTimeout(500);
   expect(erreurs).toEqual([]);
 });
+
+test("Retour puis Suivant : la page affichée est celle de l'adresse", async ({ page }) => {
+  await page.goto("/avocats/");
+  await page.evaluate(() => document.querySelector<HTMLAnchorElement>(".pied a[href='/confidentialite/']")!.click());
+  await expect(page.locator("h1")).toHaveText("Confidentialité");
+  await page.waitForTimeout(600);
+  /* La page demandée par Retour tarde : le visiteur change d'avis avant qu'elle arrive. */
+  await page.route(/\/avocats\/$/, async (r) => {
+    await new Promise((suite) => setTimeout(suite, 1200));
+    await r.continue().catch(() => {});
+  });
+  await page.evaluate(() => history.back());
+  await page.waitForTimeout(200);
+  await page.evaluate(() => history.forward());
+  await page.waitForTimeout(2500);
+  await expect(page).toHaveURL(/confidentialite/);
+  await expect(page.locator("h1")).toHaveText("Confidentialité");
+});
