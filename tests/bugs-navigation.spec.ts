@@ -199,3 +199,17 @@ test("la liste des métiers tient dans un téléphone étroit", async ({ page })
     expect(droite, `${width} px`).toBeLessThanOrEqual(width - 12);
   }
 });
+
+test("sur une tablette, le bouton du bas ne couvre pas l'élément atteint au clavier", async ({ page }) => {
+  await page.setViewportSize({ width: 860, height: 700 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/avocats/");
+  const lien = page.locator("main a[href='/methode-et-prix/#engagements']");
+  const barre = page.locator(".entete .appel");
+  await lien.evaluate((a) => scrollBy({ top: a.getBoundingClientRect().top - innerHeight + 40, behavior: "instant" }));
+  await expect(barre).toBeVisible();
+  await lien.focus();
+  await page.waitForTimeout(300);
+  const [bas, haut] = [(await lien.boundingBox())!, (await barre.boundingBox())!];
+  expect(bas.y + bas.height).toBeLessThanOrEqual(haut.y);
+});
