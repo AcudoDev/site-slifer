@@ -163,3 +163,20 @@ test("au clavier, sortir du menu le ferme", async ({ page }) => {
   await expect(foyer).toBeInViewport();
   expect(await foyer.evaluate((e) => !!e.closest("main"))).toBe(true);
 });
+
+test("la molette fait défiler un long message dans son champ", async ({ page, viewport }) => {
+  test.skip(viewport!.width < 900, "la molette est celle de l'ordinateur");
+  await page.goto("/avocats/");
+  const champ = page.locator("#tache");
+  await champ.fill(Array.from({ length: 40 }, (_, i) => `ligne ${i + 1}`).join("\n"));
+  await champ.evaluate((e) => {
+    e.scrollIntoView({ block: "center", behavior: "instant" });
+    e.scrollTop = 0;
+  });
+  await page.waitForTimeout(500);
+  const avant = await page.evaluate(() => scrollY);
+  await champ.hover();
+  await page.mouse.wheel(0, 120);
+  await expect.poll(() => champ.evaluate((e) => e.scrollTop)).toBeGreaterThan(50);
+  expect(await page.evaluate(() => scrollY)).toBe(avant);
+});

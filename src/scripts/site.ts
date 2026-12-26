@@ -139,7 +139,13 @@ function lancerDefilement(signal: AbortSignal) {
   etat.defilement?.destroy();
   etat.defilement = null;
   if (!calme.matches && matchMedia("(pointer: fine)").matches && !parametres.has("photo")) {
-    etat.defilement = new Lenis({ autoRaf: true, lerp: 0.11, wheelMultiplier: 1 });
+    etat.defilement = new Lenis({
+      autoRaf: true,
+      lerp: 0.11,
+      wheelMultiplier: 1,
+      /* Une longue réponse défile dans son champ. */
+      prevent: (e) => e instanceof HTMLTextAreaElement && e.scrollHeight > e.clientHeight,
+    });
   }
   /* Liens vers une section de la même page : on traverse l'usine jusqu'à elle. */
   document.addEventListener(
