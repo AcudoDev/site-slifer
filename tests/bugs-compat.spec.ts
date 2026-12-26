@@ -33,20 +33,21 @@ test("Safari : un choix touché du doigt mène au résultat, les flèches du cla
   await expect(page).toHaveURL(/#issue-c$/);
 });
 
-test("Firefox : après un rechargement, aucun choix ne reste coché sans sa réponse", async ({ page }) => {
-  /* Firefox recoche de lui-même le choix d'avant le rechargement, sauf si le formulaire le refuse (nsContentUtils::GenerateStateKey). */
+test("Firefox : après un rechargement, la réponse montrée est celle de la case cochée", async ({ page }) => {
+  /* Firefox recoche de lui-même le choix d'avant le rechargement (nsContentUtils::GenerateStateKey), avant que le script de la page ne parte. */
   await page.addInitScript(() => {
     new MutationObserver((_, vue) => {
       const champ = document.querySelectorAll<HTMLInputElement>("#decision input[type=radio]")[1];
       if (!champ) return;
       vue.disconnect();
-      if (champ.form!.autocomplete !== "off") champ.checked = true;
+      champ.checked = true;
     }).observe(document, { childList: true, subtree: true });
   });
   await page.goto(cas[0]!);
-  await expect(page.locator("html")).toHaveClass(/anime/);
-  await expect(page.locator("[data-choisir][aria-pressed=true]")).toHaveCount(0);
-  await expect(page.locator("#decision input:checked")).toHaveCount(0);
+  await expect(page.locator("#decision input").nth(1)).toBeChecked();
+  await expect(page.locator("[data-choisir]").nth(1)).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("[data-issue]").nth(1)).toBeVisible();
+  await expect(page.locator("[data-issue]").first()).toBeHidden();
 });
 
 test("Safari : les liens restent soulignés", async ({ page, request }) => {

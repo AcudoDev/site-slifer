@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { InstancedMesh, Object3D } from "three";
 import type { Repere } from "../src/scripts/reperes";
-import type { Scene } from "../src/usine/scene";
+import { creerFilm, type Scene } from "../src/usine/scene";
 import type { Etat } from "../src/usine/vues";
 
 /* La scène d'un cas se pose ici à la main, sans dessiner : chaque moment est contrôlé, pas seulement ceux qu'une capture attrape. */
@@ -116,4 +116,27 @@ test("audit : les grilles levées passent la porte sans retomber d'un coup", asy
   });
   for (const [choix, { avant, apres }] of hauteurs.entries())
     avant.forEach((serie, i) => serie.forEach((y, k) => expect(Math.abs(y - (apres[i]![k] ?? 99)), `choix ${choix}, série ${i}, objet ${k}`).toBeLessThan(0.01)));
+});
+
+test("une étape longue ne passe pas en accéléré quand la page avance avant sa fin", () => {
+  /* Les étapes 1 et 2 durent 3 et 1,6 secondes, le film de la page n'en laisse que 2,2 à la première. */
+  const film = creerFilm([0, 3, 4.6, 5.6]);
+  const jouer = (etape: number, images: number) => {
+    let plus = 0;
+    let ici = film.avancer(0, etape, false);
+    for (let i = 0; i < images; i++) {
+      const suivant = film.avancer(0.05, etape, false);
+      plus = Math.max(plus, Math.abs(suivant - ici) / 0.05);
+      ici = suivant;
+    }
+    return { ici, plus };
+  };
+  jouer(0, 1);
+  expect(jouer(1, 44)).toEqual({ ici: expect.closeTo(2.2, 5), plus: expect.closeTo(1, 5) });
+  const rattrape = jouer(2, 44);
+  expect(rattrape.ici).toBeCloseTo(4.6, 5);
+  expect(rattrape.plus).toBeLessThan(1.5);
+  /* Le visiteur qui défile vite n'attend pas : la scène le rejoint en 0,7 seconde, dans les deux sens. */
+  expect(jouer(0, 15).ici).toBeCloseTo(0, 5);
+  expect(jouer(3, 15).ici).toBeCloseTo(5.6, 5);
 });

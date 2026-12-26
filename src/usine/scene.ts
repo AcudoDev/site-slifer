@@ -54,11 +54,14 @@ export const lisse = (a: number, b: number, v: number) => {
 export const bref = (t: number, duree: number) => t > 0 && t < duree;
 
 /**
- * Le film d'un cas, en secondes. `fins` : fin de chaque étape de la page. Avancer d'une étape le joue à sa vitesse,
- * tout autre saut le parcourt en 0,7 s. Toutes les positions d'une scène se déduisent de ce seul nombre.
+ * Le film d'un cas, en secondes. `fins` : fin de chaque étape de la page. Avancer d'une étape le joue à sa vitesse. Si la page
+ * avance avant la fin d'une étape longue, il presse un peu le pas pour la rejoindre. Tout autre saut le parcourt en 0,7 s.
+ * Toutes les positions d'une scène se déduisent de ce seul nombre.
  */
 export function creerFilm(fins: number[]) {
   const SAUT = 0.7;
+  /* Un peu moins que le temps laissé pour lire une étape (LECTURE, dans cas.ts). */
+  const RATTRAPAGE = 2;
   let film = 0;
   let etape = -1;
   let vitesse = 1;
@@ -68,7 +71,11 @@ export function creerFilm(fins: number[]) {
       const n = Math.min(voulue, fins.length - 1);
       const but = fins[n]!;
       if (net || etape < 0) film = but;
-      else if (n !== etape) vitesse = n === etape + 1 && film >= fins[etape]! - 0.05 ? 1 : Math.abs(but - film) / SAUT;
+      else if (n !== etape) {
+        const reste = Math.abs(but - film);
+        const suite = n === etape + 1 && film >= (fins[etape - 1] ?? 0);
+        vitesse = !suite ? reste / SAUT : film >= fins[etape]! - 0.05 ? 1 : Math.max(1, reste / RATTRAPAGE);
+      }
       etape = n;
       film = film < but ? Math.min(but, film + dt * vitesse) : Math.max(but, film - dt * vitesse);
       return film;
