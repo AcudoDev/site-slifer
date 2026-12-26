@@ -5,7 +5,7 @@ export function typo(texte: string): string {
     .replace(/(^|\s)À /g, "$1À\u00a0")
     .replace(/« /g, "«\u00a0")
     .replace(/ (-\d)/g, "\u00a0$1")
-    .replace(/(\d) (\d{3})(?!\d)/g, "$1\u202f$2")
+    .replace(/(\d) (?=\d{3}(?!\d))/g, "$1\u202f")
     .replace(/(\d) (€|h\b|%|minutes?\b)/g, "$1\u00a0$2")
     .replace(/n° /g, "n°\u00a0")
     .replace(/€ HT/g, "€\u00a0HT")
