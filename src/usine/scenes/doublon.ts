@@ -227,7 +227,8 @@ export default function creer(leger: boolean): Scene {
     avoir.groupe.visible = retourne && arrivee > 0 && partie < 1;
     avoir.groupe.rotation.y = Math.PI;
     avoir.groupe.position.set(x + va(0.7, 4.2, partie), va(0.6, BARRE, recu), -va(s0 - 1.4, JOUR + 0.09, recu));
-    avoir.feuille.renderOrder = 3;
+    /* Le rang se pose sur le groupe, comme pour les deux factures : c'est lui qui décide de l'ordre du dessin. */
+    avoir.groupe.renderOrder = 3;
     const monte = [fait(3, 0, 1.1), fait(3, 0.18, 1.1)];
     const superpose = fait(3, 1.25, 0.65);
     const marques = Math.max(borne((depuis(3) - 1.95) / 0.35), borne(range * 3 - 2));
