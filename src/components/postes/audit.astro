@@ -551,6 +551,13 @@ const bouts = (fichier: string) => fichier.split(/(?<=_)|(?=\.)/);
       display: none;
     }
   }
+  /* Petit portable : la colonne est étroite, les noms et la date de la preuve tiennent en entier. */
+  @media (min-width: 75.0625rem) and (max-width: 80rem) {
+    .nom,
+    .fausse .mots {
+      font-stretch: 86%;
+    }
+  }
   @media (max-width: 52rem) {
     .tiroir {
       --l: clamp(1.78rem, 5.05svh, 2.75rem);

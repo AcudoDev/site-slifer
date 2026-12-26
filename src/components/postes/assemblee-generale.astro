@@ -395,6 +395,23 @@ const lames = (poste.lames as Lame[]).map((l, r) => ({
     visibility: hidden;
   }
 
+  /* Petit portable : la colonne est étroite, le nom du point ne passe pas sous sa pièce. */
+  @media (min-width: 75.0625rem) and (max-width: 84rem) {
+    .point {
+      gap: 0.5rem;
+      font-stretch: 88%;
+    }
+    .n {
+      width: 2.8rem;
+    }
+    .preuve,
+    .feuillet {
+      flex-basis: 12rem;
+    }
+    .lame:has(.feuillet + .feuillet) .feuillet {
+      flex-basis: calc(12rem - 1.5px);
+    }
+  }
   @media (max-width: 52rem) {
     .store {
       --h: clamp(1.53rem, 4.4svh, 2.35rem);

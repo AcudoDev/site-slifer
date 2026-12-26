@@ -195,7 +195,7 @@ const illisibles = (bac: Element) => {
   return [...new Set(mauvais)];
 };
 
-for (const [width, height] of [[844, 390], [1024, 768], [1440, 900]] as const)
+for (const [width, height] of [[844, 390], [1024, 768], [1210, 800], [1280, 800], [1440, 900]] as const)
   test(`sans la 3D, tout se lit dans les bacs à ${width} x ${height}`, async ({ page }, info) => {
     test.skip(info.project.name !== "ordinateur", "la taille est donnée par le test");
     /* Sans animation, un clic montre la dernière étape, et le lendemain est déjà là. */
