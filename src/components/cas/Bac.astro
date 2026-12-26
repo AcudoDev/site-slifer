@@ -189,6 +189,23 @@ const pieces = {
     }
   }
 
+  /* Fenêtre large mais basse : toutes les étapes restent visibles, plus serrées. */
+  @media (min-width: 75.0625rem) and (max-height: 46rem) {
+    .scene {
+      row-gap: 1rem;
+      padding-block: 4rem 2rem;
+    }
+    .crans {
+      gap: 0.5rem;
+    }
+    .crans b {
+      font-size: 1.0625rem;
+    }
+    :global(.anime) .ligne:not(.libre) .crans .ici b {
+      font-size: 1.5rem;
+    }
+  }
+
   /* De la tablette au petit portable : la phrase au-dessus, le bac sur toute la largeur. */
   @media (max-width: 75rem) {
     .scene {
@@ -201,6 +218,20 @@ const pieces = {
     }
     .cadre::before {
       background: linear-gradient(180deg, transparent 10%, color-mix(in srgb, var(--nuit) 84%, transparent) 36%);
+    }
+  }
+  /* La phrase laisse sa place au bouton du haut, et reste lisible devant la porte. */
+  @media (min-width: 52.0625rem) and (max-width: 75rem) {
+    .crans {
+      margin-right: 16rem;
+    }
+    :global(.anime) .ligne:not(.libre) .crans .ici b {
+      font-size: clamp(1.375rem, 4svh, var(--t-moyen));
+    }
+  }
+  @media (min-width: 52.0625rem) and (max-width: 75rem) and (max-height: 50rem) {
+    .cadre::before {
+      background: color-mix(in srgb, var(--nuit) 80%, transparent);
     }
   }
   @media (max-width: 75rem) and (min-height: 31.25rem) {
@@ -248,6 +279,9 @@ const pieces = {
     .tete {
       padding-block: 0.55rem 0.45rem;
       font-size: 0.875rem;
+    }
+    .tete b {
+      font-stretch: 90%;
     }
     .commande {
       flex-wrap: nowrap;
