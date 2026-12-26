@@ -120,6 +120,8 @@ export class Usine {
   private palier = 0;
   private tour = 0;
   private duree = 16;
+  /** Depuis combien de temps les images sont trop lentes, en millisecondes. */
+  private lenteur = 0;
   private mesures = 0;
   private ecoule = 0;
   private echecs = 0;
@@ -508,7 +510,10 @@ export class Usine {
   }
 
   private adapter(ecart: number) {
+    const deja = this.duree > 23;
     this.duree += (Math.min(ecart, 400) - this.duree) * 0.08;
+    /* Un à-coup (une page qui change, une scène qui arrive) n'est pas un appareil lent : l'image perdrait sa finesse pour de bon. */
+    this.lenteur = this.duree > 23 ? this.lenteur + (deja ? ecart : 0) : 0;
     this.ecoule += ecart;
     this.mesures++;
     /* Un appareil très lent affiche peu d'images : on juge alors au temps passé, pas au nombre d'images. */
@@ -519,7 +524,7 @@ export class Usine {
       return this.reprendreMesure();
     }
     this.echecs = 0;
-    const lent = this.duree > 23 && this.palier < dernierPalier;
+    const lent = this.lenteur >= 800 && this.palier < dernierPalier;
     const rapide = this.duree < 13 && this.palier > 0 && this.mesures > 900;
     if (lent) this.palier = this.duree > 60 ? dernierPalier : this.palier + 1;
     else if (rapide) this.palier--;
@@ -532,6 +537,7 @@ export class Usine {
   private reprendreMesure() {
     this.mesures = 0;
     this.ecoule = 0;
+    this.lenteur = 0;
     this.duree = 16;
   }
 

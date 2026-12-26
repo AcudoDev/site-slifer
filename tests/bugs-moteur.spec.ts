@@ -186,3 +186,30 @@ test("l'atelier s'ouvre aussi sur un cas atteint par un lien", async ({ page }) 
   expect(await page.evaluate(() => (window as any).__slifer.univers.cas.vues.length)).toBeGreaterThan(5);
   expect(erreurs).toEqual([]);
 });
+
+test("un à-coup ne fait pas perdre sa finesse à la 3D, une vraie lenteur si", async ({ page }) => {
+  await page.goto("/?forcer3d");
+  await avecScene(page);
+  const paliers = await page.evaluate(() => {
+    const u = (window as any).__slifer.univers;
+    u.suspendre(true);
+    u.palier = 0;
+    u.reprendreMesure();
+    const images = (combien: number, duree: number) => {
+      for (let i = 0; i < combien; i++) u.adapter(duree);
+      return u.palier as number;
+    };
+    /* Un écran à soixante images par seconde. Quatre pages de suite, l'arrivée de la scène en retient une ou deux. */
+    images(120, 16.7);
+    for (let i = 0; i < 4; i++) {
+      images(1, 180);
+      images(1, 90);
+      images(300, 16.7);
+    }
+    const apresAcoups = u.palier as number;
+    /* Puis chaque image demande quarante millisecondes. */
+    return [apresAcoups, images(60, 40)];
+  });
+  expect(paliers[0]).toBe(0);
+  expect(paliers[1]).toBeGreaterThan(0);
+});
