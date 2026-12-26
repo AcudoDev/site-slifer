@@ -1,6 +1,10 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { typo } from "../src/scripts/texte";
 import { surveiller } from "./outils";
+
+/** Distance entre le haut de l'écran et une section. */
+const haut = (page: Page, section: string) => page.evaluate((s) => document.querySelector(s)!.getBoundingClientRect().top, section);
+const clic = (page: Page, lien: string) => page.evaluate((l) => document.querySelector<HTMLAnchorElement>(l)!.click(), lien);
 
 test("un grand nombre ne se coupe pas en fin de ligne", () => {
   expect(typo("1 500 000 €")).toBe("1\u202f500\u202f000\u00a0€");
@@ -19,7 +23,7 @@ test("sur une connexion lente, le texte n'attend pas l'image", async ({ page }) 
   await expect(page.locator(".heros .chapo")).toHaveCSS("opacity", "1", { timeout: 8000 });
   expect(await page.evaluate(() => document.readyState)).toBe("interactive");
   /* Un cas ouvert avant la fin du chargement ne se met en route qu'une fois, et entièrement. */
-  await page.evaluate(() => document.querySelector<HTMLAnchorElement>("#cas a[href*='renvoi-faux']")!.click());
+  await clic(page, "#cas a[href*='renvoi-faux']");
   await expect(page).toHaveURL(/renvoi-faux/);
   await expect(page.locator(".heros .chapo")).toHaveCSS("opacity", "1");
   lacher();
@@ -30,7 +34,7 @@ test("sur une connexion lente, le texte n'attend pas l'image", async ({ page }) 
 
 test("Retour puis Suivant : la page affichée est celle de l'adresse", async ({ page }) => {
   await page.goto("/avocats/");
-  await page.evaluate(() => document.querySelector<HTMLAnchorElement>(".pied a[href='/confidentialite/']")!.click());
+  await clic(page, ".pied a[href='/confidentialite/']");
   await expect(page.locator("h1")).toHaveText("Confidentialité");
   await page.waitForTimeout(600);
   /* La page demandée par Retour tarde : le visiteur change d'avis avant qu'elle arrive. */
@@ -44,4 +48,28 @@ test("Retour puis Suivant : la page affichée est celle de l'adresse", async ({ 
   await page.waitForTimeout(2500);
   await expect(page).toHaveURL(/confidentialite/);
   await expect(page.locator("h1")).toHaveText("Confidentialité");
+});
+
+test("d'une page à l'autre avec la 3D, on arrive et on revient au bon endroit", async ({ page, viewport }) => {
+  test.slow();
+  await page.setViewportSize({ width: Math.min(viewport!.width, 1000), height: 560 });
+  /* Comme dans Safari, qui ne rattrape pas de lui-même un changement de hauteur. */
+  await page.addInitScript(() => {
+    const feuille = new CSSStyleSheet();
+    feuille.replaceSync("html { overflow-anchor: none }");
+    if (location.search.includes("safari")) document.adoptedStyleSheets = [feuille];
+  });
+  for (const ancrage of ["", "&safari"]) {
+    await page.goto(`/syndics-gestion-locative/?forcer3d&photo${ancrage}`);
+    await expect(page.locator("html")).toHaveClass(/univers/, { timeout: 30_000 });
+    await page.evaluate(() => scrollTo({ top: document.querySelector("#contact")!.getBoundingClientRect().top + scrollY - 100, behavior: "instant" }));
+    await clic(page, "a[href='/methode-et-prix/#engagements']");
+    await expect(page).toHaveURL(/#engagements$/);
+    await page.waitForTimeout(800);
+    expect(Math.abs(await haut(page, "#engagements")), `arrivée${ancrage}`).toBeLessThan(40);
+    await page.goBack();
+    await expect(page).toHaveURL(/syndics/);
+    await page.waitForTimeout(800);
+    expect(Math.abs((await haut(page, "#contact")) - 100), `retour${ancrage}`).toBeLessThan(40);
+  }
 });

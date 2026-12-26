@@ -353,9 +353,11 @@ function rester() {
   enPartance = false;
   etat.univers?.suspendre(document.body.dataset.universPage !== "oui");
 }
-document.addEventListener("astro:after-swap", () => {
-  if (!calme.matches) racine.classList.add("anime");
-  if (etat.univers && document.body.dataset.universPage === "oui") racine.classList.add("univers");
+/* Ces classes changent la hauteur des sections : posées avant l'échange, elles laissent le routeur ramener au bon endroit. */
+document.addEventListener("astro:before-swap", ({ newDocument }) => {
+  const { classList } = newDocument.documentElement;
+  if (!calme.matches) classList.add("anime");
+  if (etat.univers && newDocument.body.dataset.universPage === "oui") classList.add("univers");
 });
 calme.addEventListener("change", () => location.reload());
 /* Le routeur n'annonce la première page qu'une fois toutes ses images reçues : sur une connexion lente, le texte resterait masqué jusque-là. */
