@@ -149,3 +149,15 @@ test("le bouton Retour ramène à la réponse quittée, même après un changeme
   await expect(page.locator("#decision input").nth(2)).toBeChecked();
   await arriver(page, "#resultat");
 });
+
+test("le clavier garde sa place quand le bouton utilisé disparaît", async ({ page }) => {
+  await ouvrir(page);
+  const fin = (await page.locator("[data-bac] [data-cran]").count()) - 1;
+  await etape(page, fin);
+  await page.locator("[data-decider]").focus();
+  await etape(page, fin - 1);
+  await expect(lancer(page)).toBeFocused();
+  await page.locator("[data-bac] a.second").focus();
+  await etape(page, fin);
+  await expect(page.locator("[data-decider]")).toBeFocused();
+});

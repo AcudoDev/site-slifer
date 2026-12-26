@@ -61,8 +61,8 @@ function activerBac(bac: HTMLElement, signal: AbortSignal, { etat, voyager, gard
     messages.hidden = termine;
     libelle.textContent = film ? lancer.dataset.pause! : etape && epingle() ? lancer.dataset.reprendre! : depart;
     /* Le bouton utilisé vient de disparaître : le clavier passe à celui qui le remplace. */
-    if (actif === lancer && termine) decider.focus({ preventScroll: true });
-    if (actif === revoir && !termine) lancer.focus({ preventScroll: true });
+    if ((actif === lancer || actif === messages) && termine) decider.focus({ preventScroll: true });
+    if ((actif === revoir || actif === decider) && !termine) lancer.focus({ preventScroll: true });
   };
 
   const poser = (n: number, bouge = anime) => {
