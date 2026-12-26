@@ -245,3 +245,20 @@ test("la page des prix s'imprime en entier", async ({ page }) => {
   await expect(page.locator(".evitement")).toBeHidden();
   await expect(page.locator(".entete")).toBeHidden();
 });
+
+test("avec la 3D, une adresse qui vise une section et une page rechargée mènent au bon endroit", async ({ page }) => {
+  test.slow();
+  const cas = "/syndics-gestion-locative/assemblee-generale/";
+  await page.goto(`${cas}?forcer3d#suite`);
+  await expect(page.locator("html")).toHaveClass(/univers/, { timeout: 30_000 });
+  await expect(page.locator("[data-selecteur]")).not.toHaveAttribute("hidden");
+  await page.waitForTimeout(800);
+  expect(Math.abs(await haut(page, "#suite")), "adresse").toBeLessThan(20);
+  await page.evaluate(() => scrollBy({ top: -120, behavior: "instant" }));
+  await page.waitForTimeout(500);
+  const quitte = await haut(page, "#suite");
+  await page.reload();
+  await expect(page.locator("html")).toHaveClass(/univers/, { timeout: 30_000 });
+  await page.waitForTimeout(800);
+  expect(Math.abs((await haut(page, "#suite")) - quitte), "rechargement").toBeLessThan(20);
+});

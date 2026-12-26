@@ -213,3 +213,23 @@ test("un à-coup ne fait pas perdre sa finesse à la 3D, une vraie lenteur si", 
   expect(paliers[0]).toBe(0);
   expect(paliers[1]).toBeGreaterThan(0);
 });
+
+test("un téléphone qui ménage sa batterie garde une image nette", async ({ page }) => {
+  await page.goto("/?forcer3d");
+  await avecScene(page);
+  const [bride, lent] = await page.evaluate(() => {
+    const u = (window as any).__slifer.univers;
+    u.suspendre(true);
+    const images = (duree: (palier: number) => number) => {
+      u.palier = 0;
+      u.seuil = 23;
+      u.reprendreMesure();
+      for (let i = 0; i < 1500; i++) u.adapter(duree(u.palier));
+      return u.palier as number;
+    };
+    /* Trente images par seconde, quelle que soit la finesse. Puis un appareil qui ne tient ce rythme qu'au plus flou. */
+    return [images(() => 33.4), images((palier) => (palier === 4 ? 33.4 : 70))];
+  });
+  expect(bride).toBe(0);
+  expect(lent).toBe(4);
+});

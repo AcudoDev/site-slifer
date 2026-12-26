@@ -49,17 +49,32 @@ function universPossible() {
   return !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(moteur);
 }
 
+/** Ce que le visiteur lit : une section, la part déjà passée, ou l'écart jusqu'à elle si elle arrive. */
+interface Lecture {
+  section: HTMLElement;
+  part: number;
+  ecart: number;
+}
+/** Les pièces d'un cas ne sont dans la page que jusqu'à l'arrivée de son script : elles ne comptent pas. */
+const sectionsLues = () => [...document.querySelectorAll<HTMLElement>("main .section:not([data-annexe]), .pied")];
+function lire(): Lecture | null {
+  const section = sectionsLues().find((s) => s.getBoundingClientRect().bottom > innerHeight * 0.4);
+  if (!section) return null;
+  const { top, height } = section.getBoundingClientRect();
+  return { section, part: Math.min(1, Math.max(0, -top / height)), ecart: Math.max(0, top) };
+}
+function relire({ section, part, ecart }: Lecture) {
+  const { top, height } = section.getBoundingClientRect();
+  seTenirA(scrollY + top + part * height - ecart);
+}
+
 /** Des sections changent de hauteur avec la 3D : le visiteur doit garder sous les yeux ce qu'il était en train de lire. */
 function garderLaLecture(changer: () => void) {
-  const lue = [...document.querySelectorAll<HTMLElement>("main .section, .pied")].find((s) => s.getBoundingClientRect().bottom > innerHeight * 0.4);
-  const avant = lue?.getBoundingClientRect();
+  const lue = scrollY === 0 ? null : lire();
   const trajet = voyage && performance.now() < voyage.fin && etat.defilement?.isScrolling !== false ? voyage : null;
   changer();
-  if (lue && avant && scrollY !== 0) {
-    const apres = lue.getBoundingClientRect();
-    const part = Math.min(1, Math.max(0, -avant.top / avant.height));
-    seTenirA(scrollY + apres.top + (avant.top > 0 ? -avant.top : part * apres.height));
-  }
+  if (promis !== null) tenirPromesse();
+  else if (lue) relire(lue);
   /* Un trajet était en cours : il reprend vers sa section, qui vient de changer de place. */
   if (!trajet) return;
   etat.defilement?.resize();
@@ -73,13 +88,35 @@ function seTenirA(y: number) {
   else scrollTo({ top: y, behavior: "instant" });
 }
 
-/** Retour sur une page, ou page rechargée : le visiteur retrouve la hauteur quittée. */
+/** Retour sur une page, ou page rechargée. */
 let revient = performance.getEntriesByType("navigation").some((n) => (n as PerformanceNavigationTiming).type !== "navigate");
-/** Cette hauteur vaut pour la page une fois en place : ses scripts retirent ou remplissent des blocs. Oubliée dès que le visiteur bouge. */
-let quittee: number | null = null;
-function reprendreLaLecture() {
-  if (quittee !== null) seTenirA(quittee);
+/**
+ * Endroit promis au visiteur tant qu'il ne bouge pas : la section visée par l'adresse, ou ce qu'il lisait en partant.
+ * Les scripts de la page et la 3D arrivent après et changent les hauteurs, pas cet endroit.
+ */
+let promis: Lecture | number | null = null;
+function tenirPromesse() {
+  if (typeof promis === "number") seTenirA(promis);
+  else if (promis) relire(promis);
 }
+function promettre(): typeof promis {
+  if (!revient) {
+    const section = document.getElementById(location.hash.slice(1));
+    return section?.matches(".section") ? { section, part: 0, ecart: 0 } : null;
+  }
+  /* D'une page du site à l'autre, les hauteurs n'ont pas changé. Une page rechargée, elle, n'a pas encore sa 3D : la section compte, pas la hauteur. */
+  const { rang, part, ecart } = (enPlace ? null : history.state?.lecture) ?? {};
+  const section = sectionsLues()[rang];
+  return section ? { section, part, ecart } : scrollY;
+}
+/* Le navigateur peut aussi recharger de lui-même un onglet laissé de côté. */
+for (const depart of ["pagehide", "visibilitychange"])
+  addEventListener(depart, () => {
+    const lue = lire();
+    if (!lue || !history.state) return;
+    const { section, ...place } = lue;
+    history.replaceState({ ...history.state, lecture: { ...place, rang: sectionsLues().indexOf(section) } }, "");
+  });
 
 /** Revient aux images fixes. */
 function abandonnerUnivers() {
@@ -201,7 +238,7 @@ function allerA(cible: HTMLElement, hash: string, foyer = cible, duree?: number)
 
 /** Trajet en cours vers une section, tant que le visiteur ne reprend pas la main. */
 let voyage: { cible: HTMLElement; duree?: number; fin: number } | null = null;
-for (const geste of ["wheel", "pointerdown", "keydown"]) addEventListener(geste, () => (voyage = quittee = null), { passive: true });
+for (const geste of ["wheel", "pointerdown", "keydown"]) addEventListener(geste, () => (voyage = promis = null), { passive: true });
 
 const elan = (t: number) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2);
 
@@ -209,7 +246,7 @@ const elan = (t: number) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2);
 function voyager(cible: HTMLElement | number, duree?: number) {
   const ecart = Math.abs(typeof cible === "number" ? cible - scrollY : cible.getBoundingClientRect().top) / innerHeight;
   const temps = duree ?? Math.min(3.2, 0.9 + ecart * 0.11);
-  quittee = null;
+  promis = null;
   voyage = typeof cible === "number" ? null : { cible, duree, fin: performance.now() + temps * 1000 };
   if (etat.defilement) {
     etat.defilement.scrollTo(cible, {
@@ -365,16 +402,16 @@ function lancerCas(signal: AbortSignal) {
   void Promise.all([import("./cas"), annonce]).then(([{ activerCas }]) => {
     if (signal.aborted) return;
     activerCas(cas, signal, { etat, allerA, voyager, garderLaLecture, anime: anime() });
-    reprendreLaLecture();
+    tenirPromesse();
   });
 }
 
 function page() {
   if (enPlace === document.body) return;
+  promis = promettre();
   enPlace = document.body;
   enPartance = false;
   voyage = null;
-  quittee = revient ? scrollY : null;
   nettoyer.abort();
   nettoyer = new AbortController();
   const { signal } = nettoyer;
@@ -386,7 +423,7 @@ function page() {
   lancerCas(signal);
   activerEstimateur(signal);
   activerContact(signal);
-  reprendreLaLecture();
+  tenirPromesse();
   if (parametres.has("atelier")) void univers.then(() => import("../atelier/atelier")).then((m) => m.ouvrirAtelier());
 }
 

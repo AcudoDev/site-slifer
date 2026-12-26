@@ -122,6 +122,8 @@ export class Usine {
   private duree = 16;
   /** Depuis combien de temps les images sont trop lentes, en millisecondes. */
   private lenteur = 0;
+  /** Durée d'une image au-delà de laquelle l'appareil est jugé lent. */
+  private seuil = 23;
   private mesures = 0;
   private ecoule = 0;
   private echecs = 0;
@@ -510,10 +512,10 @@ export class Usine {
   }
 
   private adapter(ecart: number) {
-    const deja = this.duree > 23;
+    const deja = this.duree > this.seuil;
     this.duree += (Math.min(ecart, 400) - this.duree) * 0.08;
     /* Un à-coup (une page qui change, une scène qui arrive) n'est pas un appareil lent : l'image perdrait sa finesse pour de bon. */
-    this.lenteur = this.duree > 23 ? this.lenteur + (deja ? ecart : 0) : 0;
+    this.lenteur = this.duree > this.seuil ? this.lenteur + (deja ? ecart : 0) : 0;
     this.ecoule += ecart;
     this.mesures++;
     /* Un appareil très lent affiche peu d'images : on juge alors au temps passé, pas au nombre d'images. */
@@ -524,6 +526,13 @@ export class Usine {
       return this.reprendreMesure();
     }
     this.echecs = 0;
+    /* Même au plus flou, l'appareil reste à trente images par seconde : c'est sa batterie qu'il ménage, la scène n'y peut rien. Elle redevient nette. */
+    if (this.palier === dernierPalier && this.lenteur >= 800 && this.duree < 40 && this.seuil < 40) {
+      this.seuil = 40;
+      this.palier = 0;
+      this.reprendreMesure();
+      return this.reglerFinesse();
+    }
     const lent = this.lenteur >= 800 && this.palier < dernierPalier;
     const rapide = this.duree < 13 && this.palier > 0 && this.mesures > 900;
     if (lent) this.palier = this.duree > 60 ? dernierPalier : this.palier + 1;
