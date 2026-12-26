@@ -203,8 +203,8 @@ export default function creer(leger: boolean): Scene {
         if (i === rouvre) {
           /* Elle s'était fermée. Elle s'ouvre en grand pour rendre le devis expiré, puis reste inclinée. */
           const r = film - FIN[3]!;
-          const rend = range > 0 || jour ? ROUVERTE : r < 1.25 ? va(0, OUVERTE, r / 0.5) : va(OUVERTE, ROUVERTE, (r - 1.25) / 0.5);
-          angle = Math.max(angle, range ? ROUVERTE * deja(i) : r > 0 || jour ? rend : 0);
+          const rend = jour ? ROUVERTE : r < 1.25 ? va(0, OUVERTE, r / 0.5) : va(OUVERTE, ROUVERTE, (r - 1.25) / 0.5);
+          angle = Math.max(angle, ROUVERTE * deja(i), r > 0 || jour ? rend : 0);
           if (jour) angle = arrivee < 0.5 ? va(ROUVERTE, OUVERTE, (arrivee - 0.12) / 0.2) : va(OUVERTE, 0, (arrivee - 0.62) / 0.3);
         }
         if (i === attend) {
@@ -253,8 +253,9 @@ export default function creer(leger: boolean): Scene {
         const bs = (sBac ?? 51.2) - 0.74 + i * 0.16;
         const desordre = venue * (1 - borne((film - FIN[1]!) * 2));
         const lue = bref(film - 0.1 - (d!.pieces.length - 1 - i) * 0.05, 0.4) || (demandeur && bref(film - 0.6, 0.8));
-        let t = range ? 1 : borne((film - part) / 1.05);
-        const rendu = i === d!.expire - 1 && !range ? borne((film - FIN[3]! - 0.35) / 1.1) : 0;
+        /* Au premier écran il n'y a pas de bac, donc pas de pièces. Le bac arrive ensuite déjà plein. */
+        let t = borne((film - part) / 1.05);
+        const rendu = i === d!.expire - 1 ? borne((film - FIN[3]! - 0.35) / 1.1) : 0;
         if (rendu > 0) t = 1 - rendu;
         /* Votre choix : au vote, sa demande rejoint les autres. */
         if (i === d!.lames[attend]!.pieces[0]! - 1) t = range || choix ? 0 : borne((g - 0.05) / 0.5);
