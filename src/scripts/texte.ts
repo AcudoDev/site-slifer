@@ -7,6 +7,7 @@ export function typo(texte: string): string {
     .replace(/ (-\d)/g, "\u00a0$1")
     .replace(/(\d) (\d{3})(?!\d)/g, "$1\u202f$2")
     .replace(/(\d) (€|h\b|%|minutes?\b)/g, "$1\u00a0$2")
+    .replace(/n° /g, "n°\u00a0")
     .replace(/€ HT/g, "€\u00a0HT")
     .replace(/(\bh) (\d{2})\b/g, "$1\u00a0$2");
 }
