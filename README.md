@@ -43,7 +43,7 @@ Compter quatre minutes pour toutes les images, ou une minute pour une seule page
 
 ```
 src/content/       Tous les textes et réglages (aucun code)
-  site/            Accueil, sections communes, coordonnées
+  site/            Accueil, « Cas concrets », « Méthode et prix », sections communes, coordonnées
   metiers/         Une page par fichier
   cas/             Un cas concret par fichier
   pages/           Mentions légales, confidentialité
@@ -51,14 +51,16 @@ src/content/       Tous les textes et réglages (aucun code)
   usine.json       Vues de la scène 3D
 src/components/    Une section par fichier, avec son style
 src/usine/         Scène 3D : halls, bacs de dossiers, lecteurs, emblème
-src/scripts/       Défilement, démonstration, estimateur, formulaire
+src/scripts/       Défilement, cas concrets, estimateur, formulaire
 src/atelier/       Panneau de réglage visuel
 public/            Fichiers servis tels quels
 ```
 
 ## Comment les pages se lisent
 
-L'accueil fait choisir un métier dès le premier écran. Chaque page métier reprend la même suite, écrite avec les mots du métier : la promesse, une semaine ordinaire, le document qui passe la porte, la démonstration, ce que le client y gagne, ce qui l'inquiète, le calcul du temps passé, le prix, la méthode, les questions, le formulaire.
+L'accueil fait choisir un métier dès le premier écran. Chaque page métier reprend la même suite, écrite avec les mots du métier : la promesse, une semaine ordinaire, le document qui passe la porte, deux cas concrets, ce que le client y gagne, ce qui l'inquiète, le calcul du temps passé, le prix en trois lignes, les questions du métier, le formulaire.
+
+« Cas concrets » réunit les dix dossiers. « Méthode et prix » dit une seule fois ce que les autres pages résument : les étapes et ce qu'il y a à payer à chacune, le suivi, le prix détaillé, les engagements, les questions communes.
 
 Un lien envoyé à un professionnel doit mener à la page de son métier, pas à l'accueil.
 
@@ -97,6 +99,8 @@ Avant de publier : faire traiter les fichiers une fois pour de vrai, comparer le
 4. L'ajouter dans `src/pages/index.astro` ou `src/pages/[metier].astro`, à l'endroit voulu.
 
 Pour créer une vue, dupliquer un bloc dans `src/content/usine.json` et lui donner un nouveau nom.
+
+Une page peut aussi avoir sa propre scène sans être un cas : « Méthode et prix » a la sienne, dans `src/usine/scenes/methode-et-prix.ts` et `src/content/scenes/methode-et-prix.json`. Sa section porte `data-scene` et `data-pieces`.
 
 ## Quand la 3D ne s'affiche pas
 

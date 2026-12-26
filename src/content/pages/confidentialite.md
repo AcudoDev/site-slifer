@@ -11,7 +11,7 @@ Ce site ne dépose aucun cookie et ne mesure pas votre navigation. Les seules do
 
 Votre nom, votre adresse e-mail, votre message et, si vous les indiquez, votre entreprise et votre métier. Si vous joignez l'estimation de temps, ses trois valeurs sont ajoutées au message.
 
-SLIFER SOLUTIONS est responsable de ce traitement. Ces données servent à répondre à votre demande et à vous proposer un chiffrage. La base légale est l'exécution de mesures précontractuelles, prises à votre demande.
+SLIFER SOLUTIONS est responsable de ce traitement. Ces données servent à répondre à votre demande, à convenir du diagnostic et à vous proposer un chiffrage. La base légale est l'exécution de mesures précontractuelles, prises à votre demande.
 
 ## Qui les reçoit
 

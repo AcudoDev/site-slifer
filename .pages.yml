@@ -109,17 +109,13 @@ content:
               - { name: autre_situation, label: Phrase à côté de « Une autre activité », type: string, required: true }
           - { name: histoire, label: Histoire, component: histoire }
           - { name: temoin, label: Document qui traverse, component: temoin }
-          - name: demo
-            label: Démonstration
-            type: object
-            fields:
-              - { name: titre, label: Titre, type: string, required: true }
           - name: metiers
             label: Rappel des métiers
             type: object
             fields:
               - { name: titre, label: Titre, type: string, required: true }
               - { name: texte, label: Texte, type: text, required: true }
+              - { name: ouvrir, label: Lien sous chaque métier, type: string, required: true }
               - { name: autre, label: Question pour une autre activité, type: string, required: true }
               - { name: autre_lien, label: Lien vers le formulaire, type: string, required: true }
           - { name: seo, label: Google, component: seo }
@@ -141,8 +137,52 @@ content:
             type: object
             fields:
               - { name: titre, label: Titre, type: string, required: true }
-              - { name: lien, label: Lien sous chaque dossier, type: string, required: true }
           - { name: appel, label: Phrase avant le formulaire, type: string, required: true }
+          - name: partage
+            label: Partage d'un lien
+            type: object
+            fields:
+              - { name: titre, label: Titre, type: string, required: true }
+              - { name: description, label: Description, type: string, required: true }
+          - { name: seo, label: Google, component: seo }
+
+      - name: methode-et-prix
+        label: Page « Méthode et prix »
+        type: file
+        path: src/content/site/methode-et-prix.yml
+        fields:
+          - name: hero
+            label: Premier écran
+            type: object
+            fields:
+              - { name: titre, label: Titre, type: string, required: true }
+              - { name: texte, label: Texte, type: text, required: true }
+              - { name: bouton, label: Lien vers les prix, type: string, required: true }
+          - { name: payer, label: Mot au-dessus de ce qu'il y a à payer, type: string, required: true }
+          - name: etapes
+            label: Étapes (quatre)
+            type: object
+            list: { min: 4, max: 4, collapsible: { collapsed: true, summary: "{fields.nom}" } }
+            fields:
+              - { name: nom, label: Nom écrit sur le grand dossier, type: string, required: true }
+              - { name: detail, label: Ligne sous le nom, type: string, required: true }
+              - { name: montant, label: Mot en grand sur le dossier, type: string, required: true }
+              - { name: titre, label: Ce que le client obtient, type: string, required: true }
+              - { name: texte, label: Texte, type: text, required: true }
+              - { name: a_payer, label: Ce qu'il paie, type: string, required: true }
+          - name: suivi
+            label: Les douze mois de suivi
+            type: object
+            fields:
+              - { name: mot, label: Mot écrit sur chaque dossier, type: string, required: true }
+              - { name: titre, label: Titre, type: string, required: true }
+              - { name: texte, label: Texte, type: text, required: true }
+          - name: prix
+            label: Prix
+            type: object
+            fields:
+              - { name: titre, label: Titre, type: string, required: true }
+          - { name: appel, label: Question avant le formulaire, type: string, required: true }
           - name: partage
             label: Partage d'un lien
             type: object
@@ -186,46 +226,9 @@ content:
               - { name: frequence, label: Fois par semaine au départ, type: number, required: true }
               - { name: minutes, label: Minutes à chaque fois au départ, type: number, required: true }
               - { name: cout, label: Coût d'une heure au départ, type: number, required: true }
-          - name: methode
-            label: Méthode, précisions du métier
-            type: object
-            fields:
-              - { name: decrire, label: Étape 1, type: text, required: true }
-              - { name: installer, label: Étape 3, type: text, required: true }
+          - { name: outils, label: Ce qui reste en place chez le client (au-dessus du prix), type: text, required: true }
           - { name: appel, label: Question avant le formulaire, type: string, required: true }
           - { name: exemple, label: Exemple sous le champ du formulaire, type: text, required: true }
-          - name: demo
-            label: Démonstration
-            type: object
-            fields:
-              - { name: titre, label: Titre, type: string, required: true }
-              - { name: dossier, label: Nom du dossier, type: string, required: true }
-              - name: recus
-                label: Documents reçus
-                type: object
-                list: { collapsible: { collapsed: true, summary: "{fields.propre}" } }
-                fields:
-                  - { name: brut, label: Nom à l'arrivée (vide si rien reçu), type: string }
-                  - { name: propre, label: Nom après traitement, type: string, required: true }
-                  - { name: detail, label: Détail, type: string, required: true }
-                  - name: etat
-                    label: État
-                    type: select
-                    options:
-                      values:
-                        - { value: ok, label: Traité }
-                        - { value: manque, label: Manquant }
-                        - { value: ecarte, label: Écarté }
-              - { name: actions, label: Actions du système, type: string, list: true }
-              - { name: constat, label: Point signalé, type: string, required: true }
-              - name: message
-                label: Brouillon proposé
-                type: object
-                fields:
-                  - { name: objet, label: Objet, type: string, required: true }
-                  - { name: texte, label: Texte, type: text, required: true }
-              - { name: valider, label: Texte du bouton, type: string, required: true }
-              - { name: fin, label: Phrase après validation, type: string, required: true }
           - { name: questions, label: Questions propres au métier, component: questions }
           - { name: seo, label: Google, component: seo }
 
@@ -389,25 +392,20 @@ content:
               - { name: menu, label: Mot dans le menu, type: string, required: true }
               - { name: changer, label: Bouton des pages métier, type: string, required: true }
               - { name: autre, label: Dernière ligne de l'accueil, type: string, required: true }
-          - name: demo
-            label: Démonstration
+          - name: exemples
+            label: Cas concrets, vus depuis une page métier
             type: object
             fields:
               - { name: lien, label: Lien depuis le premier écran, type: string, required: true }
+              - { name: titre, label: Titre, type: string, required: true }
               - { name: texte, label: Texte, type: text, required: true }
-              - { name: mention, label: Mention sous l'exemple, type: string, required: true }
-              - { name: suite, label: Question avant le bouton, type: string, required: true }
+              - { name: ouvrir, label: Lien sous chaque dossier, type: string, required: true }
+              - { name: mention, label: Mention des exemples fictifs, type: string, required: true }
           - name: gains
             label: Ce que le client y gagne
             type: object
             fields:
               - { name: lien, label: Lien vers le formulaire, type: string, required: true }
-          - name: methode
-            label: Méthode
-            type: object
-            fields:
-              - { name: titre, label: Titre, type: string }
-              - { name: etapes, label: Étapes, component: titre_texte, list: true }
           - name: estimateur
             label: Estimateur
             type: object
@@ -430,12 +428,21 @@ content:
             type: object
             fields:
               - { name: titre, label: Titre, type: string }
+              - { name: lien, label: Lien des pages métier vers les engagements, type: string }
               - { name: liste, label: Liste, component: titre_texte, list: true }
           - name: prix
             label: Prix
             type: object
             fields:
               - { name: titre, label: Titre, type: string }
+              - name: court
+                label: Les trois lignes de l'accueil et des pages métier
+                type: object
+                fields:
+                  - { name: diagnostic, label: Première ligne, type: string, required: true }
+                  - { name: gratuit, label: Mot à la place du montant, type: string, required: true }
+                  - { name: diagnostic_texte, label: Explication, type: string, required: true }
+                  - { name: lien, label: Lien vers « Méthode et prix », type: string, required: true }
               - { name: installation, label: Installation, component: tarif }
               - { name: suivi, label: Suivi, component: tarif }
               - { name: note, label: "Note ({premiere} et {suivantes} se calculent)", type: text }
@@ -444,6 +451,7 @@ content:
             type: object
             fields:
               - { name: titre, label: Titre, type: string }
+              - { name: lien, label: Lien des pages métier vers toutes les questions, type: string }
               - { name: liste, label: Liste, component: questions }
           - name: appel
             label: Phrase avant le formulaire

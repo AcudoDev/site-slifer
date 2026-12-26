@@ -2,22 +2,22 @@
 menu:
   - texte: Cas concrets
     lien: /cas-concrets/
-  - texte: Prix
-    lien: /#prix
-  - texte: Questions
-    lien: /#questions
+  - texte: Méthode et prix
+    lien: /methode-et-prix/
 metiers:
   menu: Métiers
   changer: Changer de métier
   autre: Une autre activité
-bouton: Recevoir mon avis gratuit
-bouton_note: Quelques lignes suffisent. Vous recevez par écrit ce qui peut s'automatiser, avec un premier ordre de prix.
+bouton: Mon diagnostic gratuit
+bouton_note: Quinze minutes en visio. Vous savez ensuite ce qui peut s'automatiser, et à partir de quel prix.
 
-demo:
-  lien: Voir la démonstration
-  texte: Essayez sur un dossier inventé. Rien ne part tant que vous n'avez pas validé.
+# Les cas concrets, vus depuis une page métier. La mention accompagne aussi l'histoire du haut de page.
+exemples:
+  lien: Voir deux dossiers traités
+  titre: Voyez le travail déjà fait
+  texte: Deux dossiers inventés, vraiment traités. Vous ouvrez les pièces, vous tranchez la question qui reste, tout est prêt.
+  ouvrir: Ouvrir le dossier
   mention: Exemple fictif, inventé pour la démonstration
-  suite: Et avec vos dossiers ?
 
 # Mots communs à toutes les pages de cas concrets.
 cas:
@@ -35,24 +35,11 @@ cas:
   suivante: Suivante
   sur: "{n} sur {total}"
   lire_entier: Lire en entier
-  complet: Ouvrir un dossier complet
   autre: "L'autre dossier du métier"
   tous: Tous les cas concrets
 
 gains:
   lien: Commencer par là
-
-methode:
-  titre: De vos quelques lignes à la mise en service
-  etapes:
-    - titre: Vous décrivez la tâche
-      texte: Quelques lignes et deux ou trois exemples suffisent.
-    - titre: Vous recevez un chiffrage écrit
-      texte: Vous savez ce qui sera pris en charge, ce qui restera à votre équipe et ce que cela coûte. Vous décidez ensuite.
-    - titre: Tout s'installe dans vos outils
-      texte: Votre équipe garde ses logiciels. Les essais se font sur vos vrais dossiers, avant la mise en service.
-    - titre: Le suivi continue chaque mois
-      texte: Les résultats sont contrôlés, les écarts corrigés, et le système s'ajuste quand vos règles changent.
 
 estimateur:
   titre: Combien d'heures cette tâche vous prend-elle ?
@@ -63,14 +50,15 @@ estimateur:
   minutes: { libelle: Minutes à chaque fois, min: 5, max: 120, pas: 5, depart: 15 }
   cout: { libelle: Coût d'une heure de travail, min: 15, max: 120, pas: 5, depart: 35 }
   trop_petit: À ce volume, automatiser cette seule tâche coûterait plus cher que de la faire à la main. Regardez plutôt si plusieurs petites tâches se ressemblent.
-  a_etudier: L'installation peut se rembourser dès la première année si une bonne part de la tâche s'automatise. L'avis écrit vous donnera cette part.
-  prioritaire: C'est le genre de tâche à confier en premier. L'avis écrit dira combien de ces heures peuvent revenir à votre équipe.
+  a_etudier: L'installation peut se rembourser dès la première année si une bonne part de la tâche s'automatise. Le diagnostic vous donnera cette part.
+  prioritaire: C'est le genre de tâche à confier en premier. Le diagnostic dira combien de ces heures peuvent revenir à votre équipe.
   tarif: "Au tarif de départ : {premiere} € HT la première année, {suivantes} € HT les suivantes."
   equivalent: soit {semaines} de travail d'une personne, ou {montant} de temps passé.
   bouton: Joindre ce calcul à ma demande
 
 engagements:
   titre: Vous gardez la main
+  lien: Ce que nous vous garantissons, en détail
   liste:
     - titre: Rien ne part sans votre accord
       texte: "E-mail, document, écriture : tout attend votre validation. Vous choisissez ensuite ce qui peut partir seul."
@@ -83,6 +71,12 @@ engagements:
 
 prix:
   titre: Un prix connu avant de commencer
+  # Les trois lignes de l'accueil et des pages métier.
+  court:
+    diagnostic: Diagnostic
+    gratuit: Gratuit
+    diagnostic_texte: Quinze minutes en visio, sur votre tâche.
+    lien: Le détail, étape par étape
   installation:
     libelle: Installation
     avant: à partir de
@@ -99,15 +93,16 @@ prix:
     avant: puis, à partir de
     montant: 250
     unite: € HT par mois
-    condition: Engagement de 12 mois.
+    condition: Engagement de 12 mois, renouvelé pour 12 mois sauf si vous nous prévenez avant la fin.
     contenu:
       - Contrôle mensuel des résultats
       - Correction des écarts
       - Ajustements quand vos règles changent
-  note: "Au tarif de départ, la première année revient à {premiere} € HT et les suivantes à {suivantes} € HT. Le montant exact dépend du volume et des logiciels à relier. Vous le connaissez avant de vous engager. L'avis écrit est gratuit."
+  note: "Au tarif de départ, la première année revient à {premiere} € HT et les suivantes à {suivantes} € HT. Le montant exact dépend du volume et des logiciels à relier. Vous le connaissez avant de vous engager. Le diagnostic est gratuit."
 
 questions:
   titre: Vos questions avant de commencer
+  lien: Et aussi, la méthode, les données et les 12 mois de suivi
   liste:
     - question: Nous avons déjà un logiciel. Faut-il en changer ?
       reponse: Non. Le système travaille avec votre messagerie, vos dossiers partagés, vos tableurs et votre logiciel métier. Si votre logiciel sait déjà faire la tâche, ou s'il ne se laisse pas relier proprement, nous vous le disons avant le chiffrage.
@@ -117,20 +112,22 @@ questions:
       reponse: Elle garde ses outils et reçoit un travail déjà préparé, qu'elle relit et valide. À la mise en service, elle dispose de consignes écrites.
     - question: Nos données sont confidentielles. Où vont-elles ?
       reponse: Vous recevez par écrit, avant de commencer, la liste des données lues, des services qui les traitent et des durées de conservation. Une donnée qui ne doit pas sortir de chez vous est exclue. À la fin du contrat, vos données vous sont rendues, puis effacées.
-    - question: Faut-il s'appeler ?
-      reponse: Non, tout peut se faire par écrit, à votre rythme. Si vous préférez une visioconférence, nous la fixons ensemble.
+    - question: Que se passe-t-il pendant les 15 minutes ?
+      reponse: Vous montrez la tâche telle qu'elle se fait aujourd'hui, en visio, au créneau convenu par e-mail. Vous repartez avec ce qui peut s'automatiser, ce qui ne le peut pas et un premier ordre de prix. La suite peut se faire par écrit, à votre rythme.
+    - question: Et après les 12 mois de suivi ?
+      reponse: Le suivi repart pour 12 mois. Si vous ne le souhaitez pas, il suffit de nous prévenir avant la fin. Vos données vous sont alors rendues, puis effacées.
 
 appel:
   titre: Quelle tâche aimeriez-vous ne plus faire ?
 
 contact:
-  titre: Recevez votre avis gratuit
-  texte: Décrivez la tâche en quelques lignes. Vous recevez par écrit ce qui peut s'automatiser, ce qui ne le peut pas et un premier ordre de prix.
+  titre: Quinze minutes pour savoir si c'est possible
+  texte: Décrivez la tâche en quelques lignes. Nous vous proposons un créneau en visio. Vous en repartez avec ce qui peut s'automatiser, ce qui ne le peut pas et un premier ordre de prix. C'est gratuit.
   # Facultatif, affiché sous le bouton. Exemple : Réponse sous un jour ouvré.
   delai: ""
   exemple: "Exemple : chaque lundi, nous rassemblons les pièces de 40 clients, nous vérifions ce qui manque et nous relançons un par un."
   discretion: N'indiquez aucun nom de client.
-  bouton: Recevoir mon avis gratuit
+  bouton: Mon diagnostic gratuit
   succes_titre: Votre demande est bien partie
-  succes: L'avis écrit arrivera à l'adresse
+  succes: Une proposition de créneau arrivera à l'adresse
   erreur: L'envoi n'a pas abouti. Votre texte est toujours là. Vous pouvez réessayer, ou l'envoyer directement par e-mail.

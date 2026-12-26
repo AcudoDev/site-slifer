@@ -12,13 +12,14 @@ Une ligne de dossiers qui avance toute seule. Dans le hall sombre, les dossiers 
 - Rien qui évoque un chantier ou un garage : ni bras de robot, ni bande peinte au sol, ni orange, ni gyrophare, ni engrenage, ni hologramme.
 - Une ligne par métier, avec son document. La page d'un métier reste sur sa ligne du début à la fin. Dernier hall : un bac vide attend la demande du visiteur.
 - Une seule police, Mona Sans. Sa largeur est l'effet de signature : un mot ou un nombre s'élargit avec la vitesse ou la quantité.
-- L'entaille diagonale vient de l'emblème. Elle est réservée aux boutons et au poste de démonstration.
+- L'entaille diagonale vient de l'emblème. Elle est réservée aux boutons.
 - Pas de néon, de verre dépoli décoratif, de dégradé violet, de cartes arrondies à ombre.
 
 ## Parcours
 
 - L'accueil est court : il fait choisir un métier au premier écran, sans barrer la lecture à qui ne choisit pas. Tout ce qui est propre à un métier va sur sa page.
 - Les pages métier partagent les mêmes sections, avec leurs propres mots. Une section commune reçoit ses précisions du fichier du métier.
+- La méthode, les engagements en détail, le prix complet et les questions communes sont sur « Méthode et prix », une seule fois. Les autres pages n'en donnent que l'essentiel, avec un lien. Les démonstrations sont les cas concrets : pas de démonstration générique.
 - Le bouton principal porte le même texte partout et reste visible pendant la lecture.
 
 - Un cas concret (`src/content/cas`) : des documents fictifs en désordre, la ligne qui les traite, une décision qui revient au visiteur, puis le résultat fini. Le traitement a vraiment été fait une fois sur ces fichiers : la durée affichée est mesurée, le tri et les montants sont ceux de ce passage. Les lettres peuvent être relues, jamais leurs faits.
@@ -27,13 +28,13 @@ Une ligne de dossiers qui avance toute seule. Dans le hall sombre, les dossiers 
 
 - On ne vend pas ce qu'on fait mais ce que le client obtient : le résultat, le temps retrouvé, la tranquillité. Un titre dit ce qui change pour lui. Le fonctionnement vient après, en petit.
 - Vouvoiement, phrases courtes, faits concrets. Aucun tiret long, aucun point d'exclamation.
-- Rien d'inventé : ni client, ni chiffre, ni avis, ni délai, ni certification. Les dossiers de démonstration restent signalés comme fictifs.
+- Rien d'inventé : ni client, ni chiffre, ni avis, ni délai, ni certification. Les dossiers d'exemple restent signalés comme fictifs.
 - Aucune référence client et aucun secteur déjà servi, par choix.
 - Les textes sont dans `src/content`, jamais dans les composants. Les espaces insécables sont posées par `typo()`.
 
 ## Technique
 
-- Astro (statique), three.js, GSAP pour la démonstration, Lenis pour le défilement au pointeur fin. Pas de React, pas de Tailwind.
+- Astro (statique), three.js, Lenis pour le défilement au pointeur fin. Pas de React, pas de Tailwind.
 - Une section déclare son côté (`data-theme`) et sa vue (`data-univers`). Ne pas piloter la caméra depuis un composant.
 - La caméra se règle en mètres dans `src/content/usine.json`. Le texte est à gauche : la ligne regardée passe à droite, et rien ne se pose derrière un texte sans voile.
 - Hall clair, écran large : un `voile` sous 0,4 ne couvre que la gauche, au-dessus de 0,7 il couvre toute la page.
@@ -45,6 +46,7 @@ Une ligne de dossiers qui avance toute seule. Dans le hall sombre, les dossiers 
 - Nuanceurs (`matieres.ts`, `decor.ts`, `usine.ts`) : jamais `pow()`, `sqrt()` ou `log()` sur un nombre qui peut être négatif, jamais `smoothstep()` aux bornes inversées. Une puce de téléphone affiche alors une tache noire cernée de blanc que la machine de test ne montre pas ; un test la recherche.
 - Téléphone : le bouton principal est une barre au bas de l'écran, rien d'important ne se place dessous. Un bloc fixe doit tenir en 360 x 560. Dans le hall clair, une vue posée derrière un texte porte un `voile` d'au moins 0,85 dans `telephone`. Dans le hall sombre, 0,75 suffit.
 - Cas concret : chaque cas a sa scène, son poste et ses vues, sous son nom (voir README, « Ajouter un cas concret »). Le geste montré est celui du cas : jamais la scène d'un autre cas avec d'autres mots. La scène lit la page, jamais l'inverse : `data-pieces` donne les pièces, `data-etape`, `data-choix` et `data-arrive` disent où en est le visiteur. Avec la 3D, le poste HTML de la fin est masqué mais garde sa place.
+- Un voile fixe derrière un texte ne vaut que pendant sa lecture (`:has(.actif)`) : laissé en place, il barre la scène suivante.
 - Tout ce qui change la hauteur des sections après l'affichage passe par `garderLaLecture()` : la page ne saute pas sous les yeux du visiteur.
 - Un moteur 3D n'envoie jamais plus de deux images d'avance (`FileImages`), sinon un appareil lent fige toute la page. Il s'arrête pendant un changement de page et sur les pages sans 3D (`suspendre()`), et ne remplace l'image fixe qu'une fois sa première image finie (`dessinee`).
 - Un test 3D échoue seulement sur GitHub : dans une session en ligne, le navigateur fourni calcule la 3D environ trois fois plus vite. Reproduire avec le programme brut `chrome-headless-shell.real` (dossier `/opt/pw-browsers`) comme `executablePath`.

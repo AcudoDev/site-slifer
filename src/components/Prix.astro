@@ -4,6 +4,7 @@ import Titre from "./Titre.astro";
 import Bouton from "./Bouton.astro";
 import { euros, typo } from "../scripts/texte";
 interface Props {
+  titre: string;
   vue?: string;
 }
 const { prix, bouton } = (await getEntry("commun", "commun"))!.data;
@@ -13,7 +14,7 @@ const note = prix.note.replace("{premiere}", euros(prix.installation.montant + a
 
 <section id="prix" class="section" data-theme="clair" data-univers={Astro.props.vue ?? "jour_2"}>
   <div class="contenu aeree">
-    <Titre texte={prix.titre} />
+    <Titre texte={Astro.props.titre} />
     <div class="tarifs">
       {
         [prix.installation, prix.suivi].map((t) => (

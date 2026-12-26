@@ -90,7 +90,7 @@ export const collections = {
       metiers: z.object({ menu: z.string(), changer: z.string(), autre: z.string() }),
       bouton: z.string(),
       bouton_note: z.string(),
-      demo: z.object({ lien: z.string(), texte: z.string(), mention: z.string(), suite: z.string() }),
+      exemples: z.object({ lien: z.string(), titre: z.string(), texte: z.string(), ouvrir: z.string(), mention: z.string() }),
       cas: z.object({
         rang: z.string(),
         pause: z.string(),
@@ -106,15 +106,10 @@ export const collections = {
         suivante: z.string(),
         sur: z.string(),
         lire_entier: z.string(),
-        complet: z.string(),
         autre: z.string(),
         tous: z.string(),
       }),
       gains: z.object({ lien: z.string() }),
-      methode: z.object({
-        titre: z.string(),
-        etapes: z.array(z.object({ titre: z.string(), texte: z.string() })),
-      }),
       estimateur: z.object({
         titre: z.string(),
         texte: z.string(),
@@ -132,10 +127,17 @@ export const collections = {
       }),
       engagements: z.object({
         titre: z.string(),
+        lien: z.string(),
         liste: z.array(z.object({ titre: z.string(), texte: z.string() })),
       }),
-      prix: z.object({ titre: z.string(), installation: tarif, suivi: tarif, note: z.string() }),
-      questions: z.object({ titre: z.string(), liste: z.array(question) }),
+      prix: z.object({
+        titre: z.string(),
+        court: z.object({ diagnostic: z.string(), gratuit: z.string(), diagnostic_texte: z.string(), lien: z.string() }),
+        installation: tarif,
+        suivi: tarif,
+        note: z.string(),
+      }),
+      questions: z.object({ titre: z.string(), lien: z.string(), liste: z.array(question) }),
       appel: z.object({ titre: z.string() }),
       contact: z.object({
         titre: z.string(),
@@ -157,8 +159,7 @@ export const collections = {
       hero: z.object({ titre: z.string(), texte: z.string(), choix: z.string(), autre_situation: z.string() }),
       histoire,
       temoin,
-      demo: z.object({ titre: z.string() }),
-      metiers: z.object({ titre: z.string(), texte: z.string(), autre: z.string(), autre_lien: z.string() }),
+      metiers: z.object({ titre: z.string(), texte: z.string(), ouvrir: z.string(), autre: z.string(), autre_lien: z.string() }),
     }),
   }),
   casConcrets: defineCollection({
@@ -167,7 +168,23 @@ export const collections = {
       seo,
       partage: z.object({ titre: z.string(), description: z.string() }),
       hero: z.object({ titre: z.string(), texte: z.string(), mention: z.string() }),
-      galerie: z.object({ titre: z.string(), lien: z.string() }),
+      galerie: z.object({ titre: z.string() }),
+      appel: z.string(),
+    }),
+  }),
+  methodeEtPrix: defineCollection({
+    loader: fichier("methode-et-prix"),
+    schema: z.object({
+      seo,
+      partage: z.object({ titre: z.string(), description: z.string() }),
+      hero: z.object({ titre: z.string(), texte: z.string(), bouton: z.string() }),
+      payer: z.string(),
+      /** Quatre portes : la scène 3D en a quatre. */
+      etapes: z
+        .array(z.object({ nom: z.string(), detail: z.string(), montant: z.string(), titre: z.string(), texte: z.string(), a_payer: z.string() }))
+        .length(4),
+      suivi: z.object({ mot: z.string(), titre: z.string(), texte: z.string() }),
+      prix: z.object({ titre: z.string() }),
       appel: z.string(),
     }),
   }),
@@ -200,26 +217,9 @@ export const collections = {
       }),
       crainte: z.object({ titre: z.string(), texte: z.string() }),
       estimateur: z.object({ titre: z.string(), frequence: z.number(), minutes: z.number(), cout: z.number() }),
-      methode: z.object({ decrire: z.string(), installer: z.string() }),
+      outils: z.string(),
       appel: z.string(),
       exemple: z.string(),
-      demo: z.object({
-        titre: z.string(),
-        dossier: z.string(),
-        recus: z.array(
-          z.object({
-            brut: z.string(),
-            propre: z.string(),
-            detail: z.string(),
-            etat: z.enum(["ok", "manque", "ecarte"]).default("ok"),
-          }),
-        ),
-        actions: z.array(z.string()),
-        constat: z.string(),
-        message: z.object({ objet: z.string(), texte: z.string() }),
-        valider: z.string(),
-        fin: z.string(),
-      }),
       questions: z.array(question),
     }),
   }),

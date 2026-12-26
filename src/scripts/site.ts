@@ -200,10 +200,9 @@ function suivreDefilement(signal: AbortSignal) {
   let dernier = scrollY;
   let attente = false;
 
-  const postes = [...document.querySelectorAll<HTMLElement>("[data-demo] .poste")];
   /** Côté affiché à cette hauteur de l'écran. */
-  const themeA = (repere: number, h: number, liste = sections) => {
-    for (const s of liste) {
+  const themeA = (repere: number, h: number) => {
+    for (const s of sections) {
       const b = s.getBoundingClientRect();
       if (b.top > repere || b.bottom <= repere) continue;
       const passe = s.dataset.themeVers && -b.top / Math.max(1, b.height - h) > Number(s.dataset.bascule);
@@ -237,7 +236,7 @@ function suivreDefilement(signal: AbortSignal) {
     /* L'en-tête prend la couleur de la face qui passe derrière lui. Sur téléphone, le bouton est en bas : il suit la sienne. */
     const theme = themeA(36, h);
     if (theme && entete.dataset.theme !== theme) entete.dataset.theme = theme;
-    const themeAppel = (appelEnBas.matches && themeA(h - 40, h, [...postes, ...sections])) || entete.dataset.theme!;
+    const themeAppel = (appelEnBas.matches && themeA(h - 40, h)) || entete.dataset.theme!;
     if (appel.dataset.theme !== themeAppel) appel.dataset.theme = themeAppel;
     if (Math.abs(y - dernier) > 6) {
       entete.classList.toggle("cache", y > dernier && y > h * 0.5);
@@ -303,22 +302,6 @@ function lancerChoix(signal: AbortSignal) {
   liste.addEventListener("focusout", quitter, { signal });
 }
 
-function lancerDemonstration(signal: AbortSignal) {
-  const demo = document.querySelector<HTMLElement>("[data-demo]");
-  if (!demo) return;
-  const approche = new IntersectionObserver(
-    async ([entree]) => {
-      if (!entree!.isIntersecting) return;
-      approche.disconnect();
-      const { activerDemonstration } = await import("./demonstration");
-      if (!signal.aborted) activerDemonstration(demo, signal, anime());
-    },
-    { rootMargin: "60% 0px" },
-  );
-  approche.observe(demo);
-  signal.addEventListener("abort", () => approche.disconnect());
-}
-
 /** Page d'un cas concret : le dossier qui se range, la liseuse et la décision. */
 function lancerCas(signal: AbortSignal) {
   etat.liseuse = undefined;
@@ -338,7 +321,6 @@ function page() {
   suivreDefilement(signal);
   reveler(signal);
   lancerChoix(signal);
-  lancerDemonstration(signal);
   lancerCas(signal);
   activerEstimateur(signal);
   activerContact(signal);

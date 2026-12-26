@@ -5,12 +5,11 @@ import { vues } from "../content/usine.json";
 import Page from "../layouts/Page.astro";
 import Heros from "../components/Heros.astro";
 import Histoire from "../components/Histoire.astro";
-import Demonstration from "../components/Demonstration.astro";
+import Exemples from "../components/Exemples.astro";
 import Gains from "../components/Gains.astro";
-import Methode from "../components/Methode.astro";
 import Estimateur from "../components/Estimateur.astro";
-import Engagements from "../components/Engagements.astro";
-import Prix from "../components/Prix.astro";
+import Crainte from "../components/Crainte.astro";
+import PrixCourt from "../components/PrixCourt.astro";
 import Questions from "../components/Questions.astro";
 import Contact from "../components/Contact.astro";
 import { organisation, questionsReponses, service } from "../scripts/donnees";
@@ -29,19 +28,18 @@ const partage = existsSync(`public/partage/${m.id}.jpg`) ? m.id : "accueil";
 const donnees = [
   organisation(entreprise, site),
   service(m.data.seo.description, commun.prix.installation.montant, `${site}${m.id}/`, site, m.data.nom),
-  questionsReponses([...m.data.questions, ...commun.questions.liste]),
+  questionsReponses(m.data.questions),
 ];
 ---
 
-<Page titre={m.data.seo.titre} description={m.data.seo.description} partage={partage} donnees={donnees} metier={m.id} sections={["demonstration", "prix", "questions", "contact"]}>
-  <Heros {...m.data.hero} metier={{ id: m.id, nom: m.data.nom }} vue={vue} />
-  <Histoire histoire={m.data.histoire} temoin={m.data.temoin} mention={commun.demo.mention} />
-  <Demonstration titre={m.data.demo.titre} metier={m.id} />
+<Page titre={m.data.seo.titre} description={m.data.seo.description} partage={partage} donnees={donnees} metier={m.id} sections={["contact"]}>
+  <Heros {...m.data.hero} metier={{ id: m.id, nom: m.data.nom }} vue={vue} suite={{ texte: commun.exemples.lien, lien: "#cas" }} />
+  <Histoire histoire={m.data.histoire} temoin={m.data.temoin} mention={commun.exemples.mention} />
+  <Exemples metier={m.id} />
   <Gains gains={m.data.gains} />
-  <Engagements crainte={m.data.crainte} />
+  <Crainte crainte={m.data.crainte} />
   <Estimateur propre={m.data.estimateur} />
-  <Prix vue="jour" />
-  <Methode precisions={m.data.methode} />
-  <Questions propres={m.data.questions} vue="apres_methode" />
+  <PrixCourt outils={m.data.outils} />
+  <Questions propres={m.data.questions} />
   <Contact metier={m.data.nom} appel={m.data.appel} exemple={m.data.exemple} />
 </Page>

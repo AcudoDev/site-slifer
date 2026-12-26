@@ -1,0 +1,44 @@
+---
+/* Quatre étapes, quatre dossiers à ouvrir, puis douze mois de suivi : ce que le client obtient et ce qu'il paie, dans l'ordre où il le vit. */
+import { existsSync } from "node:fs";
+import { getEntry } from "astro:content";
+import Page from "../layouts/Page.astro";
+import Heros from "../components/Heros.astro";
+import Portes from "../components/Portes.astro";
+import Passage from "../components/cas/Passage.astro";
+import Suivi from "../components/Suivi.astro";
+import Prix from "../components/Prix.astro";
+import Engagements from "../components/Engagements.astro";
+import Questions from "../components/Questions.astro";
+import Contact from "../components/Contact.astro";
+import { organisation, questionsReponses, service } from "../scripts/donnees";
+
+const { seo, partage, hero, payer, etapes, suivi, prix, appel } = (await getEntry("methodeEtPrix", "methode-et-prix"))!.data;
+const commun = (await getEntry("commun", "commun"))!.data;
+const entreprise = (await getEntry("entreprise", "entreprise"))!.data;
+const site = Astro.site!.href;
+const affiche = existsSync("public/usine/methode-et-prix-large.webp") ? "methode-et-prix" : "accueil";
+const donnees = [
+  organisation(entreprise, site),
+  service(seo.description, commun.prix.installation.montant, `${site}methode-et-prix/`, site),
+  questionsReponses(commun.questions.liste),
+];
+---
+
+<Page
+  titre={seo.titre}
+  description={seo.description}
+  apercu={partage}
+  partage={existsSync("public/partage/methode-et-prix.jpg") ? "methode-et-prix" : "accueil"}
+  donnees={donnees}
+  sections={["prix", "contact"]}
+>
+  <Heros titre={hero.titre} texte={hero.texte} vue="cas_face" affiche={affiche} cadrage="80% 50%" suite={{ texte: hero.bouton, lien: "#prix" }} />
+  <Portes etapes={etapes} payer={payer} mois={suivi.mot} />
+  <Passage />
+  <Suivi suivi={suivi} payer={payer} prix={commun.prix.suivi} />
+  <Prix titre={prix.titre} />
+  <Engagements />
+  <Questions vue="apres_embleme" />
+  <Contact appel={appel} />
+</Page>

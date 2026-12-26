@@ -24,8 +24,8 @@ Le site est hébergé par GitHub, Inc. (service GitHub Pages), 88 Colin P. Kelly
 
 Les textes, l'emblème, les visuels et le code de ce site appartiennent à SLIFER SOLUTIONS, sauf les bibliothèques libres citées ci-dessous. Toute reproduction, même partielle, demande un accord écrit préalable.
 
-Bibliothèques utilisées : Astro, three.js et Lenis (licence MIT), GSAP (licence standard GSAP), police Mona Sans (licence SIL Open Font License 1.1).
+Bibliothèques utilisées : Astro, three.js et Lenis (licence MIT), police Mona Sans (licence SIL Open Font License 1.1).
 
-## Démonstrations
+## Dossiers d'exemple
 
-Les dossiers présentés dans les démonstrations du site sont inventés. Ils ne correspondent à aucun client ni à aucune personne.
+Les dossiers présentés dans les cas concrets et les exemples du site sont inventés. Ils ne correspondent à aucun client ni à aucune personne.

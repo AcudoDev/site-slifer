@@ -67,9 +67,11 @@ try {
   /* Affiches : visibles avant le chargement de la 3D, et à sa place sur les appareils qui ne l'affichent pas. */
   const accueil = await lireYaml("src/content/site/accueil.yml");
   const plan = await lireYaml("src/content/site/cas-concrets.yml");
+  const methode = await lireYaml("src/content/site/methode-et-prix.yml");
   const partages = [
     ["accueil", "/", accueil.hero.titre, "", "accueil", 0],
     ["cas-concrets", "/cas-concrets/", plan.partage.titre, "", "plan", 0, 620],
+    ["methode-et-prix", "/methode-et-prix/", methode.partage.titre, "", "methode-et-prix", 0, 620],
   ];
   const metiers = {};
   for (const f of (await readdir("src/content/metiers")).filter((f) => f.endsWith(".yml"))) {

@@ -1,0 +1,46 @@
+---
+/* Page métier : ses deux cas concrets, en images. */
+import { getCollection, getEntry } from "astro:content";
+import CarteCas from "./CarteCas.astro";
+import Titre from "./Titre.astro";
+import { typo } from "../scripts/texte";
+interface Props {
+  metier: string;
+}
+const { metier } = Astro.props;
+const { exemples } = (await getEntry("commun", "commun"))!.data;
+const cas = (await getCollection("cas")).filter((c) => c.data.metier === metier).sort((a, b) => a.data.ordre - b.data.ordre);
+---
+
+<section id="cas" class="section" data-theme="clair" data-univers="jour">
+  <div class="contenu aeree">
+    <Titre texte={exemples.titre} />
+    <p class="chapo suit">{typo(exemples.texte)}</p>
+    <ul>
+      {
+        cas.map((c) => (
+          <li>
+            <CarteCas lien={`/${metier}/${c.id}/`} image={c.id} titre={c.data.partage.titre} texte={c.data.partage.description} ouvrir={exemples.ouvrir} />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .chapo {
+    margin-top: 1.3rem;
+  }
+  ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem clamp(1.5rem, 3vw, 2.75rem);
+    margin-top: clamp(2.5rem, 7vh, 4.5rem);
+  }
+  @media (max-width: 52rem) {
+    ul {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -3,12 +3,13 @@ import { getEntry } from "astro:content";
 import Titre from "./Titre.astro";
 import { typo } from "../scripts/texte";
 interface Props {
-  /** Questions propres à un métier, affichées en premier. */
+  /** Questions propres à un métier. Les questions communes sont alors sur la page « Méthode et prix », en lien. */
   propres?: { question: string; reponse: string }[];
   vue?: string;
 }
 const { questions } = (await getEntry("commun", "commun"))!.data;
-const liste = [...(Astro.props.propres ?? []), ...questions.liste];
+const { propres } = Astro.props;
+const liste = propres ?? questions.liste;
 ---
 
 <section id="questions" class="section" data-theme="clair" data-univers={Astro.props.vue ?? "questions"}>
@@ -28,6 +29,7 @@ const liste = [...(Astro.props.propres ?? []), ...questions.liste];
           </details>
         ))
       }
+      {propres && <a href="/methode-et-prix/#questions">{typo(questions.lien)}</a>}
     </div>
   </div>
 </section>
@@ -50,7 +52,7 @@ const liste = [...(Astro.props.propres ?? []), ...questions.liste];
     border-top: 1px solid var(--filet);
     interpolate-size: allow-keywords;
   }
-  details:last-child {
+  details:last-of-type {
     border-bottom: 1px solid var(--filet);
   }
   details::details-content {
@@ -85,6 +87,13 @@ const liste = [...(Astro.props.propres ?? []), ...questions.liste];
   }
   details[open] summary svg {
     rotate: 45deg;
+  }
+  .grille a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-top: 1.2rem;
+    font-weight: 540;
   }
   details p {
     max-width: 36em;

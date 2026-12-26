@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { cas, comparerPuce, lirePremierEcran, metiers, surveiller } from "./outils";
 
-const pages = ["/", ...metiers.map((m) => `/${m}/`), "/cas-concrets/", ...cas, "/mentions-legales/", "/confidentialite/", "/404.html"];
+const pages = ["/", ...metiers.map((m) => `/${m}/`), "/cas-concrets/", "/methode-et-prix/", ...cas, "/mentions-legales/", "/confidentialite/", "/404.html"];
 
 for (const chemin of pages) {
   test(`${chemin} : contenu, largeur, accessibilité`, async ({ page }) => {
@@ -53,7 +53,7 @@ test("la scène 3D démarre et suit le défilement", async ({ page, viewport }) 
   const aller = (s: string) =>
     page.evaluate((s) => scrollTo(0, document.querySelector(s)!.getBoundingClientRect().top + scrollY), s);
   const nuit = await clarte();
-  await aller("#demonstration");
+  await aller("#metiers");
   const jour = await clarte();
   await aller("#contact");
   const retour = await clarte();
@@ -64,14 +64,19 @@ test("la scène 3D démarre et suit le défilement", async ({ page, viewport }) 
   expect(erreurs).toEqual([]);
 });
 
-for (const chemin of ["/", "/cas-concrets/", "/syndics-gestion-locative/"])
+for (const chemin of ["/", "/cas-concrets/", "/methode-et-prix/", "/syndics-gestion-locative/"])
   test(`${chemin} : le texte du premier écran se lit devant la scène 3D`, async ({ page, viewport }) => {
     test.slow();
     await lirePremierEcran(page, viewport!.width, chemin);
   });
 
 test("la 3D s'affiche pareil sur une puce de téléphone", async ({ page, viewport }) => {
-  await comparerPuce(page, viewport!.width, "/", [".heros", ".passage", "#demonstration", "#contact"]);
+  await comparerPuce(page, viewport!.width, "/", [".heros", ".passage", "#metiers", "#contact"]);
+});
+
+test("la scène de « Méthode et prix » s'affiche pareil sur une puce de téléphone", async ({ page, viewport }) => {
+  test.slow();
+  await comparerPuce(page, viewport!.width, "/methode-et-prix/", [".heros", ".portes", ".suivi", "#engagements"]);
 });
 
 test("sur téléphone, le bouton reste en bas et rien n'est coupé", async ({ page, viewport }) => {
@@ -92,6 +97,19 @@ test("sur téléphone, le bouton reste en bas et rien n'est coupé", async ({ pa
     expect(bouton!.y + bouton!.height, chemin).toBeCloseTo(560, 0);
     expect(bloc!.y, chemin).toBeGreaterThanOrEqual(0);
     expect(bloc!.y + bloc!.height, chemin).toBeLessThanOrEqual(bouton!.y + 1);
+  }
+});
+
+test("avec la 3D, aucune page ne dépasse en largeur", async ({ page, viewport }) => {
+  test.slow();
+  const largeur = Math.min(viewport!.width, 1440);
+  for (const chemin of pages) {
+    await page.goto(chemin);
+    const depasse = await page.evaluate(() => {
+      document.documentElement.classList.add("univers");
+      return document.documentElement.scrollWidth;
+    });
+    expect(depasse, chemin).toBeLessThanOrEqual(largeur);
   }
 });
 
@@ -211,9 +229,9 @@ test("changer de métier est possible depuis une page métier", async ({ page })
 test("le bouton Retour ramène à l'endroit quitté", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/avocats/");
-  await page.locator(".heros a[href='#demonstration']").click();
-  await expect(page).toHaveURL(/#demonstration$/);
-  await expect(page.locator("#demonstration .titre")).toBeInViewport();
+  await page.locator(".heros a[href='#cas']").click();
+  await expect(page).toHaveURL(/#cas$/);
+  await expect(page.locator("#cas .titre")).toBeInViewport();
   await page.evaluate(() => ((document.querySelector("h1") as any).marque = true));
   await page.goBack();
   await expect(page).toHaveURL(/avocats\/$/);
@@ -223,19 +241,46 @@ test("le bouton Retour ramène à l'endroit quitté", async ({ page }) => {
   expect(await page.evaluate(() => (document.querySelector("h1") as any).marque)).toBe(true);
 });
 
-test("la démonstration attend l'accord, puis confirme", async ({ page }) => {
-  await page.goto("/");
-  await page.locator("#onglet-avocats").scrollIntoViewIfNeeded();
-  await page.waitForTimeout(600);
-  await page.locator("#onglet-avocats").click();
-  const poste = page.locator("#demo-avocats");
-  await expect(poste).toBeVisible();
-  await expect(page.locator("#demo-experts-comptables")).toBeHidden();
-  const valider = poste.locator("[data-valider]");
-  await expect(valider).toBeEnabled({ timeout: 15_000 });
-  await valider.click();
-  await expect(poste.locator("[data-etat]")).toContainText("Demande partie");
-  await expect(poste.locator("[data-rejouer]")).toBeVisible();
+test("chaque page métier mène à ses deux cas, au détail du prix et des engagements", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const metier of metiers) {
+    await page.goto(`/${metier}/`);
+    const liens = await page.locator("#cas a").evaluateAll((a) => a.map((x) => x.getAttribute("href")));
+    expect(liens.sort()).toEqual(cas.filter((c) => c.startsWith(`/${metier}/`)).sort());
+    await expect(page.locator("a[href='/methode-et-prix/#engagements']")).toBeVisible();
+    await expect(page.locator("#prix a[href='/methode-et-prix/']")).toBeVisible();
+  }
+});
+
+test("la méthode dit à chaque étape ce qu'il y a à payer, même sans la 3D", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/methode-et-prix/");
+  const etapes = page.locator("#methode .etape");
+  await expect(etapes).toHaveCount(4);
+  for (const etape of await etapes.all()) await expect(etape.locator(".payer")).toBeVisible();
+  await expect(page.locator("#methode .dossier")).toHaveCount(4);
+  await expect(page.locator("#prix")).toContainText(/2.500/);
+  await expect(page.locator("#prix")).toContainText("renouvelé pour 12 mois");
+});
+
+test("la méthode : une étape à la fois, jamais coupée", async ({ page, viewport }) => {
+  await page.setViewportSize(viewport!.width > 900 ? { width: 1366, height: 640 } : { width: 360, height: 560 });
+  await page.goto("/methode-et-prix/");
+  /* La mise en page de la 3D suffit ici : pas besoin de calculer la scène. */
+  await page.evaluate(() => document.documentElement.classList.add("univers"));
+  for (let i = 0; i < 4; i++) {
+    await page.evaluate((i) => {
+      const s = document.querySelector<HTMLElement>("#methode")!;
+      scrollTo({ top: s.getBoundingClientRect().top + scrollY + ((s.offsetHeight - innerHeight) * i) / 3, behavior: "instant" });
+    }, i);
+    await page.waitForTimeout(700);
+    const etapes = page.locator("#methode .etape");
+    const lues = await etapes.evaluateAll((e) => e.map((x) => getComputedStyle(x).opacity === "1"));
+    expect(lues, `étape ${i + 1}`).toEqual([0, 1, 2, 3].map((k) => k === i));
+    const [barre, fin] = await Promise.all([page.locator(".entete .appel").boundingBox(), etapes.nth(i).locator(".payer").boundingBox()]);
+    const limite = viewport!.width > 900 ? 640 : barre!.y;
+    expect(fin!.y + fin!.height, `étape ${i + 1}`).toBeLessThanOrEqual(limite);
+  }
 });
 
 test("l'estimation se calcule et se joint à la demande", async ({ page }) => {

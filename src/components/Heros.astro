@@ -10,16 +10,20 @@ interface Props {
   vue?: string;
   /** Image fixe, si elle ne porte pas le nom de la vue. */
   affiche?: string;
+  /** Part de l'affiche gardée sur un écran moins large qu'elle, comme `object-position`. */
+  cadrage?: string;
   /** Page métier : son identifiant et son nom. */
   metier?: { id: string; nom: string };
   /** Page d'un cas concret : son rang, une phrase plus courte pour le téléphone, et le bouton qui ouvre le dossier. */
   cas?: { rang: string; texte_court: string; bouton: string; mention: string };
+  /** Second bouton. */
+  suite?: { texte: string; lien: string };
   /** Accueil : question posée au-dessus des métiers, et phrase de la dernière ligne. */
   choix?: string;
   autre_situation?: string;
 }
-const { titre, texte, vue = "accueil", affiche = vue, metier, cas, choix, autre_situation } = Astro.props;
-const { bouton, bouton_note, demo, metiers: libelles } = (await getEntry("commun", "commun"))!.data;
+const { titre, texte, vue = "accueil", affiche = vue, cadrage, metier, cas, suite, choix, autre_situation } = Astro.props;
+const { bouton, bouton_note, metiers: libelles } = (await getEntry("commun", "commun"))!.data;
 const metiers = (await getCollection("metiers")).sort((a, b) => a.data.ordre - b.data.ordre);
 const lignes = [
   ...metiers.map((m) => ({
@@ -33,16 +37,16 @@ const lignes = [
 ];
 ---
 
-<section class:list={["section heros", { accueil: !metier }]} data-theme="sombre" data-univers={vue}>
-  <picture class:list={["affiche", { mur: cas }]}>
+<section class:list={["section heros", { accueil: choix }]} data-theme="sombre" data-univers={vue}>
+  <picture class:list={["affiche", { mur: cas }]} style={cadrage && `--cadrage:${cadrage}`}>
     <source media="(max-aspect-ratio: 4/5)" srcset={`/usine/${affiche}-haut.webp`} />
     <img src={`/usine/${affiche}-large.webp`} alt="" width="2400" height="1000" fetchpriority="high" />
   </picture>
   <div class="contenu">
     {
-      metier ? (
+      !choix ? (
         <div class:list={["propos", { cote: cas }]}>
-          <p class:list={["metier", { repere: cas }]}>
+          {metier && <p class:list={["metier", { repere: cas }]}>
             {cas ? (
               <>
                 <a href={`/${metier.id}/`} transition:name={`metier-${metier.id}`} transition:animate="initial">{metier.nom}</a>
@@ -54,7 +58,7 @@ const lignes = [
                 <button type="button" popovertarget="metiers-choix">{libelles.changer}</button>
               </>
             )}
-          </p>
+          </p>}
           <Titre texte={titre} niveau="h1" class="grand" />
           <p class:list={["chapo suit", { serre: cas }]} style="--retard:420ms">
             {cas ? (
@@ -75,7 +79,7 @@ const lignes = [
             ) : (
               <>
                 <Bouton href="#contact">{bouton}</Bouton>
-                <Bouton href="#demonstration" discret>{demo.lien}</Bouton>
+                <Bouton href={suite!.lien} discret>{suite!.texte}</Bouton>
               </>
             )}
           </div>
@@ -119,10 +123,13 @@ const lignes = [
     object-fit: cover;
     transition: opacity 0.9s ease;
   }
-  /* Le mur d'un cas est aux trois quarts de l'image : il reste entier et à la même place que dans la scène 3D. */
+  /* Ce que montre l'image reste entier et à la même place que dans la scène 3D. Le mur d'un cas est aux trois quarts. */
+  .mur {
+    --cadrage: 75% 50%;
+  }
   @media (min-aspect-ratio: 4/5) {
-    .mur img {
-      object-position: 75% 50%;
+    .affiche img {
+      object-position: var(--cadrage, 50% 50%);
     }
   }
   :global(.univers) .affiche img {

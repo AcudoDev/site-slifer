@@ -127,6 +127,9 @@ const metiers = (await getCollection("metiers")).sort((a, b) => a.data.ordre - b
   .cadre :global(.titre) {
     max-width: 12em;
   }
+  .contact {
+    overflow-x: clip;
+  }
   .contact .contenu {
     min-height: 100svh;
     padding-block: 14vh 6vh;
@@ -136,6 +139,18 @@ const metiers = (await getCollection("metiers")).sort((a, b) => a.data.ordre - b
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
     gap: 3.5rem clamp(2.5rem, 8vw, 7rem);
     align-items: start;
+  }
+  /* Le bac vide passe derrière ce texte pendant le défilement : il s'efface à cet endroit. */
+  .invite {
+    position: relative;
+    isolation: isolate;
+  }
+  :global(.univers) .invite::before {
+    content: "";
+    position: absolute;
+    inset: -8rem -7rem -5rem;
+    z-index: -1;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--fond) 88%, transparent) 62%, transparent);
   }
   .invite .chapo {
     margin-top: 1.4rem;

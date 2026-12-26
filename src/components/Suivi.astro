@@ -1,0 +1,123 @@
+---
+/* Le suivi : douze dossiers, un par mois. Le lecteur les relit l'un après l'autre pendant que la page défile. */
+import Titre from "./Titre.astro";
+import { typo } from "../scripts/texte";
+interface Props {
+  suivi: { mot: string; titre: string; texte: string };
+  payer: string;
+  prix: { avant: string; montant: number; unite: string; condition: string };
+}
+const { suivi, payer, prix } = Astro.props;
+---
+
+<section class="section suivi" data-theme="clair" data-univers="cas_mois_debut cas_mois_fin">
+  <div class="contenu">
+    <div class="texte" data-suivi>
+      <Titre texte={suivi.titre} />
+      <p class="chapo suit">{typo(suivi.texte)}</p>
+      <p class="payer suit">
+        <span>{payer}</span>
+        {typo(`À partir de ${prix.montant} ${prix.unite}. ${prix.condition}`)}
+      </p>
+    </div>
+    <ul class="mois" aria-hidden="true">
+      {Array.from({ length: 12 }, (_, i) => <li>{i + 1}</li>)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .contenu {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: 3rem clamp(2rem, 6vw, 5rem);
+    align-items: center;
+    padding-block: var(--espace-section);
+  }
+  .texte {
+    max-width: 33rem;
+  }
+  .chapo {
+    margin-top: 1.2rem;
+  }
+  .payer {
+    margin-top: 1.6rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--filet);
+    font-weight: 560;
+    text-wrap: pretty;
+  }
+  .payer span {
+    display: block;
+    color: var(--discret);
+    font-weight: 440;
+  }
+  .mois {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.2rem 0.6rem;
+  }
+  .mois li {
+    padding: 0.5rem 0.7rem 2rem;
+    border-top: 4px solid var(--jour-discret);
+    background: #fff;
+    font-weight: 600;
+  }
+  :global(.univers) .mois {
+    display: none;
+  }
+  :global(.anime.univers) .suivi {
+    /* Sur un écran bas, le texte remonte pour tenir en entier. */
+    --haut: clamp(5.5rem, 26svh, 100svh - 34rem);
+    height: 230svh;
+  }
+  :global(.anime.univers) .texte {
+    position: sticky;
+    top: var(--haut);
+  }
+  :global(.anime.univers) .contenu {
+    height: 100%;
+    align-items: start;
+    padding-block: var(--haut) 20svh;
+  }
+  @media (max-aspect-ratio: 4/5), (max-width: 48rem) {
+    .contenu {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .chapo {
+      margin-top: 0.7rem;
+      font-size: 1.0625rem;
+      line-height: 1.42;
+    }
+    .payer {
+      margin-top: 0.8rem;
+      padding-top: 0.6rem;
+      line-height: 1.35;
+    }
+    :global(.anime.univers) .contenu {
+      padding-block: 46svh 10svh;
+    }
+    :global(.anime.univers) .texte {
+      top: 46svh;
+    }
+    /* Le voile derrière le texte ne dure que le temps de la lecture. */
+    .contenu {
+      isolation: isolate;
+    }
+    :global(.univers) .contenu::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(180deg, transparent 40%, color-mix(in srgb, var(--fond) 88%, transparent) 50%);
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+    .contenu:has(:global(.actif))::before {
+      opacity: 1;
+    }
+    :global(.anime.univers) .texte :global(.titre) {
+      font-size: clamp(1.5rem, 6.6vw, 2rem);
+    }
+  }
+</style>
