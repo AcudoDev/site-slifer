@@ -8,7 +8,11 @@ interface Props {
   langue?: string;
 }
 const { papier: p, genre = "feuille", langue } = Astro.props;
-const forme = p.colonnes.includes("Débit") ? "releve" : p.colonnes.length >= 6 ? "tableur" : p.colonnes.length === 4 ? "facture" : "simple";
+const n = p.colonnes.length;
+/* Une facture se reconnaît à ses quantités. Les autres tableaux de trois à cinq colonnes nomment leur ligne dans la première. */
+const forme = p.colonnes.includes("Débit") ? "releve" : n >= 6 ? "tableur" : n === 4 && /^(Qté|Quantité)/.test(p.colonnes[1]!) ? "facture" : n >= 3 ? "colonnes" : "simple";
+/** Une ligne plus courte que les autres, un article de bail par exemple, prend toute la largeur. */
+const large = Math.max(n, ...p.lignes.map((x) => x.length));
 const l = (t: string) => enLigne(t, "mark");
 const CLASSES: Record<string, string[]> = {
   releve: ["date", "libelle", "debit", "credit"],
@@ -16,7 +20,14 @@ const CLASSES: Record<string, string[]> = {
   simple: ["libelle", "montant"],
   tableur: ["cle", "", "libelle", "", "", "montant", "", "suite"],
 };
-const classe = (i: number) => CLASSES[forme]![i] ?? "";
+/** Un montant se cale à droite et ne se coupe pas. Des réponses en toutes lettres se lisent comme un texte. */
+const reponses = forme === "simple" && p.lignes.some((x) => (x[1] ?? "").replace(/\*/g, "").length > 14);
+/* Une colonne de nombres se cale à droite. Un seul mot dans la colonne, et elle se lit à gauche. */
+const chiffree = p.colonnes.map((_, i) => i > 0 && [...p.lignes, ...p.totaux].every((x) => /^[\d\s.,€*-]*$/.test(x[i] ?? "")));
+const classe = (i: number) => {
+  if (forme === "colonnes") return i === 0 ? "ligne" : chiffree[i] ? "montant" : "";
+  return reponses && i === 1 ? "reponse" : (CLASSES[forme]![i] ?? "");
+};
 ---
 
 <div class:list={["papier", genre, forme]} lang={langue}>
@@ -39,7 +50,7 @@ const classe = (i: number) => CLASSES[forme]![i] ?? "";
           {[...p.lignes.map((x) => ({ x, total: false })), ...p.totaux.map((x) => ({ x, total: true }))].map(({ x, total }, k) => (
             <tr role="row" class:list={{ total, premier: total && k === p.lignes.length }}>
               {x.map((c, i) => (
-                <td role="cell" class:list={[classe(i), { rien: !c }]} data-nom={p.colonnes[i]} set:html={l(c)} />
+                <td role="cell" class:list={[classe(i), { rien: !c }]} colspan={large > x.length && i === x.length - 1 ? large - i : undefined} data-nom={p.colonnes[i]} set:html={l(c)} />
               ))}
             </tr>
           ))}
@@ -107,6 +118,16 @@ const classe = (i: number) => CLASSES[forme]![i] ?? "";
   .cle {
     white-space: nowrap;
   }
+  .colonnes .ligne {
+    font-weight: 540;
+  }
+  .reponse {
+    width: 50%;
+  }
+  tr:has(.reponse.rien) .libelle {
+    padding-top: 1.25rem;
+    font-weight: 580;
+  }
   .total td {
     font-weight: 600;
   }
@@ -162,6 +183,21 @@ const classe = (i: number) => CLASSES[forme]![i] ?? "";
     .simple tr {
       grid-template-columns: minmax(0, 1fr) auto;
       gap: 0 1rem;
+    }
+    /* Une réponse longue passe sous sa question. */
+    .simple tr:has(.reponse) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .reponse {
+      width: auto;
+      font-weight: 540;
+    }
+    .colonnes td:not(.ligne) {
+      text-align: left;
+    }
+    .colonnes td:not(.ligne)::before {
+      content: attr(data-nom) " : ";
+      color: var(--jour-discret);
     }
     .releve tr {
       grid-template-columns: 3.1rem minmax(0, 1fr) auto;

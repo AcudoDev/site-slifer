@@ -1,0 +1,539 @@
+---
+/*
+  Le devis incomplet. À gauche ce que le client a envoyé, à droite les douze points que la compagnie demande. Chaque pièce lue remplit ses
+  points : une feuille claire se pose dans la case, avec sa source. À la fin, le questionnaire et les comptes se placent l'un au-dessus
+  de l'autre, et le point 9 reste ouvert.
+*/
+import type { CollectionEntry } from "astro:content";
+import { classesA } from "../../scripts/postes";
+import { typo } from "../../scripts/texte";
+interface Props {
+  cas: CollectionEntry<"cas">["data"];
+  /** Le dossier une fois le relevé de sinistralité arrivé. */
+  arrive?: boolean;
+}
+interface Point {
+  nom: string;
+  mini?: string;
+  valeur?: string;
+  courte?: string;
+  source?: string;
+  piece?: number;
+  des?: number;
+  etat?: "vide" | "suspens";
+  /** Une fois le relevé arrivé. */
+  fin?: string;
+  fin_source?: string;
+  attendu?: boolean;
+}
+interface Extrait {
+  piece: number;
+  ou: string;
+  quoi: string;
+  combien: string;
+}
+const { cas, arrive = false } = Astro.props;
+const { points, extraits, recus, liste, vide, suspens } = cas.poste as Record<"recus" | "liste" | "vide" | "suspens", string> & {
+  points: Point[];
+  extraits: Extrait[];
+};
+const fin = cas.etapes.length - 1;
+/** L'étape où les points sans réponse se signalent : l'avant-dernière. */
+const MANQUE = fin - 1;
+/** Une pièce s'éclaire pendant l'étape qui la lit. */
+const lue = (i: number) => points.find((p) => p.piece === i + 1)?.des ?? 1;
+const feuille = (i: number) => `lu:1 lecture:${lue(i)}-${lue(i)} ${points.some((p) => p.piece === i + 1) ? "" : "gris:1"} ${extraits.some((e) => e.piece === i + 1) ? `face:${fin}` : `retiree:${fin}`}`;
+/** Sur téléphone, trois pièces par ligne. Celles qui finiront face à face attendent au début de la leur. */
+const rangFace = (i: number) => extraits.findIndex((e) => e.piece === i + 1);
+const autres = cas.pieces.map((_, i) => i).filter((i) => rangFace(i) < 0);
+const place = (i: number) => {
+  const k = autres.indexOf(i);
+  return k < 0 ? `--n:${rangFace(i)};--l:${rangFace(i) + 1};--k:1` : `--l:${Math.floor(k / 2) + 1};--k:${(k % 2) + 2}`;
+};
+const regle = (p: Point) =>
+  p.etat === "vide" ? `manque:${MANQUE}` : p.etat === "suspens" ? `rempli:${p.des} doux:${p.des}-${fin - 1} ecart:${fin}` : `rempli:${p.des} neuf:${p.des}-${p.des}`;
+---
+
+<div class:list={["devis", { arrive }]} data-poste>
+  {
+    !arrive && (
+      <ul class="recus" aria-label={recus} data-classes={`vrac:0-0 aligne:1 confronte:${fin}`} class:list={classesA(`aligne:1 confronte:${fin}`, fin)}>
+        {cas.pieces.map((p, i) => {
+          const e = extraits.find((x) => x.piece === i + 1);
+          return (
+            <li class:list={classesA(feuille(i), fin)} data-classes={feuille(i)} data-bouge style={`--r:${i + 1};${place(i)}`}>
+              <a class="piece" href={`#piece-${i + 1}`} data-ouvrir>
+                <span class="visuellement-cache">Ouvrir </span>
+                <span class="brut">{p.fichier}</span>
+                <span class="propre">
+                  <b>{p.case!.nom}</b>
+                  <small>{p.case!.detail}</small>
+                </span>
+                {e && (
+                  <span class="extrait">
+                    <small class="ou">{e.ou}</small>
+                    <span class="quoi">{e.quoi}</span>
+                    <b class="combien">{typo(e.combien)}</b>
+                  </span>
+                )}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    )
+  }
+  <ol class="points" aria-label={liste}>
+    {
+      points.map((p, i) => {
+        const venue = arrive && !!p.attendu;
+        const valeur = venue ? cas.arrivee.arrive : (arrive && p.fin) || p.valeur;
+        const source = arrive && p.fin ? p.fin_source : p.source;
+        const lien = venue ? "#piece-arrivee" : p.piece ? `#piece-${p.piece}` : undefined;
+        const Balise = lien ? "a" : "span";
+        return (
+          <li
+            class:list={arrive ? ["rempli", { attend: p.fin || venue, dernier: venue }] : classesA(regle(p), fin)}
+            data-classes={arrive ? undefined : regle(p)}
+            style={`--i:${i}`}
+          >
+            <span class="place">
+              <i>{i + 1}</i>
+              <span class="nom">
+                <span class="long">{p.nom}</span>
+                <span class="mini">{p.mini ?? p.nom}</span>
+              </span>
+              <span class="etat">{p.etat === "vide" ? vide : p.etat === "suspens" ? suspens : ""}</span>
+            </span>
+            {valeur && (
+              <Balise class:list={["feuille", { piece: lien }]} href={lien} data-ouvrir={lien ? "" : undefined} data-arrivant={venue ? "" : undefined}>
+                <b class="nom">
+                  <span class="long">{p.nom}</span>
+                  <span class="mini">{p.mini ?? p.nom}</span>
+                </b>
+                <span class="valeur">
+                  <span class="long">{typo(valeur)}</span>
+                  <span class="mini">{typo(arrive && (p.fin || venue) ? valeur : (p.courte ?? valeur))}</span>
+                </span>
+                {source && <small class="source">{source}</small>}
+              </Balise>
+            )}
+          </li>
+        );
+      })
+    }
+  </ol>
+</div>
+
+<style>
+  .devis {
+    display: grid;
+    grid-template-columns: minmax(0, 0.47fr) minmax(0, 1fr);
+    gap: clamp(0.9rem, 1.4vw, 1.25rem);
+    height: clamp(16.75rem, 35.5svh, 20rem);
+    font-size: 0.9375rem;
+    line-height: 1.15;
+  }
+  .arrive {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .recus,
+  .points {
+    display: grid;
+    min-width: 0;
+    min-height: 0;
+  }
+  .recus {
+    container-type: inline-size;
+    grid-template-rows: repeat(6, minmax(0, 1fr));
+    gap: 0.35rem;
+  }
+  .points {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(6, minmax(0, 1fr));
+    grid-auto-flow: column;
+    gap: 0.35rem;
+  }
+  li {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+  }
+  b {
+    font-weight: 580;
+  }
+  small {
+    font-size: 0.875rem;
+  }
+  .mini {
+    display: none;
+  }
+
+  /* Ce que le client a envoyé. */
+  .recus .piece {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    padding: 0.2rem 0.7rem;
+    background: var(--nuit-texte);
+    color: var(--nuit);
+    text-decoration: none;
+    transition:
+      background-color 0.6s ease,
+      color 0.4s ease,
+      rotate 0.7s var(--pose),
+      translate 0.5s var(--pose);
+  }
+  .recus .piece::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0.3rem;
+    background: #b3c0c8;
+    transition: background-color 0.35s ease;
+  }
+  .brut {
+    color: #28343b;
+    font-stretch: 86%;
+    overflow-wrap: anywhere;
+  }
+  .propre {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.5rem;
+  }
+  .propre small {
+    color: #43525a;
+  }
+  .lu .brut,
+  .recus li:not(.lu) .propre,
+  .extrait {
+    display: none;
+  }
+  /* En vrac, rien ne bouge : une fiche ne pivote qu'en se redressant. */
+  .vrac .piece {
+    transition: none;
+  }
+  .vrac li:nth-child(odd) .piece {
+    rotate: -1.4deg;
+    translate: -3px 0;
+  }
+  .vrac li:nth-child(3n + 2) .piece {
+    rotate: 1.7deg;
+    translate: 5px 0;
+  }
+  .lecture .piece::before {
+    width: 0.45rem;
+    background: var(--cyan);
+  }
+  .gris .piece {
+    background: #39454d;
+    color: var(--nuit-texte);
+  }
+  .gris:not(.lecture) .piece::before {
+    background: #5d6a74;
+  }
+  .gris small {
+    color: #c0cbd1;
+  }
+
+  /* À la fin, deux pièces s'ouvrent à la bonne ligne, l'une au-dessus de l'autre. */
+  .recus li {
+    grid-area: var(--r) / 1;
+  }
+  .recus .retiree {
+    /* Masquée sur place : elle repart de là si le visiteur remonte. */
+    visibility: hidden;
+  }
+  .recus .face {
+    grid-row: calc(var(--n) * 3 + 1) / span 3;
+  }
+  .face .propre {
+    display: none;
+  }
+  .face .extrait {
+    display: grid;
+    align-content: center;
+    gap: 0.15rem;
+    width: 100%;
+  }
+  .face .piece::before {
+    background: var(--cyan);
+  }
+  .ou {
+    color: #43525a;
+  }
+  .quoi {
+    font-size: 1rem;
+  }
+  .combien {
+    font-size: min(2.5rem, 16cqi);
+    /* Le nombre s'élargit avec ce qu'il compte. */
+    font-stretch: calc(80% + var(--n) * 34%);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  /* La liste de la compagnie : douze cases sombres, qui s'éclairent une à une. */
+  .place,
+  .feuille {
+    display: grid;
+    grid-template-columns: 1.35rem minmax(0, 1fr) auto;
+    align-content: center;
+    align-items: baseline;
+    gap: 0.05rem 0.35rem;
+    height: 100%;
+    padding: 0.2rem 0.7rem;
+  }
+  .place {
+    background: #1a2228;
+    box-shadow: inset 0 0 0 1px #35424b;
+    color: var(--nuit-discret);
+    transition:
+      box-shadow 0.4s ease,
+      color 0.4s ease;
+  }
+  .place i {
+    font-style: normal;
+    font-size: 0.875rem;
+  }
+  .nom {
+    white-space: nowrap;
+  }
+  .etat {
+    grid-column: 2 / -1;
+    display: none;
+    font-size: 0.875rem;
+  }
+  .feuille {
+    position: absolute;
+    inset: 0;
+    background: var(--nuit-texte);
+    color: var(--nuit);
+    text-decoration: none;
+    visibility: hidden;
+    clip-path: inset(0 100% 0 0);
+  }
+  .feuille .nom {
+    grid-column: 1 / 3;
+  }
+  .valeur {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    color: #28343b;
+    font-size: 0.875rem;
+    font-stretch: 94%;
+    white-space: nowrap;
+  }
+  .source {
+    grid-column: 3;
+    grid-row: 1;
+    color: #43525a;
+    font-stretch: 90%;
+  }
+  li.rempli .feuille {
+    visibility: visible;
+    clip-path: inset(0);
+    transition: clip-path 0.6s var(--pose) calc(var(--i) * 45ms);
+  }
+  li.rempli .place {
+    visibility: hidden;
+  }
+  /* Ce qui vient d'être lu, au moment où il est lu. */
+  .neuf .feuille {
+    box-shadow: inset 0.3rem 0 0 var(--cyan);
+  }
+  .doux .feuille {
+    background: #b9c4ca;
+  }
+  .manque .place {
+    box-shadow: inset 0 0 0 2px var(--nuit-texte);
+    color: var(--nuit-texte);
+  }
+  .manque .etat {
+    display: block;
+    font-weight: 580;
+  }
+  li.ecart .feuille {
+    visibility: hidden;
+  }
+  li.ecart .place {
+    visibility: visible;
+    box-shadow: inset 0 0 0 2px var(--accent);
+    color: var(--accent);
+  }
+  .ecart .etat {
+    display: block;
+    color: var(--texte);
+    font-weight: 580;
+  }
+  @media (max-width: 88rem) {
+    .valeur {
+      font-stretch: 84%;
+    }
+  }
+  @media (hover: hover) {
+    .recus a.piece:hover {
+      translate: 4px 0;
+    }
+    .points a.piece:hover .nom {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.2em;
+    }
+  }
+  a.piece:focus-visible {
+    z-index: 1;
+    outline: 3px solid var(--texte);
+    outline-offset: 2px;
+  }
+
+  /* Vendredi, dans le hall clair : le relevé descend dans sa case, et les deux autres points se remplissent avec lui. */
+  .arrive .feuille {
+    background: #fff;
+  }
+  .arrive .dernier .feuille {
+    background: var(--jour-texte);
+    box-shadow: inset 0.3rem 0 0 var(--cyan);
+    color: #fff;
+  }
+  .arrive .dernier .valeur {
+    color: #d6dee2;
+  }
+  .arrive .place {
+    background: none;
+    box-shadow: inset 0 0 0 2px var(--accent);
+    color: var(--accent);
+  }
+  .arrive .etat {
+    display: block;
+    color: var(--texte);
+  }
+  :global(.anime) .arrive:not(.rempli) .attend .feuille {
+    visibility: hidden;
+    clip-path: inset(0 100% 0 0);
+  }
+  :global(.anime) .arrive:not(.rempli) .attend .place {
+    visibility: visible;
+  }
+  :global(.anime) .arrive li.attend .feuille {
+    transition-delay: 1s;
+  }
+  :global(.anime) .arrive li.attend .place {
+    transition: visibility 0s 1.3s;
+  }
+  :global(.anime) .arrive li.dernier .place {
+    transition: none;
+  }
+  :global(.anime) .arrive li.dernier .feuille {
+    transition: none;
+  }
+
+  @media (max-width: 52rem) {
+    .devis {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 3fr) minmax(0, 8fr);
+      gap: 0.5rem;
+      height: clamp(15.4rem, 43.5svh, 23rem);
+      font-size: 0.8125rem;
+      line-height: 1.13;
+    }
+    .arrive {
+      grid-template-rows: minmax(0, 1fr);
+    }
+    .recus {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: 0.3rem;
+    }
+    .points {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: repeat(4, minmax(0, 1fr));
+      grid-auto-flow: row;
+      gap: 0.25rem;
+    }
+    small,
+    .valeur,
+    .etat,
+    .place i {
+      font-size: 0.8125rem;
+    }
+    .long {
+      display: none;
+    }
+    .mini {
+      display: inline;
+    }
+    .recus li {
+      grid-area: var(--l) / var(--k);
+    }
+    .recus .piece {
+      padding: 0.1rem 0.3rem 0.1rem 0.6rem;
+      font-stretch: 86%;
+    }
+    .brut {
+      font-stretch: 78%;
+    }
+    .propre {
+      display: grid;
+    }
+    .place,
+    .feuille {
+      padding: 0.1rem 0.45rem;
+      font-stretch: 86%;
+    }
+    .place {
+      grid-template-columns: 1.05rem minmax(0, 1fr);
+      column-gap: 0.1rem;
+    }
+    .feuille {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .feuille > * {
+      grid-column: 1;
+    }
+    .valeur {
+      font-stretch: 84%;
+    }
+    .source {
+      grid-row: 3;
+      white-space: nowrap;
+    }
+    /* Les deux extraits : une ligne chacun, les montants l'un sous l'autre. */
+    .recus .face {
+      grid-area: var(--l) / 1 / auto / -1;
+    }
+    .face .extrait {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 0 0.6rem;
+    }
+    .ou {
+      grid-row: 2;
+    }
+    .quoi {
+      font-size: 0.875rem;
+      font-weight: 580;
+    }
+    .combien {
+      grid-area: 1 / 2 / span 2;
+      padding-right: 0.3rem;
+      font-size: min(1.5rem, 7cqi);
+    }
+  }
+  /* Sur un petit téléphone, la source se lit à la couleur de la pièce et à l'ouverture. */
+  @media (max-width: 52rem) and (max-height: 46rem) {
+    .devis {
+      grid-template-rows: minmax(0, 1fr) minmax(0, 2fr);
+      gap: 0.4rem;
+    }
+    .arrive {
+      grid-template-rows: minmax(0, 1fr);
+    }
+    .source {
+      display: none;
+    }
+  }
+</style>

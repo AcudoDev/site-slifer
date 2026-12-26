@@ -1,0 +1,590 @@
+---
+/*
+  Les deux contrats. Treize garanties face à face, Brumaire à gauche, Sarcelle à droite. Elles se rejoignent ligne après ligne comme une
+  fermeture éclair, puis chaque barre prend la longueur de son montant. Page 31, une barre se retire et laisse un vide.
+*/
+import type { CollectionEntry } from "astro:content";
+import { classesA } from "../../scripts/postes";
+import { typo } from "../../scripts/texte";
+interface Props {
+  cas: CollectionEntry<"cas">["data"];
+  /** Le comparatif une fois la réponse du client arrivée. */
+  arrive?: boolean;
+}
+interface Cote {
+  nom?: string;
+  mini?: string;
+  montant?: string;
+  court?: string;
+  part: number;
+  franchise?: string;
+  fr?: string;
+  exclu?: string;
+  piece?: number;
+}
+interface Ligne {
+  quoi: string;
+  mini?: string;
+  vu?: number;
+  besoin?: { montant: string; part: number };
+  gauche: Cote;
+  droite: Cote;
+}
+const { cas, arrive = false } = Astro.props;
+const { lignes, groupes, principales, lues, recus, liste, introuvable, su, su_mini } = cas.poste as Record<"recus" | "liste" | "introuvable" | "su" | "su_mini", string> & {
+  lignes: Ligne[];
+  groupes: Record<"noms" | "gauche" | "droite", number[]>;
+  principales: number[];
+  lues: string[];
+};
+const fin = cas.etapes.length - 1;
+/** Les deux côtés se rejoignent à la deuxième étape, les franchises passent en euros à la suivante, puis les barres prennent leur longueur. */
+const [JOINT, FRANCHISE, MONTANT] = [2, 3, 4];
+const pose = "joint:" + JOINT + " montants:" + MONTANT;
+
+/** Le groupe d'une pièce, sa place dans le groupe, et sa colonne : deux pour les notes, trois pour chaque contrat. */
+const place = (n: number) => {
+  const [groupe, rangs] = Object.entries(groupes).find(([, r]) => r.includes(n))!;
+  return { groupe, colonne: { noms: 1, gauche: 3, droite: 6 }[groupe as "noms" | "gauche" | "droite"] + rangs.indexOf(n) };
+};
+const feuille = (i: number) =>
+  ["lu:1", ...lues[i]!.split(" ").filter(Boolean).map((l, k) => `${k ? "relue" : "lecture"}:${l}`), cas.pieces[i]!.etat === "ecarte" ? "gris:1" : ""].filter(Boolean).join(" ");
+
+const regle = (l: Ligne) =>
+  [
+    l.vu || l.gauche.franchise ? `vue:${l.vu ?? FRANCHISE}-${l.gauche.franchise ? FRANCHISE : l.vu}` : "",
+    l.gauche.franchise ? `franchises:${FRANCHISE}-${FRANCHISE}` : "",
+    l.droite.exclu ? `jour:${fin}` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+const COTES = ["gauche", "droite"] as const;
+---
+
+<div class:list={["contrats", { arrive }]} data-poste>
+  {
+    !arrive && (
+      <ul class:list={["recus", classesA("range:1", fin)]} aria-label={recus} data-classes="vrac:0-0 range:1">
+        {cas.pieces.map((p, i) => {
+          const { groupe, colonne } = place(i + 1);
+          return (
+            <li
+              class:list={[groupe, { seconde: !principales.includes(i + 1) }, classesA(feuille(i), fin)]}
+              data-classes={feuille(i)}
+              data-bouge
+              style={`--c:${colonne}`}
+            >
+              <a class="piece" href={`#piece-${i + 1}`} data-ouvrir>
+                <span class="visuellement-cache">Ouvrir </span>
+                <span class="brut">{p.fichier}</span>
+                <span class="propre">
+                  <b>{p.case!.nom}</b>
+                  <small>{p.case!.detail}</small>
+                </span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    )
+  }
+  <ol class:list={["lignes", arrive ? "joint montants" : classesA(`lu:1 ${pose}`, fin)]} aria-label={liste} data-classes={arrive ? undefined : `lu:1 ${pose}`}>
+    {
+      lignes.map((l, i) => (
+        <li
+          class:list={[{ prix: l.vu === 1, besoin: l.besoin }, arrive ? (l.droite.exclu ? "jour" : "") : classesA(regle(l), fin)]}
+          data-classes={arrive ? undefined : regle(l)}
+          style={`--i:${i}${l.besoin ? `;--besoin:${l.besoin.part}%` : ""}`}
+        >
+          <span class="quoi">
+            <span class="long">{l.quoi}</span>
+            <span class="mini">{l.mini ?? l.quoi}</span>
+            {l.besoin && <b class="valeur">{typo(l.besoin.montant)}</b>}
+          </span>
+          {COTES.map((c) => {
+            const t = l[c];
+            return (
+              <span class:list={["cote", c, { courte: t.part > 0 && t.part < 50 }]} style={`--p:${t.part}%`}>
+                {t.nom ? (
+                  <Fragment>
+                    <span class="dessous">{typo(t.montant!)}</span>
+                    <span class="dent">
+                      <span class="nom">
+                        <span class="long">{t.nom}</span>
+                        <span class="mini">{t.mini ?? t.nom}</span>
+                      </span>
+                      {t.franchise && (
+                        <span class="franchise">
+                          <span class="long">{typo(t.franchise)}</span>
+                          <span class="mini">{typo(t.fr ?? t.franchise)}</span>
+                        </span>
+                      )}
+                      <b class="montant">
+                        <span class="long">{typo(t.montant!)}</span>
+                        <span class="mini">{typo(t.court ?? t.montant!)}</span>
+                      </b>
+                    </span>
+                  </Fragment>
+                ) : (
+                  <span class="rien">{introuvable}</span>
+                )}
+                {t.exclu && (
+                  <a class="vide piece" href={`#piece-${t.piece}`} data-ouvrir>
+                    {t.exclu}
+                  </a>
+                )}
+                {t.exclu && arrive && (
+                  <a class="reponse piece" href="#piece-arrivee" data-ouvrir data-arrivant>
+                    <b>{t.exclu}</b>
+                    <span class="long">{su}</span>
+                    <span class="mini">{su_mini}</span>
+                  </a>
+                )}
+              </span>
+            );
+          })}
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<style>
+  .contrats {
+    --noms: 11.5rem;
+    --tete: 2.6rem;
+    display: grid;
+    grid-template: var(--tete) minmax(0, 1fr) / minmax(0, 1fr);
+    gap: 0.4rem;
+    height: clamp(16.9rem, 35.5svh, 20rem);
+    font-size: 0.875rem;
+    line-height: 1.12;
+  }
+  .arrive {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  b {
+    font-weight: 580;
+  }
+  small {
+    font-size: 0.875rem;
+  }
+  .mini {
+    display: none;
+  }
+
+  /* Les documents du dossier : en vrac, puis chacun au-dessus de sa colonne. */
+  .recus {
+    display: grid;
+    grid-area: 1 / 1;
+    min-width: 0;
+    min-height: 0;
+  }
+  .recus li {
+    min-width: 0;
+    min-height: 0;
+  }
+  .vrac {
+    z-index: 1;
+    grid-row: 1 / -1;
+    grid-template: repeat(2, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr));
+    gap: 1.1rem 0.9rem;
+    padding: 0.6rem 0.4rem;
+  }
+  .range {
+    grid-template-columns: repeat(2, calc(var(--noms) / 2)) repeat(6, minmax(0, 1fr));
+  }
+  .range li {
+    grid-area: 1 / var(--c);
+    padding-right: 0.25rem;
+  }
+  .recus .piece {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    padding: 0.2rem 0.4rem 0.2rem 0.7rem;
+    background: var(--nuit-texte);
+    color: var(--nuit);
+    text-decoration: none;
+    transition:
+      background-color 0.6s ease,
+      color 0.4s ease,
+      rotate 0.7s var(--pose),
+      translate 0.5s var(--pose);
+  }
+  .recus .piece::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0.3rem;
+    background: #b3c0c8;
+    transition: background-color 0.35s ease;
+  }
+  .brut {
+    color: #28343b;
+    font-size: 0.9375rem;
+    font-stretch: 86%;
+    overflow-wrap: anywhere;
+  }
+  .propre {
+    display: grid;
+    font-stretch: 84%;
+    white-space: nowrap;
+  }
+  .propre small {
+    color: #43525a;
+    font-stretch: 78%;
+  }
+  .lu .brut,
+  .recus li:not(.lu) .propre {
+    display: none;
+  }
+  /* En vrac, rien ne bouge : une fiche ne pivote qu'en se redressant. */
+  .vrac .piece {
+    transition: none;
+  }
+  .vrac li:nth-child(odd) .piece {
+    rotate: -1.8deg;
+    translate: -3px 4px;
+  }
+  .vrac li:nth-child(3n + 2) .piece {
+    rotate: 2.2deg;
+    translate: 4px -5px;
+  }
+  .lecture .piece::before,
+  .relue .piece::before {
+    width: 0.45rem;
+    background: var(--cyan);
+  }
+  .gris .piece {
+    background: #39454d;
+    color: var(--nuit-texte);
+  }
+  .gris .piece::before {
+    background: #5d6a74;
+  }
+  .gris small {
+    color: #c0cbd1;
+  }
+
+  /* Les treize lignes. La jointure se décale d'une ligne à l'autre, comme des dents. */
+  .lignes {
+    display: flex;
+    flex-direction: column;
+    grid-area: 2 / 1;
+    gap: 2px;
+    min-width: 0;
+    min-height: 0;
+  }
+  .arrive .lignes {
+    grid-area: 1 / 1;
+  }
+  .lignes:not(.lu, .joint) {
+    visibility: hidden;
+  }
+  .lignes li {
+    --dent: 0.3rem;
+    display: grid;
+    flex: 1 1 0;
+    grid-template-columns: var(--noms) minmax(0, calc((100% - var(--noms)) / 2 + var(--dent))) minmax(0, 1fr);
+    min-height: 0;
+    transition: flex-grow 0.6s var(--pose);
+  }
+  .lignes li:nth-child(even) {
+    --dent: -0.3rem;
+  }
+  .lignes .vue {
+    flex-grow: 1.35;
+  }
+  .lignes .jour {
+    flex-grow: 1.9;
+  }
+  .quoi {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-right: 0.6rem;
+    color: var(--discret);
+    white-space: nowrap;
+    visibility: hidden;
+  }
+  .joint .quoi {
+    visibility: visible;
+  }
+  .vue .quoi,
+  .jour .quoi {
+    color: var(--texte);
+  }
+  .valeur {
+    display: none;
+  }
+  .montants .vue .valeur {
+    display: inline;
+  }
+  .cote {
+    position: relative;
+    display: grid;
+    min-width: 0;
+    min-height: 0;
+    margin-left: 2px;
+  }
+  .dent,
+  .dessous,
+  .rien,
+  .vide,
+  .reponse {
+    display: flex;
+    grid-area: 1 / 1;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    padding-inline: 0.6rem;
+    white-space: nowrap;
+  }
+  .cote.gauche > * {
+    justify-content: flex-end;
+  }
+  .dent {
+    background: #c3ccd1;
+    color: #1d282e;
+    clip-path: inset(0);
+    transition:
+      background-color 0.4s ease,
+      clip-path 0.7s var(--pose) calc(var(--i) * 30ms),
+      translate 0.6s var(--pose);
+  }
+  .vue .dent,
+  .jour .dent {
+    background: var(--nuit-texte);
+    color: var(--nuit);
+  }
+  /* La ligne qu'on lit se marque à la jointure. */
+  .vue .gauche .dent {
+    box-shadow: inset -0.25rem 0 0 var(--cyan);
+  }
+  .vue .droite .dent {
+    box-shadow: inset 0.25rem 0 0 var(--cyan);
+  }
+  /* Avant de se rejoindre, le contrat actuel se tient à l'écart, sur la place des noms. */
+  .cote.gauche {
+    translate: calc(var(--noms) * -1) 0;
+  }
+  .joint .cote.gauche {
+    translate: none;
+    transition: translate 0.55s var(--pose) calc(var(--i) * 65ms);
+  }
+  .franchise,
+  .montant,
+  .dessous {
+    display: none;
+  }
+  .montant {
+    font-stretch: 100%;
+  }
+  .prix .nom,
+  .montants .nom,
+  .franchises .nom {
+    display: none;
+  }
+  .franchises .franchise,
+  .prix .montant,
+  .montants .montant {
+    display: inline;
+  }
+  /* Chaque barre prend la longueur de son montant. Trop courte pour le porter, elle le laisse lire à côté. */
+  .montants .gauche .dent {
+    clip-path: inset(0 0 0 calc(100% - var(--p)));
+  }
+  .montants .droite .dent {
+    clip-path: inset(0 calc(100% - var(--p)) 0 0);
+  }
+  .montants .courte .montant {
+    visibility: hidden;
+  }
+  .montants .courte .dessous {
+    display: flex;
+    color: var(--texte);
+    font-weight: 580;
+  }
+  .gauche .dessous {
+    margin-right: var(--p);
+  }
+  .droite .dessous {
+    margin-left: var(--p);
+  }
+  .rien {
+    box-shadow: inset 0 0 0 1px #46545d;
+    color: var(--discret);
+    visibility: hidden;
+  }
+  .joint .rien {
+    visibility: visible;
+  }
+  /* Ce que valent vraiment les biens : le trait que la barre devrait atteindre. */
+  .besoin .cote::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    width: calc(var(--besoin) - var(--p));
+    border: 2px solid var(--accent);
+    visibility: hidden;
+  }
+  .besoin .gauche::after {
+    right: var(--p);
+  }
+  .besoin .droite::after {
+    display: none;
+  }
+  .montants .besoin.vue .gauche::after {
+    visibility: visible;
+  }
+
+  /* Page 31 : la barre se retire, le jour reste. */
+  .vide {
+    box-shadow: inset 0 0 0 2px var(--accent);
+    color: var(--accent);
+    font-weight: 580;
+    text-decoration: none;
+    visibility: hidden;
+  }
+  .jour .vide {
+    visibility: visible;
+    transition: visibility 0s 0.4s;
+  }
+  .lignes .jour .droite .dent {
+    clip-path: inset(0 0 0 100%);
+    visibility: hidden;
+    transition:
+      clip-path 0.7s var(--pose),
+      visibility 0s 0.7s;
+  }
+
+  /* Vendredi, 7 h 40, dans le hall clair : la clause est toujours là, et le client la connaît. */
+  .arrive .dent {
+    background: #cfd8dc;
+  }
+  .arrive .jour .dent {
+    background: #fff;
+  }
+  .arrive .rien {
+    box-shadow: inset 0 0 0 1px #9aa7ae;
+  }
+  .reponse {
+    background: var(--jour-texte);
+    box-shadow: inset 0.25rem 0 0 var(--cyan);
+    color: #fff;
+    text-decoration: none;
+  }
+  @media (hover: hover) {
+    .recus a.piece:hover {
+      translate: 0 -2px;
+    }
+    a.vide:hover,
+    a.reponse:hover {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+  a.piece:focus-visible {
+    z-index: 1;
+    outline: 3px solid var(--texte);
+    outline-offset: -3px;
+  }
+
+  @media (max-width: 88rem) {
+    .contrats {
+      --noms: 9.6rem;
+      --tete: 2.2rem;
+      gap: 0.3rem;
+    }
+    .lignes {
+      gap: 1px;
+      line-height: 1;
+    }
+    .recus .piece {
+      line-height: 1.05;
+    }
+    .quoi {
+      font-stretch: 90%;
+    }
+  }
+  /* Dans une colonne étroite, la réponse du client tient sur deux lignes. */
+  @media (max-width: 88rem) {
+    .arrive .jour {
+      flex-grow: 2.4;
+    }
+    .reponse {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 0;
+    }
+  }
+  @media (max-width: 52rem) {
+    .contrats {
+      --noms: 6.1rem;
+      --tete: 2.4rem;
+      height: clamp(15.4rem, 43.5svh, 23rem);
+      font-size: 0.8125rem;
+    }
+    small,
+    .brut {
+      font-size: 0.8125rem;
+    }
+    .long {
+      display: none;
+    }
+    .mini {
+      display: inline;
+    }
+    .vrac {
+      grid-template: repeat(4, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+      gap: 0.5rem;
+      padding: 0.3rem;
+    }
+    .range {
+      grid-template-columns: var(--noms) repeat(2, minmax(0, 1fr));
+    }
+    .range .noms {
+      grid-column: 1;
+    }
+    .range .gauche {
+      grid-column: 2;
+    }
+    .range .droite {
+      grid-column: 3;
+    }
+    /* Une seule pièce par colonne. Les autres restent derrière : elles repartent de là si le visiteur remonte. */
+    .range .seconde {
+      visibility: hidden;
+    }
+    .recus .piece {
+      padding: 0.1rem 0.3rem 0.1rem 0.6rem;
+    }
+    .quoi {
+      padding-right: 0.3rem;
+      font-stretch: 80%;
+    }
+    .dent,
+    .dessous,
+    .rien,
+    .vide,
+    .reponse {
+      padding-inline: 0.4rem;
+      font-stretch: 84%;
+    }
+    .montant {
+      font-stretch: 88%;
+    }
+  }
+  @media (max-width: 52rem) and (max-height: 46rem) {
+    .contrats {
+      --tete: 1.9rem;
+      gap: 0.25rem;
+    }
+    .montants .vue .valeur {
+      display: none;
+    }
+  }
+</style>
