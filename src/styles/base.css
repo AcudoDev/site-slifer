@@ -227,6 +227,20 @@ html:not(.univers) .section {
   transition-delay: var(--retard, 0ms);
 }
 
+/* Sur papier, tout est montré, même ce qui n'a pas encore défilé, et rien ne se répète par-dessus le texte à chaque page. */
+@media print {
+  .anime .suit,
+  .anime .revele .mot > span {
+    opacity: 1;
+    transform: none;
+  }
+  .toile,
+  .entete,
+  .evitement {
+    display: none;
+  }
+}
+
 .visuellement-cache {
   position: absolute;
   width: 1px;

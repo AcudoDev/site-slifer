@@ -230,3 +230,18 @@ test("sur un téléphone sans menu « popover », les boutons mènent toujours �
   await expect(page.locator("#contact .titre").first()).toBeInViewport({ timeout: 10_000 });
   expect(erreurs).toEqual([]);
 });
+
+test("la page des prix s'imprime en entier", async ({ page }) => {
+  await page.goto("/methode-et-prix/");
+  await page.waitForTimeout(500);
+  await page.emulateMedia({ media: "print" });
+  const manquants = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll("main .suit, main .revele .mot > span")]
+        .filter((e) => getComputedStyle(e).opacity !== "1" || getComputedStyle(e).transform !== "none")
+        .map((e) => e.textContent!.trim().slice(0, 30)),
+    );
+  await expect.poll(manquants).toEqual([]);
+  await expect(page.locator(".evitement")).toBeHidden();
+  await expect(page.locator(".entete")).toBeHidden();
+});
