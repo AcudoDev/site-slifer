@@ -123,6 +123,26 @@ poste:
       gauche: { nom: Catastrophes naturelles, mini: Cat. naturelles, montant: Garantie légale, court: Légale, part: 100 }
       droite: { nom: Catastrophes naturelles, mini: Cat. naturelles, montant: Garantie légale, court: Légale, part: 100 }
 
+# La scène 3D : treize planches de chaque côté, aux longueurs du poste. « noms » et « montants » : ce qui s'y lit, à gauche puis à droite. Une part de 0 : introuvable.
+scene:
+  planches:
+    - { noms: [Prime, Cotisation], montants: ["2 436,30 €", "1 948,00 €"], parts: [100, 80] }
+    - { noms: [Contenu, Contenu], montants: ["132 800 €", "170 000 €"], parts: [78, 100], besoin: 97.6 }
+    - { noms: [Dégâts des eaux, Événements eau], montants: ["30 200 €", "30 200 €"], parts: [36, 36], franchise: true }
+    - { noms: [Dégâts des eaux, Événements eau], montants: ["33 900 €", "33 900 €"], parts: [40, 40], franchise: true }
+    - { noms: [Dégâts des eaux, Événements eau], montants: ["84 500 €", "84 500 €"], parts: [100, 100], franchise: true, exclue: true }
+    - { noms: [Dégâts des eaux, ""], montants: [Garanti, ""], parts: [100, 0] }
+    - { noms: [Vol, Effraction], montants: ["40 000 €", "25 000 €"], parts: [100, 62.5], franchise: true }
+    - { noms: [Perte d'exploitation, Protection financière], montants: ["150 000 €", "22 500 €"], parts: [100, 15] }
+    - { noms: [Recours des voisins, Resp. d'occupant], montants: ["1 500 000 €", "1 500 000 €"], parts: [100, 100] }
+    - { noms: [RC exploitation, RC de l'activité], montants: ["6 000 000 €", "8 000 000 €"], parts: [75, 100] }
+    - { noms: [Bris de glaces, Vitrages], montants: ["5 000 €", "3 000 €"], parts: [100, 60] }
+    - { noms: [Protection juridique, ""], montants: ["20 000 €", ""], parts: [100, 0] }
+    - { noms: [Cat. naturelles, Cat. naturelles], montants: [Garantie légale, Garantie légale], parts: [100, 100] }
+  # Ce qui se lit sur la pièce que chaque choix apporte.
+  apports: ["166 000 €", Version 3, + 10 cm]
+  reponse: [Merci de me, l'avoir dit avant.]
+
 arrivee:
   nom: Réponse du client
   absent: Exclu page 31
