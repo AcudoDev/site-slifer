@@ -56,7 +56,8 @@ const metiers = (await getCollection("metiers")).sort((a, b) => a.data.ordre - b
       </div>
       <div class="champ">
         <label for="email">Votre e-mail professionnel</label>
-        <input id="email" name="email" type="email" autocomplete="email" required maxlength="160" />
+        {/* Sans le motif, « camille@example » passerait, et aucune réponse ne pourrait arriver. */}
+        <input id="email" name="email" type="email" autocomplete="email" required maxlength="160" pattern=".+@.+\..+" />
       </div>
       {
         metier ? (

@@ -152,3 +152,16 @@ test("le métier de la page suit la tâche écrite sur cette page", async ({ pag
   await expect(page.locator("#tache")).toHaveValue(TACHE);
   await expect(page.locator("#metier")).toHaveValue("Avocats");
 });
+
+test("une adresse e-mail incomplète est signalée", async ({ page }) => {
+  let envois = 0;
+  await page.route(SERVICE, (r) => (envois++, r.fulfill({ status: 200, body: "OK" })));
+  await remplir(page);
+  await patienter(page);
+  await page.locator("#email").fill("camille@example");
+  await bouton(page).click();
+  await expect(page.locator(".faute")).toContainText("adresse e-mail valide");
+  expect(envois).toBe(0);
+  await page.locator("#email").fill("camille.essai+devis@cabinet-essai.example.fr");
+  await expect(page.locator(".faute")).toHaveCount(0);
+});
