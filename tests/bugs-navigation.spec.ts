@@ -180,3 +180,22 @@ test("la molette fait défiler un long message dans son champ", async ({ page, v
   await expect.poll(() => champ.evaluate((e) => e.scrollTop)).toBeGreaterThan(50);
   expect(await page.evaluate(() => scrollY)).toBe(avant);
 });
+
+test("la liste des métiers tient dans un téléphone étroit", async ({ page }) => {
+  for (const width of [320, 360, 390]) {
+    await page.setViewportSize({ width, height: 640 });
+    await page.goto("/avocats/");
+    await page.locator(".heros button[popovertarget]").click();
+    await expect(page.locator("#metiers-choix")).toBeVisible();
+    const droite = await page.locator("#metiers-choix a").evaluateAll((liens) =>
+      Math.max(
+        ...liens.map((a) => {
+          const zone = document.createRange();
+          zone.selectNodeContents(a);
+          return zone.getBoundingClientRect().right;
+        }),
+      ),
+    );
+    expect(droite, `${width} px`).toBeLessThanOrEqual(width - 12);
+  }
+});

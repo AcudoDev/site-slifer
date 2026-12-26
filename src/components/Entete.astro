@@ -239,6 +239,12 @@ const choix = [
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.75rem 2rem;
   }
+  /* Sur un téléphone étroit, la troisième colonne sortait de l'écran. */
+  @media (max-width: 23rem) {
+    .bande ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
   .bande a {
     min-height: 3.25rem;
     font-size: clamp(1.25rem, 0.8rem + 1.2vw, 1.875rem);
