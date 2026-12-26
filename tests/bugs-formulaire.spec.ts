@@ -1,4 +1,5 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
+import { allerSur } from "./outils";
 
 /* Aucun message ne part : le service d'envoi est toujours remplacé. */
 const SERVICE = "https://api.emailjs.com/**";
@@ -283,4 +284,22 @@ test("les engagements en 320 x 568 : aucun texte ne passe sous le bouton", async
     const place = await etapes.nth(i).evaluate((e) => parseFloat(getComputedStyle(e).top) + (e as HTMLElement).offsetHeight);
     expect(place, `engagement ${i + 1}`).toBeLessThanOrEqual(568 - barre);
   }
+});
+
+test.describe("sans script", () => {
+  test.use({ javaScriptEnabled: false });
+  test("l'estimation affichée est complète, avec le même avis qu'avec le script", async ({ page, browser, baseURL }) => {
+    const avec = await browser.newPage({ baseURL: baseURL!, javaScriptEnabled: true });
+    for (const chemin of ["/avocats/", "/experts-comptables/"]) {
+      await allerSur(page, chemin);
+      await allerSur(avec, chemin);
+      await avec.waitForFunction(() => (window as unknown as { __slifer?: object }).__slifer);
+      for (const bloc of ["[data-montant]", "[data-avis]", "[data-heures]"]) {
+        const texte = await avec.locator(bloc).textContent();
+        expect(texte).toBeTruthy();
+        expect(await page.locator(bloc).textContent()).toBe(texte);
+      }
+    }
+    await avec.close();
+  });
 });

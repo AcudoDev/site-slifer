@@ -2,6 +2,7 @@
 import { getEntry } from "astro:content";
 import Titre from "./Titre.astro";
 import Bouton from "./Bouton.astro";
+import { estimer } from "../scripts/estimateur";
 import { euros, typo } from "../scripts/texte";
 interface Props {
   /** Question et réglages de départ propres au métier. */
@@ -17,6 +18,15 @@ const depart = {
 const heures = Math.round((depart.frequence * depart.minutes * e.semaines_par_an) / 60);
 const premiereAnnee = prix.installation.montant + 12 * prix.suivi.montant;
 const suivantes = 12 * prix.suivi.montant;
+const reperes = {
+  semaineDeTravail: e.heures_par_semaine,
+  premiereAnnee,
+  equivalent: typo(e.equivalent),
+  tropPetit: typo(e.trop_petit),
+  aEtudier: typo(e.a_etudier),
+  prioritaire: typo(e.prioritaire),
+};
+const { equivalent, avis } = estimer(heures, heures * depart.cout, reperes);
 const curseurs = [
   { cle: "frequence", ...e.frequence, depart: depart.frequence, suffixe: "fois" },
   { cle: "minutes", ...e.minutes, depart: depart.minutes, suffixe: "min" },
@@ -33,12 +43,12 @@ const tarif = typo(e.tarif.replace("{premiere}", euros(premiereAnnee)).replace("
       class="calcul"
       data-estimateur
       data-semaines={e.semaines_par_an}
-      data-semaine-de-travail={e.heures_par_semaine}
-      data-equivalent={typo(e.equivalent)}
-      data-premiere-annee={premiereAnnee}
-      data-trop-petit={typo(e.trop_petit)}
-      data-a-etudier={typo(e.a_etudier)}
-      data-prioritaire={typo(e.prioritaire)}
+      data-semaine-de-travail={reperes.semaineDeTravail}
+      data-equivalent={reperes.equivalent}
+      data-premiere-annee={reperes.premiereAnnee}
+      data-trop-petit={reperes.tropPetit}
+      data-a-etudier={reperes.aEtudier}
+      data-prioritaire={reperes.prioritaire}
     >
       <div class="curseurs">
         {
@@ -68,9 +78,9 @@ const tarif = typo(e.tarif.replace("{premiere}", euros(premiereAnnee)).replace("
           <span class="nombre" data-heures>{euros(heures)}</span>
           <span>heures par an</span>
         </p>
-        <p class="montant" data-montant></p>
+        <p class="montant" data-montant>{equivalent}</p>
         <p class="tarif">{tarif}</p>
-        <p class="avis" data-avis aria-live="polite">{typo(e.a_etudier)}</p>
+        <p class="avis" data-avis aria-live="polite">{avis}</p>
         <Bouton href="#contact" discret data-joindre>{e.bouton}</Bouton>
       </div>
     </form>

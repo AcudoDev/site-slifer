@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { cas, comparerPuce, lirePremierEcran, metiers, surveiller } from "./outils";
+import { allerSur, cas, comparerPuce, lirePremierEcran, metiers, surveiller } from "./outils";
 
 const pages = ["/", ...metiers.map((m) => `/${m}/`), "/cas-concrets/", "/methode-et-prix/", ...cas, "/mentions-legales/", "/confidentialite/", "/404.html"];
 
@@ -84,7 +84,7 @@ test("sur téléphone, le bouton reste en bas et rien n'est coupé", async ({ pa
   /* Le plus petit écran courant, barre d'adresse affichée. */
   await page.setViewportSize({ width: 360, height: 560 });
   for (const chemin of pages.slice(0, metiers.length + 1)) {
-    await page.goto(chemin);
+    await allerSur(page, chemin);
     /* La mise en page de la 3D suffit ici : pas besoin de calculer la scène. */
     await page.evaluate(() => {
       document.documentElement.classList.add("univers");
@@ -104,7 +104,7 @@ test("avec la 3D, aucune page ne dépasse en largeur", async ({ page, viewport }
   test.slow();
   const largeur = Math.min(viewport!.width, 1440);
   for (const chemin of pages) {
-    await page.goto(chemin);
+    await allerSur(page, chemin);
     const depasse = await page.evaluate(() => {
       document.documentElement.classList.add("univers");
       return document.documentElement.scrollWidth;
@@ -244,7 +244,7 @@ test("le bouton Retour ramène à l'endroit quitté", async ({ page }) => {
 test("chaque page métier mène à ses deux cas, au détail du prix et des engagements", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const metier of metiers) {
-    await page.goto(`/${metier}/`);
+    await allerSur(page, `/${metier}/`);
     const liens = await page.locator("#cas a").evaluateAll((a) => a.map((x) => x.getAttribute("href")));
     expect(liens.sort()).toEqual(cas.filter((c) => c.startsWith(`/${metier}/`)).sort());
     await expect(page.locator("a[href='/methode-et-prix/#engagements']")).toBeVisible();

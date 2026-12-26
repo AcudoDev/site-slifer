@@ -109,14 +109,13 @@ function promettre(): typeof promis {
   const section = sectionsLues()[rang];
   return section ? { section, part, ecart } : scrollY;
 }
-/* Le navigateur peut aussi recharger de lui-même un onglet laissé de côté. */
-for (const depart of ["pagehide", "visibilitychange"])
-  addEventListener(depart, () => {
-    const lue = lire();
-    if (!lue || !history.state) return;
-    const { section, ...place } = lue;
-    history.replaceState({ ...history.state, lecture: { ...place, rang: sectionsLues().indexOf(section) } }, "");
-  });
+/* L'onglet se cache quand on quitte la page, et avant que le navigateur ne recharge de lui-même un onglet laissé de côté. */
+document.addEventListener("visibilitychange", () => {
+  const lue = document.hidden && lire();
+  if (!lue || !history.state) return;
+  const { section, ...place } = lue;
+  history.replaceState({ ...history.state, lecture: { ...place, rang: sectionsLues().indexOf(section) } }, "");
+});
 
 /** Revient aux images fixes. */
 function abandonnerUnivers() {

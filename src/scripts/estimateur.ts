@@ -2,10 +2,39 @@ import { joindre } from "./jointes";
 
 const nombre = new Intl.NumberFormat("fr-FR");
 
+interface Reperes {
+  /** Heures dans une semaine de travail, et prix de la première année. */
+  semaineDeTravail: number;
+  premiereAnnee: number;
+  equivalent: string;
+  tropPetit: string;
+  aEtudier: string;
+  prioritaire: string;
+}
+
+/** Ce que valent ces heures, et l'avis qui va avec. Sert aussi à écrire la page, pour qu'elle soit juste avant le script. */
+export function estimer(heures: number, cout: number, r: Reperes) {
+  const semaines = heures / r.semaineDeTravail;
+  return {
+    equivalent: r.equivalent
+      .replace("{semaines}", semaines < 1 ? "moins d'une semaine" : semaines < 1.5 ? "environ une semaine" : `environ ${nombre.format(Math.round(semaines))} semaines`)
+      .replace("{montant}", `${nombre.format(cout)}\u00a0€`),
+    avis: cout < r.premiereAnnee ? r.tropPetit : cout < r.premiereAnnee * 2.5 ? r.aEtudier : r.prioritaire,
+  };
+}
+
 export function activerEstimateur(signal: AbortSignal) {
   const form = document.querySelector<HTMLFormElement>("[data-estimateur]");
   if (!form) return;
   const d = form.dataset;
+  const reperes: Reperes = {
+    semaineDeTravail: Number(d.semaineDeTravail),
+    premiereAnnee: Number(d.premiereAnnee),
+    equivalent: d.equivalent!,
+    tropPetit: d.tropPetit!,
+    aEtudier: d.aEtudier!,
+    prioritaire: d.prioritaire!,
+  };
   const heuresEl = form.querySelector<HTMLElement>("[data-heures]")!;
   const montantEl = form.querySelector<HTMLElement>("[data-montant]")!;
   const avisEl = form.querySelector<HTMLElement>("[data-avis]")!;
@@ -27,12 +56,8 @@ export function activerEstimateur(signal: AbortSignal) {
     const part = Math.min(1, Math.log10(1 + heures / 40) / Math.log10(1 + 2000 / 40));
     const place = heures >= 10000 ? 78 : heures >= 1000 ? 96 : 122;
     heuresEl.style.fontStretch = `${(75 + (place - 75) * part).toFixed(1)}%`;
-    const semaines = heures / Number(d.semaineDeTravail);
-    montantEl.textContent = d
-      .equivalent!.replace("{semaines}", semaines < 1 ? "moins d'une semaine" : semaines < 1.5 ? "environ une semaine" : `environ ${nombre.format(Math.round(semaines))} semaines`)
-      .replace("{montant}", `${nombre.format(cout)}\u00a0€`);
-    const premiere = Number(d.premiereAnnee);
-    const avis = cout < premiere ? d.tropPetit! : cout < premiere * 2.5 ? d.aEtudier! : d.prioritaire!;
+    const { equivalent, avis } = estimer(heures, cout, reperes);
+    montantEl.textContent = equivalent;
     if (avisEl.textContent !== avis) avisEl.textContent = avis;
     resume = `${nombre.format(heures)} heures par an (${lire("frequence")} fois par semaine, ${lire("minutes")} minutes, ${lire("cout")} € de l'heure)`;
   };
