@@ -53,6 +53,8 @@ const MOT_H = 124;
 /** Largeur et hauteur d'un mot sur la planche, en mètres. */
 const ML = 0.68;
 const MH = (ML * MOT_H) / MOT_L;
+/** Mots posés à la fois : en quittant le premier écran, le nom et le montant de chaque planche se croisent. Plus un mot par choix. */
+const MOTS = N * 4 + 1;
 
 export default function creer(leger: boolean): Scene {
   const groupe = new Group();
@@ -100,9 +102,9 @@ export default function creer(leger: boolean): Scene {
   const formeMot = piece(new PlaneGeometry(ML, MH), 0);
   const uv = formeMot.attributes.uv!;
   for (let k = 0; k < uv.count; k++) uv.setXY(k, (uv.getX(k) * MOT_L) / DESSIN, 1 - ((1 - uv.getY(k)) * MOT_H) / DESSIN);
-  const mots = instances(formeMot, encre, N * 2 + 4);
+  const mots = instances(formeMot, encre, MOTS);
   mots.castShadow = mots.receiveShadow = false;
-  const cases = new InstancedBufferAttribute(new Float32Array((N * 2 + 4) * 3), 3).setUsage(DynamicDrawUsage);
+  const cases = new InstancedBufferAttribute(new Float32Array(MOTS * 3), 3).setUsage(DynamicDrawUsage);
   formeMot.setAttribute("iCase", cases);
 
   /* Un cadre de lumière aux mesures d'une place : le trou de la page 31, et le bout qui manque au capital. */
