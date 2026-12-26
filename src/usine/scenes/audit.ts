@@ -310,7 +310,7 @@ export default function creer(leger: boolean): Scene {
       const montre = jour ? 0 : (choix === 0 ? 0.12 : 0) * doux(borne(g * 1.6));
       const lue = !jour && (bref(depuis(2, i * 0.24), 0.75) || faux > 0.02);
       if (t > 0) page(i + 2, profondeur(k), angles(k), XF, sortie(LEVE, t) + 0.2 * faux + montre, 0.03, lue);
-      if (faux > 0.02) eclairer(LF - 0.08, HF - 0.225, 0.008);
+      if (faux > 0.02) eclairer(LF - 0.08, HF / 2 - 0.225, 0.008);
       if (i === 2) {
         const double = doux(borne(depuis(2, 0.62) / 0.6)) * (1 - doux(borne(depuis(2, 1.5) / 0.6)));
         if (double > 0.01) page(4, profondeur(k), angles(k), XF + 0.1, sortie(LEVE - 0.05, double), 0.055, false, 0.5 * borne(depuis(2, 1.3) / 0.4));

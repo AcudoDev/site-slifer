@@ -56,3 +56,45 @@ for (const chemin of [
     expect(trop.series).toBeGreaterThan(0);
     expect(trop.trop).toEqual([]);
   });
+
+test("audit : la date de 2026 s'éclaire sur la grille, pas au-dessus", async ({ page }) => {
+  await ouvrirScene(page, "/organismes-de-formation/audit/");
+  const { lignes, dehors } = await page.evaluate(() => {
+    const { cas, etats } = (window as unknown as Fenetre).__slifer.univers!;
+    const { scene } = cas!;
+    const donnees = document.querySelector<HTMLElement>("[data-scene]")!.dataset;
+    const series: InstancedMesh[] = [];
+    scene.groupe.traverse((o: Object3D) => (o as InstancedMesh).isInstancedMesh && series.push(o as InstancedMesh));
+    for (const { geometry } of series) geometry.computeBoundingBox();
+    const boite = (m: InstancedMesh) => m.geometry.boundingBox!;
+    /* Les traits de lecture sont longs d'un mètre. Les feuilles sont les seuls objets de moins d'un centimètre d'épaisseur, les pages imprimées n'en ont pas. */
+    const mesure = (m: InstancedMesh, axe: "x" | "z") => boite(m).max[axe] - boite(m).min[axe];
+    const traits = series.find((m) => Math.abs(mesure(m, "x") - 1) < 0.001)!;
+    const feuilles = series.find((m) => mesure(m, "z") > 0.001 && mesure(m, "z") < 0.01)!;
+    const { max } = boite(feuilles);
+    const M = feuilles.matrixWorld.clone();
+    const point = max.clone();
+    let lignes = 0;
+    const dehors: string[] = [];
+    const etat = etats.get("cas_rang")!;
+    let temps = 1000;
+    scene.placer(0, etat, temps, { ...donnees, etape: "3" }, true);
+    for (let k = 1; k <= 16; k++) {
+      scene.placer(0, etat, (temps += 0.1), { ...donnees, etape: "4" }, false);
+      for (let i = 0; i < traits.count; i++) {
+        lignes++;
+        traits.getMatrixAt(i, M);
+        const { x, y, z } = point.setFromMatrixPosition(M);
+        const sur = Array.from({ length: feuilles.count }, (_, j) => {
+          feuilles.getMatrixAt(j, M);
+          point.set(x, y, z).applyMatrix4(M.invert());
+          return Math.abs(point.x) < max.x && point.y > 0 && point.y < max.y + 0.02 && Math.abs(point.z) < 0.03;
+        });
+        if (!sur.includes(true)) dehors.push(`image ${k}, trait ${i}`);
+      }
+    }
+    return { lignes, dehors };
+  });
+  expect(lignes).toBeGreaterThan(5);
+  expect(dehors).toEqual([]);
+});
