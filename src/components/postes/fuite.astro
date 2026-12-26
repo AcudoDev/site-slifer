@@ -1,0 +1,518 @@
+---
+/*
+  Trois messages pour une fuite. La coupe de l'immeuble : un étage par rangée, la colonne d'eau entre les logements et l'escalier.
+  Un message lu s'allume dans le logement d'où il vient. Le trait relie ceux qui sont sur la même colonne.
+*/
+import type { CollectionEntry } from "astro:content";
+import { classesA } from "../../scripts/postes";
+interface Props {
+  cas: CollectionEntry<"cas">["data"];
+  /** Le dossier une fois la réponse du 4e arrivée. */
+  arrive?: boolean;
+}
+const { cas, arrive = false } = Astro.props;
+const { poste, arrivee } = cas;
+const fin = cas.etapes.length - 1;
+const HAUT = poste.etages.length;
+const rang = (fichier: string) => cas.pieces.findIndex((p) => p.fichier === fichier);
+const rangee = (etage: number) => `--r:${HAUT - etage}`;
+/** L'escalier A a un étage de moins que le B. */
+const etagesDe = (escalier: string) => poste.etages.map((_: string, i: number) => i).slice(0, escalier === "A" ? HAUT - 1 : HAUT);
+
+interface Message {
+  fichier: string;
+  recu: string;
+  escalier: "A" | "B";
+  etage: number;
+}
+const messages = (poste.messages as Message[]).map((m, i) => {
+  const surLaColonne = m.escalier === "A";
+  /* Chacun est lu à l'étape 1. Le toit est relu à la 3, la flaque à la 4 : elle passe devant, les autres pâlissent. */
+  const regles = !surLaColonne ? "vu:1-1 revu:3-3 doutant:0-2 gris:3" : m.etage === 0 ? "vu:1-1 revu:4-4 premier:4" : "vu:1-1 doux:4";
+  return { ...m, i, piece: cas.pieces[rang(m.fichier)]!, lien: rang(m.fichier) + 1, regles, surLaColonne };
+});
+const silencieux = (poste.silencieux as { etage: number; nom: string; detail: string; apres?: string; fichier: string }[]).map((s) => ({ ...s, lien: rang(s.fichier) + 1 }));
+---
+
+<div class:list={["immeuble", ...classesA("relie:2", fin), { arrive }]} data-poste data-classes="vrac:0-0 relie:2 lecture:2-2">
+  <div class="decor" aria-hidden="true">
+    <span class="murs a"></span>
+    <span class="murs b"></span>
+    {poste.etages.map((e: string, i: number) => <span class="etage" style={rangee(i)}>{e}</span>)}
+    {
+      ["A", "B"].map((e) =>
+        etagesDe(e).map((i: number) => (
+          <>
+            {e === "A" && <span class="piece-vide gauche" style={rangee(i)} />}
+            {i > 0 && <span class:list={["marches", e.toLowerCase(), { retour: i % 2 }]} style={rangee(i)} />}
+            {i > 0 && <span class:list={["piece-vide droite", e.toLowerCase()]} style={rangee(i)} />}
+          </>
+        )),
+      )
+    }
+    {
+      poste.escaliers.map((e: { nom: string; court: string }, i: number) => (
+        <span class:list={["hall", "ab"[i]]}>
+          <span class="long">{e.nom}</span>
+          <span class="court">{e.court}</span>
+        </span>
+      ))
+    }
+    <span class="gaine"></span>
+    <span class="colonne"></span>
+    <span class:list={["origine", ...classesA(`montre:${fin}`, fin)]} data-classes={`montre:${fin}`}></span>
+  </div>
+  <ul class="occupants" role="list" aria-label={poste.liste}>
+    {
+      messages.map((m) => (
+        <li class:list={["message", m.surLaColonne ? "gauche relie-a" : "droite b", ...classesA(m.regles, fin)]} style={`${rangee(m.etage)};--i:${m.i}`} data-classes={m.regles} data-bouge>
+          <a class="piece" href={`#piece-${m.lien}`} data-ouvrir>
+            <span class="visuellement-cache">Ouvrir </span>
+            <span class="brut">{m.fichier}</span>
+            <small class="recu">{m.recu}</small>
+            <b class="nom">{m.piece.case!.nom}</b>
+            <small class="detail">{m.piece.case!.detail}</small>
+            {m.piece.case!.doute && <small class="doute">{m.piece.case!.doute}</small>}
+          </a>
+        </li>
+      ))
+    }
+    {
+      silencieux.map((s) => (
+        <li class:list={["silencieux gauche", { attendu: s.apres }, ...classesA(`montre:5 question:${fin}`, fin)]} style={rangee(s.etage)} data-classes={`montre:${fin - 1} question:${fin}`}>
+          {arrive && s.apres ? (
+            <a class="piece" href="#piece-arrivee" data-ouvrir data-arrivant>
+              <b class="nom">{arrivee.arrive}</b>
+              <small class="detail">{s.apres}</small>
+            </a>
+          ) : (
+            <a class="piece" href={`#piece-${s.lien}`} data-ouvrir>
+              <b class="nom">{s.nom}</b>
+              <small class="detail">{s.detail}</small>
+            </a>
+          )}
+        </li>
+      ))
+    }
+    <li class:list={["ciel", ...classesA(`montre:${fin}`, fin)]} data-classes={`montre:${fin}`}>
+      <a class="piece" href={`#piece-${rang(poste.question.fichier) + 1}`} data-ouvrir>
+        <b class="nom demande">{poste.question.texte}</b>
+        {arrive && <b class="nom reponse">{poste.reponse}</b>}
+      </a>
+    </li>
+  </ul>
+</div>
+
+<style>
+  .immeuble {
+    --h: clamp(2.55rem, 5.5svh, 3rem);
+    --mur: #3b4851;
+    --nuitee: #11181d;
+    --trait: var(--nuit-texte);
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.4rem minmax(0, 1fr) 1.1rem 3.4rem minmax(0, 0.45fr) 1.5rem 3rem minmax(0, 0.8fr);
+    grid-template-rows: repeat(6, var(--h));
+    gap: 3px;
+    padding-block: 5px;
+  }
+  .decor,
+  .occupants {
+    display: contents;
+  }
+  /* Les murs et les planchers : un fond plein, que les pièces laissent voir entre elles. */
+  .murs {
+    margin: -5px -3px;
+    background: var(--mur);
+  }
+  .murs.a {
+    grid-area: 2 / 2 / 7 / 6;
+  }
+  .murs.b {
+    grid-area: 1 / 7 / 7 / 9;
+  }
+  .etage {
+    grid-area: var(--r) / 1;
+    align-self: center;
+    color: var(--discret);
+    font-size: 0.875rem;
+  }
+  .piece-vide {
+    background: var(--nuitee);
+  }
+  .gauche {
+    grid-area: var(--r) / 2;
+  }
+  .droite.a {
+    grid-area: var(--r) / 5;
+  }
+  .droite.b {
+    grid-area: var(--r) / 8;
+  }
+  /* L'escalier monte en lacet d'un étage à l'autre. */
+  .marches {
+    background: linear-gradient(to bottom right, transparent calc(50% - 1.5px), var(--mur) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1.5px)), var(--nuitee);
+  }
+  .marches.retour {
+    background: linear-gradient(to top right, transparent calc(50% - 1.5px), var(--mur) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1.5px)), var(--nuitee);
+  }
+  .marches.a {
+    grid-area: var(--r) / 4;
+  }
+  .marches.b {
+    grid-area: var(--r) / 7;
+  }
+  .hall {
+    display: grid;
+    align-content: center;
+    padding-inline: 0.65rem;
+    background: var(--nuitee);
+    color: var(--discret);
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+  .hall.a {
+    grid-area: 6 / 4 / auto / 6;
+  }
+  .hall.b {
+    grid-area: 6 / 7 / auto / 9;
+  }
+  .court {
+    display: none;
+  }
+  /* La colonne d'eau, du 4e au rez-de-chaussée. Ce que les messages en montrent va du 3e au plafond des compteurs. */
+  .gaine {
+    grid-area: 2 / 3 / 7;
+    background: linear-gradient(90deg, transparent calc(50% - 2px), var(--mur) 0 calc(50% + 2px), transparent 0), var(--nuitee);
+  }
+  .colonne,
+  .origine {
+    justify-self: center;
+    width: 4px;
+    margin-block: calc(var(--h) / 2 - 2px);
+  }
+  .colonne {
+    grid-area: 3 / 3 / 7;
+    background: var(--trait);
+    scale: 1 0;
+    transform-origin: 50% 0;
+    transition:
+      scale 0.9s var(--elan),
+      background-color 0.5s ease;
+  }
+  .relie .colonne {
+    scale: 1;
+  }
+  .lecture .colonne {
+    background: var(--cyan);
+  }
+  .origine {
+    grid-area: 2 / 3 / 4;
+    margin-bottom: calc(var(--h) / 2 + 4px);
+    background: repeating-linear-gradient(180deg, var(--accent) 0 5px, transparent 0 9px);
+    visibility: hidden;
+  }
+  .origine.montre {
+    visibility: inherit;
+  }
+
+  .message,
+  .silencieux {
+    position: relative;
+    min-width: 0;
+  }
+  .piece {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100%;
+    padding: 0.2rem 0.65rem 0.15rem;
+    overflow: hidden;
+    background: var(--nuit-texte);
+    color: var(--nuit);
+    font-size: 1rem;
+    line-height: 1.2;
+    text-decoration: none;
+    transition:
+      background-color 0.6s ease,
+      color 0.4s ease,
+      rotate 0.7s var(--pose);
+  }
+  .message .piece::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 2.1rem;
+    height: 0.3rem;
+    background: #b3c0c8;
+    transition: background-color 0.35s ease;
+  }
+  .message:is(.vu, .revu) .piece::before {
+    background: var(--cyan);
+    transition-delay: calc(var(--i) * 90ms);
+  }
+  .nom {
+    font-weight: 560;
+    transition:
+      font-stretch 0.7s var(--pose),
+      font-weight 0.7s var(--pose);
+  }
+  small {
+    color: #43525a;
+    font-size: 0.875rem;
+  }
+  /* La branche qui relie le logement à la colonne. */
+  .relie-a::after {
+    content: "";
+    position: absolute;
+    top: calc(50% - 2px);
+    left: 100%;
+    width: calc(0.55rem + 5px);
+    height: 4px;
+    background: var(--trait);
+    scale: 0 1;
+    transform-origin: 0 50%;
+    transition:
+      scale 0.4s var(--pose) 0.35s,
+      background-color 0.5s ease;
+  }
+  .relie .relie-a::after {
+    scale: 1;
+  }
+  .lecture .relie-a::after {
+    background: var(--cyan);
+  }
+  /* La flaque passe en tête : elle seule reste en pleine lumière, et son nom s'élargit. */
+  .doux .piece {
+    background: #a7b4bb;
+  }
+  .doux small {
+    color: #28343b;
+  }
+  .premier .nom {
+    font-stretch: 118%;
+    font-weight: 680;
+  }
+  .gris .piece {
+    background: #4b5963;
+    color: var(--nuit-texte);
+  }
+  .gris small {
+    color: #dbe2e6;
+  }
+  .gris:not(.revu) .piece::before {
+    background: #6d7b86;
+  }
+
+  /* Avant la lecture : quatre papiers posés devant un immeuble éteint, dans l'ordre d'arrivée. */
+  .brut,
+  .recu {
+    display: none;
+  }
+  .vrac .message {
+    grid-area: 1 / 1 / -1 / -1;
+    position: absolute;
+    top: calc(var(--i) * 24% + 3%);
+    left: calc(6% + var(--i) * 5%);
+    z-index: 1;
+    --papier: 19rem;
+    width: var(--papier);
+    height: 21%;
+  }
+  .vrac .message:nth-child(even) {
+    left: calc(36% + var(--i) * 5%);
+  }
+  /* Le logement de l'escalier B est tout à droite : son papier s'y range par le bord droit, sans sortir de l'écran. */
+  .vrac .message.b {
+    --logement: 5rem;
+    width: var(--logement);
+    margin-left: calc(var(--papier) - var(--logement));
+  }
+  .vrac .message.b .piece {
+    width: var(--papier);
+    margin-left: calc(var(--logement) - var(--papier));
+  }
+  /* Les papiers se redressent en rejoignant leur logement. Au retour, ils sont posés d'un coup. */
+  .vrac .piece {
+    transition: none;
+  }
+  .vrac :is(.brut, .recu) {
+    display: block;
+  }
+  .vrac :is(.nom, .detail, .doute),
+  .doutant .detail,
+  .message:not(.doutant) .doute {
+    display: none;
+  }
+  .vrac .brut {
+    font-stretch: 92%;
+    font-weight: 540;
+  }
+  .vrac .message:nth-child(odd) .piece {
+    rotate: -1.3deg;
+  }
+  .vrac .message:nth-child(even) .piece {
+    rotate: 1.1deg;
+  }
+
+  /* Ceux qui n'ont pas écrit : nommés, mais éteints. */
+  .silencieux,
+  .ciel {
+    visibility: hidden;
+  }
+  .silencieux.montre,
+  .ciel.montre {
+    visibility: inherit;
+  }
+  .silencieux .piece {
+    background: var(--nuitee);
+    color: var(--texte);
+    outline: 1px solid var(--discret);
+    outline-offset: -1px;
+  }
+  .silencieux small {
+    color: var(--discret);
+  }
+  .attendu.question .piece {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  .ciel {
+    grid-area: 1 / 2 / auto / 6;
+    min-width: 0;
+  }
+  .ciel .piece {
+    width: fit-content;
+    padding-inline: 0.1rem 0.6rem;
+    background: none;
+    color: var(--accent);
+  }
+  .ciel .nom {
+    font-size: 1.125rem;
+    font-stretch: 108%;
+  }
+  @media (hover: hover) {
+    .message .piece:hover {
+      background: #fff;
+      color: var(--nuit);
+    }
+    .message .piece:hover small {
+      color: #28343b;
+    }
+    .silencieux .piece:hover {
+      background: var(--mur);
+    }
+    .ciel .piece:hover {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+  .piece:focus-visible {
+    z-index: 2;
+    outline: 3px solid var(--texte);
+    outline-offset: 2px;
+  }
+
+  /* Lundi, 12 h 47, dans le hall clair : l'immeuble est éclairé, et le 4e répond. */
+  .arrive {
+    --mur: #aebbc2;
+    --nuitee: #dbe2e5;
+    --trait: var(--jour-texte);
+  }
+  .arrive .message .piece {
+    background: #fff;
+    color: var(--jour-texte);
+  }
+  .arrive .message small,
+  .arrive .silencieux small {
+    color: var(--jour-discret);
+  }
+  .arrive .silencieux .piece {
+    outline-color: var(--jour-discret);
+  }
+  .arrive .attendu .piece {
+    background: var(--jour-texte);
+    color: #fff;
+    outline: 0;
+  }
+  .arrive .attendu small {
+    color: #d6dee2;
+  }
+  .arrive .reponse {
+    display: none;
+  }
+  .arrive.rempli .demande {
+    display: none;
+  }
+  .arrive.rempli .reponse {
+    display: inline;
+    color: var(--jour-texte);
+  }
+  :global(.anime) .arrive:not(.rempli) .attendu {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  :global(.anime) .arrive:not(.rempli) .attendu .piece {
+    visibility: hidden;
+  }
+  /* Sans animation, la réponse est déjà là. */
+  :global(html:not(.anime)) .arrive .demande {
+    display: none;
+  }
+  :global(html:not(.anime)) .arrive .reponse {
+    display: inline;
+    color: var(--jour-texte);
+  }
+
+  @media (max-width: 52rem) {
+    .immeuble {
+      --h: clamp(2.28rem, 6.6svh, 3.5rem);
+      grid-template-columns: 1.6rem minmax(0, 1fr) 0.75rem 1rem 1.5rem 0.3rem 0.8rem 5.4rem;
+    }
+    .etage,
+    .hall {
+      font-size: 0.8125rem;
+      font-stretch: 84%;
+    }
+    .hall {
+      padding-inline: 0.3rem;
+    }
+    .long {
+      display: none;
+    }
+    .court {
+      display: inline;
+    }
+    .piece {
+      padding: 0.2rem 0.4rem 0.1rem;
+      font-size: 0.875rem;
+      font-stretch: 88%;
+      line-height: 1.12;
+    }
+    .message .piece::before {
+      width: 1.5rem;
+      height: 0.2rem;
+    }
+    small {
+      font-size: 0.8125rem;
+      font-stretch: 84%;
+    }
+    .relie-a::after {
+      width: calc(0.375rem + 5px);
+    }
+    .premier .nom {
+      font-stretch: 112%;
+    }
+    .ciel .nom {
+      font-size: 1rem;
+    }
+    .vrac .message {
+      left: calc(9% + var(--i) * 2%);
+      --papier: 12.5rem;
+    }
+    .vrac .message:nth-child(even) {
+      left: calc(28% + var(--i) * 3%);
+    }
+  }
+</style>

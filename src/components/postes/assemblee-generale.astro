@@ -1,0 +1,453 @@
+---
+/*
+  L'assemblée générale. L'ordre du jour est un store : une lame par point.
+  Un point contrôlé se ferme, blanc et plein, avec sa preuve. Le huitième se rouvre, le dixième attend le visiteur.
+*/
+import type { CollectionEntry } from "astro:content";
+import { classesA } from "../../scripts/postes";
+interface Props {
+  cas: CollectionEntry<"cas">["data"];
+  /** Le dossier une fois le devis à jour arrivé. */
+  arrive?: boolean;
+}
+const { cas, arrive = false } = Astro.props;
+const { poste, arrivee } = cas;
+const fin = cas.etapes.length - 1;
+
+interface Piece {
+  fichier: string;
+  mot: string;
+  faux?: string;
+  etat?: string;
+  egal?: string;
+  perime?: boolean;
+  demande?: boolean;
+}
+interface Lame {
+  n?: string;
+  nom: string;
+  precision?: string;
+  preuve?: string;
+  tranche?: string;
+  rouvre?: boolean;
+  attend?: boolean;
+  sans_vote?: boolean;
+  envoi?: boolean;
+  pieces?: Piece[];
+}
+/**
+  Les trois demandes se lisent à l'étape 1. Ensuite, chaque pièce s'allume quand son point se contrôle.
+  Une classe ne porte qu'une règle : une seconde lecture s'écrit « revu », un second affichage « redit ».
+*/
+const reglesPiece = (l: Lame, p: Piece) => {
+  if (l.envoi) return "pale:1-1 vu:3-3 corrige:3";
+  if (l.attend) return `vu:1-1 attendu:${fin}`;
+  if (l.rouvre) return `pale:1-1 vu:2-2 dit:4-4 egal:5-5 redit:6 ${p.perime ? "revu:4-5 perime:4" : "revu:5-5"}`;
+  return p.demande ? "vu:1-2" : "pale:1-1 vu:2-2";
+};
+const reglesLame = (l: Lame) => (l.rouvre ? "ferme:2-3 rouvert:4-5 egal:5-5" : l.attend ? `attend:${fin}` : l.envoi ? "ferme:3" : "ferme:2");
+
+const lames = (poste.lames as Lame[]).map((l, r) => ({
+  ...l,
+  r,
+  regles: reglesLame(l),
+  pieces: (l.pieces ?? []).map((p) => {
+    const i = cas.pieces.findIndex((q) => q.fichier === p.fichier);
+    return { ...p, i, piece: cas.pieces[i]!, regles: reglesPiece(l, p) };
+  }),
+}));
+---
+
+<div class:list={["store", { arrive }]} data-poste data-classes="vrac:0-1 brute:0-0">
+  <ul class="lames" role="list" aria-label={poste.liste}>
+    {
+      lames.map((l) => (
+        <li class:list={["lame", { sansvote: l.sans_vote, rouvre: l.rouvre, tranche: l.attend }, ...classesA(l.regles, fin)]} style={`--r:${l.r}`} data-classes={l.regles}>
+          <span class="point">
+            <span class="n">{l.n}</span>
+            <span class="sujet">
+              {l.nom}
+              {l.precision && <span class="precision">{l.precision}</span>}
+            </span>
+          </span>
+          {l.preuve && <span class="preuve">{l.preuve}</span>}
+          {l.pieces.map((p) => (
+            <span class:list={["feuillet", ...classesA(p.regles, fin)]} style={`--i:${p.i};--c:${p.i % 3};--l:${Math.floor(p.i / 3)}`} data-classes={p.regles} data-bouge>
+              {arrive && p.perime ? (
+                <a class="piece arrivant" href="#piece-arrivee" data-ouvrir data-arrivant>
+                  <span class="clef">{p.mot}</span>
+                  <span class="controle">{arrivee.arrive}</span>
+                </a>
+              ) : (
+                <a class="piece" href={`#piece-${p.i + 1}`} data-ouvrir>
+                  <span class="visuellement-cache">Ouvrir </span>
+                  <span class="brut">{p.fichier.split(/(?<=_)/).map((m) => [m, <wbr />])}</span>
+                  <b class="nom">{p.piece.case!.nom}</b>
+                  <span class="detail">{p.piece.case!.detail}</span>
+                  {p.faux && <s class="faux">{p.faux}</s>}
+                  <span class:list={["clef", { corrigee: p.faux }]}>{arrive && l.tranche ? l.tranche : p.mot}</span>
+                  {p.etat && <span class="controle">{p.etat}</span>}
+                  {p.egal && <span class="montant">{p.egal}</span>}
+                </a>
+              )}
+            </span>
+          ))}
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .store {
+    --h: clamp(1.7rem, 3.6svh, 2rem);
+    --lame: var(--nuit-texte);
+    --bord: #55646e;
+    --encre: var(--nuit);
+    --ouvert: var(--texte);
+    position: relative;
+    font-size: 1rem;
+  }
+  .lames {
+    display: grid;
+    grid-template-rows: repeat(9, var(--h));
+    gap: 3px;
+  }
+  .lame {
+    display: flex;
+    gap: 3px;
+    min-width: 0;
+  }
+  /* Une lame ouverte se voit par la tranche : un trait. Fermée, elle remplit sa ligne. */
+  .point,
+  .preuve {
+    position: relative;
+    z-index: 0;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    color: var(--ouvert);
+    white-space: nowrap;
+    transition: color 0.3s ease calc(var(--r) * 55ms);
+  }
+  .point {
+    flex: 1;
+    gap: 0.75rem;
+    padding-left: 0.75rem;
+  }
+  :is(.point, .preuve)::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(var(--lame), var(--lame)) 0 100% / 100% 100% no-repeat;
+    scale: 1 0;
+    transform-origin: 50% 100%;
+    transition: scale 0.55s var(--pose) calc(var(--r) * 55ms);
+  }
+  :is(.point, .preuve)::after {
+    content: "";
+    position: absolute;
+    z-index: -2;
+    inset: auto 0 0;
+    height: 2px;
+    background: var(--bord);
+  }
+  .ferme :is(.point, .preuve) {
+    color: var(--encre);
+  }
+  .ferme :is(.point, .preuve)::before {
+    scale: 1;
+  }
+  .sansvote.ferme {
+    --lame: #4b5963;
+    --encre: var(--nuit-texte);
+  }
+  .n {
+    flex: none;
+    width: 3.4rem;
+  }
+  .sujet {
+    font-weight: 560;
+    transition:
+      font-stretch 0.7s var(--pose),
+      font-weight 0.7s var(--pose);
+  }
+  .precision {
+    display: none;
+    margin-left: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+  .egal .precision {
+    display: inline;
+  }
+  :is(.attend, .rouvert) .sujet {
+    font-stretch: 116%;
+    font-weight: 660;
+  }
+  .preuve,
+  .piece {
+    padding-inline: 0.75rem;
+    font-size: 0.9375rem;
+  }
+  .preuve,
+  .feuillet {
+    flex: 0 0 14rem;
+  }
+  .lame:has(.feuillet + .feuillet) .feuillet {
+    flex-basis: calc(14rem - 1.5px);
+  }
+
+  /* La pièce qui prouve le point : le bout de la lame, que l'on peut ouvrir. */
+  .feuillet {
+    position: relative;
+    min-width: 0;
+  }
+  .piece {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    height: 100%;
+    overflow: hidden;
+    background: #a7b4bb;
+    color: var(--nuit);
+    line-height: 1.15;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color 0.5s ease,
+      color 0.4s ease;
+  }
+  .piece::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 1.8rem;
+    height: 0.25rem;
+    background: #6d7b86;
+    transition: background-color 0.35s ease;
+  }
+  .ferme .piece,
+  .dit .piece,
+  .redit .piece,
+  .egal .piece,
+  .vrac .piece {
+    background: var(--lame);
+    color: var(--encre);
+  }
+  .vu .piece::before,
+  .revu .piece::before {
+    background: var(--cyan);
+    transition-delay: calc(var(--i) * 45ms);
+  }
+  .clef,
+  .faux {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .brut,
+  .nom,
+  .detail,
+  .controle,
+  .montant,
+  .corrigee {
+    display: none;
+  }
+  .dit .controle,
+  .redit .controle,
+  .egal .montant,
+  .corrige .corrigee {
+    display: inline;
+  }
+  .controle,
+  .montant,
+  .corrigee {
+    font-weight: 620;
+  }
+  :is(.controle, .montant) {
+    margin-left: auto;
+  }
+  .corrige .faux {
+    text-decoration: line-through;
+  }
+  /* Le devis périmé : le papier s'éteint, il ne prouve plus rien. */
+  .perime .piece {
+    background: var(--nuit);
+    color: var(--texte);
+    outline: 1px solid var(--discret);
+    outline-offset: -1px;
+  }
+  .perime.revu .piece,
+  .attendu .piece {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  .attendu .piece {
+    background: var(--nuit);
+    color: var(--texte);
+  }
+  .attendu .piece::before {
+    background: var(--accent);
+  }
+
+  /* Le dossier partagé tel qu'il est : neuf fichiers posés devant le store ouvert. */
+  .vrac :is(.sujet, .n, .preuve) {
+    visibility: hidden;
+  }
+  .vrac .feuillet {
+    position: absolute;
+    z-index: 1;
+    top: calc(var(--l) * 34% + 2%);
+    left: calc(var(--c) * 33.5% + 1%);
+    width: 30%;
+    height: 27%;
+  }
+  .vrac .piece {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.1rem;
+    white-space: normal;
+    rotate: calc((var(--c) - 1) * 0.9deg + (var(--l) - 1) * 0.6deg);
+  }
+  .vrac .feuillet:nth-child(even) .piece {
+    rotate: 1.1deg;
+  }
+  .vrac :is(.clef, .faux, .controle, .montant) {
+    display: none;
+  }
+  .vrac :is(.nom, .detail) {
+    display: block;
+  }
+  .brute :is(.nom, .detail) {
+    display: none;
+  }
+  .brute .brut {
+    display: block;
+    max-width: 100%;
+    font-stretch: 90%;
+    font-weight: 540;
+    overflow-wrap: anywhere;
+  }
+  .vrac .nom {
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+  .vrac .pale .piece {
+    background: #a7b4bb;
+  }
+  @media (hover: hover) {
+    .piece:hover {
+      background: #fff;
+      color: var(--nuit);
+    }
+  }
+  .piece:focus-visible {
+    z-index: 2;
+    outline: 3px solid var(--texte);
+    outline-offset: 2px;
+  }
+
+  /* Lundi 10 mai, dans le hall clair : le devis à jour referme le point 8. */
+  .arrive {
+    --lame: #fff;
+    --bord: #aebbc2;
+    --encre: var(--jour-texte);
+    --ouvert: var(--jour-texte);
+  }
+  .arrive .sansvote.ferme {
+    --lame: #dbe2e5;
+    --encre: var(--jour-texte);
+  }
+  .arrive .piece::before {
+    background: #aebbc2;
+  }
+  .arrive :is(.rouvre, .tranche) :is(.point)::before {
+    scale: 1;
+  }
+  .arrive :is(.rouvre, .tranche) .piece {
+    background: #fff;
+    color: var(--jour-texte);
+    outline: 0;
+  }
+  .arrive .sujet {
+    font-stretch: 100%;
+    font-weight: 560;
+  }
+  .arrive .rouvre .arrivant.piece {
+    background: var(--jour-texte);
+    color: #fff;
+  }
+  .arrive .rouvre .arrivant::before {
+    background: var(--cyan);
+  }
+  :global(.anime) .arrive:not(.rempli) .rouvre .point::before {
+    scale: 1 0;
+  }
+  :global(.anime) .arrive:not(.rempli) .feuillet:has(.arrivant) {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  :global(.anime) .arrive:not(.rempli) .arrivant {
+    visibility: hidden;
+  }
+
+  @media (max-width: 52rem) {
+    .store {
+      --h: clamp(1.53rem, 4.4svh, 2.35rem);
+      font-size: 0.875rem;
+    }
+    .lames,
+    .lame {
+      gap: 2px;
+    }
+    .point {
+      gap: 0.3rem;
+      padding-left: 0.4rem;
+      font-stretch: 88%;
+    }
+    .n {
+      width: 2.15rem;
+      font-size: 0.8125rem;
+      font-stretch: 84%;
+    }
+    .preuve,
+    .piece {
+      padding-inline: 0.4rem;
+      font-size: 0.8125rem;
+      font-stretch: 86%;
+    }
+    .piece {
+      gap: 0.3rem;
+    }
+    .piece::before {
+      width: 1.2rem;
+      height: 0.18rem;
+    }
+    .preuve,
+    .feuillet {
+      flex-basis: 7.7rem;
+    }
+    .lame:has(.feuillet + .feuillet) .feuillet {
+      flex: 0 0 auto;
+    }
+    .egal .precision {
+      display: none;
+    }
+    :is(.attend, .rouvert) .sujet {
+      font-stretch: 100%;
+    }
+    .vrac .feuillet {
+      top: calc(var(--l) * 33.7% + 1%);
+      left: calc(var(--c) * 33.7%);
+      width: 32%;
+      height: 30%;
+    }
+    .vrac .nom {
+      font-size: 0.875rem;
+    }
+  }
+</style>
