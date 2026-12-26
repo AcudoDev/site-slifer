@@ -128,3 +128,22 @@ test("un cas rouvert par Retour ou rechargé se retrouve à l'endroit quitté", 
   await page.waitForTimeout(1000);
   expect(Math.abs((await haut(page, suite)) - 200), "rechargement").toBeLessThan(40);
 });
+
+test("dans une fenêtre basse, le menu défile et la page derrière ne bouge pas", async ({ page }) => {
+  /* Un ordinateur zoomé à 200 %. */
+  await page.setViewportSize({ width: 720, height: 420 });
+  await page.goto("/avocats/");
+  await page.locator(".entete .ouvrir").click();
+  await page.mouse.move(300, 200);
+  for (let i = 0; i < 6; i++) {
+    await page.mouse.wheel(0, 200);
+    await page.waitForTimeout(80);
+  }
+  await expect(page.locator("#menu").getByRole("link", { name: "Mon diagnostic gratuit" })).toBeInViewport({ ratio: 1 });
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#menu")).toBeHidden();
+  await page.mouse.wheel(0, 200);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(100);
+});

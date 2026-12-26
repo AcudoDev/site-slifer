@@ -50,7 +50,7 @@ const choix = [
     {choix.map((c) => <li><a href={c.lien} aria-current={c.ici ? "page" : undefined}>{c.nom}</a></li>)}
   </ul>
 </nav>
-<div id="menu" class="menu" popover data-theme="sombre">
+<div id="menu" class="menu" popover data-theme="sombre" data-lenis-prevent>
   <button class="fermer" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Fermer le menu">
     <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"></path></svg>
   </button>
@@ -290,6 +290,11 @@ const choix = [
     padding: 0.9rem var(--marge);
     background: var(--fond);
     color: var(--texte);
+  }
+  /* Le menu couvre l'écran : c'est lui qui défile, pas la page derrière. */
+  :global(html:has(#menu:popover-open)) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
   }
   .menu .fermer {
     display: grid;
