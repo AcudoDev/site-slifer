@@ -121,3 +121,24 @@ test("doublon : l'avoir recouvre la seconde facture", async ({ page }) => {
   expect(avant).toBeLessThan(215);
   expect(apres).toBeGreaterThan(230);
 });
+
+test("signature absente : la réponse prête se lit sous la lumière de la porte", async ({ page }) => {
+  await ouvrir(page, "/organismes-de-formation/signature-absente/");
+  const encres = await page.evaluate(() => {
+    const { u, dossier, aller, clartes } = (window as unknown as { outils: Outils }).outils;
+    return ["1", "2"].map((choix) => {
+      aller("cas_devant");
+      dossier.dataset.choix = choix;
+      u.rendreA(40);
+      const feuille = (u.cas.scene.groupe.children.at(-1) as Group).children[0] as Mesh;
+      /* Les lignes de texte, sous le titre. */
+      const c = clartes(feuille, 0.52, 0.28, 0.06);
+      const blanc = c[Math.floor(c.length * 0.9)]!;
+      return { points: c.length, part: c.filter((v) => v < blanc * 0.9).length / c.length };
+    });
+  });
+  for (const { points, part } of encres) {
+    expect(points).toBeGreaterThan(1000);
+    expect(part).toBeGreaterThan(0.03);
+  }
+});

@@ -1,6 +1,6 @@
 import { BoxGeometry, BufferAttribute, BufferGeometry, DoubleSide, DynamicDrawUsage, Group, Mesh, MeshBasicMaterial, NoColorSpace, PlaneGeometry, Vector2, Vector4 } from "three";
 import { matiere, partages, piece, PORTE_1, VOIE } from "../matieres";
-import { borne, CASE, creerFilm, creerHorloge, dessinerPage, doux, HAUT, lisse, pageDe, papierClair, police, RAD, toile, va, type Donnees, type Scene } from "../scene";
+import { borne, CASE, creerFilm, creerHorloge, dessinerPage, doux, HAUT, lisse, pageDe, police, RAD, toile, va, type Donnees, type Scene } from "../scene";
 import type { Etat } from "../vues";
 
 /*
@@ -362,7 +362,15 @@ export default function creer(leger: boolean): Scene {
   /* Un carton gris la porte : blanche sur la feuille blanche, elle ne se verrait pas. */
   const carton = new Mesh(piece(new BoxGeometry(0.592, 0.497, 0.008).translate(0, 0.25, -0.003), 0), matiere({ teintes: [["#66727a", "#8b99a2"]], rugosite: 0.85, reflets: 0.2 }));
   carton.castShadow = true;
-  lettre.add(new Mesh(pageDe(0.6, 0.5, 0.004), papierClair(page.texture)), carton);
+  /* Elle passe sous la lumière de la porte : sans limite, le blanc efface l'encre et la page paraît vide. */
+  const papierLettre = matiere({
+    teintes: [["#ffffff", "#ffffff"]],
+    rugosite: 0.9,
+    reflets: 0.1,
+    carte: page.texture,
+    fin: `outgoingLight = min(max(outgoingLight, diffuseColor.rgb * mix(0.62, 0.95, jour)), min(diffuseColor.rgb * 1.22, vec3(0.98)));`,
+  });
+  lettre.add(new Mesh(pageDe(0.6, 0.5, 0.004), papierLettre), carton);
   groupe.add(tenue, lettre);
   groupe.traverse((m) => (m.frustumCulled = false));
 
