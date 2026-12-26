@@ -18,7 +18,7 @@ hero:
   mention: Exemple fictif, inventé pour la démonstration
 
 # Durée réelle du traitement, une fois mesurée. Vide : rien ne s'affiche.
-temps: ""
+temps: 4 minutes 22
 
 envoi:
   dossier: Clos Martelin, fictif
@@ -48,8 +48,8 @@ etapes:
     preuve: Chaque point a sa majorité et sa preuve. Un seul attend encore.
     etat: 9 points sur 10
   - phrase: La date d'envoi était fausse d'un jour.
-    preuve: "Le 19 mai était trop tard, le 18 est la limite. Envoi proposé le 11."
-    etat: Envoi le 11 mai
+    preuve: "Le 19 mai était trop tard, le 18 est la limite. Envoi proposé le 12."
+    etat: Envoi le 12 mai
   - phrase: Le point 8 se rouvre. Un des devis a expiré.
     preuve: "Maronsart, 12 octobre, « valable trois mois » : fini depuis le 12 janvier."
     etat: 1 devis expiré
@@ -85,7 +85,7 @@ poste:
     - { n: "9", nom: Nettoyage, pieces: [{ fichier: Scan_recommande_22-02.pdf, mot: reçue le 22 février, demande: true }] }
     - { n: "10", nom: Fenêtres de toit, attend: true, tranche: votre décision, pieces: [{ fichier: pour l'AG.eml, mot: "hier, 21 h 47", demande: true }] }
     - { nom: Échanges sans vote, sans_vote: true, pieces: [{ fichier: "Re_ Re_ Fwd_ velos.eml", mot: vélos du hall, demande: true }] }
-    - { nom: Envoi, envoi: true, pieces: [{ fichier: Feuille_de_route_AG_2027.xlsx, faux: 19 mai, mot: 11 mai }] }
+    - { nom: Envoi, envoi: true, pieces: [{ fichier: Feuille_de_route_AG_2027.xlsx, faux: 19 mai, mot: 12 mai }] }
 
 arrivee:
   nom: Le devis Maronsart à jour
@@ -113,6 +113,25 @@ arrivee:
       - [Total TTC, "", "", "34 166,00 €"]
     pied: "**Offre valable jusqu'au 31 juillet 2027.**"
   lu: "Les mêmes travaux des deux côtés : 34 166,00 € TTC ici, 33 829,40 € chez Corvelle."
+
+# Pour la scène 3D : ce qui est découpé dans chaque lame, puis le rang des pièces qui la ferment. Ensuite, le rang de trois lames.
+scene:
+  lames:
+    - { n: 1 à 3, mot: Bureau, pieces: [] }
+    - { n: 4 et 5, mot: Comptes, pieces: [1, 2] }
+    - { n: "6", mot: Syndic, pieces: [7] }
+    - { n: "7", mot: Budget, pieces: [] }
+    - { n: "8", mot: Toiture, pieces: [3, 4] }
+    - { n: "9", mot: Nettoyage, pieces: [9] }
+    - { n: "10", mot: Fenêtres, pieces: [6] }
+    - { n: Sans vote, mot: Vélos, pieces: [8] }
+    - { n: Envoi, mot: 12 mai, pieces: [5] }
+  rouvre: 5
+  attend: 7
+  envoi: 9
+  # Le devis expiré, puis celui qui le remplace.
+  expire: 4
+  recu: Devis à jour
 
 # Entre deux doubles étoiles : la preuve, surlignée une fois la pièce lue.
 pieces:
@@ -313,7 +332,7 @@ pieces:
 
 decision:
   titre: Une demande est arrivée hier soir. Elle attend votre décision.
-  texte: "M. Castelnoy veut poser deux fenêtres de toit sur le versant à refaire. Les convocations partent mardi 11 mai : il est encore temps de l'inscrire. Il manque un projet de résolution, un plan et une demande dans les formes."
+  texte: "M. Castelnoy veut poser deux fenêtres de toit sur le versant à refaire. Les convocations partent mercredi 12 mai : il est encore temps de l'inscrire. Il manque un projet de résolution, un plan et une demande dans les formes."
   avant: Quel que soit votre choix, M. Castelnoy a une réponse aujourd'hui. La demande de devis à jour est prête pour Maronsart.
   doutes:
     - texte: Sa demande
@@ -376,7 +395,7 @@ documents:
 
       Votre demande peut encore être soumise à l'assemblée du 9 juin. Percer le toit touche une partie commune et l'aspect de l'immeuble : l'assemblée doit vous y autoriser, à la majorité de l'article 25.
 
-      Les convocations partent le mardi 11 mai. Il nous faut avant le lundi 10 mai à 12 h :
+      Les convocations partent le mercredi 12 mai. Il nous faut avant le lundi 10 mai à 12 h :
 
       1. votre demande dans les formes : lettre recommandée, recommandé électronique, ou remise au cabinet contre récépissé ;
       2. un projet de résolution. Vous en trouverez un ci-joint, à corriger ou à remplacer comme vous le souhaitez. Ce texte sera le vôtre ;
@@ -412,7 +431,7 @@ documents:
     texte: |
       Bonjour Monsieur,
 
-      Nous avons reçu votre demande du dimanche 2 mai. Les convocations de l'assemblée du 9 juin partent le mardi 11 mai, et le dossier n'est pas complet pour un vote. Nous reportons donc la question à l'assemblée suivante.
+      Nous avons reçu votre demande du dimanche 2 mai. Les convocations de l'assemblée du 9 juin partent le mercredi 12 mai, et le dossier n'est pas complet pour un vote. Nous reportons donc la question à l'assemblée suivante.
 
       Pour qu'elle y soit votée, adressez-nous, par lettre recommandée, recommandé électronique ou remise contre récépissé :
 
@@ -442,9 +461,9 @@ documents:
       **Pour être adoptée**, la résolution doit réunir plus de 5 000 voix sur 10 000. Si elle n'y parvient pas mais recueille au moins un tiers des voix de tous les copropriétaires, soit au moins 3 334 voix, un second vote a lieu aussitôt à la majorité de l'article 24.
   - id: convocation-vote
     nom: La convocation et l'ordre du jour
-    detail: &relire "À relire et à signer, envoi proposé le mardi 11 mai"
+    detail: &relire "À relire et à signer, envoi proposé le mercredi 12 mai"
     titre: &convocation Convocation à l'assemblée générale ordinaire
-    sous_titre: &syndicat Syndicat des copropriétaires de la résidence du Clos Martelin, 12 allée du Prototype, Valbrume. Le mardi 11 mai 2027
+    sous_titre: &syndicat Syndicat des copropriétaires de la résidence du Clos Martelin, 12 allée du Prototype, Valbrume. Le mercredi 12 mai 2027
     texte: &lettre |
       Madame, Monsieur,
 
@@ -583,7 +602,7 @@ documents:
 
       Le devis Maronsart a expiré le 12 janvier. Il ne comprend ni l'échafaudage ni l'évacuation, que le devis Corvelle chiffre à 6 030,00 € HT. À travaux identiques, l'écart entre les deux est de 214,00 € HT.
 
-      Nous avons demandé une mise à jour à Maronsart. Le comparatif est joint. Souhaitez-vous maintenir votre avis, le modifier ou attendre cette réponse ? Il nous le faudrait pour le lundi 10 mai à 12 h.
+      Nous avons demandé une mise à jour à Maronsart. Le comparatif est joint. Vous recevrez le nouveau devis dès son arrivée, attendue le lundi 10 mai. Souhaitez-vous maintenir votre avis ou le modifier ? Il nous le faudrait pour le mardi 11 mai à 12 h, avant l'envoi des convocations.
 
       Cabinet Bordelune
     tableau:
@@ -606,7 +625,7 @@ documents:
 
       Votre demande reçue le 22 février est inscrite au point 9 de l'ordre du jour, dans vos termes. Nous aurions dû vous le confirmer plus tôt.
 
-      La convocation part le mardi 11 mai.
+      La convocation part le mercredi 12 mai.
 
       Cabinet Bordelune
 
@@ -657,13 +676,17 @@ documents:
     texte: |
       Un avis reçu le 18 mai laisse vingt et un jours entiers, du 19 mai au 8 juin. Reçu le 19 mai, le vingt et unième jour tombe le 9 juin lui-même : trop tard d'un jour.
 
-      Le lundi 17 mai est férié, et cinq copropriétaires reçoivent un courrier recommandé. D'où l'envoi proposé le mardi 11 mai.
+      Le lundi 17 mai est férié, et cinq copropriétaires reçoivent un courrier recommandé. D'où l'envoi proposé le mercredi 12 mai.
+
+      Le jeudi 6 mai est férié lui aussi, et des entreprises peuvent fermer jusqu'au lundi. Les demandes de pièces partent donc aujourd'hui.
     tableau:
       colonnes: [Date, Étape]
       lignes:
         - [Lundi 3 mai, Demandes de pièces envoyées après votre relecture]
-        - ["Lundi 10 mai, 12 h", "Dernière heure pour les pièces attendues, ordre du jour arrêté"]
-        - ["**Mardi 11 mai**", "Envoi : 23 notifications électroniques par le prestataire du cabinet, 5 recommandés postaux"]
+        - [Jeudi 6 mai, "Férié, Ascension"]
+        - ["Lundi 10 mai, 12 h", "Dernière heure pour les pièces attendues. Le devis reçu est transmis au conseil syndical"]
+        - ["Mardi 11 mai, 12 h", "Avis du conseil syndical, puis ordre du jour arrêté"]
+        - ["**Mercredi 12 mai**", "Envoi : 23 notifications électroniques par le prestataire du cabinet, 5 recommandés postaux"]
         - [Lundi 17 mai, Férié]
         - ["**Mardi 18 mai**", "Dernier jour possible pour notifier. Contrôle des 5 recommandés. Pour un pli non présenté, remise contre signature le jour même"]
         - [Mercredi 2 juin, Consultation des justificatifs]
@@ -671,7 +694,7 @@ documents:
         - ["Mercredi 9 juin, 18 h 30", Assemblée]
   - id: traitement
     nom: Ce qui a été fait
-    detail: Huit étapes, chacune avec sa preuve
+    detail: Neuf étapes, chacune avec sa preuve
     titre: Ce qui a été fait, avec les preuves
     lignes:
       - ["Les demandes de l'année réunies", "", "Trois copropriétaires : Mme Harnois le 4 novembre, Mme et M. Ancelot le 22 février, M. Castelnoy le 2 mai"]
@@ -680,6 +703,7 @@ documents:
       - ["La validité de chaque devis contrôlée", "", "Maronsart : 12 octobre 2026, « valable trois mois ». Corvelle : jusqu'au 31 juillet 2027"]
       - ["Les deux devis ramenés aux mêmes travaux", "", "6 868,40 € d'écart affiché, 235,40 € sans l'échafaudage ni l'évacuation. Le prix que Maronsart n'a pas donné n'est pas estimé"]
       - ["Chaque question reçoit sa majorité et ses pièces", "", "Article 24 pour les points 1 à 5, 7, 8 et 9. Article 25 pour le contrat de syndic et les fenêtres de toit"]
+      - ["Ce qui est d'usage, signalé comme tel", "", "Le bureau de séance et le quitus : aucun fichier ne les demandait"]
       - ["Une remarque sans question mise à part", "", "Les vélos dans le hall : évoqués en séance, avec une réponse prête"]
       - ["Une demande incomplète laissée à votre décision", "", "Fenêtres de toit : ni projet de résolution, ni plan, un courriel simple"]
 
@@ -690,7 +714,7 @@ apres_resultat:
 suite:
   titre: Lundi 10 mai, 9 h 12. Le devis à jour arrive.
   texte: "Cette fois, l'échafaudage et l'évacuation sont comptés : 34 166,00 € TTC, contre 33 829,40 € chez Corvelle. La salle comparera deux offres semblables. Sans réponse, la ligne était retirée et votre rapport le disait."
-  fin: Il vous reste l'avis du conseil syndical à recueillir. Les convocations partent mardi.
+  fin: Le conseil syndical a jusqu'à demain midi pour donner son avis. Les convocations partent mercredi.
   lien: Ouvrir le nouveau devis
 
 retenir:
