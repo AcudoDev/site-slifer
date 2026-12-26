@@ -1,0 +1,795 @@
+# Un cas concret : un dossier fictif que le visiteur ouvre, voit traiter, puis tranche.
+metier: courtiers-assurance
+ordre: 2
+nom: Les deux contrats
+
+seo:
+  titre: "Comparer deux contrats d'assurance : cas concret"
+  description: Le moins cher coûte 488,30 € de moins par an. Son exclusion est page 31. Ouvrez les deux contrats et choisissez quoi conseiller.
+partage:
+  titre: Demain à 9 h, il signe. Que dit la page 31 ?
+  description: Deux contrats, treize lignes face à face, une exclusion. Ouvrez les documents, puis décidez quoi conseiller. Exemple fictif.
+
+hero:
+  titre: Vous entrez en rendez-vous en sachant ce que dit la page 31.
+  texte: "Jeudi 11 mars 2027, 18 h 10. Demain à 9 h, un caviste vient signer. Sa nouvelle proposition coûte 488,30 € de moins par an. Vous avez lu les tableaux. Pas encore les exclusions."
+  texte_court: Demain à 9 h, un caviste vient signer. Vous avez lu les tableaux, pas encore les exclusions.
+  bouton: Ouvrir les contrats
+  mention: Exemple fictif, inventé pour la démonstration
+
+# Durée réelle du traitement, une fois mesurée. Vide : rien ne s'affiche.
+temps: 3 minutes 35
+
+envoi:
+  dossier: Grappillon, dossier fictif
+  decor: Deux piles de planches blanches se font face et se referment. Une planche manque, celle de la page 31.
+  lien_messages: L'e-mail
+  titre_messages: L'e-mail du client et le dossier
+  client: La Cave Grappillon, vente de vins et spiritueux, un magasin. Assurée chez Brumaire, échéance au 1er juin.
+  messages:
+    - quand: Votre dossier, au jeudi 11 mars
+      texte: Le contrat actuel, les deux projets reçus de Sarcelle, vos notes du 9 mars et l'inventaire envoyé par le client.
+    - quand: Mercredi 10 mars, 19 h 22
+      texte: "Bonjour, j'ai bien vu : 1 948 € au lieu de 2 436,30 €. Ça me va, je peux signer vendredi à 9 h. Je vous rappelle juste que presque tout mon vin est à la cave. Depuis la fuite chez le voisin il y a quatre ans, j'y pense à chaque orage. Je ne peux pas me permettre de perdre ça. À vendredi, Sacha Grappillon"
+
+# La première étape est le dossier tel qu'il est. À la dernière, la page 31 retire une planche.
+etapes:
+  - phrase: Il signe demain à 9 h. Pour lui, seul le prix a changé.
+    preuve: "« Ça me va, je peux signer vendredi à 9 h. » Ouvrez un contrat."
+    etat: 8 documents
+  - phrase: La proposition de février est remplacée, le prix de 2026 aussi.
+    preuve: "Version 2, au 8 mars. Avis 2027 : 2 436,30 € au lieu de 2 298,40 €."
+    etat: 2 contrats à jour
+  - phrase: Deux noms, une même garantie. Les voici face à face.
+    preuve: "« Événements eau » chez Sarcelle, « Dégâts des eaux » chez Brumaire."
+    etat: 30 points comparés
+  - phrase: Les franchises se comparent enfin, toutes en euros.
+    preuve: "« 0,6 à 3 fois l'indice » devient « de 736,32 € à 3 681,60 € »."
+    etat: 4 franchises lues
+  - phrase: Il a 166 000 € de biens. Brumaire en assure 132 800 €.
+    preuve: "Inventaire du 28 février. Le contrat actuel est lui aussi à corriger."
+    etat: 1 capital trop bas
+  - phrase: "Page 31 : 84 500 € de vin hors garantie."
+    preuve: "« À moins de 10 centimètres du sol », il n'est pas couvert contre l'eau."
+    etat: 1 ligne ouverte
+bouton_lancer: Mettre face à face
+bouton_decider: Passer à la décision
+annonce_fin: Lecture terminée. Treize lignes face à face. Page 31, 84 500 € de vin ne sont pas couverts contre l'eau. Le conseil vous revient.
+
+# Les treize lignes du comparatif. « vu » : l'étape où la ligne s'éclaire. « nom » : le mot de chaque contrat. « part » : la longueur de la barre, en pour cent du plus grand des deux montants.
+# Pour l'eau, la part suit la valeur du vin exposé. « franchise » : en euros, avec l'indice 1 227,2 de l'avis d'échéance. « mini » : le mot sur téléphone.
+poste:
+  recus: Documents du dossier
+  liste: Les deux contrats, ligne par ligne
+  # Où se rangent les pièces, une fois lues, et l'étape où chacune s'éclaire.
+  groupes: { gauche: [1, 2, 3], droite: [4, 5, 6], noms: [7, 8] }
+  principales: [1, 5, 8]
+  lues: ["2-4", "1-1 3-3", "2-2", "", "1-2", "5-5", "", "4-5"]
+  introuvable: Introuvable
+  su: Votre client le sait
+  su_mini: Le client le sait
+  lignes:
+    - quoi: Prix par an
+      vu: 1
+      gauche: { nom: Prime annuelle, mini: Prime, montant: "2 436,30 €", part: 100 }
+      droite: { nom: Cotisation annuelle, mini: Cotisation, montant: "1 948,00 €", part: 80 }
+    - quoi: Contenu
+      vu: 4
+      besoin: { montant: 166 000 €, part: 97.6 }
+      gauche: { nom: Contenu, montant: 132 800 €, part: 78 }
+      droite: { nom: Contenu professionnel, mini: Contenu pro, montant: 170 000 €, part: 100 }
+    - quoi: "Eau, vin en magasin"
+      mini: "Eau, magasin"
+      vu: 2
+      gauche: { nom: Dégâts des eaux, montant: 30 200 €, part: 36, franchise: "368,16 à 1 840,80 €", fr: 368 à 1 841 € }
+      droite: { nom: Événements eau, montant: 30 200 €, part: 36, franchise: 750 € }
+    - quoi: "Eau, vin en casiers"
+      mini: "Eau, casiers"
+      gauche: { nom: Dégâts des eaux, montant: 33 900 €, part: 40, franchise: "736,32 à 3 681,60 €", fr: 736 à 3 682 € }
+      droite: { nom: Événements eau, montant: 33 900 €, part: 40, franchise: 750 € }
+    - quoi: "Eau, vin posé au sol"
+      mini: "Eau, vin au sol"
+      gauche: { nom: Dégâts des eaux, montant: 84 500 €, part: 100, franchise: "736,32 à 3 681,60 €", fr: 736 à 3 682 € }
+      droite: { nom: Événements eau, montant: 84 500 €, part: 100, franchise: 750 €, exclu: "Exclu, page 31", piece: 6 }
+    - quoi: Refoulement des égouts
+      mini: Égouts
+      gauche: { nom: Dégâts des eaux, montant: Garanti, part: 100 }
+      droite: { part: 0 }
+    - quoi: Vol des marchandises
+      mini: Vol
+      gauche: { nom: Vol et vandalisme, mini: Vol, montant: 40 000 €, part: 100, franchise: "613,60 à 3 681,60 €", fr: 614 à 3 682 € }
+      droite: { nom: Effraction et détériorations, mini: Effraction, montant: 25 000 €, part: 62.5, franchise: 750 € }
+    - quoi: Fermeture après sinistre
+      mini: Fermeture
+      gauche: { nom: Perte d'exploitation, mini: Perte d'expl., montant: 150 000 €, part: 100 }
+      droite: { nom: Protection financière, mini: Prot. financière, montant: 22 500 €, part: 15 }
+    - quoi: Voisins et tiers
+      gauche: { nom: Recours des voisins et des tiers, mini: Recours voisins, montant: 1 500 000 €, part: 100 }
+      droite: { nom: Responsabilité d'occupant, mini: Resp. occupant, montant: 1 500 000 €, part: 100 }
+    - quoi: Responsabilité civile
+      mini: Resp. civile
+      gauche: { nom: Responsabilité civile exploitation, mini: RC exploitation, montant: 6 000 000 €, part: 75 }
+      droite: { nom: Responsabilité civile de l'activité, mini: RC activité, montant: 8 000 000 €, part: 100 }
+    - quoi: Vitres et enseigne
+      mini: Vitres
+      gauche: { nom: Bris de glaces et enseignes, mini: Bris de glaces, montant: 5 000 €, part: 100 }
+      droite: { nom: Vitrages, montant: 3 000 €, part: 60 }
+    - quoi: Protection juridique
+      mini: Prot. juridique
+      gauche: { nom: Protection juridique, mini: Prot. juridique, montant: 20 000 €, part: 100 }
+      droite: { part: 0 }
+    - quoi: Catastrophes naturelles
+      mini: Catastrophes
+      gauche: { nom: Catastrophes naturelles, mini: Cat. naturelles, montant: Garantie légale, court: Légale, part: 100 }
+      droite: { nom: Catastrophes naturelles, mini: Cat. naturelles, montant: Garantie légale, court: Légale, part: 100 }
+
+# La scène 3D : treize planches de chaque côté, aux longueurs du poste. « noms » et « montants » : ce qui s'y lit, à gauche puis à droite. Une part de 0 : introuvable.
+scene:
+  planches:
+    - { noms: [Prime, Cotisation], montants: ["2 436,30 €", "1 948,00 €"], parts: [100, 80] }
+    - { noms: [Contenu, Contenu], montants: ["132 800 €", "170 000 €"], parts: [78, 100], besoin: 97.6 }
+    - { noms: [Dégâts des eaux, Événements eau], montants: ["30 200 €", "30 200 €"], parts: [36, 36], franchise: true }
+    - { noms: [Dégâts des eaux, Événements eau], montants: ["33 900 €", "33 900 €"], parts: [40, 40], franchise: true }
+    - { noms: [Dégâts des eaux, Événements eau], montants: ["84 500 €", "84 500 €"], parts: [100, 100], franchise: true, exclue: true }
+    - { noms: [Dégâts des eaux, ""], montants: [Garanti, ""], parts: [100, 0] }
+    - { noms: [Vol, Effraction], montants: ["40 000 €", "25 000 €"], parts: [100, 62.5], franchise: true }
+    - { noms: [Perte d'exploitation, Protection financière], montants: ["150 000 €", "22 500 €"], parts: [100, 15] }
+    - { noms: [Recours des voisins, Resp. d'occupant], montants: ["1 500 000 €", "1 500 000 €"], parts: [100, 100] }
+    - { noms: [RC exploitation, RC de l'activité], montants: ["6 000 000 €", "8 000 000 €"], parts: [75, 100] }
+    - { noms: [Bris de glaces, Vitrages], montants: ["5 000 €", "3 000 €"], parts: [100, 60] }
+    - { noms: [Protection juridique, ""], montants: ["20 000 €", ""], parts: [100, 0] }
+    - { noms: [Cat. naturelles, Cat. naturelles], montants: [Garantie légale, Garantie légale], parts: [100, 100] }
+  # Ce qui se lit sur la pièce que chaque choix apporte.
+  apports: ["166 000 €", Version 3, + 10 cm]
+  reponse: [Merci de me, l'avoir dit avant.]
+
+arrivee:
+  nom: Réponse du client
+  absent: Exclu page 31
+  arrive: Avant 9 h
+  fichier: Reçue le vendredi 12 mars à 7 h 40, exemple fictif
+  annonce: Votre client a répondu. Il sait ce que dit la page 31.
+  papier:
+    de: Sacha Grappillon
+    nature: "RE : Avant votre signature de demain"
+    infos:
+      - "De : Sacha Grappillon, sacha@cave-grappillon.example"
+      - "À : alix.courlis@pluvier-courtage.example"
+      - "Date : vendredi 12 mars 2027, 7 h 40"
+    lignes:
+      - ["Bonjour,"]
+      - ["Merci de me l'avoir dit avant. **Je n'avais regardé que le prix.**"]
+      - ["Je viens à 9 h comme prévu. On regarde votre comparatif ensemble."]
+      - [Sacha Grappillon]
+  lu: Votre client connaît l'exclusion avant de s'asseoir en face de vous.
+
+# « reçu tel quel » d'abord, « lu » ensuite. Entre deux doubles étoiles : la preuve, surlignée une fois la pièce lue.
+pieces:
+  - fichier: Brumaire conditions particulieres.pdf
+    case: { nom: Brumaire, detail: Actuel }
+    envoi: 1
+    genre: feuille
+    propre: "Brumaire, conditions particulières"
+    date: 1er juin 2026
+    etat: pret
+    note: Le contrat en cours
+    lu: La prime de 2 298,40 € est celle de l'an dernier. Le prix à comparer est sur l'avis d'échéance.
+    papier:
+      de: BRUMAIRE ASSURANCES
+      nature: "Multirisque commerce, conditions particulières, avenant n° 2 au 1er juin 2026"
+      infos:
+        - "Page 1. Souscripteur : La Cave Grappillon, représentée par Sacha Grappillon"
+        - "Local : 3 place du Pressoir, 00000 Valbrume, rez-de-chaussée et sous-sol"
+        - "Activité : commerce de détail de vins et spiritueux"
+        - "Date d'effet initiale : 1er juin 2023. Échéance principale : 1er juin. Tacite reconduction"
+        - "**Résiliation par l'assuré : deux mois au moins avant l'échéance**"
+        - "Prime annuelle toutes taxes comprises : 2 298,40 €"
+      colonnes: [Page 2. Garanties, Montant]
+      lignes:
+        - [Incendie et événements assimilés, "Contenu : 132 800 €"]
+        - [Dégâts des eaux, "Contenu : 132 800 €"]
+        - [Vol et vandalisme, "Marchandises : 40 000 €, au premier risque"]
+        - [Bris de glaces et enseignes, 5 000 €]
+        - [Perte d'exploitation, "Marge brute réelle, 12 mois, 150 000 € au plus"]
+        - [Recours des voisins et des tiers, 1 500 000 €]
+        - [Responsabilité civile exploitation, 6 000 000 €]
+        - [Protection juridique, 20 000 € par litige]
+        - [Catastrophes naturelles, Garantie légale]
+        - ["Page 3. Franchises, en fois l'indice FFB de l'avis d'échéance", ""]
+        - [Dégâts des eaux, "10 % de l'indemnité, minimum 0,3, maximum 1,5"]
+        - ["Dégâts des eaux, marchandises en sous-sol", "20 % de l'indemnité, **minimum 0,6, maximum 3**"]
+        - [Vol et vandalisme, "10 % de l'indemnité, minimum 0,5, maximum 3"]
+        - ["Perte d'exploitation, protection juridique", Sans franchise]
+        - [Autres garanties, "0,3"]
+        - [Catastrophes naturelles, Fixée par la réglementation]
+  - fichier: Avis echeance 2027 Brumaire.pdf
+    case: { nom: Avis 2027, detail: Brumaire }
+    envoi: 1
+    genre: feuille
+    propre: "Brumaire, avis d'échéance 2027"
+    date: 5 mars
+    etat: pret
+    note: Le prix à comparer
+    lu: "2 436,30 € : c'est ce prix qui se compare aux 1 948,00 €. L'écart est de 488,30 € par an."
+    papier:
+      de: BRUMAIRE ASSURANCES
+      nature: "Avis d'échéance, vendredi 5 mars 2027"
+      infos:
+        - "Assuré : La Cave Grappillon"
+        - "Contrat Multirisque commerce n° EXEMPLE-0002 (numéro fictif)"
+        - "Période : du 1er juin 2027 au 31 mai 2028"
+      lignes:
+        - [Prime annuelle toutes taxes comprises, "**2 436,30 €**"]
+        - [Rappel de la prime précédente, "2 298,40 €"]
+        - [Capital contenu, 132 800 €]
+        - ["Indice FFB retenu pour les franchises, 3e trimestre 2026", "**1 227,2**"]
+  - fichier: Brumaire CG extraits.pdf
+    case: { nom: Clauses, detail: Brumaire }
+    envoi: 1
+    genre: feuille
+    propre: "Brumaire, conditions générales"
+    date: extraits
+    etat: pret
+    note: L'eau est garantie en sous-sol
+    lu: "Page 12 : le vin en sous-sol est garanti. Page 26 : un capital trop bas réduit l'indemnité, sauf pour le vol."
+    papier:
+      de: BRUMAIRE ASSURANCES
+      nature: "Conditions générales, extraits"
+      lignes:
+        - ["Page 12. Dégâts des eaux. Nous garantissons les dommages causés au contenu par les fuites, ruptures et débordements de conduites et d'appareils, par les infiltrations et par le refoulement des égouts. **Les marchandises en sous-sol sont garanties, avec la franchise prévue aux conditions particulières.**"]
+        - ["Page 17. Vol. La garantie s'exerce au premier risque : la règle proportionnelle de la page 26 ne s'applique pas."]
+        - ["Page 22. Perte d'exploitation. Nous indemnisons la perte de marge brute due à la fermeture ou au ralentissement qui suit un dommage garanti, pendant la période indiquée aux conditions particulières."]
+        - ["Page 26. Règle proportionnelle de capitaux. Si, au jour du sinistre, la valeur totale du contenu dépasse le capital assuré, **l'indemnité est réduite dans la même proportion** (article L121-5 du Code des assurances)."]
+  - fichier: projet Sarcelle.pdf
+    case: { nom: Sarcelle, detail: 22 février }
+    envoi: 1
+    genre: feuille
+    propre: "Sarcelle, projet du 22 février"
+    date: 22 février
+    etat: ecarte
+    note: Remplacé par la version 2
+    lu: Version 1, remplacée le 8 mars. Elle n'entre pas dans la comparaison.
+    papier:
+      de: SARCELLE ASSURANCES
+      nature: "Pro Boutique, projet n° EXEMPLE-P1, **version 1**"
+      infos:
+        - "Version du lundi 22 février 2027"
+      lignes:
+        - [Contenu professionnel, 120 000 €]
+        - [Cotisation annuelle toutes taxes comprises, "1 812,00 €"]
+      pied: "Autres lignes identiques à la version 2. **Remplacé par toute version ultérieure**"
+  - fichier: projet Sarcelle (2).pdf
+    case: { nom: Sarcelle, detail: 8 mars }
+    envoi: 1
+    genre: feuille
+    propre: "Sarcelle, projet du 8 mars"
+    date: 8 mars
+    etat: pret
+    note: La proposition à comparer
+    lu: "Page 2, l'eau est « garantie ». La dernière ligne renvoie aux exclusions des conditions générales."
+    papier:
+      de: SARCELLE ASSURANCES
+      nature: "Pro Boutique, projet n° EXEMPLE-P1, version 2"
+      infos:
+        - "Version du lundi 8 mars 2027"
+        - "Page 1. Proposition pour La Cave Grappillon, 3 place du Pressoir, 00000 Valbrume"
+        - "Effet proposé : 1er juin 2027. Proposition valable jusqu'au vendredi 30 avril 2027"
+        - "Cotisation annuelle toutes taxes comprises : **1 948,00 €**"
+      colonnes: [Page 2. Vos garanties, Montant, Franchise]
+      lignes:
+        - [Feu et explosion, "Contenu professionnel : 170 000 €", 750 €]
+        - [Événements eau, "Garanti, contenu professionnel : 170 000 €", 750 €]
+        - [Effraction et détériorations, "Marchandises : 25 000 €", 750 €]
+        - [Vitrages, 3 000 €, 750 €]
+        - [Protection financière, "250 € par jour d'ouverture perdu, 90 jours au plus", Sans franchise]
+        - [Responsabilité d'occupant, 1 500 000 €, 750 €]
+        - [Responsabilité civile de l'activité, 8 000 000 €, 750 €]
+        - [Catastrophes naturelles, Garantie légale, Fixée par la réglementation]
+      pied: Garanties acquises dans les limites et **sous les exclusions des conditions générales PRO-B**.
+  - fichier: Sarcelle CG PRO-B.pdf
+    case: { nom: Clauses, detail: Sarcelle }
+    envoi: 1
+    genre: feuille
+    propre: "Sarcelle, conditions générales"
+    date: extraits
+    etat: question
+    note: L'exclusion de la page 31
+    lu: "Page 31 : le vin en sous-sol posé à moins de 10 centimètres du sol n'est pas couvert contre l'eau."
+    papier:
+      de: SARCELLE ASSURANCES
+      nature: "Conditions générales PRO-B, extraits"
+      lignes:
+        - ["Page 8. Définitions. Contenu professionnel : marchandises, matériel et aménagements dont vous êtes propriétaire. Sous-sol : tout niveau situé, en tout ou partie, sous le niveau de la rue."]
+        - ["Page 14. Événements eau. Nous garantissons les dommages causés au contenu professionnel par les fuites et ruptures de conduites et d'appareils et par les infiltrations."]
+        - ["Page 19. Protection financière. Indemnité forfaitaire par jour d'ouverture perdu, à la suite d'un dommage garanti, dans la limite du nombre de jours indiqué à votre projet."]
+        - ["Page 24. Responsabilité d'occupant. Dommages causés aux voisins, aux tiers et au propriétaire du local."]
+        - ["Page 31. Ce que la garantie Événements eau ne couvre pas :"]
+        - ["les dommages dus au défaut d'entretien des conduites ;"]
+        - ["les frais de réparation de l'appareil à l'origine de la fuite ;"]
+        - ["**les dommages aux marchandises entreposées en sous-sol et posées à moins de 10 centimètres du sol.**"]
+  - fichier: entretien Grappillon 09-03.docx
+    case: { nom: Notes, detail: 9 mars }
+    envoi: 1
+    genre: feuille
+    propre: Notes de l'entretien du 9 mars
+    date: 9 mars
+    etat: pret
+    note: Quatre besoins relevés
+    lu: "Quatre besoins : protéger le vin contre l'eau, tenir pendant une fermeture, garder la protection juridique, payer moins."
+    papier:
+      de: Entretien du mardi 9 mars 2027 avec Sacha Grappillon
+      nature: Notes d'Alix Courlis, Pluvier Courtage
+      lignes:
+        - ["Demande : payer moins. L'avis d'échéance reçu cette semaine est à 2 436,30 €"]
+        - ["Activité : vente de vins et spiritueux, un seul magasin, ouvert six jours sur sept"]
+        - ["Stock : surtout en sous-sol, casiers au mur et cartons au sol. **Veut être couvert contre l'eau.** Fuite chez le voisin en 2023, sans dégât chez lui"]
+        - ["Fermeture : si un incendie l'arrête, doit tenir jusqu'à la réouverture. Marge brute de l'exercice 2026 : 144 000 €"]
+        - ["Litige avec un fournisseur l'an dernier, la protection juridique a servi. **Veut la garder**"]
+        - ["Inventaire du 28 février : l'envoie ce soir"]
+  - fichier: inventaire 28-02.xlsx
+    case: { nom: Inventaire, detail: 28 février }
+    envoi: 1
+    genre: feuille
+    propre: Inventaire du 28 février
+    date: 28 février
+    etat: pret
+    note: 166 000,00 € de contenu
+    lu: "84 500,00 € de vin et de coffrets sont posés au sol, en sous-sol. L'inventaire ne dit rien du stock de décembre."
+    papier:
+      de: Inventaire au dimanche 28 février 2027
+      nature: Prix d'achat hors taxes, en euros
+      colonnes: [Emplacement, Article, Quantité, Prix unitaire, Valeur]
+      lignes:
+        - ["Magasin, rayons", "Vins rouges, bouteilles", "1 240", "9,50", "11 780,00"]
+        - ["Magasin, rayons", "Vins blancs et rosés, bouteilles", "980", "8,00", "7 840,00"]
+        - ["Magasin, rayons", "Vins effervescents, bouteilles", "260", "21,00", "5 460,00"]
+        - ["Magasin, rayons", "Spiritueux, bouteilles", "160", "32,00", "5 120,00"]
+        - ["Sous-sol, casiers au mur, premier rang à 45 cm", "Vins de garde, bouteilles", "1 130", "30,00", "33 900,00"]
+        - ["Sous-sol, **au sol**", "Vins rouges, 700 caisses de 6", "4 200", "10,50", "44 100,00"]
+        - ["Sous-sol, **au sol**", "Vins blancs, 400 cartons de 6", "2 400", "9,00", "21 600,00"]
+        - ["Sous-sol, **au sol**", "Vins effervescents, 150 cartons de 6", "900", "20,00", "18 000,00"]
+        - ["Sous-sol, **au sol**", "Coffrets cadeaux", "100", "8,00", "800,00"]
+        - ["", Total des marchandises, "", "", "148 600,00"]
+        - [Magasin et sous-sol, Caisse et informatique, "", "", "3 200,00"]
+        - [Magasin et sous-sol, Armoires climatisées, "", "", "6 900,00"]
+        - [Magasin, Aménagements, "", "", "7 300,00"]
+        - ["", Total du matériel, "", "", "17 400,00"]
+      totaux:
+        - ["", Total du contenu, "", "", "166 000,00"]
+
+decision:
+  titre: Le comparatif est prêt. Le conseil vous revient.
+  texte: "Votre client a écrit : « Je ne peux pas me permettre de perdre ça. » Chez Sarcelle, 84 500 € de son vin ne sont pas couverts contre l'eau. Chez Brumaire, il l'est, mais le capital assuré est trop bas."
+  avant: Quel que soit votre choix, la fiche de conseil cite l'exclusion de la page 31 en toutes lettres.
+  doutes:
+    - texte: La page 31 de Sarcelle
+      montant: 10 cm du sol
+      fichier: Sarcelle CG PRO-B.pdf
+    - texte: Le vin posé au sol
+      montant: "84 500,00 €"
+      fichier: inventaire 28-02.xlsx
+    - texte: Protection juridique chez Sarcelle
+      montant: Introuvable
+      fichier: projet Sarcelle (2).pdf
+  question: Que conseillez-vous à votre client, demain à 9 h ?
+  note: Les trois conseils sont déjà écrits, avec leurs raisons.
+  voir: Voir ce qui est prêt
+  revenir: Revenir à la décision
+  choix:
+    - onglet: Garder
+      choix: "Garder Brumaire, en corrigeant le capital"
+      effet: "Son vin est couvert. Il paie 488,30 € de plus, sans doute davantage."
+      si: Si vous conseillez de garder Brumaire
+      joint: garder le contrat actuel et corriger le capital
+      titre: Votre client sait pourquoi le moins cher ne lui va pas.
+      texte: Vous lui dites non sur le prix, avec la clause et son propre inventaire. Il le lit ce soir, avant de venir signer.
+      risque_titre: Ce que cela lui coûte
+      risque: "488,30 € de plus par an que chez Sarcelle. La hausse du capital peut encore augmenter la prime : le montant est demandé à Brumaire."
+      principal: message-garder
+      autres: [fiche-garder, brumaire, comparatif, sinistres, traitement]
+    - onglet: Négocier
+      choix: Passer chez Sarcelle si elle corrige son projet
+      effet: "L'économie reste possible, si un accord écrit arrive avant le 24 mars."
+      si: Si vous demandez à Sarcelle de corriger sa proposition
+      joint: passer chez Sarcelle si elle corrige sa proposition par écrit
+      titre: "Rien n'est signé, rien n'est résilié, et la question est posée."
+      texte: La compagnie reçoit cinq corrections à faire et cinq questions, avec la page et les montants. Votre client garde son contrat en attendant.
+      risque_titre: Sans réponse le mercredi 24 mars
+      risque: Vous revenez au contrat actuel, capital relevé. Sinon, la résiliation doit arriver chez Brumaire au plus tard le mercredi 31 mars.
+      principal: message-negocier
+      autres: [sarcelle, fiche-negocier, brumaire-negocier, resiliation, comparatif, sinistres, traitement]
+    - onglet: Surélever
+      choix: "Passer chez Sarcelle, et il surélève son stock"
+      effet: "L'économie est acquise. Le geste est à refaire à chaque livraison."
+      si: Si votre client surélève son stock
+      joint: passer chez Sarcelle avec un stock surélevé
+      titre: Votre client signe en sachant ce qu'il doit faire.
+      texte: Une consigne d'une page part avec la fiche de conseil. Il la signe, et la garde au magasin.
+      risque_titre: Ce qui reste fragile
+      risque: "Le jour d'un sinistre, c'est la hauteur constatée qui compte, pas l'engagement signé. Et après quatre mois de fermeture, 25 500,00 € resteraient à sa charge."
+      principal: message-surelever
+      autres: [fiche-surelever, consigne, sarcelle-surelever, brumaire-surelever, resiliation, comparatif, sinistres, traitement]
+
+# Une ligne vide sépare deux paragraphes. « - » ou « 1. » : une liste. Quatre traits bas : un blanc à remplir.
+documents:
+  - id: message-garder
+    nom: Le message au client
+    detail: "Un e-mail, prêt à partir ce soir"
+    a: "Sacha Grappillon, sacha@cave-grappillon.example"
+    objet: Avant votre signature de demain
+    texte: |
+      Bonjour,
+
+      Avant demain 9 h, un point sur la proposition à 1 948 €. Elle ne couvre pas contre l'eau les marchandises posées à moins de 10 centimètres du sol en sous-sol. D'après votre inventaire, 84 500,00 € de vin sont dans ce cas.
+
+      Je vous conseille de garder votre contrat actuel, qui les couvre, et d'en relever le capital : il est resté à 132 800 € alors que vos biens valent 166 000,00 €. Je demande aussi à Brumaire de revoir son prix.
+
+      On en parle demain, comparatif en main. Pouvez-vous m'apporter la valeur de votre stock en décembre ?
+
+      Alix Courlis, Pluvier Courtage
+  - id: message-negocier
+    nom: Le message au client
+    detail: "Un e-mail, prêt à partir ce soir"
+    a: "Sacha Grappillon, sacha@cave-grappillon.example"
+    objet: Avant votre signature de demain
+    texte: |
+      Bonjour,
+
+      Le prix de Sarcelle est bon : 488,30 € de moins par an. Mais je vous demande de ne pas signer cette version demain.
+
+      Elle ne couvre pas contre l'eau les marchandises posées à moins de 10 centimètres du sol en sous-sol. D'après votre inventaire, 84 500,00 € de vin sont dans ce cas. Si un sinistre ferme le magasin, elle verse 250 € par jour, pendant 90 jours au plus. Et je n'y ai pas trouvé de protection juridique.
+
+      Je demande à Sarcelle de corriger ces trois points par écrit, et de me donner son nouveau prix. Si elle accepte, vous pourrez signer. Si elle refuse ou tarde, je vous conseille de garder votre contrat actuel et d'en relever le capital.
+
+      Votre contrat actuel reste en place, ne résiliez rien. On se voit demain à 9 h, comparatif en main. Pouvez-vous mesurer à quelle hauteur sont posés vos cartons ?
+
+      Alix Courlis, Pluvier Courtage
+  - id: message-surelever
+    nom: Le message au client
+    detail: "Un e-mail, prêt à partir ce soir"
+    a: "Sacha Grappillon, sacha@cave-grappillon.example"
+    objet: Avant votre signature de demain
+    texte: |
+      Bonjour,
+
+      Vous pouvez signer demain la proposition à 1 948 €, avec une condition à bien mesurer. Elle ne couvre pas contre l'eau les marchandises posées à moins de 10 centimètres du sol en sous-sol. D'après votre inventaire, 84 500,00 € de vin sont dans ce cas aujourd'hui.
+
+      Il faut donc que tout soit sur palette ou sur étagère avant le 1er juin, et que cela le reste à chaque livraison. Si ce n'est pas tenable au quotidien, dites-le-moi : je vous conseillerai alors de garder votre contrat actuel.
+
+      Je vous apporte demain le comparatif et une consigne d'une page pour le magasin.
+
+      Alix Courlis, Pluvier Courtage
+  - id: fiche-garder
+    nom: La fiche de conseil
+    detail: "Le conseil et ses raisons, à relire et à signer"
+    titre: Fiche d'information et de conseil
+    sous_titre: Projet à relire et à signer
+    texte: |
+      **1. Votre courtier.** Pluvier Courtage (cabinet fictif), Valbrume. Immatriculation : ____ Réclamations et médiation : ____ Compagnies avec lesquelles nous travaillons : ____ Mode de rémunération : ____ Niveau de conseil fourni : ____
+
+      **2. Vos exigences et vos besoins.** Recueillis les 9 et 10 mars 2027.
+
+      - Protéger contre l'eau le vin stocké en sous-sol. Vous avez écrit : « Je ne peux pas me permettre de perdre ça. »
+      - Tenir jusqu'à la réouverture si un sinistre ferme le magasin. Votre marge brute 2026 est de 144 000 €.
+      - Garder une protection juridique, utilisée l'an dernier.
+      - Payer moins que les 2 436,30 € demandés au 1er juin 2027.
+
+      Vos biens au 28 février 2027 : 166 000,00 €, dont 148 600,00 € de marchandises. 118 400,00 € de vin sont en sous-sol, dont 84 500,00 € posés au sol.
+
+      **3. Les contrats étudiés.** Votre contrat Multirisque commerce chez Brumaire Assurances. La proposition Pro Boutique de Sarcelle Assurances, version du 8 mars 2027. Le comparatif est joint.
+
+      **4. Le contrat que nous vous conseillons.** Votre contrat actuel chez Brumaire Assurances, avec un capital contenu porté de 132 800 € à 166 000 €.
+
+      **5. Nos raisons.**
+
+      - Votre premier besoin est de protéger le vin du sous-sol contre l'eau. Brumaire le garantit, au sol comme en casier. La proposition Sarcelle ne couvre pas les marchandises posées à moins de 10 centimètres du sol en sous-sol. 84 500,00 € de vin sont aujourd'hui dans ce cas.
+      - En cas de fermeture, Brumaire indemnise votre marge réelle pendant 12 mois, dans la limite de 150 000 €. Sarcelle verse 250 € par jour d'ouverture perdu, 22 500 € au plus.
+      - Votre protection juridique est maintenue. Elle ne figure pas dans la proposition Sarcelle.
+
+      **6. Ce que vous devez savoir.**
+
+      - Ce contrat coûte 488,30 € de plus par an que la proposition. La hausse du capital peut augmenter la prime. Le montant est demandé à Brumaire.
+      - Tant que le capital reste à 132 800 €, vos indemnités sur le contenu sont réduites à 80 % de vos pertes, avant franchise. Le vol n'est pas concerné.
+      - Pour l'eau en sous-sol, une franchise de 20 % reste à votre charge, entre 736,32 € et 3 681,60 €.
+      - L'inventaire date de février. Si votre stock est plus élevé en décembre, le capital doit suivre.
+
+      **7. La suite.** Nous demandons l'avenant à Brumaire. Votre contrat n'est pas résilié.
+
+      Fait à Valbrume, le vendredi 12 mars 2027. Signature du courtier : ____ Signature du client : ____
+  - id: fiche-negocier
+    nom: La fiche de conseil
+    detail: "Le conseil et ses quatre conditions, à relire"
+    titre: Fiche d'information et de conseil
+    sous_titre: Projet à relire. Elle ne sera signée qu'après la réponse de Sarcelle
+    texte: |
+      **1. Votre courtier.** Pluvier Courtage (cabinet fictif), Valbrume. Immatriculation : ____ Réclamations et médiation : ____ Compagnies avec lesquelles nous travaillons : ____ Mode de rémunération : ____ Niveau de conseil fourni : ____
+
+      **2. Vos exigences et vos besoins.** Recueillis les 9 et 10 mars 2027.
+
+      - Protéger contre l'eau le vin stocké en sous-sol. Vous avez écrit : « Je ne peux pas me permettre de perdre ça. »
+      - Tenir jusqu'à la réouverture si un sinistre ferme le magasin. Votre marge brute 2026 est de 144 000 €.
+      - Garder une protection juridique, utilisée l'an dernier.
+      - Payer moins que les 2 436,30 € demandés au 1er juin 2027.
+
+      Vos biens au 28 février 2027 : 166 000,00 €, dont 148 600,00 € de marchandises. 118 400,00 € de vin sont en sous-sol, dont 84 500,00 € posés au sol.
+
+      **3. Les contrats étudiés.** Votre contrat Multirisque commerce chez Brumaire Assurances. La proposition Pro Boutique de Sarcelle Assurances, version du 8 mars 2027. Le comparatif est joint.
+
+      **4. Le contrat que nous vous conseillons.** La proposition Pro Boutique de Sarcelle Assurances, à condition que la compagnie confirme par écrit :
+
+      1. que votre vin en sous-sol est garanti contre l'eau, même à moins de 10 centimètres du sol, et que le refoulement des égouts est garanti ;
+      2. que la fermeture est couverte sur votre marge réelle pendant 12 mois, ou à un niveau que vous acceptez ;
+      3. qu'une protection juridique est comprise, avec son montant ;
+      4. le nouveau prix.
+
+      Sans cette confirmation à temps, nous vous conseillons de garder votre contrat Brumaire et d'en relever le capital.
+
+      **5. Nos raisons.**
+
+      - Le prix de départ est de 1 948,00 €, soit 488,30 € de moins par an.
+      - Le capital contenu de 170 000 € couvre la valeur de votre inventaire. Votre contrat actuel est à 132 800 €.
+      - Pour l'eau en sous-sol, la franchise est de 750 €. Chez Brumaire, elle peut atteindre 3 681,60 €.
+      - Les corrections demandées répondent aux trois besoins que la version actuelle ne couvre pas : le vin du sous-sol, la fermeture, la protection juridique.
+
+      **6. Ce que vous devez savoir.**
+
+      - La page 31 des conditions générales PRO-B exclut les dommages d'eau « aux marchandises entreposées en sous-sol et posées à moins de 10 centimètres du sol ». 84 500,00 € de vin sont dans ce cas.
+      - Sarcelle peut refuser, ou augmenter son prix. L'économie de 488,30 € n'est pas acquise.
+      - En cas de fermeture, l'indemnité est de 250 € par jour d'ouverture perdu, 22 500 € au plus. Votre marge est de 144 000 € par an. Une fermeture longue ne serait que partiellement couverte.
+      - Nous n'avons pas trouvé la protection juridique ni le refoulement des égouts dans la proposition. La question est posée à la compagnie.
+      - Le vol des marchandises est garanti jusqu'à 25 000 €, contre 40 000 € aujourd'hui.
+      - Jusqu'au 31 mai 2027, vous restez chez Brumaire, avec un capital trop bas. Vos indemnités sur le contenu sont réduites à 80 %, sauf pour le vol.
+      - Ne résiliez rien avant l'accord écrit de Sarcelle. La résiliation doit arriver chez Brumaire au plus tard le mercredi 31 mars 2027.
+
+      **7. La suite.** Réponse de Sarcelle attendue pour le mercredi 24 mars 2027. Cette fiche ne sera signée qu'après cette réponse.
+  - id: fiche-surelever
+    nom: La fiche de conseil
+    detail: "Le conseil et ce qu'il demande, à relire et à signer"
+    titre: Fiche d'information et de conseil
+    sous_titre: Projet à relire et à signer
+    texte: |
+      **1. Votre courtier.** Pluvier Courtage (cabinet fictif), Valbrume. Immatriculation : ____ Réclamations et médiation : ____ Compagnies avec lesquelles nous travaillons : ____ Mode de rémunération : ____ Niveau de conseil fourni : ____
+
+      **2. Vos exigences et vos besoins.** Recueillis les 9 et 10 mars 2027.
+
+      - Protéger contre l'eau le vin stocké en sous-sol. Vous avez écrit : « Je ne peux pas me permettre de perdre ça. »
+      - Tenir jusqu'à la réouverture si un sinistre ferme le magasin. Votre marge brute 2026 est de 144 000 €.
+      - Garder une protection juridique, utilisée l'an dernier.
+      - Payer moins que les 2 436,30 € demandés au 1er juin 2027.
+
+      Vos biens au 28 février 2027 : 166 000,00 €, dont 148 600,00 € de marchandises. 118 400,00 € de vin sont en sous-sol, dont 84 500,00 € posés au sol.
+
+      **3. Les contrats étudiés.** Votre contrat Multirisque commerce chez Brumaire Assurances. La proposition Pro Boutique de Sarcelle Assurances, version du 8 mars 2027. Le comparatif est joint.
+
+      **4. Le contrat que nous vous conseillons.** La proposition Pro Boutique de Sarcelle Assurances, version du 8 mars 2027, si vous faites ce qui suit :
+
+      1. avant le 1er juin 2027, poser à 10 centimètres du sol ou plus toutes les marchandises du sous-sol ;
+      2. garder cette hauteur à chaque livraison ;
+      3. prendre des photos datées, avec la mesure de la hauteur, et nous les envoyer ;
+      4. nous prévenir si votre contenu approche 170 000 €. Il est de 166 000,00 € au 28 février ;
+      5. prendre à part une protection juridique, si vous voulez la garder. Son prix n'est pas connu à ce jour.
+
+      **5. Nos raisons.**
+
+      - Le prix est de 1 948,00 €, soit 488,30 € de moins par an.
+      - Le capital contenu de 170 000 € couvre la valeur de votre inventaire. Votre contrat actuel est à 132 800 €.
+      - Une fois surélevé, votre vin du sous-sol est garanti contre les fuites et les infiltrations, avec une franchise fixe de 750 €. Elle va aujourd'hui de 736,32 € à 3 681,60 €.
+
+      **6. Ce que vous devez savoir.**
+
+      - **Une caisse ou un carton posé au sol en sous-sol n'est pas garanti contre l'eau.** Au 28 février 2027, 84 500,00 € de vin étaient dans ce cas. La hauteur sera vérifiée le jour du sinistre.
+      - La page 31 des conditions générales PRO-B exclut les dommages d'eau « aux marchandises entreposées en sous-sol et posées à moins de 10 centimètres du sol ». La règle vaut à chaque livraison, même pour une nuit.
+      - En cas de fermeture, l'indemnité est de 250 € par jour d'ouverture perdu, 22 500 € au plus. Pour quatre mois de fermeture et 48 000,00 € de marge perdue, 25 500,00 € resteraient à votre charge.
+      - La proposition ne mentionne ni protection juridique, ni refoulement des égouts. Vous perdez celle de Brumaire, 20 000 € par litige. Surélever le vin ne règle pas le refoulement.
+      - Le vol des marchandises est garanti jusqu'à 25 000 €, contre 40 000 € aujourd'hui.
+      - Jusqu'au 31 mai 2027, vous restez chez Brumaire, avec un capital trop bas. Vos indemnités sur le contenu sont réduites à 80 %, sauf pour le vol.
+
+      **7. La suite.** Nous demandons à Sarcelle sa confirmation écrite. Votre résiliation ne part qu'ensuite. Elle doit arriver chez Brumaire au plus tard le mercredi 31 mars 2027.
+
+      Fait à Valbrume, le vendredi 12 mars 2027. Signature du courtier : ____ Signature du client : ____
+  - id: brumaire
+    nom: Le message à Brumaire
+    detail: "Le capital à relever, le prix à revoir"
+    a: production@brumaire-assurances.example
+    objet: "Contrat EXEMPLE-0002, La Cave Grappillon : capital contenu à relever"
+    texte: |
+      Bonjour,
+
+      L'inventaire de notre client au 28 février 2027 fait apparaître un contenu de 166 000,00 €. Le capital assuré est de 132 800 €.
+
+      Merci de nous adresser un avenant portant le capital contenu à 166 000 €, avec sa date d'effet et la prime correspondante.
+
+      Notre client a reçu une proposition concurrente moins chère. Pouvez-vous revoir la prime de 2 436,30 € annoncée au 1er juin 2027 ?
+
+      Une réponse avant le mercredi 24 mars 2027 nous permettrait de le conseiller avant la fin de son délai de résiliation.
+
+      Pluvier Courtage
+  - id: brumaire-negocier
+    nom: Le message à Brumaire
+    detail: "Le capital à relever en attendant"
+    a: production@brumaire-assurances.example
+    objet: "Contrat EXEMPLE-0002, La Cave Grappillon : capital contenu à relever"
+    texte: |
+      Bonjour,
+
+      Le contenu de notre client s'élève à 166 000,00 € au 28 février 2027, pour un capital assuré de 132 800 €.
+
+      Pouvez-vous nous donner le prix d'un capital porté à 166 000 €, dès maintenant puis au 1er juin 2027 ?
+
+      Merci de ne rien modifier avant notre accord écrit.
+
+      Alix Courlis, Pluvier Courtage
+  - id: brumaire-surelever
+    nom: Le message à Brumaire
+    detail: "Le capital à relever jusqu'au 31 mai"
+    a: production@brumaire-assurances.example
+    objet: "Contrat EXEMPLE-0002, La Cave Grappillon : capital contenu à relever"
+    texte: |
+      Bonjour,
+
+      Le contenu de notre client s'élève à 166 000,00 € au 28 février 2027, pour un capital assuré de 132 800 €.
+
+      Pouvez-vous nous donner le prix d'un capital porté à 166 000 € dès maintenant, jusqu'au 31 mai 2027 ?
+
+      Merci de ne rien modifier avant notre accord écrit.
+
+      Alix Courlis, Pluvier Courtage
+  - id: sarcelle
+    nom: Le message à Sarcelle
+    detail: "Cinq corrections demandées, cinq questions"
+    a: souscription@sarcelle-assurances.example
+    objet: "Projet EXEMPLE-P1, version 2, La Cave Grappillon : modifications demandées"
+    texte: |
+      Bonjour,
+
+      Notre client est caviste. L'essentiel de son stock est en sous-sol : 118 400,00 € au 28 février 2027, dont 84 500,00 € en caisses et cartons posés au sol.
+
+      Pour lui conseiller votre contrat, nous avons besoin d'une version 3 du projet avec :
+
+      1. la garantie Événements eau étendue aux marchandises en sous-sol posées à moins de 10 centimètres du sol, exclues page 31 de vos conditions générales PRO-B ;
+      2. le refoulement des égouts et les débordements garantis ;
+      3. la fermeture couverte sur la marge brute réelle, pendant 12 mois et dans la limite de 150 000 €. À défaut, un forfait d'au moins 462 € par jour d'ouverture, sur 12 mois. La marge brute 2026 est de 144 000 € ;
+      4. une protection juridique de 20 000 € par litige ;
+      5. le vol des marchandises porté de 25 000 € à 40 000 €.
+
+      Merci de nous indiquer aussi :
+
+      - le nouveau prix, avec le coût de chaque modification ;
+      - si le sous-sol fait bien partie des locaux assurés ;
+      - si l'indemnité est réduite quand le contenu dépasse 170 000 € ;
+      - l'échéance et le délai de résiliation ;
+      - les conditions générales complètes.
+
+      Une réponse écrite avant le mercredi 24 mars 2027 nous est nécessaire, pour respecter le délai de résiliation du contrat actuel.
+
+      Alix Courlis, Pluvier Courtage
+  - id: sarcelle-surelever
+    nom: Le message à Sarcelle
+    detail: "L'accord, et six points à confirmer par écrit"
+    a: souscription@sarcelle-assurances.example
+    objet: "Projet EXEMPLE-P1, version 2, La Cave Grappillon : accord et confirmation demandée"
+    texte: |
+      Bonjour,
+
+      Notre client accepte votre projet EXEMPLE-P1, version 2 du 8 mars 2027, à 1 948,00 € par an, avec effet au 1er juin 2027.
+
+      Avant de résilier le contrat actuel, nous avons besoin de votre confirmation écrite sur ces points :
+
+      1. le contrat prend bien effet le 1er juin 2027, au prix et aux garanties de la version 2 ;
+      2. le sous-sol fait partie des locaux assurés ;
+      3. les marchandises du sous-sol posées à 10 centimètres du sol ou plus sont garanties contre l'eau ;
+      4. le refoulement des égouts est garanti, ou non ;
+      5. l'indemnité est réduite, ou non, si le contenu dépasse 170 000 € ;
+      6. l'échéance et le délai de résiliation.
+
+      Merci de joindre les conditions générales PRO-B complètes. Nous avons besoin de votre réponse avant le mercredi 24 mars 2027.
+
+      Alix Courlis, Pluvier Courtage
+  - id: consigne
+    nom: La consigne de stockage
+    detail: "Une page, à signer et à garder au magasin"
+    titre: "La Cave Grappillon, consigne de stockage en sous-sol"
+    texte: |
+      1. Aucune caisse, aucun carton, aucun coffret ne repose sur le sol.
+      2. Tout est posé sur palette ou sur étagère, à plus de 10 centimètres. Une palette Europe mesure 14,4 centimètres de haut.
+      3. À chaque livraison, les cartons montent sur palette avant la signature du bon.
+      4. Le magasin garde une photo datée du sous-sol, refaite chaque mois.
+
+      J'ai compris que les marchandises posées à moins de 10 centimètres du sol en sous-sol ne sont pas garanties contre l'eau par le contrat Pro Boutique (conditions générales PRO-B, page 31).
+
+      Date : ____ Signature du client : ____
+  - id: resiliation
+    nom: "La résiliation, retenue"
+    detail: "Sans date tant que Sarcelle n'a pas confirmé par écrit"
+    a: Brumaire Assurances
+    objet: "Résiliation du contrat Multirisque commerce n° EXEMPLE-0002 à l'échéance du 1er juin 2027"
+    texte: |
+      La Cave Grappillon, 3 place du Pressoir, 00000 Valbrume
+
+      Date d'envoi, pour une arrivée au plus tard le mercredi 31 mars 2027 : ____
+
+      Bonjour,
+
+      Je résilie mon contrat Multirisque commerce n° EXEMPLE-0002 à son échéance du 1er juin 2027, en application de l'article L113-12 du Code des assurances et des conditions particulières du contrat.
+
+      Merci de me confirmer par écrit la réception de ce courrier et la date de fin du contrat, et de m'adresser mon relevé de sinistralité.
+
+      Sacha Grappillon, gérance de La Cave Grappillon
+  - id: comparatif
+    nom: Le comparatif
+    detail: "Treize points sur les trente comparés"
+    titre: "La Cave Grappillon, les deux contrats face à face"
+    sous_titre: Comparatif au jeudi 11 mars 2027
+    texte: |
+      Brumaire : contrat en cours, conditions au 1er juin 2027. Sarcelle : projet du 8 mars 2027, version 2. Les franchises Brumaire sont converties avec l'indice 1 227,2 de l'avis d'échéance.
+    tableau:
+      colonnes: [Ce qui est protégé, "Brumaire, contrat actuel", "Sarcelle, proposition", Ce que l'écart change]
+      lignes:
+        - ["Prix par an, toutes taxes comprises", "2 436,30 € (avis d'échéance)", "1 948,00 € (projet, p. 1)", "488,30 € de moins, soit 20 %"]
+        - ["Valeur du contenu : 166 000,00 € à l'inventaire", "132 800 € (avis d'échéance)", "170 000 € (projet, p. 2)", "Brumaire assure 80 % de la valeur. L'indemnité baisse d'autant"]
+        - ["Eau, au magasin", "Garanti. Franchise de 368,16 € à 1 840,80 € (conditions particulières, p. 2 et 3)", "Garanti. Franchise de 750 € (projet, p. 2)", "Brumaire retient moins jusqu'à 7 500 € d'indemnité, Sarcelle au-dessus"]
+        - ["Eau, sous-sol, en casiers : 33 900,00 €", "Garanti. Franchise de 736,32 € à 3 681,60 € (conditions particulières, p. 3 ; générales, p. 12)", "Garanti, premier rang à 45 cm. Franchise de 750 € (projet, p. 2 ; conditions générales, p. 31)", "Sarcelle meilleure dès 3 750 € d'indemnité"]
+        - ["Eau, sous-sol, au sol : 84 500,00 €", "**Garanti.** Franchise de 736,32 € à 3 681,60 € (conditions particulières, p. 3 ; générales, p. 12)", "**Exclu** à moins de 10 cm du sol (conditions générales, p. 31)", "**84 500,00 € sans garantie contre l'eau**"]
+        - [Refoulement des égouts, "Garanti (conditions générales, p. 12)", Introuvable, Question à poser]
+        - [Vol des marchandises, "40 000 €. Franchise de 613,60 € à 3 681,60 € (conditions particulières, p. 2 et 3)", "25 000 €. Franchise de 750 € (projet, p. 2)", "Brumaire va plus haut. Sarcelle retient moins sur les gros vols"]
+        - [Fermeture après un sinistre, "Marge brute réelle, 12 mois, 150 000 € au plus (conditions particulières, p. 2 ; générales, p. 22)", "250 € par jour d'ouverture, 90 jours, soit 22 500 € au plus (projet, p. 2 ; conditions générales, p. 19)", "Marge du client : 144 000 € par an"]
+        - [Dommages aux voisins et aux tiers, "1 500 000 € (conditions particulières, p. 2)", "1 500 000 € (projet, p. 2 ; conditions générales, p. 24)", "Même montant. Franchise de 368,16 € chez Brumaire, de 750 € chez Sarcelle"]
+        - [Responsabilité civile, "6 000 000 € (conditions particulières, p. 2)", "8 000 000 € (projet, p. 2)", "Sarcelle va plus haut. Même écart de franchise"]
+        - [Vitres et enseigne, "5 000 €, enseigne comprise (conditions particulières, p. 2)", "3 000 €, enseigne non mentionnée (projet, p. 2)", "Brumaire va plus haut. Enseigne : question à poser"]
+        - [Protection juridique, "20 000 € par litige (conditions particulières, p. 2)", Introuvable, Le client veut la garder]
+        - [Catastrophes naturelles, "Garantie légale (conditions particulières, p. 2)", "Garantie légale (projet, p. 2)", Équivalent]
+  - id: sinistres
+    nom: Le même sinistre dans les deux contrats
+    detail: "Ce qui serait réglé, calcul par calcul"
+    titre: "Le même sinistre, dans les deux contrats"
+    sous_titre: Dommages inventés pour le calcul
+    tableau:
+      colonnes: [Sinistre, "Brumaire aujourd'hui", "Sarcelle, proposition"]
+      lignes:
+        - ["Une conduite cède au sous-sol. 30 000,00 € de vin perdu, tout en cartons au sol", "Capital à 80 % : 24 000,00 €. Franchise : 3 681,60 €. **Réglé : 20 318,40 €**", "Exclu. **Réglé : 0,00 €**"]
+        - ["La même fuite, capital Brumaire relevé à 166 000 €", "Franchise : 3 681,60 €. **Réglé : 26 318,40 €**", "Exclu. **Réglé : 0,00 €**"]
+        - ["La même fuite, cartons surélevés ou exclusion levée", "Sans effet : 20 318,40 €, ou 26 318,40 € avec le capital relevé", "Franchise : 750 €. **Réglé : 29 250,00 €**"]
+        - ["Vol avec effraction au magasin. 8 000,00 € de bouteilles", "Franchise : 800,00 €. **Réglé : 7 200,00 €**", "Franchise : 750 €. **Réglé : 7 250,00 €**"]
+        - ["Incendie, quatre mois de fermeture, 104 jours d'ouverture. Marge perdue : 48 000,00 €", "**Réglé : 48 000,00 €**", "90 jours à 250 €. **Réglé : 22 500,00 €**"]
+  - id: traitement
+    nom: Ce qui a été fait
+    detail: "Huit contrôles, chacun avec sa preuve"
+    titre: "Ce qui a été fait, avec les preuves"
+    lignes:
+      - ["La proposition périmée mise de côté", "", "Projet du 22 février, version 1, remplacé par la version 2 du 8 mars"]
+      - ["Le prix actuel pris sur l'avis d'échéance", "", "2 436,30 € au 1er juin 2027. Les 2 298,40 € des conditions particulières sont ceux de l'an dernier"]
+      - ["Quatre besoins relevés dans les mots du client", "", "Le vin de la cave contre l'eau, tenir pendant une fermeture, garder la protection juridique, payer moins"]
+      - ["Les deux contrats mis face à face, garantie par garantie", "", "Trente points comparés. La protection juridique et le refoulement des égouts sont introuvables chez Sarcelle"]
+      - ["Les franchises mises en euros", "", "Indice 1 227,2 de l'avis d'échéance. 0,6 à 3 fois l'indice : de 736,32 € à 3 681,60 €"]
+      - ["Les capitaux comparés à l'inventaire", "", "166 000,00 € de contenu, 132 800 € assurés aujourd'hui, soit 80 %"]
+      - ["Les exclusions comparées à ce que le client possède", "", "Page 31 : 84 500,00 € de vin posé au sol, sur 148 600,00 € de marchandises"]
+      - ["Rien conseillé, rien envoyé", "", "Aucune pièce ne donne la valeur du stock en décembre. Le conseil et sa raison vous reviennent"]
+
+apres_resultat:
+  question: Et avec vos contrats ?
+  tache: Comparer les garanties des contrats, page par page, et préparer la fiche de conseil
+
+suite:
+  titre: Vendredi 12 mars, 7 h 40. Votre client répond.
+  texte: "« Merci de me l'avoir dit avant. Je n'avais regardé que le prix. » Il vient à 9 h, comme prévu."
+  fin: "Quel que soit votre conseil, il décide en sachant ce qui n'est pas couvert."
+  lien: Ouvrir sa réponse
+
+retenir:
+  titre: "C'était page 31, et vous l'avez lu avant qu'il signe."
+  points:
+    - Le moins cher laissait 84 500 € de vin sans garantie contre l'eau.
+    - Votre conseil est écrit, et vous pouvez l'expliquer ligne par ligne.
+    - Le contrat actuel avait aussi un défaut, un capital trop bas. Il se corrige avant le sinistre.
+  plus:
+    - titre: Ce que le système ne fait pas
+      points:
+        - Il ne choisit pas le contrat, ne signe rien, ne résilie rien et n'envoie rien.
+        - Il lit ce qui est écrit. Une garantie accordée au téléphone n'existe pas pour lui.
+        - "« Introuvable » veut dire absent des pièces reçues. La garantie peut figurer ailleurs."
+    - titre: Pourquoi le conseil doit être écrit
+      points:
+        - "Avant la signature, vous précisez par écrit les besoins de votre client et les raisons de votre conseil (Code des assurances, article L521-4)."
+        - "Un capital trop bas se paie au sinistre : l'indemnité baisse dans la même proportion, sauf clause contraire (article L121-5)."
+
+appel: Combien de contrats comparez-vous sans avoir le temps de lire les exclusions ?
