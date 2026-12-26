@@ -386,6 +386,16 @@ const grandes = [
   .arrive .communes {
     text-align: left;
   }
+  /* Les deux factures sont côte à côte : les lignes de l'une ne passent pas sous l'autre. */
+  @media (min-width: 52.0625rem) {
+    .arrive .grande {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .arrive .communes {
+      font-stretch: 84%;
+      white-space: normal;
+    }
+  }
   .arrive .deux .communes {
     visibility: hidden;
   }

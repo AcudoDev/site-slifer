@@ -161,3 +161,56 @@ test("le clavier garde sa place quand le bouton utilisé disparaît", async ({ p
   await etape(page, fin);
   await expect(page.locator("[data-decider]")).toBeFocused();
 });
+
+/** Les textes d'un bac que le visiteur ne peut pas lire en entier : coupés, hors de l'écran, ou recouverts par un autre. */
+const illisibles = (bac: Element) => {
+  const lignes: { texte: string; parent: Element; b: DOMRect }[] = [];
+  const mauvais: string[] = [];
+  const marche = document.createTreeWalker(bac, NodeFilter.SHOW_TEXT);
+  while (marche.nextNode()) {
+    const [noeud, parent] = [marche.currentNode, marche.currentNode.parentElement!];
+    const texte = noeud.textContent!.trim();
+    if (!texte || parent.closest(".visuellement-cache") || !parent.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    const zone = document.createRange();
+    zone.selectNodeContents(noeud);
+    for (const b of zone.getClientRects()) {
+      if (b.width < 2) continue;
+      let coupe = b.left < -1 || b.right > innerWidth + 1;
+      for (let a = parent; a !== bac.parentElement; a = a.parentElement!) {
+        const { overflowX } = getComputedStyle(a);
+        const c = a.getBoundingClientRect();
+        coupe ||= overflowX === "hidden" && (b.left < c.left - 1.5 || b.right > c.right + 1.5 || b.top < c.top - 3 || b.bottom > c.bottom + 3);
+      }
+      if (coupe) mauvais.push(`coupé : ${texte}`);
+      else lignes.push({ texte, parent, b });
+    }
+  }
+  /* Deux exemplaires du même texte, posés l'un sur l'autre, sont voulus. */
+  for (const [i, x] of lignes.entries())
+    for (const y of lignes.slice(i + 1)) {
+      const large = Math.min(x.b.right, y.b.right) - Math.max(x.b.left, y.b.left);
+      const haute = Math.min(x.b.bottom, y.b.bottom) - Math.max(x.b.top, y.b.top);
+      if (x.parent !== y.parent && x.texte !== y.texte && large > 3 && haute > 13) mauvais.push(`recouvert : ${x.texte} / ${y.texte}`);
+    }
+  return [...new Set(mauvais)];
+};
+
+for (const [width, height] of [[844, 390], [1024, 768], [1440, 900]] as const)
+  test(`sans la 3D, tout se lit dans les bacs à ${width} x ${height}`, async ({ page }, info) => {
+    test.skip(info.project.name !== "ordinateur", "la taille est donnée par le test");
+    /* Sans animation, un clic montre la dernière étape, et le lendemain est déjà là. */
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width, height });
+    for (const adresse of cas) {
+      /* Les noms de ce cas sont écrits debout sur des tranches étroites. */
+      if (adresse.includes("pieces-numerotees")) continue;
+      await page.goto(adresse);
+      await page.evaluate(() => document.fonts.ready);
+      const bacs = page.locator("[data-poste]");
+      await expect(bacs).toHaveCount(2);
+      await lancer(page).click();
+      await expect(page.locator("[data-decider]")).toBeVisible();
+      await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {}))));
+      for (const i of [0, 1]) expect.soft(await bacs.nth(i).evaluate(illisibles), `${adresse} ${i ? "le lendemain" : "dernière étape"}`).toEqual([]);
+    }
+  });
