@@ -18,6 +18,8 @@ declare global {
 const racine = document.documentElement;
 const parametres = new URLSearchParams(location.search);
 const calme = matchMedia("(prefers-reduced-motion: reduce)");
+/** Arrivé après quatre secondes, le script trouve la page déjà lisible, sans animation : elle le reste jusqu'à la suivante. */
+const anime = () => racine.classList.contains("anime");
 const etat: NonNullable<Window["__slifer"]> = (window.__slifer = { univers: null, defilement: null });
 let universImpossible = false;
 let universEnRoute = false;
@@ -309,7 +311,7 @@ function lancerDemonstration(signal: AbortSignal) {
       if (!entree!.isIntersecting) return;
       approche.disconnect();
       const { activerDemonstration } = await import("./demonstration");
-      if (!signal.aborted) activerDemonstration(demo, signal, !calme.matches);
+      if (!signal.aborted) activerDemonstration(demo, signal, anime());
     },
     { rootMargin: "60% 0px" },
   );
@@ -323,7 +325,7 @@ function lancerCas(signal: AbortSignal) {
   const cas = document.querySelector<HTMLElement>("[data-cas]");
   if (!cas) return;
   void import("./cas").then(({ activerCas }) => {
-    if (!signal.aborted) activerCas(cas, signal, { etat, allerA, voyager, garderLaLecture, anime: !calme.matches });
+    if (!signal.aborted) activerCas(cas, signal, { etat, allerA, voyager, garderLaLecture, anime: anime() });
   });
 }
 

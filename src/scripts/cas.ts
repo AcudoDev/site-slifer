@@ -68,7 +68,8 @@ function activerBac(bac: HTMLElement, signal: AbortSignal, { etat, voyager, gard
     const foyer = document.activeElement;
     etape = n;
     bac.dataset.etape = String(n);
-    for (const { e, regles } of suivis) for (const { nom, de, a } of regles) e.classList.toggle(nom, n >= de && n <= a);
+    /* Une même classe peut revenir à plusieurs moments : elle est posée si l'une de ses règles vaut à cette étape. */
+    for (const { e, regles } of suivis) for (const { nom } of regles) e.classList.toggle(nom, regles.some((r) => r.nom === nom && n >= r.de && n <= r.a));
     /* L'ordre de lecture au clavier suit l'ordre affiché. */
     for (const { liste, triees, recues } of listes) {
       const ordre = n < Number(liste.dataset.ordre) ? recues : triees;
@@ -85,7 +86,7 @@ function activerBac(bac: HTMLElement, signal: AbortSignal, { etat, voyager, gard
         li.getAnimations().forEach((a) => a.id === "place" && a.cancel());
         const apres = li.getBoundingClientRect();
         const [x, y] = [avant[i]!.x - apres.x, avant[i]!.y - apres.y];
-        if (Math.abs(x) + Math.abs(y) < 1 || !apres.width) return;
+        if (Math.abs(x) + Math.abs(y) < 1 || !apres.width || !avant[i]!.width) return;
         li.animate([{ translate: `${x}px ${y}px` }, { translate: "0 0" }], { id: "place", duration: 760, easing: "cubic-bezier(0.16, 1, 0.3, 1)" });
       });
     }
