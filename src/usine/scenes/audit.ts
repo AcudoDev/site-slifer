@@ -77,9 +77,9 @@ export default function creer(leger: boolean): Scene {
       ...[-1, 1].map((c) => piece(new BoxGeometry(0.03, flanc, LONG).translate((c * (LARGE - 0.03)) / 2, BAS + flanc / 2, -LONG / 2), 0)),
       piece(new BoxGeometry(LARGE - 0.06, 0.03, LONG).translate(0, BAS + 0.03, -LONG / 2), 1),
       piece(new BoxGeometry(LARGE - 0.06, flanc, 0.03).translate(0, BAS + flanc / 2, -LONG + 0.015), 0),
-      piece(new BoxGeometry(LARGE + 0.08, 0.86, 0.05).translate(0, BAS + 0.39, 0.025), 0),
-      piece(new BoxGeometry(0.62, 0.035, 0.05).translate(0, BAS + 0.36, 0.1), 1),
-      ...[-1, 1].map((c) => piece(new BoxGeometry(0.035, 0.035, 0.06).translate(c * 0.29, BAS + 0.36, 0.07), 1)),
+      piece(new BoxGeometry(LARGE + 0.08, 0.86, 0.05).translate(0, BAS + 0.39, 0.025), 1),
+      piece(new BoxGeometry(0.62, 0.035, 0.05).translate(0, BAS + 0.36, 0.1), 0),
+      ...[-1, 1].map((c) => piece(new BoxGeometry(0.035, 0.035, 0.06).translate(c * 0.29, BAS + 0.36, 0.07), 0)),
     ])!,
     laque(),
   );
@@ -342,7 +342,7 @@ export default function creer(leger: boolean): Scene {
       const arc = Math.sin(Math.PI * doux(t)) * 0.5;
       const but = choix === 1 ? LONG + 6 : LONG - 0.35;
       page(LETTRE + choix, va(0.3, but, t), 6 * (1 - t), va(-0.36, choix === 1 ? 0 : -0.38, t), va(-0.5, 0.36, monte) + arc + (choix === 1 ? 0.35 * doux(t) : 0.12 * doux(t)), 0.05, false);
-      if (choix === 2 && g > 0.05) page(TRACE, pres, angles(RANGS - 1), XF, va(-0.1, LEVE - 0.3, (g - 0.05) / 0.5), 0.045, g < 0.6);
+      if (choix === 2) page(TRACE, pres, angles(RANGS - 1), XF, va(LEVE - 0.75, LEVE - 0.2, g / 0.12), 0.045, g > 0 && g < 0.16);
     }
     for (const m of mobiles) m.instanceMatrix.needsUpdate = true;
     pages.cases.needsUpdate = etiquettes.cases.needsUpdate = true;
