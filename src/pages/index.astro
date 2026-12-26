@@ -1,0 +1,24 @@
+---
+import { getEntry } from "astro:content";
+import Page from "../layouts/Page.astro";
+import Heros from "../components/Heros.astro";
+import Histoire from "../components/Histoire.astro";
+import Metiers from "../components/Metiers.astro";
+import PrixCourt from "../components/PrixCourt.astro";
+import Contact from "../components/Contact.astro";
+import { organisation, service } from "../scripts/donnees";
+
+const accueil = (await getEntry("accueil", "accueil"))!.data;
+const commun = (await getEntry("commun", "commun"))!.data;
+const entreprise = (await getEntry("entreprise", "entreprise"))!.data;
+const site = Astro.site!.href;
+const donnees = [organisation(entreprise, site), service(accueil.seo.description, commun.prix.installation.montant, site, site)];
+---
+
+<Page titre={accueil.seo.titre} description={accueil.seo.description} donnees={donnees} sections={["contact"]}>
+  <Heros {...accueil.hero} />
+  <Histoire histoire={accueil.histoire} temoin={accueil.temoin} mention={commun.exemples.mention} />
+  <Metiers {...accueil.metiers} />
+  <PrixCourt />
+  <Contact />
+</Page>

@@ -1,0 +1,85 @@
+---
+import { ClientRouter, fade } from "astro:transitions";
+import { Font } from "astro:assets";
+import { getEntry } from "astro:content";
+import "../styles/base.css";
+import Entete from "../components/Entete.astro";
+import Pied from "../components/Pied.astro";
+
+interface Props {
+  titre: string;
+  description: string;
+  /** Titre et texte affichés quand la page est partagée, s'ils diffèrent de ceux de Google. */
+  apercu?: { titre: string; description: string };
+  /** Nom de l'image de partage, dans public/partage. */
+  partage?: string;
+  /** Les pages de texte seul n'ont pas besoin de la scène 3D. */
+  sansUnivers?: boolean;
+  indexer?: boolean;
+  /** Sections de la page vers lesquelles le menu peut mener directement. */
+  sections?: string[];
+  /** Identifiant du métier de la page. */
+  metier?: string;
+  donnees?: Record<string, unknown>[];
+}
+const { titre, description, apercu = { titre, description }, partage = "accueil", sansUnivers = false, indexer = true, sections = [], metier, donnees = [] } = Astro.props;
+const couleurs = (await getEntry("apparence", "apparence"))!.data;
+const variables = Object.entries(couleurs)
+  .map(([nom, valeur]) => `--${nom.replaceAll("_", "-")}:${valeur}`)
+  .join(";");
+const adresse = new URL(Astro.url.pathname, Astro.site).href;
+const image = new URL(`/partage/${partage}.jpg`, Astro.site).href;
+---
+
+<!doctype html>
+<html lang="fr" transition:animate="none">
+  <head>
+    <meta charset="utf-8" />
+    <title>{titre}</title>
+    <meta name="description" content={description} />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content={couleurs.nuit} />
+    {indexer ? <link rel="canonical" href={adresse} /> : <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icone-180.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:site_name" content="Slifer Solutions" />
+    <meta property="og:title" content={apercu.titre} />
+    <meta property="og:description" content={apercu.description} />
+    <meta property="og:url" content={adresse} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <Font cssVariable="--police" preload />
+    <style is:inline set:html={`:root{${variables}}`}></style>
+    {donnees.map((d) => <script is:inline type="application/ld+json" set:html={JSON.stringify(d)} />)}
+    <script is:inline>
+      /* Les textes ne sont masqués que si les animations peuvent vraiment les révéler. */
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.documentElement.classList.add("anime");
+        setTimeout(function () {
+          if (!window.__slifer) document.documentElement.classList.remove("anime");
+        }, 4000);
+      }
+      /* Bouton Retour dans la même page : le site passe avant le routeur, qui rechargerait tout. Ce script doit donc rester avant lui. */
+      addEventListener("popstate", function (e) {
+        if (window.__slifer && window.__slifer.retour && window.__slifer.retour(e)) e.stopImmediatePropagation();
+      });
+    </script>
+    <ClientRouter />
+  </head>
+  <body data-univers-page={sansUnivers ? "non" : "oui"}>
+    <canvas class="toile" aria-hidden="true" transition:persist="toile"></canvas>
+    <Entete theme={sansUnivers ? "clair" : "sombre"} sections={sections} metier={metier} />
+    <main id="contenu" transition:animate={fade({ duration: "0.35s" })}>
+      <slot />
+    </main>
+    <Pied sections={sections} />
+    <script>
+      import "../scripts/site";
+    </script>
+  </body>
+</html>

@@ -1,0 +1,295 @@
+---
+/*
+  Toutes les pièces et tous les documents, lisibles sans script en fin de page.
+  Le script les déplace dans une seule fenêtre de lecture : un panneau à droite sur ordinateur, tout l'écran sur téléphone.
+*/
+import { existsSync } from "node:fs";
+import { getEntry, type CollectionEntry } from "astro:content";
+import Papier from "./Papier.astro";
+import Document from "./Document.astro";
+import { typo } from "../../scripts/texte";
+interface Props {
+  cas: CollectionEntry<"cas">["data"];
+  id: string;
+}
+const { cas, id } = Astro.props;
+const { cas: mots } = (await getEntry("commun", "commun"))!.data;
+const ouvrables = new Set(cas.decision.choix.flatMap((c) => c.autres));
+const documents = cas.documents.filter((d) => ouvrables.has(d.id));
+const photo = (fichier: string) => {
+  const chemin = `cas/${id}/${fichier.replace(/\.\w+$/, "")}.webp`;
+  return existsSync(`public/${chemin}`) ? `/${chemin}` : undefined;
+};
+/** Pièces jointes à chaque e-mail, dans l'ordre d'arrivée. */
+const jointes = cas.envoi.messages.map((_, k) => cas.pieces.map((p, i) => ({ p, i })).filter(({ p }) => p.envoi === k + 1));
+---
+
+<section id="pieces" class="section annexe" data-theme="clair" data-annexe>
+  <div class="contenu aeree">
+    <h2 class="titre">{mots.toutes}</h2>
+    <div class="feuillets" data-feuillets>
+      <article id="messages" class="feuillet" tabindex="-1" data-sous={mots.fictif}>
+        <h3>{typo(cas.envoi.titre_messages)}</h3>
+        <p class="connu">{typo(cas.envoi.client)}</p>
+        {
+          cas.envoi.messages.map((m, k) => (
+            <div class="message">
+              <p class="quand">{typo(m.quand)}</p>
+              <p>{typo(m.texte)}</p>
+              <ul>
+                {jointes[k]!.map(({ p, i }) => (
+                  <li>
+                    <a href={`#piece-${i + 1}`} data-ouvrir>{p.fichier}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </article>
+      {
+        cas.pieces.map((p, i) => {
+          const image = p.description ? photo(p.fichier) : undefined;
+          return (
+            <article
+              id={`piece-${i + 1}`}
+              class="feuillet"
+              tabindex="-1"
+              data-rang={i + 1}
+              data-brut={p.fichier}
+              data-sous-brut={typo(`${cas.envoi.messages[p.envoi - 1]!.quand}, ${mots.fictif.toLowerCase()}`)}
+              data-sous={typo(mots.recu.replace("{fichier}", p.fichier))}
+            >
+              <h3>{typo(p.propre)}</h3>
+              {p.lu && <p class="lu">{typo(p.lu)}</p>}
+              <div class="corps">
+                {image && <img src={image} alt={typo(p.description!)} width="1080" height="1350" loading="lazy" decoding="async" />}
+                {p.description && <p class="legende">{mots.sur_la_photo}</p>}
+                <Papier papier={p.papier} genre={p.genre} langue={p.langue} />
+              </div>
+            </article>
+          );
+        })
+      }
+      <article id="piece-arrivee" class="feuillet" tabindex="-1" data-sous={typo(cas.arrivee.fichier)}>
+        <h3>{typo(cas.arrivee.nom)}</h3>
+        <p class="lu">{typo(cas.arrivee.lu)}</p>
+        <div class="corps"><Papier papier={cas.arrivee.papier} /></div>
+      </article>
+      {
+        documents.map((d) => (
+          <article id={`doc-${d.id}`} class="feuillet" tabindex="-1" data-sous={mots.fictif}>
+            <h3>{typo(d.nom)}</h3>
+            <div class="corps">
+              <Document doc={d} cas={cas} />
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<dialog id="liseuse" class="liseuse" data-liseuse aria-labelledby="liseuse-titre">
+  <div class="tete">
+    <div>
+      <p id="liseuse-titre" class="nom" tabindex="-1"></p>
+      <p class="sous"></p>
+    </div>
+    <button type="button" class="fermer" data-fermer>{mots.fermer}</button>
+  </div>
+  <div class="page" data-page data-lenis-prevent></div>
+  <div class="pied" data-pied>
+    <button type="button" data-aller="-1">{mots.precedente}</button>
+    <p data-compte></p>
+    <button type="button" data-aller="1">{mots.suivante}</button>
+  </div>
+</dialog>
+
+<style>
+  .annexe .feuillets {
+    display: grid;
+    gap: 2rem;
+    margin-top: 2rem;
+  }
+  .annexe .feuillet {
+    max-width: 46rem;
+    padding: 1.5rem clamp(1.1rem, 3vw, 2rem);
+    background: #fff;
+  }
+  .feuillet:focus {
+    outline: none;
+  }
+  h3 {
+    margin-bottom: 0.8rem;
+    font-size: var(--t-grand);
+    line-height: 1.2;
+  }
+  .liseuse h3 {
+    display: none;
+  }
+  .lu {
+    margin-bottom: 1.2rem;
+    padding: 0.75rem 1rem;
+    background: #dcf3f7;
+    line-height: 1.4;
+  }
+  .feuillet :global(mark) {
+    background: linear-gradient(transparent 12%, #9fe3ee 12%, #9fe3ee 90%, transparent 90%);
+  }
+  .connu {
+    margin-bottom: 1.4rem;
+    color: var(--jour-discret);
+  }
+  .message {
+    padding-block: 1.1rem;
+    border-top: 1px solid var(--filet-papier);
+  }
+  .quand {
+    margin-bottom: 0.3rem;
+    font-weight: 600;
+  }
+  .message ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.1rem;
+    margin-top: 0.4rem;
+  }
+  .message a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+  img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: min(45svh, 30rem);
+    margin: 0 auto 1.2rem;
+  }
+  .legende {
+    margin-bottom: 0.6rem;
+    font-weight: 600;
+  }
+
+  /* La fenêtre de lecture. */
+  .liseuse {
+    inset: 0 0 0 auto;
+    width: min(42rem, 52vw);
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: #fff;
+    color: var(--jour-texte);
+    overscroll-behavior: contain;
+  }
+  .liseuse[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .liseuse::backdrop {
+    background: color-mix(in srgb, var(--nuit) 72%, transparent);
+  }
+  .tete {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3.5rem;
+    padding: 0.5rem 0.75rem 0.5rem clamp(1.1rem, 3vw, 2rem);
+    background: var(--nuit);
+    color: var(--nuit-texte);
+  }
+  .tete .nom {
+    font-weight: 580;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+  .tete .nom:focus {
+    outline: none;
+  }
+  .tete .sous {
+    color: var(--nuit-discret);
+    font-size: 0.875rem;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+  .page {
+    padding: 0 clamp(1.1rem, 3vw, 2rem) 2rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .page :global(.feuillet) {
+    padding-top: 1.4rem;
+  }
+  .page :global(.lu) {
+    margin: -1.4rem calc(-1 * clamp(1.1rem, 3vw, 2rem)) 1.4rem;
+    padding-inline: clamp(1.1rem, 3vw, 2rem);
+  }
+  /* Tant que le système n'a rien lu, la feuille est nue : le visiteur peut trouver le piège seul. */
+  .liseuse:not(.lue) :global(.lu) {
+    display: none;
+  }
+  .liseuse:not(.lue) :global(mark) {
+    background: none;
+  }
+  .liseuse button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0 0.6rem;
+    border: 0;
+    background: none;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+  .liseuse button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+  }
+  .liseuse button:disabled {
+    visibility: hidden;
+  }
+  .pied {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 3.375rem;
+    padding: 0 clamp(0.5rem, 2.4vw, 1.4rem) env(safe-area-inset-bottom);
+    border-top: 1px solid color-mix(in srgb, var(--jour-texte) 18%, transparent);
+  }
+  .pied[hidden] {
+    display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .liseuse[open] {
+      animation: glisser 0.36s var(--pose);
+    }
+    .liseuse[open]::backdrop {
+      animation: paraitre 0.3s ease;
+    }
+  }
+  @keyframes glisser {
+    from {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+  }
+  @keyframes paraitre {
+    from {
+      opacity: 0;
+    }
+  }
+  @media (max-width: 52rem) {
+    .liseuse {
+      width: 100%;
+    }
+    h3 {
+      font-size: 1.25rem;
+    }
+  }
+</style>

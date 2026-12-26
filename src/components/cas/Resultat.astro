@@ -1,0 +1,246 @@
+---
+/* Ce qui est déjà prêt, selon la décision. Sans choix, la première réponse est montrée ; sans script, les trois se suivent. */
+import { getEntry, type CollectionEntry } from "astro:content";
+import Titre from "../Titre.astro";
+import Document from "./Document.astro";
+import { typo } from "../../scripts/texte";
+interface Props {
+  cas: CollectionEntry<"cas">["data"];
+}
+const { cas } = Astro.props;
+const { decision, apres_resultat: apres } = cas;
+const { bouton, cas: mots } = (await getEntry("commun", "commun"))!.data;
+const doc = (id: string) => cas.documents.find((d) => d.id === id)!;
+---
+
+<section id="resultat" class="section" data-theme="clair" data-univers="cas_lire cas_dos" data-resultat>
+  <div class="contenu aeree">
+    <div class="selecteur" role="group" aria-label={decision.question} data-selecteur hidden>
+      {
+        decision.choix.map((c, i) => (
+          <button type="button" aria-pressed="false" data-choisir={i}>
+            <span aria-hidden="true">{"ABC"[i]}. </span>
+            {c.onglet}
+          </button>
+        ))
+      }
+    </div>
+    {
+      decision.choix.map((c, i) => (
+        <div class="issue" id={`issue-${"abc"[i]}`} data-issue={i} data-joint={c.joint}>
+          <div class="dit">
+            <p class="si">{typo(c.si)}</p>
+            <Titre texte={c.titre} />
+            <p class="chapo suit">{typo(c.texte)}</p>
+            <p class="risque suit">
+              <b>{typo(c.risque_titre)}</b> {typo(c.risque)}
+            </p>
+            <ul class="autres" aria-label="Documents préparés">
+              {c.autres.map(doc).map((d) => (
+                <li>
+                  <a href={`#doc-${d.id}`} data-ouvrir>
+                    <span class="nom">{typo(d.nom)}</span>
+                    <span class="detail">{typo(d.detail)}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div class="feuille" data-feuille>
+            <div class="extrait">
+              <Document doc={doc(c.principal)} cas={cas} />
+            </div>
+            <button type="button" class="entier" data-entier aria-expanded="false">
+              {mots.lire_entier}
+            </button>
+          </div>
+        </div>
+      ))
+    }
+    <div class="fin">
+      <p><a class="revenir" href="#decision">{decision.revenir}</a></p>
+      <p class="vous suit">
+        {typo(apres.question)} <a href="#contact" data-tache={apres.tache}>{bouton}</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .selecteur {
+    display: inline-flex;
+    margin-bottom: 1.8rem;
+    border: 1px solid var(--texte);
+    background: var(--fond);
+  }
+  .selecteur[hidden] {
+    display: none;
+  }
+  .selecteur button {
+    min-height: 2.75rem;
+    padding: 0 1.2rem;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+  .selecteur button + button {
+    border-left: 1px solid var(--texte);
+  }
+  .selecteur [aria-pressed="true"] {
+    background: var(--texte);
+    color: var(--fond);
+    font-weight: 560;
+  }
+  .selecteur button:focus-visible {
+    outline-offset: 3px;
+  }
+  .issue {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 2.5rem clamp(2.5rem, 6vw, 5rem);
+    align-items: start;
+  }
+  .issue[hidden] {
+    display: none;
+  }
+  .issue + .issue {
+    margin-top: 5rem;
+  }
+  .si {
+    margin-bottom: 0.7rem;
+    color: var(--discret);
+    font-size: 1.0625rem;
+    font-weight: 540;
+  }
+  /* Une fois la décision prise, le sélecteur la rappelle déjà. */
+  .choisi .si {
+    display: none;
+  }
+  .dit :global(.titre) {
+    font-size: clamp(2rem, 1.3rem + 2.5vw, 3.375rem);
+  }
+  .dit :global(.titre:focus) {
+    outline: none;
+  }
+  .chapo {
+    margin-top: 1.1rem;
+    color: var(--texte);
+    font-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem);
+  }
+  .risque {
+    margin-top: 1.1rem;
+    max-width: 34em;
+  }
+  .risque b {
+    font-weight: 620;
+  }
+  .autres {
+    margin-top: 1.8rem;
+    border-top: 1px solid var(--filet);
+  }
+  .autres a {
+    display: grid;
+    align-content: center;
+    min-height: 3.5rem;
+    padding-block: 0.6rem;
+    border-bottom: 1px solid var(--filet);
+    text-decoration: none;
+    line-height: 1.3;
+  }
+  .nom {
+    font-weight: 560;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+  .detail {
+    color: var(--discret);
+    font-size: 1rem;
+  }
+  .feuille {
+    background: #fff;
+    border: 1px solid var(--filet);
+    padding: clamp(1.2rem, 2.4vw, 2rem);
+  }
+  .entier {
+    display: none;
+  }
+  .fin {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem 3rem;
+    margin-top: 2.5rem;
+  }
+  .revenir {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+  .vous {
+    font-size: var(--t-grand);
+  }
+  .vous a {
+    font-weight: 580;
+  }
+  @media (max-width: 52rem) {
+    .selecteur {
+      display: flex;
+      margin-bottom: 1.3rem;
+    }
+    .selecteur button {
+      flex: 1;
+      padding: 0 0.3rem;
+      white-space: nowrap;
+    }
+    .issue {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.3rem;
+    }
+    /* Dans l'ordre utile : le titre, la feuille, puis le reste. */
+    .dit {
+      display: contents;
+    }
+    .dit > * {
+      margin-block: 0;
+    }
+    .si {
+      margin-bottom: -0.8rem;
+    }
+    .chapo,
+    .risque,
+    .autres {
+      order: 2;
+    }
+    .feuille {
+      order: 1;
+      padding: 1.1rem 1rem;
+    }
+    /* Le début se lit tout de suite, la suite à la demande. Sans script, tout est là. */
+    :global(.anime) .feuille:not(.ouverte) .extrait {
+      max-height: 18.5rem;
+      overflow: hidden;
+      mask-image: linear-gradient(#000 82%, transparent);
+    }
+    :global(.anime) .feuille:not(.ouverte) .entier {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--texte);
+      font-weight: 540;
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.25em;
+    }
+  }
+  /* « Demander, Compter, Refaire » tiennent sur 320 px. */
+  @media (max-width: 24rem) {
+    .selecteur button {
+      font-stretch: 84%;
+    }
+  }
+</style>

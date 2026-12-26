@@ -1,0 +1,287 @@
+---
+/* Un document fini : e-mail, note, fiche ou tableau. La même feuille sur la page et dans la liseuse. */
+import type { CollectionEntry } from "astro:content";
+import { enBlocs, enLigne, typo } from "../../scripts/texte";
+type Cas = CollectionEntry<"cas">["data"];
+interface Props {
+  doc: Cas["documents"][number];
+  cas: Cas;
+}
+const { doc, cas } = Astro.props;
+const rang = (fichier: string) => cas.pieces.findIndex((p) => p.fichier === fichier) + 1;
+interface Ligne {
+  nom: string;
+  date: string;
+  montant?: string;
+  note: string;
+  fichier?: string;
+}
+const chiffres = (m?: string[]) => ({ montant: m?.[2] && `${m[2]} €`, tva: m?.[1] && m[1] !== "0,00" ? `, dont TVA ${m[1]} €` : "" });
+const ligne = (p: Pick<Cas["pieces"][number], "propre" | "date" | "montants" | "note"> & { fichier?: string }): Ligne => {
+  const { montant, tva } = chiffres(p.montants);
+  return { nom: p.propre, date: p.date + tva, montant, note: p.note, fichier: p.fichier };
+};
+const aRegler = cas.pieces.filter((p) => p.etat === "question" || p.genre === "tableur");
+const groupes: { titre: string; lignes: Ligne[]; total?: string[] }[] = doc.etat
+  ? [
+      { titre: "À régler", lignes: [{ nom: cas.arrivee.nom, date: "rien reçu", note: cas.arrivee.absent ?? "" }, ...aRegler.map(ligne)] },
+      {
+        titre: "En ordre",
+        lignes: [
+          ...cas.pieces.filter((p) => p.etat === "pret" && !aRegler.includes(p)).map(ligne),
+          ...cas.deja_la.map((d) => ligne({ ...d, date: `${d.date}, déjà au dossier` })),
+        ],
+        total: cas.total && ["Total des achats", `${cas.total[2]} €`, `dont TVA ${cas.total[1]} €`],
+      },
+      { titre: "Mis à part", lignes: cas.pieces.filter((p) => p.etat === "ecarte").map(ligne) },
+    ]
+  : (doc.groupes ?? []);
+---
+
+<div class="document">
+  {doc.a && <p class="petit">À : {doc.a}</p>}
+  {doc.objet && <p class="objet">{typo(doc.objet)}</p>}
+  {doc.titre && <p class="objet sans">{typo(doc.titre)}</p>}
+  {doc.sous_titre && <p class="petit">{typo(doc.sous_titre)}</p>}
+  {doc.texte && <div class="texte" set:html={enBlocs(doc.texte)} />}
+  {
+    doc.lignes && (
+      <dl class="compte">
+        {[...doc.lignes, ...(doc.total ? [doc.total] : [])].map(([intitule, montant, detail], i) => (
+          <div class:list={{ total: doc.total && i === doc.lignes!.length }}>
+            <dt>{typo(intitule!)}</dt>
+            <dd>
+              {montant && <span class="montant">{typo(montant)}</span>}
+              <span class="petit">{typo(detail!)}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    )
+  }
+  {
+    doc.tableau && (
+      <table role="table">
+        <thead role="rowgroup">
+          <tr role="row">
+            {doc.tableau.colonnes.map((c) => (
+              <th role="columnheader">{typo(c)}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          {doc.tableau.lignes.map((l) => (
+            <tr role="row">
+              {l.map((c, i) => (
+                <td role="cell" class:list={{ rien: !c }} data-nom={i ? doc.tableau!.colonnes[i] : undefined}>
+                  <span set:html={enLigne(c)} />
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )
+  }
+  {
+    groupes.map((g) => (
+      <div class="groupe">
+        <h4>{g.titre}</h4>
+        <ul>
+          {g.lignes.map((l) => (
+            <li>
+              <span class="nom">
+                {l.fichier ? (
+                  <a href={`#piece-${rang(l.fichier)}`} data-ouvrir>
+                    {typo(l.nom)}
+                  </a>
+                ) : (
+                  typo(l.nom)
+                )}
+              </span>
+              {l.montant && <span class="montant">{typo(l.montant)}</span>}
+              {l.date && <span class="petit">{typo(l.date)}</span>}
+              {l.note && <span class="petit note" set:html={enLigne(l.note)} />}
+            </li>
+          ))}
+          {g.total && (
+            <li class="total">
+              <span class="nom">{typo(g.total[0]!)}</span>
+              <span class="montant">{typo(g.total[1]!)}</span>
+              <span class="petit">{typo(g.total[2]!)}</span>
+            </li>
+          )}
+        </ul>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .document {
+    container-type: inline-size;
+    color: var(--jour-texte);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+  }
+  .petit {
+    color: var(--jour-discret);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+  .objet {
+    margin-block: 0.35rem 1rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 2px solid var(--jour-texte);
+    font-size: 1.1875rem;
+    font-weight: 580;
+    line-height: 1.3;
+  }
+  .sans {
+    margin-block: 0 0.35rem;
+    padding: 0;
+    border: 0;
+  }
+  .texte {
+    display: grid;
+    gap: 0.85rem;
+  }
+  .petit + .texte {
+    margin-top: 1rem;
+  }
+  .texte :global(ul),
+  .texte :global(ol) {
+    display: grid;
+    gap: 0.35rem;
+    padding-left: 1.3rem;
+  }
+  .texte :global(ul) {
+    list-style: disc;
+  }
+  .texte :global(ol) {
+    list-style: decimal;
+  }
+  .texte :global(strong) {
+    font-weight: 620;
+  }
+  .texte :global(.blanc) {
+    display: inline-block;
+    width: 7rem;
+    border-bottom: 1px solid currentColor;
+  }
+  .compte {
+    margin-top: 1rem;
+  }
+  .compte > div {
+    position: relative;
+    display: grid;
+    padding-block: 0.75rem;
+    border-top: 1px solid var(--filet-papier);
+  }
+  .compte dt {
+    padding-right: 6rem;
+    line-height: 1.35;
+  }
+  .compte .montant {
+    position: absolute;
+    top: 0.75rem;
+    right: 0;
+  }
+  .montant {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .compte .total {
+    border-top: 2px solid var(--jour-texte);
+    font-size: 1.25rem;
+    font-weight: 620;
+  }
+  table {
+    width: 100%;
+    margin-top: 1rem;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+  th,
+  td {
+    padding: 0.55rem 0.9rem 0.55rem 0;
+    border-bottom: 1px solid var(--filet-papier);
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    border-bottom: 2px solid var(--jour-texte);
+    font-weight: 600;
+  }
+  td:first-child {
+    font-weight: 600;
+  }
+  /* Sur une feuille étroite, chaque ligne devient un bloc : le nom, puis chaque colonne avec son titre. */
+  @container (max-width: 34rem) {
+    table,
+    tbody,
+    tr {
+      display: block;
+    }
+    thead {
+      display: none;
+    }
+    tr {
+      padding-block: 0.7rem;
+      border-top: 1px solid var(--filet-papier);
+    }
+    td {
+      display: grid;
+      grid-template-columns: 7.5rem minmax(0, 1fr);
+      gap: 0.75rem;
+      padding: 0.15rem 0;
+      border: 0;
+    }
+    td:first-child {
+      display: block;
+      font-size: 1.0625rem;
+    }
+    td:not(:first-child)::before {
+      content: attr(data-nom);
+      color: var(--jour-discret);
+    }
+    .rien {
+      display: none;
+    }
+  }
+  .groupe {
+    margin-top: 1.6rem;
+  }
+  h4 {
+    margin: 0 0 0.2rem;
+    font-size: 1.0625rem;
+    font-weight: 620;
+  }
+  .groupe li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.1rem 1rem;
+    padding-block: 0.55rem;
+    border-top: 1px solid var(--filet-papier);
+  }
+  .groupe .montant {
+    grid-column: 2;
+  }
+  .groupe .petit {
+    grid-column: 1 / -1;
+  }
+  .groupe a {
+    text-decoration-thickness: 1px;
+  }
+  .groupe .total {
+    border-top-width: 2px;
+    border-color: var(--jour-texte);
+    font-weight: 620;
+  }
+  @media (min-width: 40rem) {
+    .groupe li {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+  }
+</style>

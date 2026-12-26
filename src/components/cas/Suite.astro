@@ -1,0 +1,220 @@
+---
+/* Le soulagement : la pièce attendue arrive, le dossier se referme. Puis ce que le visiteur retient, et ce qu'il faut savoir. */
+import { getEntry, type CollectionEntry } from "astro:content";
+import Titre from "../Titre.astro";
+import { posteDe } from "./postes";
+import { typo } from "../../scripts/texte";
+interface Props {
+  cas: CollectionEntry<"cas">["data"];
+  id: string;
+  /** Les autres cas du même métier. */
+  freres: CollectionEntry<"cas">[];
+}
+const { cas, id, freres } = Astro.props;
+const { cas: mots } = (await getEntry("commun", "commun"))!.data;
+const Poste = posteDe(id);
+const { suite, retenir } = cas;
+---
+
+<section id="suite" class="section" data-theme="clair">
+  {/* Le voile ne se lève, puis ne retombe, qu'une fois les textes passés : aucun ne se lit devant le mur. */}
+  <div class="seuil" data-univers="cas_dos" aria-hidden="true"></div>
+  <div class="seuil vue" data-univers="cas_jour" aria-hidden="true"></div>
+  <div class="contenu aeree arrivee">
+    <div>
+      <Titre texte={suite.titre} />
+      <p class="chapo suit">{typo(suite.texte)}</p>
+      <p class="solde suit">{typo(suite.fin)}</p>
+      <p class="suit"><a class="ouvrir" href="#piece-arrivee" data-ouvrir>{typo(suite.lien)}</a></p>
+    </div>
+    <div class="bac" data-arrivee data-annonce={cas.arrivee.annonce}>
+      <Poste cas={cas} arrive />
+      <p class="visuellement-cache" role="status"></p>
+    </div>
+  </div>
+</section>
+
+<div class="seuil apres" data-univers="cas_dos" aria-hidden="true"></div>
+<section id="retenir" class="section" data-theme="clair" data-univers="cas_dos cas_sortie">
+  <div class="contenu aeree retenu">
+    <Titre texte={retenir.titre} />
+    <div>
+      <ul class="points">
+        {retenir.points.map((p) => <li class="suit">{typo(p)}</li>)}
+      </ul>
+      {
+        retenir.plus.map((p) => (
+          <details>
+            <summary>{typo(p.titre)}</summary>
+            <ul>
+              {p.points.map((t) => (
+                <li>{typo(t)}</li>
+              ))}
+            </ul>
+          </details>
+        ))
+      }
+      <ul class="autres">
+        {freres.map((f) => (
+          <li>
+            <a href={`/${f.data.metier}/${f.id}/`}>
+              <span>{typo(mots.autre)}</span>
+              <b>{typo(f.data.nom)}</b>
+            </a>
+          </li>
+        ))}
+        <li><a href="/cas-concrets/">{typo(mots.tous)}</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  #suite {
+    position: relative;
+  }
+  /* Le mur se découvre quand le bas de la section touche le bas de l'écran : le texte, plus long sur un petit téléphone, est passé. */
+  .seuil {
+    position: absolute;
+    bottom: 130svh;
+    width: 1px;
+    pointer-events: none;
+  }
+  .vue {
+    bottom: 0;
+    height: 100svh;
+  }
+  .apres {
+    position: relative;
+    bottom: 70svh;
+  }
+  .arrivee,
+  .retenu {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 2rem clamp(2.5rem, 6vw, 5rem);
+    align-items: center;
+  }
+  /* La scène 3D montre ici la même chose : un seul des deux se voit. */
+  :global(.univers) .bac :global([data-poste]) {
+    visibility: hidden;
+  }
+  :global(.univers) .arrivee {
+    min-height: 100svh;
+  }
+  .retenu {
+    align-items: start;
+    padding-top: 0;
+  }
+  .chapo {
+    margin-top: 1.2rem;
+    color: var(--texte);
+  }
+  .solde {
+    margin-top: 1rem;
+    font-size: var(--t-grand);
+    font-weight: 580;
+    line-height: 1.35;
+  }
+  .ouvrir {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-top: 0.6rem;
+  }
+  .points li {
+    padding-block: 1rem;
+    border-top: 1px solid var(--filet);
+    font-size: var(--t-grand);
+    line-height: 1.35;
+  }
+  .points {
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--filet);
+  }
+  .autres {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: 2.5rem;
+  }
+  .autres a {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 1rem;
+    min-height: 2.75rem;
+    text-decoration: none;
+  }
+  .autres b,
+  .autres li:last-child a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+  .autres span {
+    color: var(--discret);
+  }
+  .autres b {
+    font-size: var(--t-grand);
+    font-weight: 560;
+  }
+  details {
+    border-bottom: 1px solid var(--filet);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3.25rem;
+    padding-block: 0.6rem;
+    font-weight: 560;
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: "";
+    flex: none;
+    width: 0.6rem;
+    height: 0.6rem;
+    margin-right: 0.3rem;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    rotate: 45deg;
+    transition: rotate 0.4s var(--pose);
+  }
+  [open] summary::after {
+    rotate: 225deg;
+  }
+  details ul {
+    display: grid;
+    gap: 0.6rem;
+    max-width: 38em;
+    padding-bottom: 1.2rem;
+  }
+  @media (max-width: 52rem) {
+    .arrivee,
+    .retenu {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .seuil:not(.vue, .apres) {
+      bottom: 114svh;
+    }
+    :global(.univers) .arrivee {
+      align-content: start;
+    }
+    /* Rien du décor ne passe derrière le texte : ni lampe, ni câble. */
+    :global(.univers) .arrivee > :first-child {
+      margin-inline: calc(-1 * var(--marge));
+      padding: 0 var(--marge) 1.5rem;
+      background: linear-gradient(var(--fond) calc(100% - 1.5rem), transparent);
+      border-radius: var(--sans-coupe);
+    }
+    .bac {
+      margin-inline: calc(-0.4 * var(--marge));
+    }
+  }
+</style>

@@ -1,0 +1,346 @@
+import { defineCollection } from "astro:content";
+import { glob } from "astro/loaders";
+import { z } from "astro/zod";
+
+/** Chaque fichier de contenu est vérifié à la construction : un champ oublié bloque la mise en ligne et dit lequel. */
+const fichier = (nom: string) => glob({ pattern: `${nom}.yml`, base: "./src/content/site" });
+
+const seo = z.object({ titre: z.string(), description: z.string().max(170) });
+const etapeHistoire = z.object({ moment: z.string(), fait: z.string(), humain: z.boolean().optional() });
+const face = z.object({ titre: z.string(), etapes: z.array(etapeHistoire).min(2).max(5) });
+const histoire = z.object({ lent: face, bascule: z.string(), rapide: face });
+/** Le document qui attend, traverse, puis ressort traité. */
+const temoin = z.object({
+  brut: z.string(),
+  propre: z.string(),
+  titre: z.string(),
+  lignes: z
+    .array(z.object({ texte: z.string(), valeur: z.string().optional(), vide: z.boolean().optional(), signe: z.boolean().optional() }))
+    .max(6),
+});
+const question = z.object({ question: z.string(), reponse: z.string() });
+const curseur = z.object({
+  libelle: z.string(),
+  min: z.number(),
+  max: z.number(),
+  pas: z.number(),
+  depart: z.number(),
+});
+const tarif = z.object({
+  libelle: z.string(),
+  avant: z.string(),
+  montant: z.number(),
+  unite: z.string(),
+  condition: z.string(),
+  contenu: z.array(z.string()),
+});
+
+/** Un document reçu, tel qu'il est imprimé. Entre deux doubles étoiles : la preuve, surlignée une fois la pièce lue. */
+const papier = z.object({
+  /** « grille » : un tableau à colonnes libres (présences, notes). Replié, chaque case garde le titre de sa colonne. */
+  forme: z.enum(["grille"]).optional(),
+  de: z.string(),
+  nature: z.string(),
+  infos: z.array(z.string()).default([]),
+  colonnes: z.array(z.string()).default([]),
+  lignes: z.array(z.array(z.string())).default([]),
+  totaux: z.array(z.array(z.string())).default([]),
+  pied: z.string().optional(),
+  stylo: z.string().optional(),
+});
+const montants = z.array(z.string()).length(3).optional();
+/** Nom et détail d'une pièce, tels qu'ils tiennent sur une chemise de la scène 3D ou dans une case. */
+const court = z.string().max(13, "Ce nom tient en 13 caractères");
+const papierRecu = z.object({
+  fichier: z.string(),
+  /** Sa place dans le poste. Le nom sert aussi à la scène 3D, le reste aux postes qui rangent des pièces dans des cases. */
+  case: z
+    .object({
+      nom: court,
+      detail: court.optional(),
+      /** Place dans le bac, à partir de 1. Absente : la pièce est mise à part. */
+      place: z.number().min(1).optional(),
+      /** Ce que la case affiche tant que la pièce n'est pas mise à part. */
+      doute: z.string().optional(),
+      apart: z.number().min(1).max(3).optional(),
+      /** Étapes où la pièce passe à part, et où elle pâlit. */
+      des: z.number().optional(),
+      pale: z.number().optional(),
+    })
+    .optional(),
+  envoi: z.number(),
+  genre: z.enum(["feuille", "ticket", "photo", "tableur"]),
+  langue: z.string().optional(),
+  pali: z.boolean().optional(),
+  propre: z.string(),
+  date: z.string(),
+  etat: z.enum(["pret", "ecarte", "question"]).default("pret"),
+  montants,
+  note: z.string().default(""),
+  lu: z.string().optional(),
+  description: z.string().optional(),
+  papier,
+});
+
+export const collections = {
+  commun: defineCollection({
+    loader: fichier("commun"),
+    schema: z.object({
+      menu: z.array(z.object({ texte: z.string(), lien: z.string() })),
+      metiers: z.object({ menu: z.string(), changer: z.string(), autre: z.string() }),
+      bouton: z.string(),
+      bouton_note: z.string(),
+      exemples: z.object({ lien: z.string(), titre: z.string(), texte: z.string(), ouvrir: z.string(), mention: z.string() }),
+      cas: z.object({
+        rang: z.string(),
+        pause: z.string(),
+        reprendre: z.string(),
+        revoir: z.string(),
+        temps: z.string(),
+        toutes: z.string(),
+        fictif: z.string(),
+        recu: z.string(),
+        sur_la_photo: z.string(),
+        fermer: z.string(),
+        precedente: z.string(),
+        suivante: z.string(),
+        sur: z.string(),
+        lire_entier: z.string(),
+        autre: z.string(),
+        tous: z.string(),
+      }),
+      gains: z.object({ lien: z.string() }),
+      estimateur: z.object({
+        titre: z.string(),
+        texte: z.string(),
+        semaines_par_an: z.number(),
+        heures_par_semaine: z.number(),
+        frequence: curseur,
+        minutes: curseur,
+        cout: curseur,
+        trop_petit: z.string(),
+        a_etudier: z.string(),
+        prioritaire: z.string(),
+        equivalent: z.string(),
+        tarif: z.string(),
+        bouton: z.string(),
+      }),
+      engagements: z.object({
+        titre: z.string(),
+        lien: z.string(),
+        liste: z.array(z.object({ titre: z.string(), texte: z.string() })),
+      }),
+      prix: z.object({
+        titre: z.string(),
+        court: z.object({ diagnostic: z.string(), gratuit: z.string(), diagnostic_texte: z.string(), lien: z.string() }),
+        installation: tarif,
+        suivi: tarif,
+        note: z.string(),
+      }),
+      questions: z.object({ titre: z.string(), lien: z.string(), liste: z.array(question) }),
+      appel: z.object({ titre: z.string() }),
+      contact: z.object({
+        titre: z.string(),
+        texte: z.string(),
+        delai: z.string().nullish(),
+        exemple: z.string(),
+        discretion: z.string(),
+        bouton: z.string(),
+        succes_titre: z.string(),
+        succes: z.string(),
+        erreur: z.string(),
+      }),
+    }),
+  }),
+  accueil: defineCollection({
+    loader: fichier("accueil"),
+    schema: z.object({
+      seo,
+      hero: z.object({ titre: z.string(), texte: z.string(), choix: z.string(), autre_situation: z.string() }),
+      histoire,
+      temoin,
+      metiers: z.object({ titre: z.string(), texte: z.string(), ouvrir: z.string(), autre: z.string(), autre_lien: z.string() }),
+    }),
+  }),
+  casConcrets: defineCollection({
+    loader: fichier("cas-concrets"),
+    schema: z.object({
+      seo,
+      partage: z.object({ titre: z.string(), description: z.string() }),
+      hero: z.object({ titre: z.string(), texte: z.string(), mention: z.string() }),
+      galerie: z.object({ titre: z.string() }),
+      appel: z.string(),
+    }),
+  }),
+  methodeEtPrix: defineCollection({
+    loader: fichier("methode-et-prix"),
+    schema: z.object({
+      seo,
+      partage: z.object({ titre: z.string(), description: z.string() }),
+      hero: z.object({ titre: z.string(), texte: z.string(), bouton: z.string() }),
+      payer: z.string(),
+      /** Quatre portes : la scène 3D en a quatre. */
+      etapes: z
+        .array(z.object({ nom: z.string(), detail: z.string(), montant: z.string(), titre: z.string(), texte: z.string(), a_payer: z.string() }))
+        .length(4),
+      suivi: z.object({ mot: z.string(), titre: z.string(), texte: z.string() }),
+      prix: z.object({ titre: z.string() }),
+      appel: z.string(),
+    }),
+  }),
+  entreprise: defineCollection({
+    loader: fichier("entreprise"),
+    schema: z.object({
+      nom: z.string(),
+      email: z.string(),
+      telephone: z.string(),
+      emailjs: z.object({ service: z.string(), modele: z.string(), cle_publique: z.string() }),
+    }),
+  }),
+  apparence: defineCollection({
+    loader: glob({ pattern: "apparence.yml", base: "./src/content" }),
+    schema: z.record(z.string(), z.string().regex(/^#[0-9a-f]{6}$/i, "Une couleur s'écrit #rrggbb")),
+  }),
+  metiers: defineCollection({
+    loader: glob({ pattern: "*.yml", base: "./src/content/metiers" }),
+    schema: z.object({
+      ordre: z.number(),
+      nom: z.string(),
+      situation: z.string(),
+      seo,
+      hero: z.object({ titre: z.string(), texte: z.string() }),
+      histoire,
+      temoin,
+      gains: z.object({
+        titre: z.string(),
+        liste: z.array(z.object({ resultat: z.string(), texte: z.string(), tache: z.string() })),
+      }),
+      crainte: z.object({ titre: z.string(), texte: z.string() }),
+      estimateur: z.object({ titre: z.string(), frequence: z.number(), minutes: z.number(), cout: z.number() }),
+      outils: z.string(),
+      appel: z.string(),
+      exemple: z.string(),
+      questions: z.array(question),
+    }),
+  }),
+  /** Un cas concret par fichier : le dossier reçu, son traitement, la décision laissée au visiteur, le résultat. */
+  cas: defineCollection({
+    loader: glob({ pattern: "*.yml", base: "./src/content/cas" }),
+    schema: z.object({
+      metier: z.string(),
+      ordre: z.number(),
+      nom: z.string(),
+      seo,
+      partage: z.object({ titre: z.string(), description: z.string() }),
+      hero: z.object({ titre: z.string(), texte: z.string(), texte_court: z.string(), bouton: z.string(), mention: z.string() }),
+      temps: z.string(),
+      envoi: z.object({
+        dossier: z.string(),
+        decor: z.string(),
+        lien_messages: z.string(),
+        titre_messages: z.string(),
+        client: z.string(),
+        messages: z.array(z.object({ quand: z.string(), texte: z.string() })),
+      }),
+      etapes: z
+        .array(
+          z.object({
+            phrase: z.string().max(63, "Une phrase d'étape tient en 63 caractères, soit deux lignes sur un petit téléphone"),
+            preuve: z.string().max(75, "Une preuve tient en 75 caractères"),
+            etat: z.string().max(20, "Un état tient en 20 caractères"),
+          }),
+        )
+        .min(5)
+        .max(7),
+      bouton_lancer: z.string().max(20),
+      bouton_decider: z.string().max(22),
+      annonce_fin: z.string(),
+      /** Ce que montre le poste du cas, et ce que sa scène 3D reçoit en plus des pièces. Leur forme est propre à chaque cas. */
+      poste: z.record(z.string(), z.any()).default({}),
+      scene: z.record(z.string(), z.any()).default({}),
+      /** La pièce qui arrive après la décision. */
+      arrivee: z.object({
+        nom: z.string(),
+        absent: court.optional(),
+        arrive: court.optional(),
+        fichier: z.string(),
+        annonce: z.string(),
+        papier,
+        lu: z.string(),
+      }),
+      pieces: z.array(papierRecu).max(40),
+      deja_la: z.array(z.object({ propre: z.string(), date: z.string(), montants, note: z.string() })).default([]),
+      total: z.array(z.string()).length(3).optional(),
+      decision: z.object({
+        titre: z.string(),
+        texte: z.string(),
+        /** Ce qui passe avant les choix, quelle que soit la réponse. */
+        avant: z.string().optional(),
+        doutes: z.array(z.object({ texte: z.string(), montant: z.string().default(""), fichier: z.string() })),
+        question: z.string(),
+        /** Une idée tentante que le système refuse, avec sa raison. */
+        refus: z.object({ choix: z.string(), raison: z.string() }).optional(),
+        note: z.string(),
+        voir: z.string(),
+        revenir: z.string(),
+        choix: z
+          .array(
+            z.object({
+              onglet: z.string().max(12),
+              choix: z.string().max(48, "Un choix tient en 48 caractères"),
+              effet: z.string().max(72, "Une conséquence tient en 72 caractères"),
+              si: z.string(),
+              joint: z.string(),
+              titre: z.string(),
+              texte: z.string(),
+              risque_titre: z.string(),
+              risque: z.string(),
+              principal: z.string(),
+              autres: z.array(z.string()),
+            }),
+          )
+          .length(3),
+      }),
+      documents: z.array(
+        z.object({
+          id: z.string(),
+          nom: z.string(),
+          detail: z.string(),
+          a: z.string().optional(),
+          objet: z.string().optional(),
+          titre: z.string().optional(),
+          sous_titre: z.string().optional(),
+          texte: z.string().optional(),
+          lignes: z.array(z.array(z.string()).length(3)).optional(),
+          total: z.array(z.string()).length(3).optional(),
+          /** Un tableau à colonnes, replié sur téléphone. La première colonne nomme la ligne. */
+          tableau: z.object({ colonnes: z.array(z.string()), lignes: z.array(z.array(z.string())) }).optional(),
+          /** Une liste par groupes. `fichier` : le nom reçu, pour ouvrir la pièce. */
+          groupes: z
+            .array(
+              z.object({
+                titre: z.string(),
+                lignes: z.array(z.object({ nom: z.string(), date: z.string().default(""), montant: z.string().optional(), note: z.string().default(""), fichier: z.string().optional() })),
+                total: z.array(z.string()).length(3).optional(),
+              }),
+            )
+            .optional(),
+          /** La liste par groupes de toutes les pièces, composée à partir de leurs états. */
+          etat: z.boolean().optional(),
+        }),
+      ),
+      apres_resultat: z.object({ question: z.string(), tache: z.string() }),
+      suite: z.object({ titre: z.string(), texte: z.string(), fin: z.string(), lien: z.string() }),
+      retenir: z.object({
+        titre: z.string(),
+        points: z.array(z.string()),
+        plus: z.array(z.object({ titre: z.string(), points: z.array(z.string()) })),
+      }),
+      appel: z.string(),
+    }),
+  }),
+  pages: defineCollection({
+    loader: glob({ pattern: "*.md", base: "./src/content/pages" }),
+    schema: z.object({ titre: z.string(), description: z.string() }),
+  }),
+};

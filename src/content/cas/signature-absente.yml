@@ -1,0 +1,657 @@
+# Un cas concret : un dossier fictif que le visiteur ouvre, voit traiter, puis tranche.
+metier: organismes-de-formation
+ordre: 1
+nom: La signature absente
+
+seo:
+  titre: "Émargement : une signature manque, cas concret"
+  description: Une session de deux jours finit avec une case vide. Ouvrez les neuf fichiers, suivez les traces et décidez des heures à certifier.
+partage:
+  titre: Une signature manque sur vingt-quatre. Que facturez-vous ?
+  description: Vendredi soir, la session est finie et une case est vide. Ouvrez les neuf fichiers, puis décidez. Exemple fictif.
+
+hero:
+  titre: Une signature manque. Vous le savez ce soir, et vous savez quoi faire.
+  texte: Vendredi 12 mars 2027, 18 h 20. La session de deux jours vient de finir. Le formateur a laissé les feuilles sur le copieur, et il est parti. Six entreprises sont à facturer lundi.
+  texte_court: La session vient de finir. Le formateur est parti. Six entreprises sont à facturer lundi.
+  bouton: Ouvrir les fichiers
+  mention: Exemple fictif, inventé pour la démonstration
+
+# Durée réelle du traitement, une fois mesurée. Vide : rien ne s'affiche.
+temps: 2 minutes 45
+
+envoi:
+  dossier: Corvenne, dossier fictif
+  decor: Une feuille de présence, six stagiaires sur quatre demi-journées. Une seule case reste vide, celle de Maëlle Tirvande, jeudi après-midi.
+  lien_messages: Les envois
+  titre_messages: Qui a envoyé quoi
+  client: Corvenne Formation, 8 salariés. Session S2027-014, « Animer une réunion d'équipe », les 11 et 12 mars 2027, 14 heures. Six stagiaires, 616,00 € HT chacun.
+  messages:
+    - quand: Vendredi 12 mars, 18 h 04
+      texte: Deux scans sortis du copieur, sans message.
+    - quand: Vendredi 12 mars, 18 h 09
+      texte: "Claire Monestrel, assistante : « Le scan de jeudi est coupé, voici la feuille entière. »"
+    - quand: Vendredi 12 mars, espace de la session
+      texte: Le compte rendu du formateur, les exercices rendus et les évaluations des stagiaires.
+    - quand: Déjà au dossier
+      texte: Un message reçu jeudi à 13 h 12, la convention signée et l'accord du financeur.
+
+# La première étape est l'envoi tel qu'il arrive. À la dernière, la case vide reste seule.
+etapes:
+  - phrase: La session est finie. Le formateur est parti.
+    preuve: Deux scans, une photo et six fichiers. Ouvrez celui que vous voulez.
+    etat: 9 fichiers reçus
+  - phrase: Chaque signature est retrouvée, puis portée à sa place.
+    preuve: "Jeudi matin, vendredi matin et vendredi après-midi : tout est signé."
+    etat: 18 signatures
+  - phrase: Le scan du jeudi est coupé. La photo montre la feuille entière.
+    preuve: "« IMG_4471.jpg », envoyée cinq minutes après le scan"
+    etat: 23 signatures
+  - phrase: Vingt-quatre cases, vingt-trois signatures.
+    preuve: Maëlle Tirvande, jeudi après-midi. Ni signature, ni mention « absent ».
+    etat: 1 case vide
+  - phrase: Cinq stagiaires ont leurs 14 heures. Leurs papiers sont prêts.
+    preuve: "Cinq certificats et cinq factures de 616,00 €, soit 3 080,00 € HT"
+    etat: 5 dossiers prêts
+  - phrase: Pour la sixième, l'après-midi se reconstitue heure par heure.
+    preuve: Le compte rendu, l'exercice rendu, le message de 13 h 12 et la feuille
+    etat: 5 prêts, 1 question
+  - phrase: Après 14 h 37, aucune pièce ne dit si elle était encore là.
+    preuve: Son certificat reste vierge. Il attend votre décision.
+    etat: 5 prêts, 1 question
+bouton_lancer: Lire les feuilles
+bouton_decider: Passer à la décision
+annonce_fin: Lecture terminée. Vingt-trois signatures sur vingt-quatre. Cinq dossiers sont prêts. Le jeudi après-midi de Maëlle Tirvande attend votre décision.
+
+# La feuille de présence du poste. Les signatures sont des traits d'encre, une par personne, dessinés dans un cadre de 64 sur 24.
+poste:
+  titre: "Feuille de présence, 11 et 12 mars"
+  stagiaire: Stagiaire
+  jours: [Jeudi 11 mars, Vendredi 12 mars]
+  moments: [Matin, Après-midi]
+  heures: Heures
+  signe: signé
+  vide: case vide
+  stagiaires:
+    - { prenom: Loïc, nom: Brémandin }
+    - { prenom: Inès, nom: Courbelin }
+    - { prenom: Yann, nom: Kerdaléas }
+    - { prenom: Samira, nom: Oudelval }
+    - { prenom: Hugo, nom: Pertuval }
+    - { prenom: Maëlle, nom: Tirvande }
+  pret: ["14 h", "616,00 € HT"]
+  attente: "?"
+  solde: 10 h 30
+  # La case vide : ligne et colonne, à partir de 1.
+  case_vide: [6, 2]
+  # Étape où chaque demi-journée se remplit.
+  lue: [1, 2, 1, 1]
+  # Les feuilles lues, sous le tableau, puis les traces du jeudi après-midi, dans l'ordre des heures.
+  feuilles:
+    - { fichier: SCAN_0312_180412.pdf, nom: "Jeudi, scan", detail: Coupé à droite, vu: 1, gris: 2 }
+    - { fichier: IMG_4471.jpg, nom: "Jeudi, photo", detail: Feuille entière, vu: 2 }
+    - { fichier: SCAN_0312_180455.pdf, nom: "Vendredi, scan", detail: Feuille entière, vu: 1 }
+  traces:
+    - { fichier: CR_formateur_S2027-014.docx, nom: 13 h 30, detail: Six en salle }
+    - { fichier: depots_exercices_S2027-014.csv, nom: 14 h 37, detail: Exercice rendu }
+    - { fichier: Message Tirvande.eml, nom: 15 h 30, detail: Départ possible, gris: 6 }
+    - { fichier: IMG_4471.jpg, nom: 17 h 00, detail: Case vide }
+  reponse: { nom: Sa réponse, attendue: Attendue, detail: "Partie vers 15 h 30, pas revenue" }
+  signatures: &signatures
+    - M9 21C10 14 12 7 13 3M8 6c5-5 13-3 11 1-1 3-5 4-8 4 6-1 11 2 9 6-2 5-11 5-13 1M27 14c2-4 5-4 5-1s-3 6-1 6 5-7 7-7 0 6 2 6 11-2 19-9
+    - M14 6C6 4 2 16 9 18s10-8 12-7-2 7 1 7 4-6 6-6 1 6 4 5 4-10 6-12-3 13 0 13 8-4 20-2
+    - M5 4l1 15M16 5L6 13l11 6c4-1 4-7 7-7s0 7 3 6 3-8 6-7 1 7 4 6 4-6 8-5 6 1 12-1
+    - M12 7c-7 0-9 11-3 11s8-9 3-11c4 4 9 4 11 3s-1 8 2 8 3-7 6-7 2 7 5 7 5-14 7-14-4 13 0 14 9-3 15-4
+    - M6 20C8 12 9 4 10 4s10-1 9 5-9 5-10 5c6 0 8 5 11 4s3-7 6-6 0 6 4 6 5-9 8-8 2 7 6 6 8-4 12-9M30 21c10-2 18-2 26-1
+    - M3 8C12 3 26 2 35 4M18 4c0 6-3 14-7 16-4 1-6-3-2-5 7-3 14-4 18-4 0 4-3 8 0 8s4-7 6-7-1 7 2 7 5-9 7-9 1 5 4 5 7-2 12-7
+  # Celle de M. Valcourbe ne sert qu'à la photo de la feuille.
+  formateur: M6 5c2 5 3 10 5 13 2-6 5-12 8-14 3-1 2 3 0 6-1 3 1 4 3 2s3-5 5-5 0 6 3 6 4-6 6-6 0 5 3 5 8-3 18-4
+
+# La scène 3D reprend la même feuille : mêmes traits, même case vide.
+scene:
+  signatures: *signatures
+  case_vide: [6, 2]
+  noms: [Brémandin, Courbelin, Kerdaléas, Oudelval, Pertuval, Tirvande]
+  jours: [Jeudi, Vendredi]
+  moments: [matin, après-midi]
+  pret: 14 h
+  solde: 10 h 30
+  # Au sol, sur le bas de la feuille : les heures que le rai de lumière parcourt. « sures » : combien une pièce en prouve.
+  heures: [13 h 30, 14 h 37, 15 h 30, 17 h 00]
+  sures: 2
+  report: 8 avril
+
+arrivee:
+  nom: Réponse de Mme Tirvande
+  absent: Attendue
+  arrive: Reçue mardi
+  fichier: Reçu le mardi 16 mars à 9 h 05, exemple fictif
+  annonce: La réponse de Mme Tirvande est arrivée. Elle est gardée à côté de la feuille.
+  papier:
+    de: Message reçu au secrétariat
+    nature: Mardi 16 mars 2027, 9 h 05
+    infos:
+      - "De : Maëlle Tirvande, Menuiserie Talvaret"
+      - "Objet : Mon après-midi du jeudi 11 mars"
+      - Bonjour,
+      - "J'étais en salle à la reprise de 13 h 30. Je suis sortie pour un appel, puis je suis revenue. **Je suis partie vers 15 h 30 et je ne suis pas revenue.** Un chantier bloquait à l'atelier."
+      - Je n'ai pas prévenu M. Valcourbe, j'aurais dû le faire. C'est pour cela que je n'ai pas signé.
+      - Maëlle Tirvande
+  lu: Ses mots, datés du 16 mars. Ils sont gardés à côté de la feuille, qui n'est pas modifiée.
+
+# « reçu tel quel » d'abord, « lu » ensuite. Entre deux doubles étoiles : la preuve, surlignée une fois la pièce lue.
+pieces:
+  - fichier: SCAN_0312_180412.pdf
+    case: { nom: "Jeudi, scan", detail: Coupé }
+    envoi: 1
+    genre: feuille
+    propre: Feuille du jeudi, scan coupé
+    date: 11 mars 2027
+    etat: ecarte
+    note: Incomplet, gardé derrière la photo
+    lu: Le bord droit est coupé. Seul, ce scan ferait croire que six signatures manquent.
+    papier:
+      forme: grille
+      de: CORVENNE FORMATION
+      nature: État d'émargement collectif
+      infos:
+        - "Déclaration d'activité : numéro fictif"
+        - "Session S2027-014 · Animer une réunion d'équipe"
+        - "Jeudi 11 mars 2027 · Salle 2 · Formateur : Étienne Valcourbe"
+        - "Matin : 9 h 00 à 12 h 30"
+      colonnes: [N°, Nom et prénom, Entreprise, Matin, Apr]
+      lignes:
+        - ["1", BRÉMANDIN Loïc, Garage Solvenne, signé, ""]
+        - ["2", COURBELIN Inès, Cabinet Ormézan, signé, ""]
+        - ["3", KERDALÉAS Yann, Transports Vilmorel, signé, ""]
+        - ["4", OUDELVAL Samira, Imprimerie Dastrel, signé, ""]
+        - ["5", PERTUVAL Hugo, Négoce Audrevaux, signé, ""]
+        - ["6", TIRVANDE Maëlle, Menuiserie Talvaret, signé, ""]
+        - ["", Formateur, "", signé, ""]
+  - fichier: IMG_4471.jpg
+    case: { nom: "Jeudi, photo", detail: Entière }
+    envoi: 2
+    genre: photo
+    propre: Feuille du jeudi, entière
+    date: 11 mars 2027
+    etat: question
+    note: Une case vide, ligne 6, après-midi
+    lu: Même feuille que le scan, en entier. Une seule case est vide, ligne 6, l'après-midi.
+    description: "Photo de la feuille d'émargement du jeudi 11 mars 2027, entière. Le matin, tout est signé. L'après-midi, cinq stagiaires et le formateur ont signé. La case de Maëlle Tirvande est vide."
+    papier:
+      forme: grille
+      de: CORVENNE FORMATION
+      nature: État d'émargement collectif
+      infos:
+        - "Déclaration d'activité : numéro fictif"
+        - "Session S2027-014 · Animer une réunion d'équipe"
+        - "Jeudi 11 mars 2027 · Salle 2 · Formateur : Étienne Valcourbe"
+        - "Matin : 9 h 00 à 12 h 30. Après-midi : 13 h 30 à 17 h 00"
+      colonnes: [N°, Nom et prénom, Entreprise, Matin, Après-midi]
+      lignes:
+        - ["1", BRÉMANDIN Loïc, Garage Solvenne, signé, signé]
+        - ["2", COURBELIN Inès, Cabinet Ormézan, signé, signé]
+        - ["3", KERDALÉAS Yann, Transports Vilmorel, signé, signé]
+        - ["4", OUDELVAL Samira, Imprimerie Dastrel, signé, signé]
+        - ["5", PERTUVAL Hugo, Négoce Audrevaux, signé, signé]
+        - ["**6**", "**TIRVANDE Maëlle**", Menuiserie Talvaret, signé, ""]
+        - ["", Formateur, "", signé, signé]
+      pied: "Total heures-stagiaires : ____ Certifié exact par l'organisme : ____"
+  - fichier: SCAN_0312_180455.pdf
+    case: { nom: Vendredi, detail: Entière }
+    envoi: 1
+    genre: feuille
+    propre: Feuille du vendredi
+    date: 12 mars 2027
+    etat: pret
+    note: Complète
+    lu: Douze signatures de stagiaires sur douze. Rien à signaler.
+    papier:
+      forme: grille
+      de: CORVENNE FORMATION
+      nature: État d'émargement collectif
+      infos:
+        - "Déclaration d'activité : numéro fictif"
+        - "Session S2027-014 · Animer une réunion d'équipe"
+        - "Vendredi 12 mars 2027 · Salle 2 · Formateur : Étienne Valcourbe"
+        - "Matin : 9 h 00 à 12 h 30. Après-midi : 13 h 30 à 17 h 00"
+      colonnes: [N°, Nom et prénom, Entreprise, Matin, Après-midi]
+      lignes:
+        - ["1", BRÉMANDIN Loïc, Garage Solvenne, signé, signé]
+        - ["2", COURBELIN Inès, Cabinet Ormézan, signé, signé]
+        - ["3", KERDALÉAS Yann, Transports Vilmorel, signé, signé]
+        - ["4", OUDELVAL Samira, Imprimerie Dastrel, signé, signé]
+        - ["5", PERTUVAL Hugo, Négoce Audrevaux, signé, signé]
+        - ["6", TIRVANDE Maëlle, Menuiserie Talvaret, signé, signé]
+        - ["", Formateur, "", signé, signé]
+  - fichier: depots_exercices_S2027-014.csv
+    case: { nom: Exercices, detail: 14 h 37 }
+    envoi: 3
+    genre: tableur
+    propre: Exercices rendus le jeudi après-midi
+    date: 12 mars 2027
+    etat: question
+    note: Un dépôt à 14 h 37, pas de second dépôt
+    lu: Mme Tirvande n'a pas rendu le second exercice. M. Kerdaléas non plus, et il a signé. Cela ne prouve donc rien.
+    papier:
+      forme: grille
+      de: Espace partagé des stagiaires, S2027-014
+      nature: Export généré le vendredi 12 mars 2027 à 18 h 12
+      infos:
+        - Exercices du jeudi 11 mars après-midi
+        - "Exercice 1 : « Répartir la parole »"
+        - "Exercice 2 : « Le compte rendu en dix lignes »"
+      colonnes: [Stagiaire, Exercice 1, Exercice 2]
+      lignes:
+        - [Courbelin Inès, 14 h 21, 16 h 35]
+        - [Oudelval Samira, 14 h 24, 16 h 32]
+        - [Brémandin Loïc, 14 h 28, 16 h 44]
+        - [Pertuval Hugo, 14 h 31, 16 h 41]
+        - [Kerdaléas Yann, 14 h 33, "**aucun dépôt**"]
+        - [Tirvande Maëlle, "**14 h 37**", "**aucun dépôt**"]
+  - fichier: Message Tirvande.eml
+    case: { nom: Message, detail: Jeudi 13 h 12 }
+    envoi: 4
+    genre: feuille
+    propre: Message de Mme Tirvande
+    date: 11 mars 2027
+    etat: question
+    note: Un départ possible, annoncé pour 15 h 30
+    lu: Elle annonce un départ possible. Elle ne dit pas qu'elle est partie.
+    papier:
+      de: Message reçu au secrétariat
+      nature: Jeudi 11 mars 2027, 13 h 12
+      infos:
+        - "De : Maëlle Tirvande"
+        - Bonjour,
+        - "Un chantier bloque à l'atelier. **Il se peut que je doive partir vers 15 h 30.** Si c'est le cas, je préviens le formateur."
+        - Maëlle Tirvande, Menuiserie Talvaret
+  - fichier: CR_formateur_S2027-014.docx
+    case: { nom: Compte rendu, detail: Du formateur }
+    envoi: 3
+    genre: feuille
+    propre: Compte rendu du formateur
+    date: 12 mars 2027
+    etat: question
+    note: Une sortie, sans heure ni retour notés
+    lu: Six personnes à 13 h 30. Une sortie dans l'après-midi, sans l'heure ni le retour.
+    papier:
+      de: Compte rendu du formateur
+      nature: "Session S2027-014 · Vendredi 12 mars 2027, 17 h 45"
+      infos:
+        - Groupe agréable, bon niveau de départ. Programme tenu.
+        - "Jeudi après-midi : **six personnes à la reprise de 13 h 30.** Mme Tirvande est sortie pour un appel dans l'après-midi. **Je n'ai pas noté l'heure, ni si elle était revenue à la fin.** J'ai fait signer à 17 h en rangeant la salle."
+        - "Vendredi : groupe au complet toute la journée. Mises en situation filmées, très utiles."
+        - "Matériel : le vidéoprojecteur de la salle 2 a sauté deux fois."
+      pied: Étienne Valcourbe
+  - fichier: eval_chaud_S2027-014.csv
+    case: { nom: Évaluations, detail: Vendredi }
+    envoi: 3
+    genre: tableur
+    propre: Évaluations du vendredi
+    date: 12 mars 2027
+    etat: question
+    note: Module du jeudi après-midi noté 4 sur 5
+    lu: "Mme Tirvande note le module du jeudi après-midi : elle en a sans doute suivi une partie. « Un peu haché » se lit dans les deux sens."
+    papier:
+      forme: grille
+      de: Évaluations de satisfaction à chaud, S2027-014
+      nature: Remplies le vendredi 12 mars 2027. Notes de 1 à 5
+      infos:
+        - "Module 1 (M1), « Préparer la réunion » : jeudi matin"
+        - "**Module 2 (M2), « Donner la parole et conclure » : jeudi après-midi**"
+        - "Module 3 (M3), « Gérer un désaccord » : vendredi matin"
+        - "Module 4 (M4), « Mises en situation » : vendredi après-midi"
+      colonnes: [Stagiaire, Heure, M1, M2, M3, M4, Commentaire]
+      lignes:
+        - [Pertuval Hugo, 16 h 48, "4", "4", "5", "5", Rythme parfait.]
+        - [Courbelin Inès, 16 h 49, "5", "5", "5", "4", ""]
+        - [Brémandin Loïc, 16 h 51, "4", "3", "4", "5", Trop de théorie le jeudi.]
+        - [Tirvande Maëlle, 16 h 52, "5", "**4**", "5", "5", "**Jeudi après-midi un peu haché pour moi.** Vendredi très utile."]
+        - [Oudelval Samira, 16 h 54, "5", "5", "5", "5", Merci à Étienne.]
+        - [Kerdaléas Yann, 16 h 57, "3", "4", "4", "4", ""]
+  - fichier: Convention_2027-031_signee.pdf
+    case: { nom: Convention, detail: "616,00 € HT" }
+    envoi: 4
+    genre: feuille
+    propre: Convention avec Menuiserie Talvaret
+    date: 15 février 2027
+    etat: pret
+    note: Signée des deux parties
+    lu: Les heures non suivies ne se facturent pas. Les 77,00 € HT ne valent que pour une absence établie, du fait de l'entreprise.
+    papier:
+      de: Convention de formation professionnelle
+      nature: Convention 2027-031, Corvenne Formation et Menuiserie Talvaret
+      infos:
+        - "Article 1. Objet. Animer une réunion d'équipe. Action de formation. Une salariée inscrite : Mme Maëlle Tirvande."
+        - Article 2. Durée. 14 heures, les jeudi 11 et vendredi 12 mars 2027.
+        - Article 3. Prix. 616,00 € HT, soit quatre demi-journées à 154,00 € HT.
+        - Article 4. Suivi. La présence est constatée par une feuille d'émargement signée par demi-journée, par la stagiaire et par le formateur.
+        - "Article 5. Absence. **Les heures non suivies ne sont pas facturées au titre de la formation.** Si l'absence est du fait de l'entreprise, un dédommagement de 77,00 € HT par demi-journée peut être demandé. Il figure à part sur la facture et ne peut pas être pris en charge par l'opérateur de compétences."
+        - Article 6. Règlement. Facture adressée directement à l'opérateur de compétences de l'entreprise (subrogation de paiement).
+      pied: Signée des deux parties le lundi 15 février 2027
+  - fichier: Accord_prise_en_charge.pdf
+    case: { nom: Financeur, detail: "616,00 € HT" }
+    envoi: 4
+    genre: feuille
+    propre: Accord du financeur
+    date: 22 février 2027
+    etat: pret
+    note: Heures réalisées, pas heures prévues
+    lu: Il règle les heures réalisées, pas les heures prévues. Son accord vise les 11 et 12 mars.
+    papier:
+      de: Opérateur de compétences (nom masqué)
+      nature: Accord de prise en charge
+      infos:
+        - "Date : lundi 22 février 2027"
+        - "Dossier : numéro fictif"
+        - "Bénéficiaire : Mme Maëlle Tirvande, Menuiserie Talvaret"
+        - "Action : Animer une réunion d'équipe, du 11 au 12 mars 2027"
+        - "Durée accordée : 14 heures"
+        - "Montant accordé : 616,00 € HT"
+        - "Règlement sur facture et certificat de réalisation, **dans la limite des heures réalisées**. Les feuilles d'émargement sont tenues à notre disposition."
+
+decision:
+  titre: Cinq dossiers partent. Le sixième attend votre décision.
+  texte: Mme Tirvande était en salle à 13 h 30. Un exercice est rendu à son nom à 14 h 37. Son financeur ne règle que les heures réalisées.
+  avant: Les cinq autres dossiers partent dès que vous les avez validés. 3 080,00 € HT, quel que soit votre choix.
+  doutes:
+    - texte: Un départ possible, annoncé pour 15 h 30
+      fichier: Message Tirvande.eml
+    - texte: Une sortie notée par le formateur, sans l'heure
+      fichier: CR_formateur_S2027-014.docx
+    - texte: Ce module, elle l'a noté 4 sur 5
+      fichier: eval_chaud_S2027-014.csv
+  question: Que faites-vous du jeudi après-midi de Mme Tirvande ?
+  refus:
+    choix: Je lui fais signer la feuille lundi
+    raison: Cette signature ne sera pas préparée. Posée lundi sur la feuille de jeudi, elle ferait croire qu'elle a été donnée jeudi. Mme Tirvande peut en revanche écrire ce dont elle se souvient. Son texte portera la date du jour où elle l'écrit, et la feuille restera telle qu'elle est.
+  note: Les trois réponses sont déjà écrites.
+  voir: Voir ce qui est prêt
+  revenir: Revenir à la décision
+  choix:
+    - onglet: Demander
+      choix: Je demande avant de compter
+      effet: La réponse vient de ceux qui étaient là. 616,00 € HT attendent.
+      si: Si vous demandez d'abord
+      joint: demander avant de compter
+      titre: Elle vous répond pendant qu'elle s'en souvient encore.
+      texte: Un message pour elle, un autre pour le formateur, envoyés séparément. Aucun des deux ne souffle la réponse.
+      risque_titre: Si la réponse reste vague
+      risque: Vendredi 19 mars, la question vous revient avec les deux autres choix. Jusque-là, 616,00 € HT au plus sont en attente.
+      principal: stagiaire
+      autres: [formateur, note_demander, indices, traitement]
+    - onglet: Compter
+      choix: Je compte seulement les heures signées
+      effet: Dossier clos lundi, solide au contrôle. 154,00 € HT de moins.
+      si: Si vous comptez les heures signées
+      joint: compter les heures signées
+      titre: Lundi, vous signez un certificat que vous pourrez défendre.
+      texte: 10 h 30 certifiées, 462,00 € HT à facturer. Chaque heure renvoie à une signature.
+      risque_titre: Si elle était là
+      risque: Son certificat ne dit pas tout ce qu'elle a suivi. Le message à son entreprise laisse la porte ouverte.
+      principal: certificat
+      autres: [facture, entreprise, note_compter, indices, traitement]
+    - onglet: Refaire
+      choix: Je lui propose de refaire l'après-midi
+      effet: 462,00 € HT facturés lundi. 154,00 € HT attendent deux accords.
+      si: Si vous proposez de refaire l'après-midi
+      joint: refaire l'après-midi
+      titre: Elle suit la formation en entier, et sa signature sera vraie.
+      texte: Lundi, vous signez 10 h 30 et la facture de 462,00 € HT part. Une place lui est gardée le jeudi 8 avril, de 13 h 30 à 17 h 00. Elle signera ce jour-là, pour ce jour-là.
+      risque_titre: Ce qu'il faut obtenir
+      risque: L'accord de son entreprise, et celui du financeur par écrit. S'il refuse, aucune pièce ne dit qui paie ces 154,00 €. Et si elle était là le 11 mars, refaire le module n'a pas de sens.
+      principal: proposition
+      autres: [certificat, facture, avenant, financeur, note_refaire, indices, traitement]
+
+# Une ligne vide sépare deux paragraphes. « - » ou « 1. » : une liste. Quatre traits bas : un blanc à remplir.
+documents:
+  - id: stagiaire
+    nom: Le message à la stagiaire
+    detail: À valider avant envoi
+    a: Mme Maëlle Tirvande
+    objet: Votre après-midi du jeudi 11 mars
+    texte: |
+      Bonjour Madame,
+
+      Merci d'avoir participé à la formation « Animer une réunion d'équipe ».
+
+      La feuille de présence du jeudi 11 mars ne porte pas votre signature pour l'après-midi, de 13 h 30 à 17 h 00. Nous avons besoin de savoir ce qu'il en est avant d'établir votre certificat.
+
+      Pouvez-vous nous répondre avec vos mots ?
+
+      1. Étiez-vous en salle cet après-midi-là, en entier, en partie ou pas du tout ?
+      2. Si vous êtes sortie ou partie, à quelle heure environ ? Êtes-vous revenue ?
+      3. S'il y a un point dont vous n'êtes pas sûre, dites-le simplement.
+
+      Il n'y a pas de bonne ou de mauvaise réponse. Votre message sera gardé avec sa date, à côté de la feuille, qui ne sera pas modifiée.
+
+      Bien cordialement,
+      Corvenne Formation
+  - id: formateur
+    nom: Le message au formateur
+    detail: À valider avant envoi
+    a: Étienne Valcourbe
+    objet: Jeudi 11 mars après-midi, une présence à préciser
+    texte: |
+      Bonjour Étienne,
+
+      Merci pour votre compte rendu. Il manque une signature jeudi après-midi, celle de Mme Tirvande.
+
+      Pouvez-vous nous écrire ce que vous avez vu vous-même ?
+
+      1. Vers quelle heure est-elle sortie ?
+      2. L'avez-vous vue revenir ?
+      3. Était-elle en salle quand vous avez fait signer, à 17 h 00 ?
+
+      Si vous ne savez pas, écrivez-le aussi. Merci de ne rien ajouter sur la feuille.
+
+      Bien cordialement,
+      Corvenne Formation
+  - id: note_demander
+    nom: La note au dossier
+    detail: Ce qui est établi, ce qui attend une réponse
+    titre: Note au dossier S2027-014
+    sous_titre: Vendredi 12 mars 2027
+    texte: |
+      **Constat :** jeudi 11 mars, après-midi, ligne 6, Mme Maëlle Tirvande : signature absente. Aucune mention « absent ».
+
+      **Établi :** présence à 13 h 30 (compte rendu du formateur). Un dépôt à son nom à 14 h 37.
+
+      **Non établi :** présence après 14 h 37.
+
+      **Fait :** question posée séparément à la stagiaire et au formateur, sans leur proposer de réponse.
+
+      **En attente :** certificat de réalisation et facture de Mme Tirvande, 616,00 € HT au plus.
+
+      **Feuille d'origine :** non modifiée. À conserver avec cette note.
+
+      **Date de rappel proposée :** vendredi 19 mars 2027, modifiable. Sans réponse, la question vous revient avec les deux autres choix.
+
+      **À décider par vous à réception des réponses :** le nombre d'heures à certifier. Si vous vous appuyez sur une attestation, demandez au financeur s'il l'accepte.
+  - id: certificat
+    nom: Le certificat de réalisation
+    detail: 10 h 30, à signer par vous
+    titre: Certificat de réalisation
+    sous_titre: "À établir sur papier à en-tête de Corvenne Formation. D'après le modèle diffusé par les DREETS, les services de l'État."
+    texte: |
+      Je soussigné(e) ____, représentant légal de Corvenne Formation, dispensateur de l'action concourant au développement des compétences,
+
+      atteste que Mme Maëlle Tirvande, salariée de l'entreprise Menuiserie Talvaret, a suivi l'action « Animer une réunion d'équipe »,
+
+      Nature de l'action :
+
+      - [x] action de formation
+      - [ ] bilan de compétences
+      - [ ] action de VAE
+      - [ ] action de formation par apprentissage
+
+      qui s'est déroulée du 11 mars 2027 au 12 mars 2027, pour une durée de **10 heures 30 réalisées** (14 heures prévues).
+
+      Sans préjudice des délais imposés par les règles fiscales, comptables ou commerciales, je m'engage à conserver l'ensemble des pièces justificatives qui ont permis d'établir le présent certificat pendant une durée de 3 ans à compter de la fin de l'année du dernier paiement. En cas de cofinancement des fonds européens, la durée de conservation est étendue conformément aux obligations conventionnelles spécifiques.
+
+      Fait à ____, le ____
+
+      Cachet et signature du responsable du dispensateur de formation
+  - id: facture
+    nom: La facture
+    detail: 462,00 € HT, au lieu de 616,00 € HT
+    titre: Facture F-2027-0118, projet
+    sous_titre: "Corvenne Formation, lundi 15 mars 2027. Numéro fictif."
+    texte: |
+      Adressée à : opérateur de compétences (nom masqué), pour le compte de Menuiserie Talvaret
+
+      Dossier de prise en charge : numéro fictif. Convention 2027-031 du 15 février 2027.
+    lignes:
+      - ["Animer une réunion d'équipe, Mme Maëlle Tirvande, 11 et 12 mars 2027, demi-journées réalisées", "462,00 €", "3 demi-journées à 154,00 € HT"]
+      - ["Durée réalisée", "10 h 30", "14 h 00 prévues. Demi-journée du jeudi 11 mars après-midi non facturée"]
+    total: ["Total HT", "462,00 €", "Pièce jointe : certificat de réalisation"]
+  - id: entreprise
+    nom: Le message à l'entreprise
+    detail: À valider avant envoi
+    a: Menuiserie Talvaret
+    objet: "Formation de Mme Tirvande : 10 h 30 certifiées sur 14 h"
+    texte: |
+      Bonjour,
+
+      Mme Tirvande a suivi la formation « Animer une réunion d'équipe » les 11 et 12 mars.
+
+      Sa présence du jeudi après-midi n'est pas établie : la feuille ne porte pas sa signature. Nous n'avons donc certifié et facturé que les trois demi-journées signées, soit 462,00 € HT au lieu de 616,00 € HT.
+
+      Si vous avez un élément qui montre qu'elle était présente, envoyez-le-nous. Nous reprendrons le dossier.
+
+      Bien cordialement,
+      Corvenne Formation
+  - id: note_compter
+    nom: La note au dossier
+    detail: Pourquoi une demi-journée n'est pas comptée
+    titre: Note au dossier S2027-014
+    texte: |
+      Demi-journée du jeudi 11 mars après-midi non comptée : signature absente, présence non établie après 14 h 37. Feuille d'origine non modifiée. Écart avec la convention : 3 h 30 et 154,00 € HT.
+
+      Dédommagement prévu à l'article 5 (77,00 € HT) : **non appliqué**. Il suppose une absence du fait de l'entreprise, et l'absence n'est pas établie. La décision vous appartient.
+  - id: proposition
+    nom: Le message à l'entreprise
+    detail: À valider avant envoi, copie à Mme Tirvande
+    a: Menuiserie Talvaret, copie à Mme Tirvande
+    objet: Une place gardée pour Mme Tirvande le jeudi 8 avril après-midi
+    texte: |
+      Bonjour,
+
+      Mme Tirvande a signé trois demi-journées de la formation « Animer une réunion d'équipe », les 11 et 12 mars. Son certificat de 10 h 30 est joint. Votre opérateur de compétences reçoit une facture de 462,00 € HT au lieu de 616,00 € HT.
+
+      Sa présence n'est pas établie pour l'après-midi du jeudi 11 mars. Si elle en a manqué tout ou partie, nous lui gardons une place pour suivre le même module :
+
+      **Jeudi 8 avril 2027, de 13 h 30 à 17 h 00, salle 2.** Module « Donner la parole et conclure ». Le prix total ne change pas.
+
+      Elle signera la feuille de ce jour-là. Un second certificat portera alors ces 3 h 30, et les 154,00 € HT restants seront facturés.
+
+      Si elle a suivi tout l'après-midi du 11 mars, dites-le-nous : refaire le module n'aurait pas de sens.
+
+      Si la proposition vous convient, renvoyez-nous l'avenant joint, signé. Nous attendons également l'accord écrit de votre opérateur de compétences sur la nouvelle date.
+
+      Bien cordialement,
+      Corvenne Formation
+  - id: avenant
+    nom: L'avenant à la convention
+    detail: La date change, la durée et le prix restent
+    titre: Avenant n° 1 à la convention 2027-031 du 15 février 2027
+    sous_titre: Projet. Entre Corvenne Formation et Menuiserie Talvaret.
+    texte: |
+      Article 1. La demi-journée prévue le jeudi 11 mars 2027 de 13 h 30 à 17 h 00 est reportée au jeudi 8 avril 2027, mêmes horaires, même contenu, pour Mme Maëlle Tirvande.
+
+      Article 2. La durée totale (14 heures) et le prix (616,00 € HT) ne changent pas.
+
+      Article 3. Sur ces 616,00 € HT, 462,00 € HT sont facturés pour mars et 154,00 € HT pour le 8 avril. Cette seconde somme est facturée après la demi-journée, si la feuille est signée et si l'opérateur de compétences a accepté la date par écrit.
+
+      Les autres articles restent inchangés.
+
+      Fait le ____
+
+      Signatures des deux parties
+  - id: financeur
+    nom: Le message au financeur
+    detail: À valider avant envoi
+    a: Opérateur de compétences (nom masqué)
+    objet: "Dossier (numéro fictif) : report d'une demi-journée"
+    texte: |
+      Bonjour,
+
+      Votre accord du 22 février 2027 porte sur 14 heures, du 11 au 12 mars 2027. Pour Mme Maëlle Tirvande, nous avons certifié 10 h 30 et facturé 462,00 € HT.
+
+      La demi-journée restante, 3 h 30, n'est pas établie. Avec l'accord de son entreprise, elle serait suivie le jeudi 8 avril 2027, de 13 h 30 à 17 h 00, pour 154,00 € HT. Le total ne dépasse pas les 616,00 € HT accordés.
+
+      Pouvez-vous nous confirmer par écrit, avant le 8 avril, que cette date est prise en charge ?
+
+      Bien cordialement,
+      Corvenne Formation
+  - id: note_refaire
+    nom: La note au dossier
+    detail: Ce qui part lundi, ce qui attend les deux accords
+    titre: Note au dossier S2027-014
+    texte: |
+      **Lundi 15 mars :** certificat de 10 h 30 et facture de 462,00 € HT, pour les trois demi-journées signées.
+
+      **En attente :** 154,00 € HT. Report proposé, non accepté à ce jour. La somme est facturée après la demi-journée du 8 avril, si la feuille est signée et si le financeur a accepté la date par écrit. S'il refuse, aucune pièce ne dit qui la paie : la décision vous revient.
+
+      La feuille du 11 mars reste vide pour cette demi-journée, même après le 8 avril. Une ligne sera ajoutée sur la feuille du 8 avril, session S2027-021.
+  - id: indices
+    nom: Les indices, face à face
+    detail: Sept indices, chacun avec sa pièce
+    titre: Jeudi après-midi, Mme Tirvande
+    sous_titre: Présente à 13 h 30. Après 14 h 37, rien ne permet de trancher.
+    groupes:
+      - titre: Elle était là
+        lignes:
+          - { nom: Six personnes à la reprise de 13 h 30, note: Compte rendu du formateur, fichier: CR_formateur_S2027-014.docx }
+          - { nom: Exercice 1 déposé à 14 h 37, note: Export de l'espace partagé. Un dépôt peut aussi se faire hors de la salle., fichier: depots_exercices_S2027-014.csv }
+          - { nom: Module du jeudi après-midi noté 4 sur 5, note: Évaluation du vendredi, fichier: eval_chaud_S2027-014.csv }
+      - titre: Elle est partie, ou on ne sait pas
+        lignes:
+          - { nom: Départ possible annoncé pour 15 h 30, note: Message de 13 h 12. Elle ne dit pas qu'elle est partie., fichier: Message Tirvande.eml }
+          - { nom: "Sortie pour un appel, heure et retour non notés", note: Compte rendu du formateur, fichier: CR_formateur_S2027-014.docx }
+          - { nom: « Un peu haché pour moi », note: Évaluation du vendredi. La phrase se lit dans les deux sens., fichier: eval_chaud_S2027-014.csv }
+          - { nom: Exercice 2 non déposé, note: "M. Kerdaléas ne l'a pas déposé non plus, et il a signé.", fichier: depots_exercices_S2027-014.csv }
+  - id: traitement
+    nom: Ce qui a été fait
+    detail: Huit contrôles, chacun avec sa preuve
+    titre: Ce qui a été fait, avec les preuves
+    lignes:
+      - ["Neuf fichiers rattachés à la session des 11 et 12 mars", "", "Numéro de session, dates et noms, relevés sur chaque pièce"]
+      - ["La feuille du jeudi retenue dans sa version entière", "", "Le scan est coupé à droite. La photo montre la même feuille en entier. Les deux sont gardés"]
+      - ["Vingt-quatre signatures attendues, vingt-trois trouvées", "", "Six stagiaires, quatre demi-journées. Vendredi complet. Formateur : quatre sur quatre"]
+      - ["Une seule case vide", "", "Ligne 6, jeudi 11 mars, de 13 h 30 à 17 h 00. Aucune mention « absent », aucune rature"]
+      - ["Les heures signées comptées", "", "Le groupe : 80 h 30 sur 84 h. Mme Tirvande : 10 h 30 sur 14 h"]
+      - ["Cinq dossiers préparés", "", "Cinq certificats de 14 heures et cinq factures de 616,00 € HT, soit 3 080,00 € HT"]
+      - ["Les indices mis face à face", "", "Exercices rendus, message, compte rendu, évaluations. Aucun ne situe Mme Tirvande après 14 h 37, le jeudi"]
+      - ["Le dédommagement de 77,00 € HT laissé de côté", "", "Article 5 de la convention : il suppose une absence du fait de l'entreprise. L'absence n'est pas établie"]
+      - ["Ce qui n'a pas été fait", "", "La case n'est pas remplie, ni par une signature, ni par « absente ». Personne n'a constaté l'un ou l'autre"]
+
+apres_resultat:
+  question: Et avec vos sessions ?
+  tache: Vérifier les feuilles de présence le soir de chaque session et préparer les messages
+
+suite:
+  titre: Mardi 16 mars, 9 h 05. Mme Tirvande répond.
+  texte: Elle est partie vers 15 h 30. Sa réponse est gardée à côté de la feuille. Si elle avait écrit l'inverse, il aurait fallu demander au financeur s'il accepte son attestation.
+  fin: Vous certifiez 10 h 30, les trois demi-journées signées. Les 3 h 30 restantes auront leur propre certificat si elle les suit le 8 avril.
+  lien: Ouvrir sa réponse
+
+retenir:
+  titre: Vous ne signez que ce que vous pouvez prouver.
+  points:
+    - La case vide se voit le vendredi soir, quand chacun se souvient encore du jeudi.
+    - Cinq factures sur six partent lundi, au lieu d'attendre la dernière.
+    - Si le financeur contrôle, chaque heure facturée renvoie à une signature.
+  plus:
+    - titre: Ce que le système ne fait pas
+      points:
+        - Il lit une feuille. Il ne sait pas qui était dans la salle, et il n'authentifie pas une signature.
+        - Une photo floue ou une écriture illisible est signalée, pas devinée.
+        - Le certificat engage la personne qui le signe. Il reste à votre signature.
+    - titre: Ce qui dépend de vos financeurs
+      points:
+        - Chacun a ses exigences sur les feuilles, les attestations et les reports. Elles se règlent avec vous, un financeur après l'autre.
+        - Le meilleur remède reste le coup d'œil du formateur à la fin de chaque demi-journée.
+
+appel: Combien de signatures vous manquent ce soir ?

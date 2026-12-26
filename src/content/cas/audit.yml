@@ -1,0 +1,567 @@
+# Un cas concret : un dossier fictif que le visiteur ouvre, voit traiter, puis tranche.
+metier: organismes-de-formation
+ordre: 2
+nom: L'audit
+
+seo:
+  titre: "Audit Qualiopi : une évaluation manque, cas concret"
+  description: L'auditrice tire une session au sort et attend six évaluations. Vous en avez cinq. Ouvrez les neuf fichiers et décidez quoi lui présenter.
+partage:
+  titre: L'auditrice attend six évaluations. Vous en avez cinq.
+  description: Neuf fichiers, une date impossible, et une décision à prendre devant elle. Exemple fictif.
+
+hero:
+  titre: L'auditrice attend. Vous savez déjà ce que vous avez, et ce qui manque.
+  texte: "Mardi 12 octobre 2027, 10 h 40, premier jour d'audit. Une session vient d'être tirée au sort. « Montrez-moi comment vous avez évalué l'atteinte des objectifs. »"
+  texte_court: "« Montrez-moi comment vous avez évalué l'atteinte des objectifs. » Le dossier contient neuf fichiers."
+  bouton: Ouvrir le dossier
+  mention: Exemple fictif, inventé pour la démonstration
+
+# Durée réelle du traitement, une fois mesurée. Vide : rien ne s'affiche.
+temps: 2 minutes 37
+
+envoi:
+  dossier: Audit, dossier fictif
+  decor: Un tiroir à dossiers. La procédure et cinq évaluations en sortent. L'intercalaire de Bastien Orsival reste vide.
+  lien_messages: Sa demande
+  titre_messages: Sa demande et le dossier
+  client: Corvenne Formation. Audit de renouvellement par Orvemont Certification, auditrice Solange Herbevaux. Session « Accueillir un public en difficulté », 10 et 11 juin 2027, 14 heures.
+  messages:
+    - quand: Mardi 12 octobre, 10 h 40
+      texte: Indicateur 11 pour commencer. Elle veut voir la procédure et les évaluations de tous les stagiaires.
+    - quand: Mardi 12 octobre, 10 h 42
+      texte: L'export des inscrits, sorti du logiciel de gestion.
+    - quand: Dossier de la session
+      texte: Le programme, les deux versions de la procédure, le scan des grilles, un message et les questionnaires.
+    - quand: Dossier « Audit octobre »
+      texte: Un fichier Word, au nom de M. Orsival.
+
+# La première étape est le dossier tel qu'il est. À la dernière, un intercalaire reste vide.
+etapes:
+  - phrase: Une session de juin est tirée au sort. L'auditrice attend.
+    preuve: Neuf fichiers au dossier. Ouvrez celui que vous voulez.
+    etat: 9 fichiers
+  - phrase: Six stagiaires présents, donc six évaluations.
+    preuve: Sept inscrits, une inscription annulée le 2 juin
+    etat: 0 sur 6
+  - phrase: En juin, la procédure était la version 3.
+    preuve: Elle était en archive. La version 4 date du 1er septembre.
+    etat: 0 sur 6
+  - phrase: Six pages scannées, cinq évaluations.
+    preuve: "Pages 3 et 4 : la même grille, celle de M. Duransol"
+    etat: 5 sur 6
+  - phrase: L'une est datée de 2026. Vous pouvez prouver l'erreur.
+    preuve: Ce modèle de grille est de février 2027, le scan du 11 juin 2027.
+    etat: 5 sur 6
+  - phrase: Une sixième grille se présente. Sa date est impossible.
+    preuve: Datée du 11 juin, créée le 8 octobre, sur un modèle de septembre
+    etat: 5 sur 6
+  - phrase: La grille de M. Orsival manque. L'auditrice attend.
+    preuve: Celle du 8 octobre n'est pas une preuve.
+    etat: 5 sur 6, 1 manque
+bouton_lancer: Voir les preuves
+bouton_decider: Passer à la décision
+annonce_fin: Lecture terminée. La procédure de juin et cinq évaluations sont prêtes. Celle de M. Orsival manque. Une décision vous attend.
+
+# Le tiroir du poste : un intercalaire pour la procédure, un par stagiaire présent.
+poste:
+  titre: Ce que l'auditrice demande, dans le tiroir
+  intercalaires:
+    - { nom: Procédure }
+    - { prenom: Romain, nom: Anselval }
+    - { prenom: Nadia, nom: Belcourtis }
+    - { prenom: Patrice, nom: Duransol }
+    - { prenom: Karim, nom: Guilvèdre }
+    - { prenom: Sonia, nom: Morvaillan }
+    - { prenom: Bastien, nom: Orsival }
+  # Les fiches qui sortent. « ligne » : l'intercalaire, à partir de 1. « des » : l'étape où la fiche monte. « apart » : celle où elle passe
+  # en retrait, avec ses autres mots s'il y en a. « faux » : l'étape où sa date est relevée, « preuve » : ce qui la dément. « signee » : la
+  # formatrice a signé, son trait est dessiné.
+  fiches:
+    - { fichier: PROC-EVAL_v3_ARCHIVE.pdf, ligne: 1, nom: Version 3, detail: en juin, des: 2 }
+    - { fichier: PROC-EVAL_v4.pdf, ligne: 1, nom: Version 4, detail: septembre, des: 2, apart: 2 }
+    - { fichier: scan_grilles_0611.pdf, ligne: 2, nom: Grille, detail: 11/06/2027, des: 3, signee: true }
+    - { fichier: scan_grilles_0611.pdf, ligne: 3, nom: Grille, detail: 11/06/2027, des: 3, signee: true }
+    - { fichier: scan_grilles_0611.pdf, ligne: 4, nom: Grille, detail: 11/06/2026, des: 3, signee: true, faux: 4, preuve: scan du 11/06/2027 }
+    - { fichier: scan_grilles_0611.pdf, ligne: 4, nom: En double, detail: page 4, des: 3, apart: 3 }
+    - { fichier: scan_grilles_0611.pdf, ligne: 5, nom: Grille, detail: 11/06/2027, des: 3, signee: true }
+    - { fichier: scan_grilles_0611.pdf, ligne: 6, nom: Grille, detail: 11/06/2027, des: 3, signee: true }
+    - { fichier: PED-07_ORSIVAL.docx, ligne: 7, nom: Grille, detail: 11/06/2027, des: 5, faux: 5, preuve: créée le 8 octobre, apart: 6, retrait: [8 octobre, écartée] }
+  # Un trait dans une boîte de 64 sur 24.
+  signature: &signature M8 3C7 10 5 17 6 20c4 1 7-1 9-3 2-3 5-3 5 0s4 2 5-1c1-2 4-2 4 0s3 3 5 0c2-2 5-3 5 0s6 1 9-1 7-2 11-3
+  # Les deux étiquettes, sur la façade du tiroir.
+  etiquettes:
+    - { fichier: IMG_2208.jpg, nom: Indicateur 11, detail: Sa demande }
+    - { fichier: Export_inscrits_S2027-037.xlsx, nom: 6 présents, detail: Les inscrits }
+  # L'intercalaire resté vide, ce qui s'y pose l'après-midi, et l'étiquette du dossier refermé.
+  manque: { ligne: 7, nom: Grille manquante, des: 6 }
+  trace: { nom: Notes du 11 juin, detail: de la formatrice }
+  pret: { nom: Prêt, detail: pour 16 h 30 }
+
+# La scène 3D reprend le même tiroir.
+# Les pages, dans l'ordre : la procédure de juin, celle de septembre, les cinq grilles, puis celle du 8 octobre avant et après sa lecture.
+scene:
+  intercalaires: [Procédure, Anselval, Belcourtis, Duransol, Guilvèdre, Morvaillan, Orsival]
+  facade: Indicateur 11
+  pages:
+    - [Version 3, Procédure de juin]
+    - [Version 4, Depuis septembre]
+    - [11/06/2027, Grille signée]
+    - [11/06/2027, Grille signée]
+    - [11/06/2026, Grille signée]
+    - [11/06/2027, Grille signée]
+    - [11/06/2027, Grille signée]
+    - [11/06/2027, Grille non signée]
+    - [8 octobre, Créée après coup]
+  # Le rang des pages signées par la formatrice, et son trait.
+  signees: [3, 4, 5, 6, 7]
+  signature: *signature
+  # La trace du sixième, si l'on choisit de la montrer.
+  trace: [14 juin, Message de la formatrice]
+
+arrivee:
+  nom: Notes de la formatrice
+  absent: Manquante
+  arrive: Reçues
+  fichier: Reçu le mardi 12 octobre à 15 h 50, exemple fictif
+  annonce: Les notes de la formatrice sont arrivées. La grille reste déclarée manquante.
+  papier:
+    de: Carnet de Judith Lancrevol
+    nature: Page photographiée, vendredi 11 juin 2027
+    infos:
+      - Mises en situation de l'après-midi
+      - "**16 h 40, B. Orsival, en dernier. Plus de grille vierge.**"
+      - Reformule bien, laisse finir la personne.
+      - Annonce le délai et propose une autre date.
+      - "Relais : appelle trop tard. À retravailler."
+      - Retour fait à l'oral avant de partir.
+  lu: Des notes du jour même, versées sous leur vrai nom. Elles ne remplacent pas la grille.
+
+# « reçu tel quel » d'abord, « lu » ensuite. Entre deux doubles étoiles : la preuve, surlignée une fois la pièce lue.
+pieces:
+  - fichier: IMG_2208.jpg
+    case: { nom: La demande, detail: Indicateur 11 }
+    envoi: 1
+    genre: photo
+    propre: La demande de l'auditrice
+    date: 12 octobre 2027, 10 h 40
+    etat: pret
+    note: Note prise à la réunion d'ouverture
+    lu: "Une session, un indicateur, deux attentes : la procédure et l'évaluation de chaque stagiaire."
+    description: "Photo d'une note manuscrite prise à la réunion d'ouverture. Session S2027-037, indicateur 11. Elle veut voir la procédure et les évaluations de tous les stagiaires. Elle revient sur les points ouverts à 16 h 30."
+    papier:
+      de: Réunion d'ouverture
+      nature: Mardi 12 octobre 2027, 10 h 40
+      infos:
+        - "Session tirée : S2027-037, Accueillir un public en difficulté, 10 et 11 juin."
+        - "Indicateur 11 pour commencer. **Veut voir la procédure ET les évaluations de tous les stagiaires.**"
+        - "Points laissés ouverts : elle y revient à 16 h 30."
+  - fichier: Export_inscrits_S2027-037.xlsx
+    case: { nom: Les inscrits, detail: 6 présents }
+    envoi: 2
+    genre: tableur
+    propre: Les inscrits de la session
+    date: 12 octobre 2027, 10 h 42
+    etat: pret
+    note: Sept inscrits, six présents
+    lu: Sept lignes, six présents. Six évaluations sont attendues, pas sept.
+    papier:
+      forme: grille
+      de: Inscrits, session S2027-037
+      nature: Export du logiciel de gestion, mardi 12 octobre 2027, 10 h 42
+      colonnes: [N°, Stagiaire, État, Demi-journées signées]
+      lignes:
+        - ["1", ANSELVAL Romain, Présent, 4 sur 4]
+        - ["2", BELCOURTIS Nadia, Présente, 4 sur 4]
+        - ["3", DURANSOL Patrice, Présent, 4 sur 4]
+        - ["4", FERRANVILLE Chloé, "**Inscription annulée le mercredi 2 juin 2027**", "0"]
+        - ["5", GUILVÈDRE Karim, Présent, 4 sur 4]
+        - ["6", MORVAILLAN Sonia, Présente, 4 sur 4]
+        - ["7", ORSIVAL Bastien, Présent, 4 sur 4]
+  - fichier: Programme_accueil_public_v3.pdf
+    case: { nom: Programme, detail: Version 3 }
+    envoi: 3
+    genre: feuille
+    propre: Programme de la formation
+    date: 3 mai 2027
+    etat: pret
+    note: Trois objectifs, une grille par stagiaire
+    lu: Trois objectifs, une mise en situation individuelle, une grille par stagiaire.
+    papier:
+      de: CORVENNE FORMATION
+      nature: "Programme remis aux stagiaires. Version 3, du lundi 3 mai 2027"
+      infos:
+        - Accueillir un public en difficulté
+        - "Objectifs opérationnels. À la fin de la formation, le stagiaire sait :"
+        - 1. Reformuler la demande d'une personne agitée sans la couper.
+        - 2. Annoncer un refus ou un délai en proposant une autre solution.
+        - 3. Passer le relais à un collègue au bon moment.
+        - "Évaluation des acquis. Une mise en situation individuelle de dix minutes, le vendredi après-midi. **Grille PED-07, une par stagiaire.**"
+        - Satisfaction. Questionnaire à chaud en fin de session.
+  - fichier: PROC-EVAL_v4.pdf
+    case: { nom: Procédure v4, detail: Septembre }
+    envoi: 3
+    genre: feuille
+    propre: Procédure d'évaluation, version 4
+    date: 1er septembre 2027
+    etat: ecarte
+    note: Postérieure à la session
+    lu: La plus récente, mais elle n'existait pas en juin.
+    papier:
+      de: CORVENNE FORMATION
+      nature: Procédure d'évaluation des acquis, version 4
+      infos:
+        - "**En vigueur depuis le mercredi 1er septembre 2027**"
+        - "Ce qui change : une autoévaluation du stagiaire est ajoutée à la mise en situation. La grille PED-07 passe en version 4."
+        - Une grille par stagiaire présent, remplie et signée par le formateur le jour même.
+  - fichier: PROC-EVAL_v3_ARCHIVE.pdf
+    case: { nom: Procédure v3, detail: Juin }
+    envoi: 3
+    genre: feuille
+    propre: Procédure d'évaluation, version 3
+    date: du 1er février au 31 août 2027
+    etat: pret
+    note: Celle qui s'appliquait en juin
+    lu: Classée en archive, c'est elle qui s'appliquait les 10 et 11 juin.
+    papier:
+      de: CORVENNE FORMATION
+      nature: Procédure d'évaluation des acquis, version 3
+      infos:
+        - "**En vigueur du lundi 1er février au mardi 31 août 2027**"
+        - Chaque stagiaire passe une mise en situation. Le formateur remplit et signe une grille PED-07 version 3 le jour même.
+        - "Trois niveaux : acquis, en cours, non acquis."
+        - La session est close quand le nombre de grilles est égal au nombre de présents.
+  - fichier: scan_grilles_0611.pdf
+    case: { nom: Les grilles, detail: 5 sur 6 }
+    envoi: 3
+    genre: feuille
+    propre: Les grilles d'évaluation, scannées
+    date: 11 juin 2027, 17 h 32
+    etat: pret
+    note: Six pages, cinq grilles
+    lu: Six pages, mais les pages 3 et 4 sont la même. Celle de M. Orsival n'y est pas.
+    papier:
+      forme: grille
+      de: Grilles PED-07 version 3
+      nature: Scan du copieur, vendredi 11 juin 2027, 17 h 32. Six pages
+      infos:
+        - "Signées : Judith Lancrevol"
+      colonnes: [Page, Stagiaire, Date écrite, Objectif 1, Objectif 2, Objectif 3, Observation]
+      lignes:
+        - ["1", Anselval Romain, "11/06/2027", acquis, acquis, acquis, Très à l'aise.]
+        - ["2", Belcourtis Nadia, "11/06/2027", acquis, acquis, en cours, Attend trop avant d'appeler un collègue.]
+        - ["**3**", Duransol Patrice, "**11/06/2026**", en cours, acquis, acquis, Coupe encore la parole au début.]
+        - ["**4**", Duransol Patrice, "**11/06/2026**", en cours, acquis, acquis, Coupe encore la parole au début.]
+        - ["5", Guilvèdre Karim, "11/06/2027", acquis, acquis, acquis, Bonne reformulation.]
+        - ["6", Morvaillan Sonia, "11/06/2027", acquis, acquis, acquis, A repris la main avec calme.]
+  - fichier: RE_ grilles juin.eml
+    case: { nom: Message, detail: 14 juin }
+    envoi: 3
+    genre: feuille
+    propre: Message de la formatrice
+    date: 14 juin 2027
+    etat: question
+    note: Évaluation faite à l'oral, grille non remplie
+    lu: "L'évaluation est dite faite à l'oral, la grille non remplie. Le dossier ne contient aucune réponse."
+    papier:
+      de: E-mail de Judith Lancrevol à Claire Monestrel
+      nature: Lundi 14 juin 2027, 8 h 52
+      infos:
+        - Bonjour Claire,
+        - "**Il me manque la grille de Bastien Orsival.** Il est passé en dernier vendredi, vers 16 h 40. Je l'ai fait travailler et je lui ai fait un retour à l'oral, mais je n'avais plus de grille vierge. Je m'en occupe cette semaine."
+        - Judith
+  - fichier: PED-07_ORSIVAL.docx
+    case: { nom: Orsival, detail: 8 octobre }
+    envoi: 4
+    genre: feuille
+    propre: Grille au nom de M. Orsival
+    date: créée le 8 octobre 2027
+    etat: ecarte
+    note: Date impossible, non signée
+    lu: Créée quatre jours avant l'audit, sur un modèle qui n'existait pas en juin. Le dossier ne dit pas qui l'a préparée, ni pourquoi.
+    papier:
+      de: Grille PED-07 **version 4**
+      nature: Fichier Word, dossier « Audit octobre »
+      infos:
+        - "Propriétés du fichier : **créé le vendredi 8 octobre 2027 à 17 h 26**, session « accueil »"
+        - "Stagiaire : Orsival Bastien"
+        - "Date : **11/06/2027**"
+        - "Objectif 1 : acquis"
+        - "Objectif 2 : acquis"
+        - "Objectif 3 : acquis"
+        - "Autoévaluation du stagiaire : ____"
+        - "Formatrice : Judith Lancrevol"
+        - "Signature : ____"
+  - fichier: satisfaction_S2027-037.csv
+    case: { nom: Satisfaction, detail: Indicateur 30 }
+    envoi: 3
+    genre: tableur
+    propre: Questionnaires de satisfaction
+    date: 11 juin 2027
+    etat: ecarte
+    note: Pour l'indicateur 30, pas pour le 11
+    lu: Six réponses sur six, mais elles disent ce que chacun pense, pas ce qu'il sait faire. Elles serviront pour l'indicateur 30.
+    papier:
+      forme: grille
+      de: Questionnaires de satisfaction à chaud, S2027-037
+      nature: Vendredi 11 juin 2027. Notes de 1 à 5
+      colonnes: [Stagiaire, Heure, Organisation, Animation, "« Je pense avoir atteint les objectifs »"]
+      lignes:
+        - [Anselval Romain, 16 h 51, "5", "5", "5"]
+        - [Guilvèdre Karim, 16 h 52, "4", "5", "4"]
+        - [Belcourtis Nadia, 16 h 53, "4", "4", "3"]
+        - [Morvaillan Sonia, 16 h 54, "5", "5", "5"]
+        - [Duransol Patrice, 16 h 56, "3", "4", "4"]
+        - [Orsival Bastien, 16 h 58, "5", "5", "**4**"]
+
+decision:
+  titre: Cinq évaluations sur six. L'auditrice attend.
+  texte: M. Orsival était présent. Il aurait été évalué à l'oral, sans grille. C'est un message de juin qui le dit.
+  avant: La grille du 8 octobre n'est pas présentée. La date de M. Duransol est signalée, pas corrigée. Votre choix n'y change rien.
+  doutes:
+    - texte: Le message de la formatrice
+      montant: 14 juin
+      fichier: RE_ grilles juin.eml
+    - texte: La suite donnée à ce message
+      montant: aucune trace
+      fichier: RE_ grilles juin.eml
+    - texte: La grille à la date impossible
+      montant: 8 octobre
+      fichier: PED-07_ORSIVAL.docx
+  question: Que présentez-vous à l'auditrice ?
+  refus:
+    choix: Je glisse la grille du 8 octobre dans la pile
+    raison: "Ce document ne sera pas présenté comme une évaluation du 11 juin. Une fausse déclaration lors de l'audit peut coûter la certification, alors qu'un manque annoncé se corrige. C'est peut-être un simple brouillon : le dossier ne dit pas qui l'a préparé, ni pourquoi."
+  note: Les trois réponses sont déjà prêtes.
+  voir: Voir ce qui est prêt
+  revenir: Revenir à la décision
+  choix:
+    - onglet: Déclarer
+      choix: Je présente les cinq, je déclare la sixième
+      effet: Le sujet est posé par vous. L'audit avance. L'écart est acté.
+      si: Si vous déclarez la sixième manquante
+      joint: déclarer la grille manquante
+      titre: Vous le dites avant qu'elle ne le trouve.
+      texte: Le bordereau est prêt, avec la fiche d'écart. Quatre corrections y sont déjà proposées.
+      risque_titre: Ce que vous risquez
+      risque: Sur cet indicateur, un écart ne peut pas être classé mineur. C'est elle qui juge.
+      principal: bordereau_declarer
+      autres: [dire_declarer, ecart, traitement]
+    - onglet: Revenir
+      choix: Je demande à y revenir à 16 h 30
+      effet: Une trace de juin peut revenir. Sinon, vous l'annoncez ce soir.
+      si: Si vous demandez à y revenir
+      joint: y revenir à 16 h 30
+      titre: Vous avez jusqu'à 16 h 30 pour retrouver une trace de juin.
+      texte: Le message à la formatrice est écrit. Il demande ce qui existe, et rien d'autre.
+      risque_titre: Si rien n'arrive
+      risque: Vous annoncez le manque en fin de journée, après près de six heures d'incertitude. La fiche d'écart est prête.
+      principal: message
+      autres: [dire_revenir, bordereau_revenir, suites, ecart, traitement]
+    - onglet: Montrer
+      choix: Je présente les cinq et une trace du sixième
+      effet: Une pièce de juin parle pour lui. Elle montre aussi l'oubli.
+      si: Si vous présentez la trace de juin
+      joint: présenter la trace de juin
+      titre: Elle voit le manque, et le message de juin qui l'explique.
+      texte: Le message de la formatrice, daté du 14 juin, rejoint le bordereau sous son vrai nom. Il ne remplace pas la grille.
+      risque_titre: Ce que cela ouvre
+      risque: Le message montre aussi que votre procédure n'a pas été suivie. Rien au dossier ne montre une relance.
+      principal: bordereau_montrer
+      autres: [dire_montrer, annexe, ecart_montrer, traitement]
+
+# Une ligne vide sépare deux paragraphes. « - » ou « 1. » : une liste. Quatre traits bas : un blanc à remplir.
+documents:
+  - &bordereau
+    id: bordereau_declarer
+    nom: Le bordereau de preuve
+    detail: Cinq évaluations, une manquante
+    titre: Bordereau de preuve
+    sous_titre: Corvenne Formation. Audit de renouvellement, mardi 12 octobre 2027, Orvemont Certification.
+    texte: &entete |
+      **Indicateur 11 :** Le prestataire évalue l'atteinte par les publics bénéficiaires des objectifs de la prestation.
+
+      **Session :** S2027-037, Accueillir un public en difficulté, 10 et 11 juin 2027. Six stagiaires présents (sept inscrits, une annulation le 2 juin).
+
+      **Le processus :**
+
+      - Procédure d'évaluation des acquis, version 3, en vigueur du 1er février au 31 août 2027.
+      - Programme version 3 du 3 mai 2027 : trois objectifs, une mise en situation individuelle.
+
+      **Bilan :** 5 grilles sur 6 attendues. 15 objectifs évalués : 13 acquis, 2 en cours.
+    tableau:
+      colonnes: &colonnes [Stagiaire, Pièce, Date, Obj. 1, Obj. 2, Obj. 3, Remarque]
+      lignes:
+        - &un ["1. Anselval Romain", "Grille, scan p. 1", "11/06/2027", acquis, acquis, acquis, ""]
+        - &deux ["2. Belcourtis Nadia", "Grille, scan p. 2", "11/06/2027", acquis, acquis, en cours, ""]
+        - &trois ["3. Duransol Patrice", "Grille, scan p. 3", "écrite 11/06/2026", en cours, acquis, acquis, Erreur d'année sur l'original. Scan du 11/06/2027 à 17 h 32. Modèle en vigueur depuis le 1er février 2027.]
+        - &quatre ["4. Guilvèdre Karim", "Grille, scan p. 5", "11/06/2027", acquis, acquis, acquis, ""]
+        - &cinq ["5. Morvaillan Sonia", "Grille, scan p. 6", "11/06/2027", acquis, acquis, acquis, ""]
+        - ["6. Orsival Bastien", "**Grille manquante**", "", "", "", "", Voir fiche d'écart.]
+  - <<: *bordereau
+    id: bordereau_revenir
+    detail: La sixième ligne dit que la recherche est en cours
+    tableau:
+      colonnes: *colonnes
+      lignes:
+        - *un
+        - *deux
+        - *trois
+        - *quatre
+        - *cinq
+        - ["6. Orsival Bastien", Grille non trouvée à 10 h 40, "", "", "", "", "Recherche en cours, réponse à 16 h 30."]
+  - <<: *bordereau
+    id: bordereau_montrer
+    detail: Cinq évaluations, une trace de juin
+    tableau:
+      colonnes: *colonnes
+      lignes:
+        - *un
+        - *deux
+        - *trois
+        - *quatre
+        - *cinq
+        - ["6. Orsival Bastien", "**Grille manquante**", "", "", "", "", "Message de la formatrice du 14 juin 2027, en annexe. Aucun résultat. Voir fiche d'écart."]
+  - &ecart
+    id: ecart
+    nom: La fiche d'écart
+    detail: Quatre corrections proposées, à valider par vous
+    titre: Fiche d'écart, ouverte le mardi 12 octobre 2027
+    texte: |
+      **Constat :** la grille d'évaluation PED-07 de M. Bastien Orsival n'existe pas au dossier de la session S2027-037. M. Orsival a signé ses quatre demi-journées.
+
+      **Règle non suivie :** procédure version 3. « Une grille remplie et signée le jour même. Session close quand le nombre de grilles est égal au nombre de présents. »
+
+      **Cause connue :** plus de grille vierge en salle, selon la formatrice. Rien au dossier ne montre que le nombre de grilles a été contrôlé.
+
+      **Ce qui n'est pas fait :** aucune grille n'est reconstituée.
+
+      **Étendue :** les autres sessions n'ont pas encore été vérifiées sur ce point.
+
+      **Corrections proposées, à valider par vous :**
+
+      1. Proposer à M. Orsival une nouvelle mise en situation, sur la grille en vigueur, datée et signée du jour où elle a lieu.
+      2. Le soir de chaque session, comparer le nombre de grilles différentes au nombre de présents. Alerter le jour même.
+      3. Vérifier toutes les sessions closes depuis le 1er février 2027.
+      4. Mettre une réserve de grilles vierges dans chaque salle.
+
+      **Responsable :** ____ **Échéance :** ____
+  - <<: *ecart
+    id: ecart_montrer
+    texte: |
+      **Constat :** la grille d'évaluation PED-07 de M. Bastien Orsival n'existe pas au dossier de la session S2027-037. M. Orsival a signé ses quatre demi-journées.
+
+      **Règle non suivie :** procédure version 3. « Une grille remplie et signée le jour même. Session close quand le nombre de grilles est égal au nombre de présents. »
+
+      **Cause connue :** plus de grille vierge en salle, selon la formatrice. Rien au dossier ne montre que le nombre de grilles a été contrôlé.
+
+      **Suite donnée au message du 14 juin :** aucune trace de relance.
+
+      **Ce qui n'est pas fait :** aucune grille n'est reconstituée.
+
+      **Étendue :** les autres sessions n'ont pas encore été vérifiées sur ce point.
+
+      **Corrections proposées, à valider par vous :**
+
+      1. Proposer à M. Orsival une nouvelle mise en situation, sur la grille en vigueur, datée et signée du jour où elle a lieu.
+      2. Le soir de chaque session, comparer le nombre de grilles différentes au nombre de présents. Alerter le jour même.
+      3. Vérifier toutes les sessions closes depuis le 1er février 2027.
+      4. Mettre une réserve de grilles vierges dans chaque salle.
+
+      **Responsable :** ____ **Échéance :** ____
+  - id: dire_declarer
+    nom: Ce que vous pouvez lui dire
+    detail: Quatre phrases, à dire en posant le bordereau
+    titre: Ce que vous pouvez dire à l'auditrice
+    texte: |
+      « Voici la procédure qui s'appliquait en juin et cinq évaluations sur six. La sixième manque, nous l'avons constaté. Voici notre fiche d'écart. Sur la troisième grille, l'année écrite est fausse : le scan est du 11 juin 2027. »
+  - id: dire_revenir
+    nom: Ce que vous pouvez lui dire
+    detail: Pour demander à y revenir à 16 h 30
+    titre: Ce que vous pouvez dire à l'auditrice
+    texte: |
+      « J'ai cinq évaluations sur six pour cette session. Je cherche la sixième auprès de la formatrice. Pouvons-nous y revenir à 16 h 30 ? Je vous dirai alors ce qui existe et ce qui n'existe pas. »
+  - id: dire_montrer
+    nom: Ce que vous pouvez lui dire
+    detail: Pour présenter la trace de juin
+    titre: Ce que vous pouvez dire à l'auditrice
+    texte: |
+      « Cinq évaluations sur six suivent la procédure. Pour le sixième stagiaire, la grille manque. Voici le message de la formatrice, du 14 juin : la mise en situation avait eu lieu, la grille n'était pas remplie. Il ne donne aucun résultat. Nous n'avons rien refait depuis. À vous d'apprécier. »
+  - id: message
+    nom: Le message à la formatrice
+    detail: À valider avant envoi
+    a: Judith Lancrevol
+    objet: Session des 10 et 11 juin, évaluation de Bastien Orsival. Réponse attendue avant 16 h
+    texte: |
+      Bonjour Judith,
+
+      L'audit porte sur votre session des 10 et 11 juin. La grille de Bastien Orsival n'est pas au dossier. Votre message du 14 juin dit que vous l'avez évalué à l'oral, sans grille.
+
+      Avez-vous gardé une trace de ce jour-là : carnet, notes, feuille de passage, photo ? Si oui, envoyez-la telle quelle, sans la recopier.
+
+      Si vous n'avez rien, dites-le simplement. Ne remplissez pas de grille aujourd'hui.
+
+      Merci,
+      Corvenne Formation
+  - id: suites
+    nom: Les deux suites, à 16 h 30
+    detail: Si une trace arrive, si rien n'arrive
+    titre: À 16 h 30, deux suites prêtes
+    texte: |
+      **Une trace d'époque est arrivée :** elle entre au bordereau sous son vrai nom, « Notes manuscrites de la formatrice, 11 juin 2027 ». La grille reste déclarée manquante.
+
+      **Rien n'est arrivé :** le bordereau est présenté avec cinq grilles, la sixième déclarée manquante, et la fiche d'écart.
+  - id: annexe
+    nom: L'annexe
+    detail: Ce qu'elle montre, ce qu'elle ne montre pas
+    titre: Annexe au bordereau, M. Orsival
+    texte: |
+      **La pièce jointe :** le message de la formatrice, lundi 14 juin 2027, 8 h 52. Il indique une mise en situation le vendredi 11 juin vers 16 h 40 et un retour à l'oral. Il indique aussi que la grille n'a pas été remplie. Il ne donne aucun résultat par objectif.
+
+      **Ce qu'elle montre :** une évaluation a été déclarée faite, trois jours après la session.
+
+      **Ce qu'elle ne montre pas :** le niveau atteint sur chacun des trois objectifs, ni la suite donnée au message.
+
+      **Ce qui n'est pas joint :** le questionnaire de M. Orsival. C'est son avis, pas une évaluation. Il reste à l'indicateur 30.
+  - id: traitement
+    nom: Ce qui a été fait
+    detail: Huit contrôles, chacun avec sa preuve
+    titre: Ce qui a été fait, avec les preuves
+    lignes:
+      - ["La demande traduite en une liste", "", "Session des 10 et 11 juin, indicateur 11, une évaluation par stagiaire présent"]
+      - ["Six évaluations attendues, pas sept", "", "Sept inscrits. L'inscription de Mme Ferranville a été annulée le 2 juin 2027"]
+      - ["La procédure de juin retrouvée", "", "Version 3, en vigueur du 1er février au 31 août 2027. La version 4 date du 1er septembre"]
+      - ["Six pages scannées, cinq grilles", "", "Pages 3 et 4 : la même grille de M. Duransol, scannée deux fois"]
+      - ["Une année fausse, démontrée et laissée telle quelle", "", "11/06/2026 écrit. La grille version 3 date du 1er février 2027, le scan du 11 juin 2027 à 17 h 32"]
+      - ["Les objectifs comptés", "", "15 évalués, 13 acquis, 2 en cours : Mme Belcourtis, objectif 3 ; M. Duransol, objectif 1"]
+      - ["Les questionnaires de satisfaction rangés ailleurs", "", "Ils servent à l'indicateur 30. La réponse de M. Orsival est son avis, pas une évaluation"]
+      - ["La grille du 8 octobre écartée et signalée", "", "Datée du 11 juin 2027, créée le 8 octobre 2027 à 17 h 26, sur le modèle version 4, non signée. Qui l'a préparée, et pourquoi, le dossier ne le dit pas"]
+
+apres_resultat:
+  question: Et avec vos sessions ?
+  tache: Comparer le nombre d'évaluations au nombre de présents, le soir de chaque session
+
+suite:
+  titre: Mardi, 15 h 50. La formatrice retrouve son carnet.
+  texte: Prévenue dans la matinée, elle envoie une page du 11 juin. M. Orsival y est. Elle aurait pu n'avoir rien gardé. Votre fiche d'écart restait la même.
+  fin: "À 16 h 30, vous montrez cinq grilles et une page de juin. La sixième grille reste déclarée manquante."
+  lien: Ouvrir la page du carnet
+
+retenir:
+  titre: Vous avez vu le trou avant l'auditrice.
+  points:
+    - Vous répondez avec la procédure de juin et cinq évaluations, chacune à sa page.
+    - Un document douteux est écarté avant d'arriver sur sa table.
+    - Compter les grilles le soir de la session aurait évité la scène. C'est là que vous gagnez le plus.
+  plus:
+    - titre: Ce que le système ne fait pas
+      points:
+        - Il prépare des preuves. C'est l'auditeur qui juge. Ni la certification, ni l'absence d'écart ne sont garanties.
+        - Il trouve ce qui a été déposé. Un document resté dans un cartable n'existe pas pour lui.
+        - Il ne parle jamais à l'auditeur, et il ne dit pas si une évaluation est bonne.
+    - titre: Ce que vaut la date d'un fichier
+      points:
+        - C'est un indice. Une copie ou un transfert peut la changer.
+        - C'est pourquoi la version du modèle est regardée aussi. Celle de cette grille n'existait pas en juin.
+
+appel: Quelle session l'auditeur tirerait-il au sort chez vous ?

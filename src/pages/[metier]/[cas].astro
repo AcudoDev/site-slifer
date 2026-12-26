@@ -1,0 +1,58 @@
+---
+import { existsSync } from "node:fs";
+import { getCollection, getEntry, type CollectionEntry } from "astro:content";
+import Page from "../../layouts/Page.astro";
+import Heros from "../../components/Heros.astro";
+import Bac from "../../components/cas/Bac.astro";
+import Decision from "../../components/cas/Decision.astro";
+import Passage from "../../components/cas/Passage.astro";
+import Resultat from "../../components/cas/Resultat.astro";
+import Suite from "../../components/cas/Suite.astro";
+import Liseuse from "../../components/cas/Liseuse.astro";
+import Contact from "../../components/Contact.astro";
+import { organisation } from "../../scripts/donnees";
+import { typo } from "../../scripts/texte";
+
+export async function getStaticPaths() {
+  const cas = await getCollection("cas");
+  return cas.map((c) => ({ params: { metier: c.data.metier, cas: c.id }, props: { c } }));
+}
+const { c } = Astro.props as { c: CollectionEntry<"cas"> };
+const cas = c.data;
+const metier = (await getEntry("metiers", cas.metier))!;
+const freres = (await getCollection("cas")).filter((x) => x.data.metier === cas.metier);
+const { cas: mots } = (await getEntry("commun", "commun"))!.data;
+const entreprise = (await getEntry("entreprise", "entreprise"))!.data;
+/* Un cas tout juste ajouté n'a encore ni affiche ni image de partage à lui : npm run images les fabrique. */
+const affiche = existsSync(`public/usine/${c.id}-large.webp`) ? c.id : `metier_${metier.data.ordre}`;
+const partage = existsSync(`public/partage/${c.id}.jpg`) ? c.id : existsSync(`public/partage/${metier.id}.jpg`) ? metier.id : "accueil";
+const rang = freres.length > 1 ? mots.rang.replace("{n}", String(cas.ordre)).replace("{total}", String(freres.length)) : mots.rang.split(" {")[0]!;
+---
+
+<Page
+  titre={cas.seo.titre}
+  description={cas.seo.description}
+  apercu={cas.partage}
+  partage={partage}
+  donnees={[organisation(entreprise, Astro.site!.href)]}
+  metier={metier.id}
+  sections={["contact"]}
+>
+  <Heros
+    titre={cas.hero.titre}
+    texte={cas.hero.texte}
+    metier={{ id: metier.id, nom: metier.data.nom }}
+    vue="cas_face"
+    affiche={affiche}
+    cas={{ rang: typo(rang), texte_court: cas.hero.texte_court, bouton: cas.hero.bouton, mention: cas.hero.mention }}
+  />
+  <div data-cas={cas.nom}>
+    <Bac cas={cas} id={c.id} voie={metier.data.ordre - 3} />
+    <Decision cas={cas} />
+    <Passage />
+    <Resultat cas={cas} />
+    <Suite cas={cas} id={c.id} freres={freres.filter((x) => x.id !== c.id)} />
+    <Liseuse cas={cas} id={c.id} />
+  </div>
+  <Contact metier={metier.data.nom} appel={cas.appel} exemple={metier.data.exemple} bref />
+</Page>

@@ -1,0 +1,228 @@
+---
+/* Le plan de l'usine vu de haut : une ligne par métier, deux dossiers par ligne. Puis chaque dossier avec l'image de sa scène. */
+import { existsSync } from "node:fs";
+import { getCollection, getEntry } from "astro:content";
+import Page from "../layouts/Page.astro";
+import CarteCas from "../components/CarteCas.astro";
+import Titre from "../components/Titre.astro";
+import Contact from "../components/Contact.astro";
+import { organisation } from "../scripts/donnees";
+import { typo } from "../scripts/texte";
+
+const { seo, partage, hero, galerie, appel } = (await getEntry("casConcrets", "cas-concrets"))!.data;
+const { exemples } = (await getEntry("commun", "commun"))!.data;
+const entreprise = (await getEntry("entreprise", "entreprise"))!.data;
+const tous = (await getCollection("cas")).sort((a, b) => a.data.ordre - b.data.ordre);
+const lignes = (await getCollection("metiers"))
+  .sort((a, b) => a.data.ordre - b.data.ordre)
+  .map((m) => ({
+    id: m.id,
+    nom: m.data.nom,
+    ordre: m.data.ordre,
+    cas: tous
+      .filter((c) => c.data.metier === m.id)
+      .map((c) => ({
+        ...c.data,
+        lien: `/${m.id}/${c.id}/`,
+        image: existsSync(`public/usine/${c.id}-large.webp`) ? c.id : `metier_${m.data.ordre}`,
+      })),
+  }));
+const affiche = existsSync("public/usine/plan-large.webp") ? "plan" : "accueil";
+---
+
+<Page titre={seo.titre} description={seo.description} apercu={partage} partage={existsSync("public/partage/cas-concrets.jpg") ? "cas-concrets" : "accueil"} donnees={[organisation(entreprise, Astro.site!.href)]} sections={["contact"]}>
+  <section class="section plan" data-theme="sombre" data-univers="plan">
+    <picture class="affiche">
+      <source media="(max-aspect-ratio: 4/5)" srcset={`/usine/${affiche}-haut.webp`} />
+      <img src={`/usine/${affiche}-large.webp`} alt="" width="2400" height="1000" fetchpriority="high" />
+    </picture>
+    <div class="contenu">
+      <div class="tete">
+        <Titre texte={hero.titre} niveau="h1" class="grand" />
+        <p class="chapo suit" style="--retard:300ms">{typo(hero.texte)}</p>
+      </div>
+      <ul class="lignes" data-choix>
+        {
+          lignes.map((l) => (
+            <li>
+              <a class="metier" href={`#${l.id}`} data-vue={`metier_${l.ordre}`}>{l.nom}</a>
+              {l.cas.map((c) => (
+                <a class="cas" href={c.lien} data-vue={`metier_${l.ordre}`}>
+                  {typo(c.nom)}
+                </a>
+              ))}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section galerie" data-theme="sombre">
+    <div class="contenu aeree">
+      <Titre texte={galerie.titre} />
+      <p class="mention suit">{typo(hero.mention)}</p>
+      {
+        lignes.map((l) => (
+          <div class="metier-cas" id={l.id}>
+            <h3>{l.nom}</h3>
+            <ul>
+              {l.cas.map((c) => (
+                <li>
+                  <CarteCas lien={c.lien} image={c.image} titre={c.partage.titre} texte={c.partage.description} ouvrir={exemples.ouvrir} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+  <Contact appel={appel} />
+</Page>
+
+<style>
+  .plan {
+    position: relative;
+    min-height: 100svh;
+    overflow: clip;
+  }
+  .affiche img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 0.9s ease;
+  }
+  :global(.univers) .affiche img {
+    opacity: 0;
+  }
+  /* Le bouton de l'en-tête se trouve au-dessus du hall clair. */
+  :global(body:has(.plan) .entete:not(.cache) .appel) {
+    background: var(--nuit);
+  }
+  .plan .contenu {
+    position: relative;
+    height: 100svh;
+  }
+  .tete {
+    position: absolute;
+    inset: 10svh var(--marge) auto;
+  }
+  .plan :global(.grand) {
+    font-size: min(var(--t-titre), 7.4svh);
+    line-height: 1.02;
+    letter-spacing: -0.028em;
+  }
+  .chapo {
+    margin-top: 1svh;
+    max-width: none;
+    font-size: var(--t-corps);
+    color: color-mix(in srgb, var(--texte) 82%, var(--nuit));
+  }
+  /* Une bande par ligne de l'usine : 7 m entre deux lignes, soit 13,3 % de la hauteur dans la vue « plan ». */
+  .lignes {
+    --bande: 13.3svh;
+    position: absolute;
+    inset: calc(54.4svh - 2 * var(--bande)) 0 auto;
+  }
+  .lignes li {
+    display: grid;
+    grid-template-columns: 22.5rem 19.5rem 16rem;
+    align-items: baseline;
+    height: var(--bande);
+    padding: 3.9svh var(--marge) 0;
+  }
+  .lignes a {
+    width: fit-content;
+    padding-block: 0.35rem;
+    text-decoration: none;
+  }
+  .lignes .metier {
+    font-size: clamp(1.25rem, 3.2svh, 1.875rem);
+    font-weight: 540;
+    font-stretch: 88%;
+    line-height: 1.1;
+    letter-spacing: -0.018em;
+    white-space: nowrap;
+    transition: font-stretch 0.6s var(--pose);
+  }
+  .lignes li:hover .metier,
+  .lignes li:focus-within .metier {
+    font-stretch: 108%;
+  }
+  .cas {
+    font-size: var(--t-corps);
+    font-weight: 540;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+
+  .galerie {
+    background: var(--nuit);
+    border-radius: var(--sans-coupe);
+  }
+  .mention {
+    margin-top: 1rem;
+    max-width: 36em;
+    color: var(--discret);
+  }
+  .metier-cas {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 10fr);
+    gap: 1.5rem 2rem;
+    padding-top: clamp(3rem, 8vh, 5rem);
+    scroll-margin-top: 2rem;
+  }
+  .metier-cas h3 {
+    font-size: var(--t-moyen);
+    font-weight: 540;
+    font-stretch: 88%;
+    line-height: 1.1;
+    letter-spacing: -0.018em;
+  }
+  .metier-cas ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem 2rem;
+  }
+  @media (max-aspect-ratio: 4/5), (max-width: 64rem) {
+    .plan {
+      min-height: 0;
+    }
+    .plan .contenu {
+      display: grid;
+      align-items: end;
+      height: 74svh;
+      padding-bottom: 1.5rem;
+      background: linear-gradient(180deg, transparent 30%, color-mix(in srgb, var(--nuit) 88%, transparent) 66%, var(--nuit));
+    }
+    .tete {
+      position: static;
+    }
+    .chapo {
+      margin-top: 1rem;
+      max-width: 30em;
+    }
+    .plan :global(.grand) {
+      font-size: calc(var(--t-heros) * 0.92);
+    }
+    /* Les dossiers suivent juste dessous, avec leur image. */
+    .lignes {
+      display: none;
+    }
+    .galerie .aeree {
+      padding-top: 3rem;
+    }
+  }
+  @media (max-width: 52rem) {
+    .metier-cas {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .metier-cas ul {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

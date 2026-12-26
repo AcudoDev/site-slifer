@@ -1,0 +1,90 @@
+---
+import { getCollection, getEntry } from "astro:content";
+import { versSection } from "../scripts/texte";
+interface Props {
+  sections?: string[];
+}
+const { sections = [] } = Astro.props;
+const { menu } = (await getEntry("commun", "commun"))!.data;
+const { nom, email } = (await getEntry("entreprise", "entreprise"))!.data;
+const metiers = (await getCollection("metiers")).sort((a, b) => a.data.ordre - b.data.ordre);
+---
+
+<footer class="pied section" data-theme="sombre" data-univers="pied">
+  <div class="contenu">
+    <div class="colonnes">
+      <div>
+        <p class="legende">Écrire</p>
+        <p><a class="adresse" href={`mailto:${email}`}>{email}</a></p>
+      </div>
+      <nav aria-label="Métiers">
+        <p class="legende">Métiers</p>
+        <ul>{metiers.map((m) => <li><a href={`/${m.id}/`}>{m.data.nom}</a></li>)}</ul>
+      </nav>
+      <nav aria-label="Pied de page">
+        <p class="legende">Le site</p>
+        <ul>
+          {menu.map((m) => <li><a href={versSection(m.lien, sections)}>{m.texte}</a></li>)}
+          <li><a href="/mentions-legales/">Mentions légales</a></li>
+          <li><a href="/confidentialite/">Confidentialité</a></li>
+        </ul>
+      </nav>
+    </div>
+    <p class="signature" aria-hidden="true">{nom}</p>
+  </div>
+</footer>
+
+<style>
+  .pied {
+    overflow: clip;
+    padding-top: 4rem;
+  }
+  .colonnes {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 2.5rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--filet);
+  }
+  .legende {
+    color: var(--discret);
+    font-size: var(--t-petit);
+    margin-bottom: 0.5rem;
+  }
+  li a {
+    display: inline-block;
+    padding-block: 0.3rem;
+    text-decoration-color: transparent;
+    transition: text-decoration-color 0.25s;
+  }
+  li a:hover {
+    text-decoration-color: currentColor;
+  }
+  .adresse {
+    font-size: var(--t-grand);
+    text-decoration-color: var(--filet);
+  }
+  /* La signature s'élargit à mesure que l'on arrive au bout de la page. */
+  .signature {
+    margin: clamp(3rem, 8vw, 6rem) 0 -0.16em;
+    font-size: min(12.4vw, 11.6rem);
+    line-height: 1;
+    font-weight: 620;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+    font-stretch: calc(75% + 40% * var(--p, 1));
+    background: linear-gradient(180deg, #dfe5e9 0%, #8d99a2 42%, #3b454d 78%, transparent 100%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    user-select: none;
+  }
+  @media (max-width: 48rem) {
+    .colonnes {
+      grid-template-columns: 1fr 1fr;
+    }
+    .colonnes > :first-child {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

@@ -1,0 +1,225 @@
+---
+/*
+  Quatre portes, quatre grands dossiers : ce qu'on obtient, ce qu'on paie. Avec la 3D, chaque dossier s'ouvre au défilement et le texte
+  change sur place. Sans elle, le même dossier est posé à côté de son texte.
+*/
+import { typo } from "../scripts/texte";
+interface Props {
+  etapes: { nom: string; detail: string; montant: string; titre: string; texte: string; a_payer: string }[];
+  payer: string;
+  /** Mot écrit sur les dossiers du suivi, que la même scène montre plus loin. */
+  mois: string;
+}
+const { etapes, payer, mois } = Astro.props;
+const pieces = JSON.stringify({ portes: etapes.map(({ nom, detail, montant }) => ({ nom, detail, montant })), mot: mois });
+---
+
+<section
+  id="methode"
+  class="section portes"
+  data-theme="sombre"
+  data-scene="methode-et-prix"
+  data-voie="0"
+  data-pieces={pieces}
+  data-univers="cas_porte_1 cas_pas_1 cas_porte_2 cas_pas_2 cas_porte_3 cas_pas_3 cas_porte_4"
+>
+  <div class="contenu">
+    <ol>
+      {
+        etapes.map((e, i) => (
+          <li>
+            <div class="etape" data-suivi>
+              <p class="rang">{`${i + 1} sur ${etapes.length}`}</p>
+              <h2>{typo(e.titre)}</h2>
+              <p class="texte">{typo(e.texte)}</p>
+              <p class="payer">
+                <span>{payer}</span> {typo(e.a_payer)}
+              </p>
+            </div>
+            <div class="dossier" aria-hidden="true">
+              <span class="onglet">{i + 1}</span>
+              <b>{e.nom}</b>
+              <span>{typo(e.detail)}</span>
+              <strong>{e.montant}</strong>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  /* Le voile derrière le texte ne dure que le temps de la lecture. */
+  .contenu {
+    isolation: isolate;
+  }
+  :global(.univers) .contenu::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--fond) 84%, transparent) 30%, transparent 52%);
+  }
+  .contenu:has(:global(.actif))::before {
+    opacity: 1;
+  }
+  ol {
+    display: grid;
+    gap: 5rem;
+    padding-block: var(--espace-section);
+  }
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: 2rem clamp(2rem, 6vw, 5rem);
+    align-items: center;
+  }
+  .etape {
+    max-width: 33rem;
+  }
+  .rang {
+    color: var(--discret);
+  }
+  h2 {
+    margin-top: 0.5rem;
+    font-size: clamp(1.75rem, 1.1rem + 2.1vw, 3.125rem);
+    font-weight: 540;
+    font-stretch: 104%;
+    line-height: 1.07;
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+  }
+  .texte {
+    margin-top: 1.1rem;
+    color: color-mix(in srgb, var(--texte) 80%, var(--nuit));
+    text-wrap: pretty;
+  }
+  .payer {
+    margin-top: 1.4rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--filet);
+    font-weight: 560;
+    text-wrap: pretty;
+  }
+  .payer span {
+    display: block;
+    color: var(--discret);
+    font-weight: 440;
+  }
+  /* Le grand dossier, dessiné comme dans la scène. */
+  .dossier {
+    position: relative;
+    display: grid;
+    align-content: start;
+    aspect-ratio: 5 / 4;
+    margin-top: 1.5rem;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    background: #fbfcfc;
+    color: var(--jour-texte);
+    line-height: 1.3;
+  }
+  .onglet {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    padding: 0.2rem 1.6rem;
+    background: #dbe3e7;
+    font-weight: 600;
+  }
+  .dossier b {
+    font-size: var(--t-moyen);
+    font-weight: 620;
+    line-height: 1.1;
+  }
+  .dossier strong {
+    align-self: end;
+    font-size: clamp(2.75rem, 6vw, 5rem);
+    font-weight: 620;
+    font-stretch: 100%;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  .dossier {
+    grid-template-rows: auto auto 1fr;
+  }
+
+  :global(.univers) .dossier {
+    display: none;
+  }
+  /* Les quatre textes restent au même endroit et se remplacent. */
+  :global(.anime.univers) ol {
+    display: block;
+    padding-block: 34svh 0;
+  }
+  :global(.anime.univers) li {
+    display: contents;
+  }
+  :global(.anime.univers) .etape {
+    position: sticky;
+    top: 34svh;
+    height: 46svh;
+    margin-bottom: 84svh;
+    transition:
+      opacity 0.4s ease,
+      translate 0.7s var(--pose);
+  }
+  :global(.anime.univers) li:last-child .etape {
+    margin-bottom: 0;
+  }
+  :global(.anime.univers) ol::after {
+    content: "";
+    display: block;
+    height: 50svh;
+  }
+  :global(.anime.univers) .etape:not(:global(.actif)) {
+    opacity: 0;
+    translate: 0 1.5rem;
+  }
+  :global(.anime.univers) li:has(~ li :global(.actif)) .etape {
+    opacity: 0;
+    translate: 0 -1.5rem;
+  }
+  @media (max-aspect-ratio: 4/5), (max-width: 48rem) {
+    li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .dossier {
+      order: -1;
+      aspect-ratio: 3 / 2;
+    }
+    :global(.anime.univers) ol {
+      padding-block: 45svh 0;
+    }
+    :global(.anime.univers) .etape {
+      top: 45svh;
+      height: 44svh;
+      margin-bottom: 86svh;
+    }
+    :global(.anime.univers) ol::after {
+      height: 41svh;
+    }
+    :global(.univers) .rang {
+      display: none;
+    }
+    :global(.univers) .contenu::before {
+      background: linear-gradient(180deg, transparent 40%, color-mix(in srgb, var(--fond) 86%, transparent) 50%);
+    }
+    h2 {
+      margin-top: 0;
+      font-size: clamp(1.5rem, 6.6vw, 2rem);
+    }
+    .texte {
+      margin-top: 0.7rem;
+      font-size: 1.0625rem;
+      line-height: 1.42;
+    }
+    .payer {
+      margin-top: 0.8rem;
+      padding-top: 0.6rem;
+      line-height: 1.35;
+    }
+  }
+</style>

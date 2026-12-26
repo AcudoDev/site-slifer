@@ -1,0 +1,624 @@
+---
+/*
+  La signature absente. Une feuille de présence : six stagiaires, quatre demi-journées. Chaque signature lue sur une feuille reçue se trace
+  dans sa case. Une case reste vide, un trou dans le papier. Dessous, les feuilles lues, puis les traces de l'après-midi, heure par heure.
+*/
+import type { CollectionEntry } from "astro:content";
+import { classesA } from "../../scripts/postes";
+interface Props {
+  cas: CollectionEntry<"cas">["data"];
+  /** Le dossier une fois la réponse de la stagiaire arrivée. */
+  arrive?: boolean;
+}
+interface Bande {
+  fichier: string;
+  nom: string;
+  detail: string;
+  vu?: number;
+  gris?: number;
+}
+const { cas, arrive = false } = Astro.props;
+const poste = cas.poste as {
+  titre: string;
+  stagiaire: string;
+  jours: string[];
+  moments: string[];
+  heures: string;
+  signe: string;
+  vide: string;
+  stagiaires: { prenom: string; nom: string }[];
+  pret: string[];
+  attente: string;
+  solde: string;
+  case_vide: [number, number];
+  lue: number[];
+  feuilles: Bande[];
+  traces: Bande[];
+  reponse: { nom: string; attendue: string; detail: string };
+  signatures: string[];
+};
+const fin = cas.etapes.length - 1;
+/** Étapes : la case vide s'allume, les cinq dossiers prêts, l'après-midi heure par heure. */
+const [VIDE, PRET, TRACES] = [3, 4, 5];
+const [ligneVide, colonneVide] = poste.case_vide.map((n) => n - 1) as [number, number];
+const colonnes = poste.jours.flatMap((j, i) => poste.moments.map((m, k) => ({ jour: j, moment: m, c: i * 2 + k })));
+/** Le scan du jeudi s'arrête avant cette colonne : grise tant que la photo n'est pas lue. */
+const coupee = (c: number) => (poste.lue[c]! > 1 ? `coupe:1-${poste.lue[c]! - 1}` : "");
+/** Une même personne ne signe jamais deux fois pareil. */
+const main = (l: number, c: number) => `rotate(${(((l * 5 + c * 7) % 9) - 4) * 1.1} 32 12) translate(${((l * 3 + c * 5) % 5) - 2} ${((l + c * 2) % 3) - 1})`;
+
+const pieces = cas.pieces.map((p, i) => ({
+  p,
+  i,
+  f: poste.feuilles.findIndex((x) => x.fichier === p.fichier),
+  t: poste.traces.findIndex((x) => x.fichier === p.fichier),
+}));
+/* L'ordre du dossier fini : les traces dans l'ordre des heures, puis le reste. */
+const triees = [...pieces].sort((a, b) => (a.t < 0 ? 9 : a.t) - (b.t < 0 ? 9 : b.t)).filter(({ t }) => !arrive || (t >= 0 && t < 2));
+const regles = ({ f, t }: (typeof pieces)[number]) => {
+  const feuille = poste.feuilles[f];
+  return [
+    t < 0 ? `absente:${feuille ? TRACES : 1}` : feuille ? "" : `absente:1-${TRACES - 1}`,
+    feuille?.vu ? `lue:${feuille.vu}-${feuille.vu}` : "",
+    feuille?.gris ? `gris:${feuille.gris}` : "",
+    poste.traces[t]?.gris ? `annonce:${poste.traces[t]!.gris}` : "",
+    t >= 0 ? `trace:${TRACES}-${TRACES}` : "",
+    t === poste.traces.length - 1 ? `reste:${fin}` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+};
+const racine = `vrac:0-0 feuilles:1-${TRACES - 1} traces:${TRACES}`;
+---
+
+<div class:list={["presence", classesA(racine, fin), { arrive }]} data-poste data-classes={racine}>
+  <table>
+    <caption class="visuellement-cache">{poste.titre}</caption>
+    <colgroup>
+      <col class="l-nom" />
+      {colonnes.map(({ c }) => <col class={c % 2 ? "l-suite" : "l-matin"} />)}
+      <col class="l-heures" />
+    </colgroup>
+    <thead>
+      <tr class="jours">
+        <th class="qui" rowspan="2" scope="col"><span class="visuellement-cache">{poste.stagiaire}</span></th>
+        {poste.jours.map((j) => (
+          <th colspan="2" scope="colgroup">
+            {j.split(" ").slice(0, 2).join(" ")}
+            <span class="mois">{j.split(" ").slice(2).join(" ")}</span>
+          </th>
+        ))}
+        <th class="heures" rowspan="2" scope="col">{poste.heures}</th>
+      </tr>
+      <tr class="moments">
+        {colonnes.map(({ moment, c }) => {
+          const r = `lue:${poste.lue[c]}-${poste.lue[c]} ${coupee(c)}`;
+          return (
+            <th scope="col" class:list={[classesA(r, fin), { suivant: c % 2 }]} data-classes={r}>
+              {moment}
+            </th>
+          );
+        })}
+      </tr>
+    </thead>
+    <tbody>
+      {
+        poste.stagiaires.map((s, l) => {
+          const attend = l === ligneVide;
+          const rang = attend ? "" : `fait:${TRACES}`;
+          const prete = `pret:${attend ? TRACES : PRET}`;
+          return (
+            <tr class:list={classesA(rang, fin)} data-classes={rang}>
+              <th scope="row" class="qui">
+                <span class="prenom">{s.prenom} </span>
+                {s.nom}
+              </th>
+              {colonnes.map(({ c }) => {
+                const vide = attend && c === colonneVide;
+                const r = [vide ? `trou:${VIDE}` : `signe:${poste.lue[c]}`, coupee(c)].filter(Boolean).join(" ");
+                const rangLu = poste.lue[c] === 1 ? [0, 0, 1, 2][c]! * poste.stagiaires.length + l : l * 2;
+                return (
+                  <td class:list={[classesA(r, fin), { suivant: c % 2 }]} data-classes={r} style={`--d:${rangLu * 65}ms`}>
+                    {vide ? (
+                      <span class="visuellement-cache">{poste.vide}</span>
+                    ) : (
+                      <>
+                        <span class="visuellement-cache">{poste.signe}</span>
+                        <svg viewBox="0 0 64 24" aria-hidden="true">
+                          <path d={poste.signatures[l]} pathLength="1" transform={main(l, c)} />
+                        </svg>
+                      </>
+                    )}
+                  </td>
+                );
+              })}
+              <td class:list={["heures", classesA(prete, fin)]} data-classes={prete} style={`--d:${l * 90}ms`}>
+                {attend ? (
+                  <>
+                    <b class="attente">{poste.attente}</b>
+                    {arrive && <b class="solde">{poste.solde}</b>}
+                  </>
+                ) : (
+                  <>
+                    <b>{poste.pret[0]}</b>
+                    <span class="montant">{poste.pret[1]}</span>
+                  </>
+                )}
+              </td>
+            </tr>
+          );
+        })
+      }
+    </tbody>
+  </table>
+  <ul class="bande" aria-label="Pièces" data-ordre={TRACES}>
+    {
+      triees.map((x) => {
+        const r = regles(x);
+        const [feuille, trace] = [poste.feuilles[x.f], poste.traces[x.t]];
+        return (
+          <li
+            class:list={classesA(r, fin)}
+            style={`--v:${x.i};--vl:${Math.floor(x.i / 3) + 1};--vc:${(x.i % 3) + 1};--f:${x.f < 0 ? (x.i % 3) + 1 : x.f + 1};--t:${x.t < 0 ? (x.i % 4) + 1 : x.t + 1}`}
+            data-rang={x.i}
+            data-classes={r}
+            data-bouge
+          >
+            <a class="piece" href={`#piece-${x.i + 1}`} data-ouvrir>
+              <span class="visuellement-cache">Ouvrir </span>
+              <span class="brut">{x.p.fichier.split(/(?<=_)|(?=\.)/).map((bout) => <>{bout}<wbr /></>)}</span>
+              {feuille && (
+                <span class="f">
+                  <b>{feuille.nom}</b>
+                  <small>{feuille.detail}</small>
+                </span>
+              )}
+              {trace && (
+                <span class="t">
+                  <b>{trace.nom}</b>
+                  <small>{trace.detail}</small>
+                </span>
+              )}
+            </a>
+          </li>
+        );
+      })
+    }
+    {
+      arrive && (
+        <li class="reponse">
+          <a class="piece" href="#piece-arrivee" data-ouvrir data-arrivant>
+            <span class="t">
+              <b>
+                {poste.reponse.nom}
+                <span class="jour">{cas.arrivee.arrive}</span>
+              </b>
+              <small>{poste.reponse.detail}</small>
+            </span>
+          </a>
+        </li>
+      )
+    }
+  </ul>
+</div>
+
+<style>
+  .presence {
+    --tete: 2.6rem;
+    --l: clamp(1.7rem, 3.75svh, 2.15rem);
+    --bande: clamp(3.6rem, 7.5svh, 4.2rem);
+    --ecart: 0.5rem;
+    --papier: var(--nuit-texte);
+    --encre: var(--nuit);
+    position: relative;
+    height: calc(var(--tete) + 6 * var(--l) + var(--ecart) + var(--bande));
+    font-size: 0.9375rem;
+    line-height: 1.2;
+  }
+
+  /* La feuille de présence. */
+  table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    background: var(--papier);
+    color: var(--encre);
+    transition:
+      opacity 0.5s ease,
+      visibility 0s;
+  }
+  .vrac table {
+    visibility: hidden;
+    opacity: 0;
+  }
+  th,
+  td {
+    position: relative;
+    height: var(--l);
+    padding: 0;
+    font-weight: 400;
+    transition:
+      background-color 0.45s ease,
+      color 0.45s ease;
+  }
+  thead th {
+    height: calc(var(--tete) / 2);
+    font-weight: 560;
+  }
+  .l-nom {
+    width: 25%;
+  }
+  .l-heures {
+    width: 21%;
+  }
+  .qui {
+    padding-left: 0.8rem;
+    font-weight: 540;
+    text-align: left;
+    white-space: nowrap;
+  }
+  .prenom {
+    font-weight: 400;
+  }
+  .moments th {
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+  .moments th::after {
+    content: "";
+    position: absolute;
+    inset: auto 0.35rem 0;
+    height: 3px;
+    background: transparent;
+    transition: background-color 0.35s ease;
+  }
+  .moments .lue::after {
+    background: var(--cyan);
+  }
+  tbody :is(th, td) {
+    border-top: 1px solid #c5ced3;
+  }
+  tbody td,
+  .moments th {
+    border-left: 1px solid #dfe5e8;
+  }
+  tbody td:not(.suivant),
+  .moments th:not(.suivant),
+  .jours th + th {
+    border-left: 1px solid #a3afb6;
+  }
+
+  /* Une signature se trace quand elle est retrouvée. */
+  svg {
+    position: absolute;
+    inset: 8% 6%;
+    width: 88%;
+    height: 84%;
+    overflow: visible;
+  }
+  path {
+    fill: none;
+    stroke: var(--encre);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1.02;
+    stroke-dashoffset: 1.02;
+    opacity: 0;
+  }
+  .signe path {
+    stroke-dashoffset: 0;
+    opacity: 1;
+    transition:
+      stroke-dashoffset 0.6s ease-out var(--d),
+      opacity 0.01s linear var(--d);
+  }
+  /* Hors du scan : cette partie de la feuille n'est pas là. */
+  .coupe {
+    background: #8d9aa2;
+    border-color: #8d9aa2 !important;
+    color: transparent;
+  }
+  /* Le trou dans le papier. */
+  .trou {
+    background: var(--nuit);
+  }
+  .trou::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    outline: 2px solid var(--cyan);
+    outline-offset: -1px;
+  }
+  td.heures {
+    text-align: center;
+    white-space: nowrap;
+  }
+  td.heures > * {
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  td.pret > * {
+    opacity: 1;
+    transition-delay: var(--d);
+  }
+  td.heures b {
+    font-weight: 620;
+  }
+  .montant {
+    margin-left: 0.5rem;
+  }
+  /* Les cinq premiers sont réglés : il ne reste qu'une ligne claire. */
+  .fait > * {
+    background: #b9c4ca;
+    border-color: #a7b3ba !important;
+  }
+  .fait path {
+    stroke: #56646d;
+  }
+
+  /* Les pièces : en vrac, puis sous la feuille. */
+  .bande {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr) var(--bande);
+    gap: var(--ecart);
+    pointer-events: none;
+  }
+  .bande.bande {
+    row-gap: var(--ecart);
+  }
+  li {
+    min-width: 0;
+    pointer-events: auto;
+    transition:
+      opacity 0.35s ease,
+      visibility 0s;
+  }
+  .vrac .bande {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+  }
+  .vrac li {
+    grid-area: var(--vl) / var(--vc);
+  }
+  .feuilles li {
+    grid-area: 2 / calc(var(--f) * 4 - 3) / auto / span 4;
+  }
+  .traces li {
+    grid-area: 2 / calc(var(--t) * 3 - 2) / auto / span 3;
+  }
+  .absente {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .piece {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100%;
+    padding: 0.5rem 0.75rem 0.4rem;
+    overflow: hidden;
+    background: var(--papier);
+    color: var(--encre);
+    text-decoration: none;
+    transition:
+      background-color 0.5s ease,
+      color 0.4s ease,
+      rotate 0.7s var(--pose),
+      translate 0.5s var(--pose);
+  }
+  .piece::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 2.1rem;
+    height: 0.3rem;
+    background: #a3afb6;
+    transition:
+      background-color 0.35s ease,
+      width 0.6s var(--pose);
+  }
+  .piece b {
+    display: block;
+    font-size: 1rem;
+    font-weight: 580;
+  }
+  .piece small {
+    display: block;
+    color: #43525a;
+    font-size: 0.875rem;
+  }
+  .brut {
+    color: #28343b;
+    font-stretch: 84%;
+    overflow-wrap: anywhere;
+  }
+  .presence:not(.vrac) .brut,
+  .presence:not(.feuilles) .f,
+  .presence:not(.traces) .t {
+    display: none;
+  }
+  .vrac li:nth-child(3n) .piece {
+    rotate: -1.2deg;
+    translate: 0 3px;
+  }
+  .vrac li:nth-child(4n + 1) .piece {
+    rotate: 1deg;
+  }
+  .vrac li:nth-child(5n + 2) .piece {
+    rotate: -0.7deg;
+    translate: 2px -3px;
+  }
+  .lue .piece::before {
+    background: var(--cyan);
+  }
+  /* Une feuille remplacée par une meilleure, ou une heure annoncée que personne n'a constatée. */
+  :is(.feuilles .gris, .annonce) .piece {
+    background: #39454d;
+    color: var(--nuit-texte);
+  }
+  :is(.feuilles .gris, .annonce) small {
+    color: #c0cbd1;
+  }
+  :is(.feuilles .gris, .annonce) .piece::before {
+    background: #5d6a74;
+  }
+  /* L'après-midi, de gauche à droite : le trait du haut est l'horloge. */
+  .traces .piece {
+    justify-content: flex-start;
+    padding-top: 0.85rem;
+  }
+  .traces .piece::before {
+    width: 100%;
+  }
+  .traces .trace .piece::before {
+    background: var(--cyan);
+    transition-delay: calc(var(--t) * 160ms);
+  }
+  .traces .reste .piece {
+    background: none;
+    color: var(--accent);
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  .traces .reste .piece::before {
+    background: none;
+  }
+  .traces .reste small {
+    color: var(--texte);
+  }
+  @media (hover: hover) {
+    a.piece:hover {
+      translate: 0 -3px;
+    }
+  }
+  a.piece:focus-visible {
+    outline: 3px solid var(--texte);
+    outline-offset: 2px;
+    z-index: 1;
+  }
+
+  /* Dans le hall clair, la réponse se pose à la suite des heures. La case, elle, reste vide. */
+  .arrive {
+    --papier: #fff;
+    --encre: var(--jour-texte);
+  }
+  .arrive .fait > * {
+    background: #dbe2e5;
+    border-color: #c3ced3 !important;
+  }
+  .arrive .trou {
+    background: var(--jour);
+  }
+  .arrive .trou::after {
+    outline: 1px solid var(--jour-discret);
+  }
+  .arrive .attente {
+    display: none;
+  }
+  .traces .reponse {
+    grid-area: 2 / 7 / auto / span 6;
+  }
+  .arrive .reponse .piece {
+    background: var(--jour-texte);
+    color: #fff;
+  }
+  .arrive .reponse .piece::before {
+    background: var(--cyan);
+  }
+  .arrive .reponse small {
+    color: #d6dee2;
+  }
+  .jour {
+    margin-left: 0.4rem;
+    font-weight: 400;
+  }
+  :global(.anime) .arrive:not(.rempli) .trou::after {
+    outline: 2px solid var(--accent);
+  }
+  :global(.anime) .arrive:not(.rempli) .attente {
+    display: inline;
+  }
+  :global(.anime) .arrive:not(.rempli) .solde {
+    display: none;
+  }
+  :global(.anime) .arrive:not(.rempli) .reponse {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  :global(.anime) .arrive:not(.rempli) .reponse .piece {
+    visibility: hidden;
+  }
+
+  @media (max-width: 52rem) {
+    .presence {
+      --tete: 2.1rem;
+      --l: clamp(1.5rem, 4.3svh, 2.35rem);
+      --bande: clamp(3.95rem, 11.4svh, 5.5rem);
+      --ecart: 0.35rem;
+      font-size: 0.8125rem;
+      font-stretch: 84%;
+      line-height: 1.15;
+    }
+    .l-nom {
+      width: 22.5%;
+    }
+    /* « Après-midi » demande un peu plus de place que « Matin ». */
+    .l-suite {
+      width: 18.2%;
+    }
+    .l-heures {
+      width: 13%;
+    }
+    .qui {
+      padding-left: 0.4rem;
+    }
+    .prenom,
+    .mois,
+    .montant,
+    .jour {
+      display: none;
+    }
+    .moments th {
+      font-size: 0.8125rem;
+      font-stretch: 76%;
+    }
+    .moments th::after {
+      inset-inline: 0.2rem;
+      height: 2px;
+    }
+    .piece {
+      padding: 0.45rem 0.4rem 0.3rem 0.45rem;
+    }
+    .piece::before {
+      width: 1.5rem;
+      height: 0.25rem;
+    }
+    .traces .piece {
+      padding-top: 0.55rem;
+    }
+    .piece b {
+      font-size: 0.875rem;
+    }
+    .piece small {
+      font-size: 0.8125rem;
+    }
+    .brut {
+      font-stretch: 80%;
+      line-height: 1.12;
+    }
+    .bande {
+      column-gap: 0.3rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .presence :is(*, *::before, *::after) {
+      transition: none;
+    }
+  }
+</style>

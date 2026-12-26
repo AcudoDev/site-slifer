@@ -1,0 +1,79 @@
+---
+/* Ce que le client obtient. Chaque résultat mène au formulaire, tâche déjà écrite. */
+import { getEntry } from "astro:content";
+import Titre from "./Titre.astro";
+import { typo } from "../scripts/texte";
+interface Props {
+  gains: { titre: string; liste: { resultat: string; texte: string; tache: string }[] };
+}
+const { gains } = Astro.props;
+const { gains: libelles } = (await getEntry("commun", "commun"))!.data;
+---
+
+<section id="gains" class="section" data-theme="clair" data-univers="jour_2">
+  <div class="contenu aeree">
+    <Titre texte={gains.titre} />
+    <ul>
+      {
+        gains.liste.map((g) => (
+          <li data-suivi>
+            <h3>{typo(g.resultat)}</h3>
+            <div class="suit">
+              <p>{typo(g.texte)}</p>
+              <a href="#contact" data-tache={g.tache}>
+                {libelles.lien}
+                <span class="visuellement-cache"> : {g.tache}</span>
+              </a>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  ul {
+    display: grid;
+    gap: clamp(2.75rem, 9vh, 5.5rem);
+    margin-top: clamp(2.75rem, 9vh, 5.5rem);
+  }
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    gap: 1rem clamp(2rem, 5vw, 4.5rem);
+    align-items: end;
+  }
+  /* Le résultat qu'on lit s'élargit : le regard sait où il en est. */
+  h3 {
+    max-width: 17em;
+    font-size: clamp(1.75rem, 1.1rem + 2.1vw, 3.125rem);
+    font-weight: 540;
+    font-stretch: 100%;
+    line-height: 1.08;
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+    transition:
+      font-stretch 0.9s var(--pose),
+      opacity 0.6s ease;
+  }
+  :global(.anime) li:not(:global(.actif)) h3 {
+    font-stretch: 86%;
+    opacity: 0.62;
+  }
+  p {
+    color: var(--discret);
+    text-wrap: pretty;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 540;
+  }
+  @media (max-width: 52rem) {
+    li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

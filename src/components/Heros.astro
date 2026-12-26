@@ -1,0 +1,428 @@
+---
+/* Premier écran. Sur l'accueil : la promesse, puis le choix du métier. Sur une page métier : le résultat, puis le bouton. */
+import { getCollection, getEntry } from "astro:content";
+import Titre from "./Titre.astro";
+import Bouton from "./Bouton.astro";
+import { typo } from "../scripts/texte";
+interface Props {
+  titre: string;
+  texte: string;
+  vue?: string;
+  /** Image fixe, si elle ne porte pas le nom de la vue. */
+  affiche?: string;
+  /** Part de l'affiche gardée sur un écran moins large qu'elle, comme `object-position`. */
+  cadrage?: string;
+  /** Page métier : son identifiant et son nom. */
+  metier?: { id: string; nom: string };
+  /** Page d'un cas concret : son rang, une phrase plus courte pour le téléphone, et le bouton qui ouvre le dossier. */
+  cas?: { rang: string; texte_court: string; bouton: string; mention: string };
+  /** Second bouton. */
+  suite?: { texte: string; lien: string };
+  /** Accueil : question posée au-dessus des métiers, et phrase de la dernière ligne. */
+  choix?: string;
+  autre_situation?: string;
+}
+const { titre, texte, vue = "accueil", affiche = vue, cadrage, metier, cas, suite, choix, autre_situation } = Astro.props;
+const { bouton, bouton_note, metiers: libelles } = (await getEntry("commun", "commun"))!.data;
+const metiers = (await getCollection("metiers")).sort((a, b) => a.data.ordre - b.data.ordre);
+const lignes = [
+  ...metiers.map((m) => ({
+    lien: `/${m.id}/`,
+    nom: m.data.nom,
+    situation: m.data.situation,
+    vue: `metier_${m.data.ordre}`,
+    id: `metier-${m.id}`,
+  })),
+  { lien: "#histoire", nom: libelles.autre, situation: autre_situation ?? "", vue: "", id: undefined },
+];
+---
+
+<section class:list={["section heros", { accueil: choix }]} data-theme="sombre" data-univers={vue}>
+  <picture class:list={["affiche", { mur: cas }]} style={cadrage && `--cadrage:${cadrage}`}>
+    <source media="(max-aspect-ratio: 4/5)" srcset={`/usine/${affiche}-haut.webp`} />
+    <img src={`/usine/${affiche}-large.webp`} alt="" width="2400" height="1000" fetchpriority="high" />
+  </picture>
+  <div class="contenu">
+    {
+      !choix ? (
+        <div class:list={["propos", { cote: cas }]}>
+          {metier && <p class:list={["metier", { repere: cas }]}>
+            {cas ? (
+              <>
+                <a href={`/${metier.id}/`} transition:name={`metier-${metier.id}`} transition:animate="initial">{metier.nom}</a>
+                <span class="rang">{cas.rang}</span>
+              </>
+            ) : (
+              <>
+                <span transition:name={`metier-${metier.id}`} transition:animate="initial">{metier.nom}</span>
+                <button type="button" popovertarget="metiers-choix">{libelles.changer}</button>
+              </>
+            )}
+          </p>}
+          <Titre texte={titre} niveau="h1" class="grand" />
+          <p class:list={["chapo suit", { serre: cas }]} style="--retard:420ms">
+            {cas ? (
+              <>
+                <span class="long">{typo(texte)}</span>
+                <span class="court">{typo(cas.texte_court)}</span>
+              </>
+            ) : (
+              typo(texte)
+            )}
+          </p>
+          <div class="actions suit" style="--retard:560ms">
+            {cas ? (
+              <>
+                <Bouton href="#dossier" class="blanc">{cas.bouton}</Bouton>
+                <Bouton href="#contact" discret>{bouton}</Bouton>
+              </>
+            ) : (
+              <>
+                <Bouton href="#contact">{bouton}</Bouton>
+                <Bouton href={suite!.lien} discret>{suite!.texte}</Bouton>
+              </>
+            )}
+          </div>
+          <p class="note suit" style="--retard:680ms">{typo(cas?.mention ?? bouton_note)}</p>
+        </div>
+      ) : (
+        <div class="propos">
+          <Titre texte={titre} niveau="h1" class="grand" />
+          <p class="chapo suit" style="--retard:300ms">{typo(texte)}</p>
+          <nav class="choix" aria-labelledby="choix-metier">
+            <p id="choix-metier" class="question suit" style="--retard:420ms">{typo(choix!)}</p>
+            <ul data-choix>
+              {lignes.map((l, i) => (
+                <li class="suit" style={`--retard:${480 + i * 60}ms`}>
+                  <a href={l.lien} data-vue={l.vue}>
+                    <span class="nom" transition:name={l.id} transition:animate="initial">{l.nom}</span>
+                    <span class="situation">{typo(l.situation)}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .heros {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: grid;
+    overflow: clip;
+  }
+  .affiche img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 0.9s ease;
+  }
+  /* Ce que montre l'image reste entier et à la même place que dans la scène 3D. Le mur d'un cas est aux trois quarts. */
+  .mur {
+    --cadrage: 75% 50%;
+  }
+  @media (min-aspect-ratio: 4/5) {
+    .affiche img {
+      object-position: var(--cadrage, 50% 50%);
+    }
+  }
+  :global(.univers) .affiche img {
+    opacity: 0;
+  }
+  /* Voile sous le texte. Il part du bloc de texte, pas de l'écran : la lecture est garantie à toutes les tailles. */
+  .propos::before {
+    content: "";
+    position: absolute;
+    inset: -100vh -11rem -100vh -100vw;
+    z-index: -1;
+    background: linear-gradient(
+      270deg,
+      transparent,
+      color-mix(in srgb, var(--nuit) 62%, transparent) 15rem,
+      color-mix(in srgb, var(--nuit) 78%, transparent) 40rem
+    );
+  }
+  /* Les lampes passent derrière l'en-tête, qui doit rester lisible. */
+  .heros::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
+    height: 6.5rem;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--nuit) 86%, transparent) 35%, transparent);
+  }
+  .contenu {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    padding-top: 5.5rem;
+  }
+  .propos {
+    position: relative;
+    align-self: center;
+    max-width: min(46rem, 58vw);
+    padding-block: 1rem 2rem;
+  }
+  .heros :global(.grand) {
+    /* Les titres sont longs : la hauteur de la fenêtre compte aussi, pour garder l'essentiel visible sans défiler. */
+    font-size: min(calc(var(--t-heros) * 0.86), 9svh);
+    line-height: 1.01;
+    letter-spacing: -0.03em;
+    font-weight: 560;
+  }
+  .metier {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 1.25rem;
+    margin-bottom: 0.9rem;
+    font-size: var(--t-moyen);
+    font-weight: 540;
+    font-stretch: 112%;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+  .metier span {
+    width: fit-content;
+  }
+  .metier button {
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--discret);
+    font-size: 1rem;
+    font-weight: 440;
+    font-stretch: 100%;
+    letter-spacing: 0;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+    transition: color 0.25s;
+  }
+  .metier button:hover {
+    color: var(--texte);
+  }
+  /* Le repère d'un cas : une seule ligne, pour laisser le titre et le bouton sur le premier écran. */
+  .repere {
+    flex-wrap: nowrap;
+    font-size: var(--t-corps);
+    font-stretch: 100%;
+    letter-spacing: 0;
+  }
+  .repere a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 560;
+    white-space: nowrap;
+  }
+  .rang {
+    color: var(--discret);
+    font-weight: 440;
+    white-space: nowrap;
+  }
+  .court {
+    display: none;
+  }
+  .chapo {
+    margin-top: 1.4rem;
+    max-width: 31em;
+    color: color-mix(in srgb, var(--texte) 78%, var(--nuit));
+  }
+  /* Le mur de casiers est plus près du texte que la ligne d'un métier. */
+  .serre {
+    max-width: 26em;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 2rem;
+    margin-top: 2rem;
+  }
+  .note {
+    margin-top: 1rem;
+    max-width: 30em;
+    color: var(--discret);
+    font-size: 1rem;
+  }
+
+  /* Le choix du métier : cinq vraies pages, plus une sortie pour les autres. */
+  .accueil :global(.grand) {
+    font-size: min(calc(var(--t-heros) * 0.8), 8.4svh);
+    max-width: 11em;
+  }
+  .accueil .propos {
+    max-width: min(50rem, 64vw);
+  }
+  .accueil .chapo {
+    margin-top: 1rem;
+    font-size: clamp(1.125rem, 1rem + 0.45vw, 1.375rem);
+  }
+  .question {
+    margin-top: clamp(1.25rem, 4svh, 2.4rem);
+    color: var(--discret);
+    font-size: var(--t-corps);
+  }
+  .choix ul {
+    margin-top: 0.3rem;
+  }
+  .choix a {
+    --nom: clamp(1.375rem, 0.9rem + 1.35vw, 2.125rem);
+    display: grid;
+    /* La première colonne garde la place du nom le plus long, une fois élargi. */
+    grid-template-columns: calc(var(--nom) * 11.8) minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0 1.5rem;
+    padding-block: clamp(0.25rem, 0.95svh, 0.6rem);
+    text-decoration: none;
+    transition: opacity 0.4s ease;
+  }
+  .nom {
+    width: fit-content;
+    font-size: var(--nom);
+    font-weight: 540;
+    font-stretch: 88%;
+    line-height: 1.18;
+    letter-spacing: -0.018em;
+    white-space: nowrap;
+    transition: font-stretch 0.6s var(--pose);
+  }
+  .situation {
+    color: var(--discret);
+    font-size: 1.0625rem;
+    line-height: 1.3;
+    transition: color 0.3s ease;
+  }
+  li:last-child .nom {
+    font-weight: 440;
+  }
+  .choix a:focus-visible {
+    outline-offset: 2px;
+  }
+  .choix a:hover .nom,
+  .choix a:focus-visible .nom {
+    font-stretch: 108%;
+  }
+  .choix a:hover .situation,
+  .choix a:focus-visible .situation {
+    color: var(--texte);
+  }
+  .choix ul:has(a:hover) a:not(:hover) {
+    opacity: 0.45;
+  }
+  @media (min-width: 52rem) and (max-width: 75rem) {
+    .propos {
+      max-width: 40rem;
+    }
+  }
+  /* Tablette couchée, fenêtre presque carrée : le texte reste à gauche du mur. */
+  @media (min-aspect-ratio: 4/5) and (max-aspect-ratio: 3/2) and (min-width: 52rem) {
+    .cote {
+      max-width: 50vw;
+    }
+  }
+  @media (max-aspect-ratio: 4/5), (max-width: 52rem) {
+    .propos::before {
+      inset: 0 -100vw -100vh;
+      background: linear-gradient(
+        180deg,
+        transparent,
+        color-mix(in srgb, var(--nuit) 76%, transparent) var(--montee),
+        color-mix(in srgb, var(--nuit) 82%, transparent) calc(var(--montee) + 11rem)
+      );
+    }
+    /* Hauteur au-dessus du texte où le voile monte : la ligne se voit sans voile plus haut. */
+    .heros {
+      --montee: 9svh;
+    }
+    .accueil {
+      --montee: 4svh;
+    }
+    .propos {
+      align-self: end;
+      max-width: 46rem;
+      padding-block: calc(var(--montee) + 0.5rem) 1.25rem;
+    }
+    .heros :global(.grand) {
+      font-size: calc(var(--t-heros) * 0.92);
+    }
+    .metier {
+      margin-bottom: 0.4rem;
+    }
+    .repere {
+      margin-bottom: 0;
+      gap: 0.75rem;
+      font-size: 1rem;
+    }
+    /* Après un long nom de métier, le rang passe devant les dossiers clairs : il lui faut la couleur pleine. */
+    .rang {
+      color: var(--texte);
+    }
+    .long {
+      display: none;
+    }
+    .court {
+      display: inline;
+    }
+    .chapo {
+      margin-top: 1rem;
+      font-size: 1.125rem;
+      line-height: 1.42;
+    }
+    .actions {
+      margin-top: 1.4rem;
+    }
+    .note {
+      display: none;
+    }
+    .accueil .contenu {
+      padding-top: 4.5rem;
+    }
+    .accueil .propos {
+      max-width: 46rem;
+      padding-block: var(--montee) 1rem;
+    }
+    .accueil :global(.grand) {
+      font-size: clamp(2.125rem, 9.4vw, 3.5rem);
+    }
+    .accueil .chapo {
+      margin-top: 0.8rem;
+      font-size: 1.0625rem;
+      line-height: 1.4;
+    }
+    .question {
+      margin-top: 0.9rem;
+    }
+    .choix a {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: center;
+      min-height: clamp(2.875rem, 7svh, 3.375rem);
+      padding-block: 0.15rem;
+    }
+    .nom {
+      font-size: 1.375rem;
+      font-stretch: 96%;
+      line-height: 1.15;
+    }
+    .situation {
+      font-size: 0.9375rem;
+      line-height: 1.25;
+    }
+  }
+  /* Un métier au nom long et « cas concret 2 sur 2 » tiennent sur une ligne, même sur un téléphone étroit. */
+  @media (max-width: 25rem) {
+    .repere {
+      gap: 0.5rem;
+      font-size: 0.9375rem;
+      font-stretch: 84%;
+    }
+  }
+</style>
