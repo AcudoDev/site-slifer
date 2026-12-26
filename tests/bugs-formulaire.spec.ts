@@ -193,3 +193,17 @@ test("l'e-mail de secours s'ouvre même pour un long texte", async ({ page }) =>
   expect(corps).toContain("Copiez ici la suite");
   expect(corps).not.toMatch(/[^\r]\n/);
 });
+
+test("après un envoi, « Commencer par là » rouvre le formulaire", async ({ page }) => {
+  await page.route(SERVICE, (r) => r.fulfill({ status: 200, body: "OK" }));
+  await remplir(page);
+  await patienter(page);
+  await bouton(page).click();
+  await expect(reponse(page)).toContainText("camille@example.com");
+  await page.locator("#gains [data-tache]").first().click();
+  await expect(page.locator("#tache")).toBeVisible();
+  await expect(page.locator("#tache")).toHaveValue(/Dater, nommer/);
+  await expect(page.locator("[data-invite] .titre")).not.toContainText("bien partie");
+  await expect(page.locator("[data-invite] .chapo")).toBeVisible();
+  await expect(reponse(page)).toBeEmpty();
+});

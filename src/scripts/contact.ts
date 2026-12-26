@@ -88,6 +88,24 @@ export function activerContact(signal: AbortSignal) {
     encart.querySelector("button")!.addEventListener("click", () => joindre(encart.dataset.jointe!, ""), { signal });
   }
 
+  const titre = document.querySelector<HTMLElement>("[data-invite] .titre")!;
+  const phrases = [...document.querySelectorAll<HTMLElement>("[data-invite] p")];
+  const invitation = titre.textContent!;
+  /* Une demande est partie, le visiteur en commence une autre sur la même page : il retrouve le formulaire, pas le merci de la première. */
+  for (const lien of document.querySelectorAll("[data-tache], [data-joindre]")) {
+    lien.addEventListener(
+      "click",
+      () => {
+        if (!form.classList.contains("envoye")) return;
+        form.classList.remove("envoye");
+        reponse.textContent = "";
+        titre.textContent = invitation;
+        for (const p of phrases) p.hidden = false;
+      },
+      { signal },
+    );
+  }
+
   montrerEnvoi = () => {
     if (!envoi || !form.isConnected) return;
     const { depuis, etat, email, secours } = envoi;
@@ -100,8 +118,8 @@ export function activerContact(signal: AbortSignal) {
     if (etat === "parti") {
       form.classList.add("envoye");
       reponse.textContent = `${d.succes} ${email}.`;
-      document.querySelector("[data-invite] .titre")!.textContent = d.succesTitre!;
-      document.querySelectorAll<HTMLElement>("[data-invite] p").forEach((p) => (p.hidden = true));
+      titre.textContent = d.succesTitre!;
+      for (const p of phrases) p.hidden = true;
       form.reset();
       window.__slifer?.univers?.partir();
     } else {
