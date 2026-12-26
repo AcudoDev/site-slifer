@@ -181,6 +181,7 @@ function activerLiseuse(racine: HTMLElement, signal: AbortSignal, { etat, garder
   const pieces = feuillets.filter((f) => f.dataset.rang);
   const [precedente, suivante] = [$<HTMLButtonElement>("[data-aller='-1']"), $<HTMLButtonElement>("[data-aller='1']")];
   let ouvert: HTMLElement | null = null;
+  let fermeture = false;
   page.append(annexe.querySelector("[data-feuillets]")!);
   garderLaLecture(() => annexe.remove());
   etat.univers?.actualiser();
@@ -210,16 +211,20 @@ function activerLiseuse(racine: HTMLElement, signal: AbortSignal, { etat, garder
     page.scrollTop = 0;
     $("#liseuse-titre").focus({ preventScroll: true });
   };
+  /* « ouvert » fait foi : sans geste récent du visiteur, le navigateur ferme la fenêtre lui-même à la touche Échap. */
   const cacher = () => {
-    if (!fenetre.open) return;
+    if (!ouvert) return;
     fenetre.close();
     ouvert = null;
+    fermeture = false;
     document.documentElement.classList.remove("fige");
     etat.defilement?.start();
     etat.univers?.suspendre(false);
   };
   const fermer = () => {
-    if (history.state?.liseuse) return history.back();
+    /* Le retour prend un instant : un second appui ne doit pas reculer d'une page de plus. */
+    if (fermeture) return;
+    if (history.state?.liseuse) return (fermeture = true), history.back();
     history.replaceState(history.state, "", location.pathname + location.search);
     cacher();
   };
@@ -227,7 +232,7 @@ function activerLiseuse(racine: HTMLElement, signal: AbortSignal, { etat, garder
   etat.liseuse = () => {
     const feuillet = trouver(location.hash);
     if (feuillet) montrer(feuillet);
-    else if (fenetre.open) cacher();
+    else if (ouvert) cacher();
     else return false;
     return true;
   };
@@ -244,7 +249,8 @@ function activerLiseuse(racine: HTMLElement, signal: AbortSignal, { etat, garder
       else history.pushState({ ...history.state, scrollY, liseuse: true }, "", lien.hash);
       montrer(feuillet);
     },
-    { signal },
+    /* Avant le routeur : sinon il pose sa propre entrée d'historique, et chaque pièce lue laisse un Retour sans effet. */
+    { capture: true, signal },
   );
   for (const bouton of [precedente, suivante]) {
     bouton.addEventListener(

@@ -59,3 +59,44 @@ test("pendant le film, la barre de défilement emmène où l'on veut", async ({ 
   await page.waitForTimeout(3000);
   expect(await haut(page, "#contact")).toBe(true);
 });
+
+test("une pièce ouverte puis fermée ne laisse pas de Retour sans effet", async ({ page }) => {
+  await page.goto("/cas-concrets/");
+  await ouvrir(page);
+  await etape(page, 0);
+  const pieces = page.locator("[data-bac] a.piece");
+  for (const i of [0, 1]) {
+    await pieces.nth(i).click();
+    await expect(page.locator(liseuse)).toBeVisible();
+    /* Un double appui ne ferme qu'une fois. */
+    await Promise.all([page.keyboard.press("Escape"), page.keyboard.press("Escape")]);
+    await expect(page.locator(liseuse)).toBeHidden();
+    await expect(page).toHaveURL(new RegExp(`${chemin}$`));
+  }
+  /* Un seul Retour quitte la page. */
+  await page.goBack();
+  await expect(page).toHaveURL(/\/cas-concrets\/$/);
+});
+
+test("une pièce rechargée puis fermée au clavier rend la page", async ({ page, viewport }) => {
+  await ouvrir(page);
+  await etape(page, 0);
+  await page.locator("[data-bac] a.piece").first().click();
+  await expect(page.locator(liseuse)).toBeVisible();
+  await page.reload();
+  /* Aucun geste depuis le rechargement : le navigateur ferme alors la fenêtre lui-même. Les attentes de Playwright compteraient pour un geste. */
+  await new Promise((r) => setTimeout(r, 3000));
+  const clavier = await page.context().newCDPSession(page);
+  const touche = { key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 };
+  await clavier.send("Input.dispatchKeyEvent", { type: "rawKeyDown", ...touche });
+  await clavier.send("Input.dispatchKeyEvent", { type: "keyUp", ...touche });
+  await new Promise((r) => setTimeout(r, 800));
+  await expect(page.locator(liseuse)).toBeHidden();
+  await expect(page).toHaveURL(new RegExp(`${chemin}$`));
+  /* La page défile de nouveau. */
+  await expect(page.locator("html")).not.toHaveClass(/fige/);
+  if (viewport!.width < 800) return;
+  const avant = await page.evaluate(() => scrollY);
+  await page.mouse.wheel(0, 700);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(avant + 300);
+});
