@@ -44,3 +44,60 @@ test("un envoi sans réponse finit par rendre la main", async ({ page }) => {
   await expect(bouton(page)).toBeEnabled();
   await expect(page.locator("#tache")).toHaveValue(TACHE);
 });
+
+test("changer de page pendant l'envoi : la demande partie n'est ni proposée à nouveau, ni affichée ailleurs", async ({ page }) => {
+  const erreurs: string[] = [];
+  page.on("console", (m) => m.type() === "error" && erreurs.push(m.text()));
+  const { envois, repondre } = await retenir(page);
+  await remplir(page);
+  await patienter(page);
+  await bouton(page).click();
+  await expect.poll(() => envois.length).toBe(1);
+  await suivre(page, "/confidentialite/");
+  await expect(page.locator("h1")).toContainText("Confidentialité");
+  await repondre(200);
+  await page.waitForTimeout(300);
+  expect(erreurs).toEqual([]);
+  await page.goBack();
+  await expect(page).toHaveURL(/avocats/);
+  await expect(reponse(page)).toContainText("camille@example.com");
+  await expect(page.locator("#tache")).toHaveValue("");
+  /* La page suivante propose un formulaire neuf. */
+  await suivre(page, "/syndics-gestion-locative/");
+  await expect(page.locator("h1")).toContainText("trois fois");
+  await expect(reponse(page)).toBeEmpty();
+  await expect(page.locator("#tache")).toHaveValue("");
+});
+
+test("changer de page pendant l'envoi : pas de second envoi, et la page lue ne saute pas", async ({ page }) => {
+  const { envois, repondre } = await retenir(page);
+  await remplir(page);
+  await patienter(page);
+  await bouton(page).click();
+  await expect.poll(() => envois.length).toBe(1);
+  await suivre(page, "/syndics-gestion-locative/");
+  await expect(page.locator("#metier")).toHaveValue(/Syndics/);
+  await expect(bouton(page)).toBeDisabled();
+  await repondre(200);
+  await expect(reponse(page)).toContainText("camille@example.com");
+  await expect(page.locator("#tache")).toHaveValue("");
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  expect(envois).toHaveLength(1);
+});
+
+test("changer de page pendant l'envoi : un échec se voit au retour, avec le texte", async ({ page }) => {
+  const { envois, repondre } = await retenir(page);
+  await remplir(page);
+  await patienter(page);
+  await bouton(page).click();
+  await expect.poll(() => envois.length).toBe(1);
+  await suivre(page, "/confidentialite/");
+  await expect(page.locator("h1")).toContainText("Confidentialité");
+  await repondre(500);
+  await page.waitForTimeout(300);
+  await page.goBack();
+  await expect(page).toHaveURL(/avocats/);
+  await expect(reponse(page).locator("a")).toHaveAttribute("href", /^mailto:/);
+  await expect(page.locator("#tache")).toHaveValue(TACHE);
+  await expect(bouton(page)).toBeEnabled();
+});

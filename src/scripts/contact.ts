@@ -13,8 +13,18 @@ const ATTENTE = 20_000;
 let brouillon: Record<string, string> = {};
 /** Dernière tâche écrite par un lien « Commencer par là » : elle peut être remplacée, pas ce que le visiteur a tapé. */
 let proposee = "";
+/** La demande en route. Elle survit au changement de page : son résultat attend le prochain formulaire que le visiteur a sous les yeux. */
+interface Envoi {
+  depuis: HTMLFormElement;
+  etat: "en cours" | "parti" | "manque";
+  email: string;
+  secours: string;
+}
+let envoi: Envoi | null = null;
+let montrerEnvoi = () => {};
 
 export function activerContact(signal: AbortSignal) {
+  montrerEnvoi = () => {};
   const form = document.querySelector<HTMLFormElement>("[data-contact]");
   if (!form) return;
   const champs = ["nom", "email", "tache"].map((nom) => form.elements.namedItem(nom) as HTMLInputElement | HTMLTextAreaElement);
@@ -51,6 +61,37 @@ export function activerContact(signal: AbortSignal) {
   for (const encart of encarts) {
     encart.querySelector("button")!.addEventListener("click", () => joindre(encart.dataset.jointe!, ""), { signal });
   }
+
+  montrerEnvoi = () => {
+    if (!envoi || !form.isConnected) return;
+    const { depuis, etat, email, secours } = envoi;
+    bouton.disabled = etat === "en cours";
+    if (etat === "en cours") {
+      reponse.textContent = "Envoi en cours";
+      return;
+    }
+    envoi = null;
+    if (etat === "parti") {
+      form.classList.add("envoye");
+      reponse.textContent = `${d.succes} ${email}.`;
+      document.querySelector("[data-invite] .titre")!.textContent = d.succesTitre!;
+      document.querySelectorAll<HTMLElement>("[data-invite] p").forEach((p) => (p.hidden = true));
+      form.reset();
+      window.__slifer?.univers?.partir();
+    } else {
+      const lien = document.createElement("a");
+      lien.href = secours;
+      lien.textContent = d.email!;
+      reponse.replaceChildren(`${d.erreur} `, lien);
+    }
+    /* Le visiteur a changé de page entre-temps : on n'interrompt pas sa lecture. */
+    if (depuis !== form) return;
+    reponse.focus({ preventScroll: true });
+    /* Le formulaire vient de rétrécir : on ramène la réponse sous les yeux, pas sous l'en-tête. */
+    if (etat === "parti") document.querySelector("#contact")!.scrollIntoView({ block: "start" });
+    else reponse.scrollIntoView({ block: "nearest" });
+  };
+  montrerEnvoi();
 
   const controler = (champ: HTMLInputElement | HTMLTextAreaElement) => {
     const vide = champ.required && !champ.value.trim();
@@ -105,8 +146,11 @@ export function activerContact(signal: AbortSignal) {
         `Envoyé le : ${new Date().toLocaleString("fr-FR")}`,
       ].join("\n");
 
-      bouton.disabled = true;
-      reponse.textContent = "Envoi en cours";
+      const corps = encodeURIComponent(`${message}\n\n${v.nom}`);
+      const secours = `mailto:${d.email}?subject=${encodeURIComponent("Une tâche à alléger")}&body=${corps}`;
+      const demande: Envoi = { depuis: form, etat: "en cours", email: v.email!, secours };
+      envoi = demande;
+      montrerEnvoi();
       const coupure = new AbortController();
       const minuterie = setTimeout(() => coupure.abort(), ATTENTE);
       try {
@@ -122,28 +166,15 @@ export function activerContact(signal: AbortSignal) {
           }),
         });
         if (!retour.ok) throw new Error(`${retour.status} ${await retour.text()}`);
-        form.classList.add("envoye");
-        reponse.textContent = `${d.succes} ${v.email}.`;
-        document.querySelector("[data-invite] .titre")!.textContent = d.succesTitre!;
-        window.__slifer?.univers?.partir();
-        document.querySelectorAll<HTMLElement>("[data-invite] p").forEach((p) => (p.hidden = true));
-        form.reset();
+        demande.etat = "parti";
         brouillon = {};
         for (const cle of [...jointes.keys()]) joindre(cle, "");
       } catch (erreur) {
         console.error("Envoi du formulaire :", erreur);
-        const lien = document.createElement("a");
-        const corps = encodeURIComponent(`${message}\n\n${v.nom}`);
-        lien.href = `mailto:${d.email}?subject=${encodeURIComponent("Une tâche à alléger")}&body=${corps}`;
-        lien.textContent = d.email!;
-        reponse.replaceChildren(`${d.erreur} `, lien);
+        demande.etat = "manque";
       } finally {
         clearTimeout(minuterie);
-        bouton.disabled = false;
-        reponse.focus({ preventScroll: true });
-        /* Le formulaire vient de rétrécir : on ramène la réponse sous les yeux, pas sous l'en-tête. */
-        if (form.classList.contains("envoye")) document.querySelector("#contact")!.scrollIntoView({ block: "start" });
-        else reponse.scrollIntoView({ block: "nearest" });
+        montrerEnvoi();
       }
     },
     { signal },
