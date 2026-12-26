@@ -1,0 +1,761 @@
+# Un cas concret : un dossier fictif que le visiteur ouvre, voit traiter, puis tranche.
+metier: syndics-gestion-locative
+ordre: 1
+nom: Trois messages pour une fuite
+
+seo:
+  titre: "Fuite en copropriété, quatre messages : cas concret"
+  description: Trois occupants décrivent la même fuite sans le savoir, un quatrième parle du toit. Ouvrez les messages et choisissez la mission du plombier.
+partage:
+  titre: Quatre messages parlent d'eau. Un seul ne peut pas attendre.
+  description: Une flaque épongée dans le local des compteurs, un logement fermé, un rapport qui hésite. Ouvrez les pièces, puis décidez. Exemple fictif.
+
+hero:
+  titre: Quatre messages parlent d'eau. Vous savez lequel ne peut pas attendre.
+  texte: Lundi 18 janvier 2027, 8 h 15. La messagerie du week-end s'ouvre. Un message arrive tout en majuscules. Un autre raconte une flaque, déjà épongée.
+  texte_court: Lundi, 8 h 15. Un message arrive tout en majuscules. Un autre raconte une flaque, déjà épongée.
+  bouton: Ouvrir les messages
+  mention: Exemple fictif, inventé pour la démonstration
+
+# Durée réelle du traitement, une fois mesurée. Vide : rien ne s'affiche.
+temps: 3 minutes 38
+
+envoi:
+  dossier: Les Trois Cormorans, fictif
+  decor: Un immeuble en coupe. Trois logements s'allument sur la même colonne d'eau. Deux restent éteints, au 1er et au 4e.
+  lien_messages: La messagerie
+  titre_messages: La messagerie et le dossier de l'immeuble
+  client: "Résidence Les Trois Cormorans, 8 rue du Modèle, Valbrume (adresse fictive). Deux escaliers, A et B. L'entretien des parties communes est assuré par Nadège Lormeau, de la société Clairvallon."
+  messages:
+    - quand: Dimanche 17 janvier, 22 h 14
+      texte: "Odile Varenchon. Objet : « Re: Re: badge du hall »"
+    - quand: Lundi 18 janvier, 7 h 36
+      texte: "Karim Delestang. Objet : « Humidité »"
+    - quand: Lundi 18 janvier, 8 h 02
+      texte: SMS transféré vers la messagerie du cabinet
+    - quand: Lundi 18 janvier, 8 h 11
+      texte: "Hector Vaubrun. Objet : « URGENT !!! FUITE !!! 3e MESSAGE »"
+    - quand: Dossier de l'immeuble
+      texte: Quatre documents tenus par le cabinet
+    - quand: Jeudi 7 janvier, 18 h 20
+      texte: "Basile Courtemanche. Objet : « Absence »"
+
+# La première étape est la messagerie telle qu'elle s'ouvre. À la dernière, une question reste : d'où part l'eau.
+etapes:
+  - phrase: Quatre messages parlent d'eau, chacun avec ses mots.
+    preuve: "L'un est en majuscules, l'autre dit « pas pressé ». Ouvrez-les."
+    etat: 4 messages
+  - phrase: Chaque message rejoint son logement, à son étage.
+    preuve: "« Re: Re: badge du hall » devient « Auréole au plafond, 3e gauche »"
+    etat: 4 à leur place
+  - phrase: Trois messages racontent la même fuite.
+    preuve: "3e gauche, 2e gauche, local des compteurs : la même colonne d'eau, C2."
+    etat: 1 seule fuite
+  - phrase: Le message en majuscules a déjà son rendez-vous.
+    preuve: "Il parle du toit, escalier B. Le couvreur est attendu le 26 janvier."
+    etat: 1 fuite, 1 toiture
+  - phrase: La flaque épongée passe en tête.
+    preuve: L'eau goutte encore dans le local des compteurs électriques.
+    etat: 1 urgence
+  - phrase: Deux logements de la colonne n'ont rien signalé.
+    preuve: Au 1er, aucun message. Le 4e est fermé depuis le 8 janvier, sans clé.
+    etat: 2 silencieux
+  - phrase: Reste à savoir d'où part l'eau.
+    preuve: "Rapport de 2025 : un joint privé au 4e, une colonne commune corrodée."
+    etat: Origine inconnue
+bouton_lancer: Voir ce qui presse
+bouton_decider: Passer à la décision
+annonce_fin: Lecture terminée. Trois messages décrivent la même fuite, le quatrième concerne le toit. L'origine de l'eau reste inconnue. Une décision vous attend.
+
+# La coupe de l'immeuble. « etage » : 0 pour le rez-de-chaussée. Un message reçu s'allume dans son logement.
+poste:
+  liste: L'immeuble, étage par étage
+  etages: [RdC, 1er, 2e, 3e, 4e, 5e]
+  escaliers:
+    - { nom: Escalier A, court: Esc. A }
+    - { nom: Escalier B, court: Esc. B }
+  messages: &messages
+    - { fichier: "Re_ Re_ badge du hall.eml", recu: "Dimanche, 22 h 14", escalier: A, etage: 3 }
+    - { fichier: Humidité.eml, recu: "Lundi, 7 h 36", escalier: A, etage: 2 }
+    - { fichier: SMS_transfere_0802.txt, recu: "Lundi, 8 h 02", escalier: A, etage: 0 }
+    - { fichier: URGENT FUITE.eml, recu: "Lundi, 8 h 11", escalier: B, etage: 5 }
+  # Les deux logements de la colonne qui n'ont pas écrit. Le premier est celui d'où viendra la réponse.
+  silencieux:
+    - { etage: 4, nom: Fermé, detail: aucune clé, apres: eau coupée, fichier: Absence.eml }
+    - { etage: 1, nom: Pas un mot, detail: à appeler, fichier: Lots_Trois-Cormorans_2027.xlsx }
+  question: { texte: "D'où part l'eau ?", fichier: Rapport_Ondrelle_18-11-2025.pdf }
+  reponse: La colonne d'abord
+
+arrivee:
+  nom: La réponse du 4e
+  absent: Sans réponse
+  arrive: &joint Joint refait
+  fichier: Reçu le lundi 18 janvier à 12 h 47, exemple fictif
+  annonce: L'occupant du 4e a répondu. Son joint est refait et son eau est coupée depuis son départ.
+  papier:
+    de: Basile Courtemanche
+    nature: "Objet : Votre message de ce matin, lot 14"
+    infos:
+      - Bonjour,
+      - Je lis votre message à l'instant.
+      - "**Le joint de ma douche a été refait le 9 décembre 2025.** Je vous joins la facture."
+      - "**J'ai fermé le robinet d'arrêt de l'appartement en partant**, le 8 janvier."
+      - "Personne n'a la clé. Si le plombier doit quand même voir ma salle de bains, appelez-moi : je ferai ouvrir par un serrurier."
+      - B. Courtemanche
+    pied: "Reçu le lundi 18 janvier 2027 à 12 h 47. Pièce jointe : facture du 9 décembre 2025 (société fictive), reprise du joint d'un receveur de douche, 4e gauche."
+  lu: Jusqu'au robinet d'arrêt, le tuyau est commun. Après, il est à lui, et il est coupé depuis le 8 janvier.
+
+# Pour la scène 3D : le logement de chaque message, puis ce qui s'écrit au 4e quand il répond.
+scene:
+  messages: *messages
+  reponse: *joint
+
+# Entre deux doubles étoiles : la preuve, surlignée une fois la pièce lue.
+pieces:
+  - fichier: "Re_ Re_ badge du hall.eml"
+    case: { nom: Auréole, detail: au plafond }
+    envoi: 1
+    genre: feuille
+    propre: Auréole au plafond, 3e gauche
+    date: Dimanche 17 janvier, 22 h 14
+    note: Escalier A, colonne C2
+    lu: Ni l'étage ni l'immeuble ne sont écrits. Le tableau des lots les donne, à partir de la signature.
+    papier:
+      de: Odile Varenchon
+      nature: "Objet : Re: Re: badge du hall"
+      infos:
+        - Bonsoir,
+        - Je vous réponds ici, je n'ai pas d'autre adresse.
+        - "**La peinture du plafond de ma salle de bains cloque depuis vendredi**, au-dessus de la baignoire. Ce soir il y a une auréole grande comme une assiette. Hier elle était comme une soucoupe."
+        - Rien ne coule chez moi.
+        - Ce n'est pas pressé mais je préfère vous le dire.
+        - "**Odile Varenchon**"
+      pied: "Reçu le dimanche 17 janvier 2027 à 22 h 14, à gestion@bordelune.exemple. Pièce jointe : IMG_2231.jpg, un plafond de salle de bains blanc, la peinture cloquée, une auréole jaune d'environ 25 cm au-dessus d'une baignoire."
+  - fichier: Humidité.eml
+    case: { nom: Mur mouillé, detail: au toucher }
+    envoi: 2
+    genre: feuille
+    propre: Mur mouillé, 2e gauche
+    date: Lundi 18 janvier, 7 h 36
+    note: Escalier A, colonne C2
+    lu: Il demande un technicien pour la ventilation. Le mur qu'il décrit longe la colonne d'eau.
+    papier:
+      de: Karim Delestang
+      nature: "Objet : Humidité"
+      infos:
+        - Bonjour,
+        - "Depuis ce week-end ça sent le moisi dans mon entrée et le papier peint se décolle **le long du coffrage, côté salle de bains. En bas le mur est mouillé au toucher.**"
+        - Je pense à de la condensation, j'avais déjà eu ça avec la VMC. Pouvez-vous m'envoyer quelqu'un pour la VMC ?
+        - "K. Delestang, **2e gauche, Les Trois Cormorans**"
+      pied: Reçu le lundi 18 janvier 2027 à 7 h 36.
+  - fichier: SMS_transfere_0802.txt
+    case: { nom: Flaque, detail: aux compteurs }
+    envoi: 3
+    genre: feuille
+    propre: Flaque dans le local des compteurs
+    date: Lundi 18 janvier, 8 h 02
+    note: Escalier A, rez-de-chaussée, sous la colonne C2
+    lu: De l'eau, des compteurs électriques, et une personne qui éponge. Elle compte revenir mercredi.
+    papier:
+      de: SMS transféré
+      nature: "De : Mme Lormeau, entretien, société Clairvallon (numéro masqué)"
+      infos:
+        - "Bonjour ce matin **flaque par terre dans le placard des compteurs électriques, escalier A** au rdc. J'ai passé la serpillière. **ça goutte encore un peu du plafond le long du gros tuyau. Je repasse mercredi.** Nadège (ménage)"
+      pied: Reçu le lundi 18 janvier 2027 à 8 h 02.
+  - fichier: URGENT FUITE.eml
+    case: { nom: Toiture, detail: le 26 janvier, doute: dernier étage }
+    envoi: 4
+    genre: feuille
+    propre: Infiltration du toit, escalier B
+    date: Lundi 18 janvier, 8 h 11
+    etat: ecarte
+    note: Dossier déjà ouvert, couvreur attendu le mardi 26 janvier
+    lu: Autre escalier, autre cause. Le couvreur est déjà commandé pour le mardi 26 janvier.
+    papier:
+      de: Hector Vaubrun
+      nature: "Objet : URGENT !!! FUITE !!! 3e MESSAGE"
+      infos:
+        - IL PLEUT DE NOUVEAU DANS MA CHAMBRE !!!
+        - "**La tache au plafond revient à chaque pluie.** Je suis au DERNIER ÉTAGE, il n'y a personne au-dessus de moi, donc c'est le toit. Vous m'avez écrit le 14 décembre que le couvreur passerait. J'attends toujours."
+        - "H. Vaubrun, Les Trois Cormorans, **escalier B, 5e droite**"
+      pied: Reçu le lundi 18 janvier 2027 à 8 h 11.
+  - fichier: Lots_Trois-Cormorans_2027.xlsx
+    case: { nom: Les lots, detail: qui habite où }
+    envoi: 5
+    genre: tableur
+    propre: Le tableau des lots
+    date: Mis à jour le lundi 4 janvier 2027
+    note: Chaque logement, avec sa colonne d'eau
+    lu: Quatre logements sur la colonne C2, au-dessus du local des compteurs. Deux n'ont pas écrit.
+    papier:
+      de: Résidence Les Trois Cormorans
+      nature: Tableau des lots, extrait
+      infos:
+        - 8 rue du Modèle, Valbrume (adresse fictive)
+        - Mis à jour le lundi 4 janvier 2027 par le Cabinet Bordelune
+      colonnes: [Lot, Escalier, Étage, Colonne salle de bains, Occupant, Statut, Propriétaire]
+      lignes:
+        - [Parties communes, A, "Rez-de-chaussée", "**sous C2**", Local des compteurs électriques, "", Syndicat]
+        - [Lot 5, A, 1er gauche, "**C2**", Mme Yvonne Tessandier, Copropriétaire occupante, Mme Yvonne Tessandier]
+        - [Lot 6, A, 1er droite, C1, M. Aurèle Montfaucon, Locataire, Mme Rose Caradeuc]
+        - [Lot 8, A, 2e gauche, "**C2**", M. Karim Delestang, Copropriétaire occupant, M. Karim Delestang]
+        - [Lot 9, A, 2e droite, C1, Mme Lise Quérigny, Copropriétaire occupante, Mme Lise Quérigny]
+        - [Lot 11, A, 3e gauche, "**C2**", Mme Odile Varenchon, Locataire, SCI Pellerval (fictive)]
+        - [Lot 12, A, 3e droite, C1, M. Oscar Belhomme, Copropriétaire occupant, M. Oscar Belhomme]
+        - [Lot 14, A, "4e gauche, dernier étage", "**C2**", M. Basile Courtemanche, Copropriétaire occupant, M. Basile Courtemanche]
+        - [Lot 15, A, "4e droite, dernier étage", C1, Mme Inès Rocamora, Locataire, M. Paul Rocamora]
+        - [Lot 31, B, "5e droite, dernier étage", C5, M. Hector Vaubrun, Copropriétaire occupant, M. Hector Vaubrun]
+      pied: Téléphones et adresses masqués dans l'exemple.
+  - fichier: RC_extrait_art5-6.pdf
+    case: { nom: Règlement, detail: "1968" }
+    envoi: 5
+    genre: feuille
+    propre: Le règlement de copropriété, articles 5 et 6
+    date: "1968"
+    note: Ce qui est commun, ce qui est privé
+    lu: "La limite tient au robinet d'arrêt de chaque lot : avant, c'est commun ; après, c'est privé."
+    papier:
+      de: Règlement de copropriété
+      nature: Résidence Les Trois Cormorans (fictive), 1968. Extrait
+      infos:
+        - "Article 5. Parties communes. Sont communes, notamment : **les colonnes montantes d'alimentation en eau, jusqu'au robinet d'arrêt de chaque lot** ; les descentes d'eaux usées et d'eaux vannes, jusqu'à la culotte de raccordement de chaque lot ; et ce, y compris dans la traversée des parties privatives. Les gaines et coffrages qui les contiennent sont communs."
+        - "Article 6. Parties privatives. Sont privatifs, notamment : les canalisations intérieures à chaque lot, après le robinet d'arrêt ou avant la culotte de raccordement ; **les appareils sanitaires, leurs joints et leurs raccordements.**"
+  - fichier: Rapport_Ondrelle_18-11-2025.pdf
+    case: { nom: Rapport 2025, detail: deux défauts }
+    envoi: 5
+    genre: feuille
+    propre: Le rapport de fuite de novembre 2025
+    date: Mardi 18 novembre 2025
+    etat: question
+    note: Un joint privé, une colonne commune. Rien ne dit ce qui a été réparé
+    lu: "Deux défauts, l'un privé, l'autre commun. La case « Suite donnée » est restée vide."
+    papier:
+      de: PLOMBERIE ONDRELLE (société fictive)
+      nature: Rapport d'intervention, mardi 18 novembre 2025
+      infos:
+        - "Demandeur : Cabinet Bordelune"
+        - "Motif : auréole au plafond de la salle de bains, 3e gauche, escalier A."
+        - "Constats"
+        - "1. 4e gauche (occupant présent) : **joint du receveur de douche décollé** sur 40 cm environ. Fuite reproduite en faisant couler la douche."
+        - "2. Gaine de la colonne C2 : alimentation en acier galvanisé, **piqûres de corrosion entre le 3e et le 4e étage**. Pas d'écoulement ce jour."
+        - "Préconisations"
+        - 1. Joint à refaire par le copropriétaire du lot 14.
+        - 2. Tronçon de colonne entre le 3e et le 4e à remplacer, à programmer.
+        - "**Suite donnée :** ........................................"
+      colonnes: [Facturé, Montant]
+      lignes:
+        - ["Recherche de fuite non destructive avec rapport, HT", "290,00 €"]
+        - [TVA 10 %, "29,00 €"]
+      totaux:
+        - [Total TTC, "319,00 €"]
+  - fichier: Fiche_immeuble_Trois-Cormorans.pdf
+    case: { nom: Consignes, detail: du cabinet }
+    envoi: 5
+    genre: feuille
+    propre: La fiche de l'immeuble
+    date: Mise à jour le mardi 5 janvier 2027
+    note: Consignes, contrats et tarifs
+    lu: "Eau près d'une installation électrique : électricien et plombier le jour même."
+    papier:
+      de: Cabinet Bordelune
+      nature: Fiche interne, résidence Les Trois Cormorans
+      infos:
+        - Mise à jour le mardi 5 janvier 2027
+        - "**Consigne du cabinet, urgences : eau à proximité d'une installation électrique, électricien et plombier le jour même.**"
+        - "Commandes sans devis : jusqu'à 800,00 € HT par intervention. Au-delà, devis et accord du gestionnaire."
+        - "Plomberie : contrat Plomberie Ondrelle, en cours jusqu'au 31 décembre 2027. Tarifs ci-dessous."
+        - "Électricité : Électricité Valmorine (société fictive)."
+        - "Vanne de la colonne C2 : sous-sol, panneau de droite, étiquette verte."
+        - "Clés : locaux techniques, boîte à clés du hall. Aucune clé de logement au cabinet."
+        - "Assurance de l'immeuble : Assurances du Clocher Vert (fictif), contrat numéro fictif. Garantie recherche de fuite : oui. Déclaration : cinq jours ouvrés."
+        - "Intervention en cours : OS-2026-311, infiltration en toiture, escalier B, 5e droite. **Couvreur attendu le mardi 26 janvier 2027.**"
+      colonnes: [Tarifs, "HT, TVA 10 %"]
+      lignes:
+        - ["Plombier : dépannage en journée, déplacement et première heure compris", "148,00 €"]
+        - ["Plombier : coupure et remise en eau d'une colonne", "96,00 €"]
+        - ["Plombier : recherche de fuite non destructive avec rapport, déplacement compris", "290,00 €"]
+        - ["Plombier : heure supplémentaire", "62,00 €"]
+        - ["Électricien : mise en sécurité d'un local technique", "165,00 €"]
+  - fichier: Absence.eml
+    case: { nom: Absence, detail: 4e gauche }
+    envoi: 6
+    genre: feuille
+    propre: Le 4e gauche est absent
+    date: Jeudi 7 janvier, 18 h 20
+    etat: question
+    note: Logement fermé jusqu'au 5 février, aucune clé
+    lu: Logement fermé depuis le 8 janvier. La tache du 3e apparaît le 15.
+    papier:
+      de: Basile Courtemanche
+      nature: "Objet : Absence"
+      infos:
+        - Bonjour,
+        - "Je vous informe que **je serai absent du 8 janvier au 5 février**. L'appartement est fermé. **Je n'ai laissé de clé à personne.**"
+        - Je lis mes courriels.
+        - B. Courtemanche, lot 14
+      pied: Reçu le jeudi 7 janvier 2027 à 18 h 20.
+
+decision:
+  titre: L'eau s'arrête aujourd'hui. Personne ne sait d'où elle part.
+  texte: En 2025, le plombier a trouvé deux défauts. Un joint de douche au 4e, privé. Une colonne corrodée, commune. Le 4e est fermé jusqu'au 5 février, et personne n'a la clé.
+  avant: "À faire partir tout de suite, quel que soit votre choix : l'appel à Mme Lormeau (« n'entrez plus dans le placard des compteurs »), l'électricien, 181,50 €, et la fermeture de la colonne d'eau."
+  doutes:
+    - texte: Le rapport du plombier
+      montant: novembre 2025
+      fichier: Rapport_Ondrelle_18-11-2025.pdf
+    - texte: Le message du 4e gauche
+      montant: "7 janvier"
+      fichier: Absence.eml
+    - texte: Ce qui est commun, ce qui est privé
+      montant: articles 5 et 6
+      fichier: RC_extrait_art5-6.pdf
+  question: L'eau coupée, quelle mission donnez-vous au plombier ?
+  refus:
+    choix: Faire ouvrir le 4e tout de suite
+    raison: Personne n'entre dans ce logement sans l'accord de son occupant. Il lit ses courriels. La demande d'accès est écrite dans les trois cas.
+  note: Les documents des trois réponses sont déjà écrits.
+  voir: Voir ce qui est prêt
+  revenir: Revenir à la décision
+  choix:
+    - onglet: Réparer
+      choix: Réparer tout de suite, si la panne est visible
+      effet: "Dès 268,40 €. Au mauvais endroit, la recherche reste à payer."
+      si: Si vous faites réparer tout de suite
+      joint: faire réparer tout de suite si la panne est visible
+      titre: Le plombier sait quoi réparer, et quand s'arrêter.
+      texte: Si la fuite est visible et sur une partie commune, il répare aujourd'hui. Sinon, il ne touche à rien et vous appelle.
+      risque_titre: Ce que vous risquez
+      risque: "Réparer au mauvais endroit, puis payer quand même la recherche : 319,00 € de plus. Et si le plombier annonce des travaux pour sauvegarder l'immeuble, il faut informer les copropriétaires et convoquer une assemblée sans attendre."
+      principal: plombier-reparer
+      autres: [appel, electricien, affiche, reponses-reparer, voisins, declaration, suivi, traitement]
+    - onglet: Chercher
+      choix: Chercher l'origine avant de réparer
+      effet: "424,60 €, rapport compris. L'eau reste coupée jusqu'à la réparation."
+      si: Si vous faites d'abord chercher
+      joint: chercher l'origine avant de réparer
+      titre: Vous saurez d'où vient l'eau, et ce sera écrit.
+      texte: Le rapport servira à l'assureur et dira qui doit réparer. Le plombier ne casse rien et chiffre la suite.
+      risque_titre: Ce que cela coûte
+      risque: "La coupure dure jusqu'à la réparation. Si elle se fait un autre jour, comptez au moins un déplacement de plus : 148,00 € HT."
+      principal: plombier-chercher
+      autres: [appel, electricien, affiche, reponses-chercher, voisins, declaration, suivi, traitement]
+    - onglet: Le 4e
+      choix: S'adresser d'abord au 4e, puis chercher
+      effet: "268,40 € pour la coupure. Sans réponse mardi à midi, on cherche."
+      si: Si vous vous tournez d'abord vers le 4e
+      joint: s'adresser d'abord au copropriétaire du 4e
+      titre: Le 4e sait ce qu'on lui demande, et jusqu'à quand.
+      texte: La lettre ne l'accuse de rien. Elle demande si le joint a été refait, si l'eau est fermée et qui peut ouvrir.
+      risque_titre: S'il ne répond pas
+      risque: "Mardi à midi, vous confirmez la recherche de fuite : 319,00 € de plus. D'ici là, l'eau reste coupée dans les salles de bains du 1er, du 2e et du 3e."
+      principal: lettre-4e
+      autres: [appel, electricien, plombier-4e, affiche, reponses-4e, voisins, declaration, suivi, traitement]
+
+# Une ligne vide sépare deux paragraphes. « - » ou « 1. » : une liste. Quatre traits bas : un blanc à remplir.
+documents:
+  - id: appel
+    nom: L'appel à passer d'abord
+    detail: La phrase à dire et le SMS qui la confirme
+    titre: À appeler en premier, Mme Lormeau
+    sous_titre: "Entretien des parties communes, société Clairvallon. Numéro : fictif."
+    texte: |
+      **À dire :** « N'entrez plus dans le placard des compteurs et n'épongez plus, même mercredi. Un électricien passe d'abord. Fermez la porte si vous pouvez le faire sans marcher dans l'eau. »
+
+      **À demander :** « L'eau touche-t-elle les compteurs ? Est-elle claire ou sale ? »
+
+      **Le SMS de confirmation :**
+
+      Bonjour, merci pour votre message de ce matin, il est très utile. N'entrez plus dans le local des compteurs de l'escalier A et n'épongez plus. Un électricien est demandé aujourd'hui. Mercredi, n'y entrez pas sans notre accord. Cabinet Bordelune
+  - id: electricien
+    nom: L'ordre de service pour l'électricien
+    detail: 181,50 € TTC, intervention demandée ce jour
+    titre: Ordre de service OS-2027-018
+    sous_titre: "Électricité Valmorine. Lundi 18 janvier 2027. Urgence, intervention demandée ce jour. Numéro fictif."
+    texte: |
+      **Mission**
+
+      1. Mettre le local en sécurité et dire si l'eau a atteint l'installation.
+      2. Décider sur place de ce qui doit être coupé et nous prévenir avant toute coupure qui priverait un logement de courant, sauf danger immédiat.
+      3. Dire au plombier quand il peut entrer.
+      4. Nous dire par écrit si le local peut être de nouveau utilisé, et à quelles conditions.
+    lignes:
+      - ["Lieu", "", "Escalier A, rez-de-chaussée, local des compteurs électriques"]
+      - ["Constat", "", "Flaque au sol ce matin. L'eau goutte encore du plafond, le long d'un tuyau. On ne sait pas si elle touche les compteurs."]
+      - ["Accès", "", "Boîte à clés du hall. Personne ne doit entrer avant votre passage."]
+      - ["Prix", "181,50 € TTC", "Mise en sécurité d'un local technique, 165,00 € HT, TVA 10 % 16,50 €. Tout supplément : accord préalable."]
+      - ["Compte rendu", "", "Photos et avis écrit, à gestion@bordelune.exemple, avec le numéro de l'ordre de service"]
+      - &donneur ["Donneur d'ordre", "", "Cabinet Bordelune, syndic, pour le syndicat des copropriétaires de la résidence Les Trois Cormorans, 8 rue du Modèle, Valbrume"]
+  - id: plombier-reparer
+    nom: L'ordre de service pour le plombier
+    detail: Fermer la colonne, réparer si la panne est visible
+    titre: Ordre de service OS-2027-019
+    sous_titre: &ondrelle "Plomberie Ondrelle, au titre du contrat en cours. Lundi 18 janvier 2027. Urgence, intervention demandée ce jour. Numéro fictif."
+    texte: |
+      **Mission**
+
+      1. Fermer la colonne C2, noter l'heure et dire si l'eau cesse de goutter.
+      2. Repérer la fuite sur les parties communes accessibles. Photographier avant de toucher.
+      3. Réparer si la fuite est visible, sur une partie commune et dans la limite de dépense. Garder les pièces déposées.
+      4. Si elle n'est pas visible, ou si elle est dans un logement, ne rien réparer et nous appeler.
+
+      **Limite de dépense :** 800,00 € HT, tout compris. Au-delà, arrêter et nous appeler.
+    lignes:
+      - &lieu ["Lieu", "", "Escalier A, colonne C2 des salles de bains côté gauche"]
+      - &constat ["Constat", "", "Eau dans le local des compteurs au rez-de-chaussée, mur humide au 2e gauche, auréole qui s'étend au plafond du 3e gauche depuis le vendredi 15 janvier"]
+      - &tuyau ["Attention", "", "Le « gros tuyau » qui goutte dans le local est peut-être une évacuation. Fermer la colonne ne suffirait alors pas : nous le dire aussitôt."]
+      - &savoir ["À savoir", "", "Votre rapport du 18 novembre 2025 relevait un joint de receveur au 4e gauche et une corrosion de la colonne entre le 3e et le 4e."]
+      - &acces ["Accès", "", "Vanne au sous-sol, panneau de droite, étiquette verte. Clés des locaux techniques dans la boîte à clés du hall. Local des compteurs : seulement après l'accord de l'électricien. 4e gauche : fermé, ne pas entrer."]
+      - ["Prix connu", "268,40 € TTC", "Dépannage 148,00 € HT, coupure et remise en eau 96,00 € HT, soit 244,00 € HT, TVA 10 % 24,40 €. Heure supplémentaire : 62,00 € HT."]
+      - ["Compte rendu", "", "Le jour même : heure de coupure, lieu exact de la fuite, photos avant et après, travaux faits, heure de remise en eau"]
+      - *donneur
+  - id: plombier-chercher
+    nom: L'ordre de service pour le plombier
+    detail: Fermer la colonne, chercher sans rien réparer
+    titre: Ordre de service OS-2027-019
+    sous_titre: *ondrelle
+    texte: |
+      **Mission**
+
+      1. Fermer la colonne C2, noter l'heure et dire si l'eau cesse de goutter.
+      2. Chercher l'origine sans rien casser : alimentation, évacuation, 1er, 2e et 3e gauche avec l'accord des occupants. S'il faut remettre la colonne en eau pour un essai, attendre l'accord de l'électricien.
+      3. Dire si le tronçon entre le 3e et le 4e a été remplacé depuis novembre 2025, et si la panne se situe avant ou après le robinet d'arrêt du lot.
+      4. Ne rien réparer. Laisser la colonne fermée si la fuite vient d'elle, et nous appeler avant de partir.
+    lignes:
+      - *lieu
+      - *constat
+      - *tuyau
+      - *savoir
+      - *acces
+      - ["Prix connu", "424,60 € TTC", "Recherche de fuite non destructive avec rapport, déplacement compris, 290,00 € HT, coupure et remise en eau 96,00 € HT, soit 386,00 € HT, TVA 10 % 38,60 €"]
+      - ["Compte rendu", "", "Rapport écrit et photos : lieu exact, partie commune ou logement, ce qui n'a pas pu être vérifié, devis de la réparation"]
+      - *donneur
+  - id: plombier-4e
+    nom: L'ordre de service pour le plombier
+    detail: Fermer la colonne aujourd'hui, rien d'autre
+    titre: Ordre de service OS-2027-019
+    sous_titre: *ondrelle
+    texte: |
+      **Mission**
+
+      1. Fermer la colonne C2, noter l'heure et dire si l'eau cesse de goutter.
+      2. Dire quel tuyau est mouillé dans le local : alimentation ou évacuation.
+      3. Ne rien réparer et n'entrer dans aucun logement.
+
+      **La suite :** sans réponse du 4e gauche mardi 19 janvier à midi, nous vous confirmerons une recherche de fuite.
+    lignes:
+      - *lieu
+      - *constat
+      - *savoir
+      - *acces
+      - ["Prix connu", "268,40 € TTC", "Dépannage 148,00 € HT, coupure et remise en eau 96,00 € HT, soit 244,00 € HT, TVA 10 % 24,40 €"]
+      - ["Si la recherche est confirmée", "319,00 € TTC", "Recherche de fuite non destructive avec rapport, déplacement compris, 290,00 € HT, TVA 10 % 29,00 €"]
+      - ["Compte rendu", "", "Le jour même : heure de coupure, effet constaté, tuyau concerné, photos"]
+      - *donneur
+  - id: lettre-4e
+    nom: La demande au 4e gauche
+    detail: Par courriel et par lettre recommandée électronique
+    a: Basile Courtemanche, par courriel et par lettre recommandée électronique
+    objet: Eau dans l'immeuble depuis la colonne de votre salle de bains, réponse souhaitée aujourd'hui
+    texte: |
+      Monsieur,
+
+      De l'eau descend depuis le 15 janvier environ dans la gaine qui longe votre salle de bains. Elle a abîmé un plafond au 3e étage, un mur au 2e, et elle atteint le local des compteurs électriques au rez-de-chaussée. Son origine n'est pas connue.
+
+      Le rapport de recherche de fuite du 18 novembre 2025, joint, relevait chez vous un joint de receveur de douche à refaire. Nous n'avons pas trouvé trace de la réparation.
+
+      Nous n'affirmons pas que l'eau vient de chez vous. Nous vous écrivons en premier parce que votre appartement est fermé : personne ne peut le vérifier sans vous.
+
+      Pouvez-vous nous dire :
+
+      1. si ce joint a été refait. Une facture ou une photo suffit ;
+      2. si vous avez fermé l'eau en partant ;
+      3. si quelqu'un est entré chez vous depuis le 8 janvier ;
+      4. qui peut ouvrir à un plombier, et quand.
+
+      Personne n'entrera chez vous sans votre accord écrit. L'eau de la colonne est coupée aujourd'hui : votre réponse aidera à la rendre plus vite à vos voisins.
+
+      Sans réponse demain mardi 19 janvier à midi, nous ferons rechercher la fuite depuis les parties communes. Pensez aussi à prévenir votre assureur.
+
+      Cabinet Bordelune, syndic
+  - id: affiche
+    nom: L'affiche pour le hall
+    detail: Coupure d'eau, escalier A
+    titre: Coupure d'eau, lundi 18 janvier 2027
+    sous_titre: Hall de l'escalier A
+    texte: |
+      Salles de bains côté gauche, du 1er au 4e étage.
+
+      Une fuite est en cours de traitement. L'eau est coupée pour protéger l'immeuble.
+
+      L'heure de retour sera affichée ici dès que le plombier l'aura confirmée.
+
+      Merci de laisser vos robinets fermés et de ne pas entrer dans le local des compteurs.
+
+      Cabinet Bordelune
+  - id: reponses-reparer
+    nom: Les réponses aux 2e, 3e et 4e gauche
+    detail: Trois messages, chacun sur son logement
+    titre: Trois messages prêts à partir
+    texte: |
+      **À : Mme Varenchon, 3e gauche**
+      **Objet : Auréole dans votre salle de bains**
+
+      Bonjour Madame,
+
+      Merci d'avoir écrit, même si cela ne vous semblait pas pressé. Votre photo nous aide.
+
+      Deux autres signalements viennent de la même colonne d'eau. Un plombier intervient aujourd'hui pour arrêter l'eau et réparer ce qui peut l'être. Êtes-vous d'accord pour qu'il voie votre plafond ? Nous vous donnerons son heure dès qu'il l'aura confirmée.
+
+      L'eau de votre salle de bains sera coupée dans la journée. Gardez un peu d'eau de côté.
+
+      D'ici là, ne percez pas la peinture. S'il y a une lampe près de l'auréole, ne l'allumez pas. Si l'eau se met à couler, appelez-nous aussitôt.
+
+      Prévenez votre assureur habitation et gardez vos photos. Nous écrivons à votre propriétaire.
+
+      Cabinet Bordelune
+
+      **À : M. Delestang, 2e gauche**
+      **Objet : Mur humide dans votre entrée**
+
+      Bonjour Monsieur,
+
+      Merci pour votre message. Deux autres signalements viennent de la même colonne d'eau, et le mur humide que vous décrivez longe cette colonne. Un plombier vient donc avant le technicien de la ventilation.
+
+      Il intervient aujourd'hui pour arrêter l'eau et réparer ce qui peut l'être. Êtes-vous d'accord pour qu'il regarde le coffrage ? Nous vous donnerons son heure dès qu'il l'aura confirmée.
+
+      L'eau de votre salle de bains sera coupée dans la journée. Gardez un peu d'eau de côté.
+
+      D'ici là, n'arrachez pas le papier peint et n'utilisez pas les prises de ce mur. Prenez des photos et prévenez votre assureur habitation.
+
+      Cabinet Bordelune
+
+      **À : M. Courtemanche, 4e gauche, absent**
+      **Objet : Fuite dans l'immeuble, réponse souhaitée aujourd'hui**
+
+      Bonjour Monsieur,
+
+      Vous nous aviez prévenus de votre absence jusqu'au 5 février. De l'eau descend dans la gaine qui longe votre salle de bains et atteint le local électrique du rez-de-chaussée. Son origine n'est pas connue.
+
+      Un plombier intervient aujourd'hui sur les parties communes, et l'eau de cette colonne est coupée.
+
+      Avez-vous fermé l'eau en partant ? Qui peut ouvrir s'il faut voir votre salle de bains ? Personne n'entrera chez vous sans votre accord.
+
+      Le rapport du 18 novembre 2025 signalait un joint de douche à refaire. A-t-il été repris ? Une facture ou une photo suffit.
+
+      Pensez aussi à prévenir votre assureur.
+
+      Cabinet Bordelune
+  - id: reponses-chercher
+    nom: Les réponses aux 2e, 3e et 4e gauche
+    detail: Trois messages, chacun sur son logement
+    titre: Trois messages prêts à partir
+    texte: |
+      **À : Mme Varenchon, 3e gauche**
+      **Objet : Auréole dans votre salle de bains**
+
+      Bonjour Madame,
+
+      Merci d'avoir écrit, même si cela ne vous semblait pas pressé. Votre photo nous aide.
+
+      Deux autres signalements viennent de la même colonne d'eau. Un plombier passe aujourd'hui pour en trouver l'origine, sans rien casser. La réparation sera décidée après son rapport. Êtes-vous d'accord pour qu'il voie votre plafond ? Nous vous donnerons son heure dès qu'il l'aura confirmée.
+
+      L'eau de votre salle de bains sera coupée dans la journée. Gardez un peu d'eau de côté.
+
+      D'ici là, ne percez pas la peinture. S'il y a une lampe près de l'auréole, ne l'allumez pas. Si l'eau se met à couler, appelez-nous aussitôt.
+
+      Prévenez votre assureur habitation et gardez vos photos. Nous écrivons à votre propriétaire.
+
+      Cabinet Bordelune
+
+      **À : M. Delestang, 2e gauche**
+      **Objet : Mur humide dans votre entrée**
+
+      Bonjour Monsieur,
+
+      Merci pour votre message. Deux autres signalements viennent de la même colonne d'eau, et le mur humide que vous décrivez longe cette colonne. Un plombier vient donc avant le technicien de la ventilation.
+
+      Il passe aujourd'hui pour trouver l'origine, sans rien casser. Êtes-vous d'accord pour qu'il regarde le coffrage ? Nous vous donnerons son heure dès qu'il l'aura confirmée.
+
+      L'eau de votre salle de bains sera coupée dans la journée. Gardez un peu d'eau de côté.
+
+      D'ici là, n'arrachez pas le papier peint et n'utilisez pas les prises de ce mur. Prenez des photos et prévenez votre assureur habitation.
+
+      Cabinet Bordelune
+
+      **À : M. Courtemanche, 4e gauche, absent**
+      **Objet : Recherche de fuite, réponse souhaitée aujourd'hui**
+
+      Bonjour Monsieur,
+
+      Vous nous aviez prévenus de votre absence jusqu'au 5 février. De l'eau descend dans la gaine qui longe votre salle de bains et atteint le local électrique du rez-de-chaussée. Son origine n'est pas connue.
+
+      Un plombier la cherche aujourd'hui sur toute la colonne, dont l'eau est coupée. Sans accès chez vous, sa conclusion peut rester incomplète.
+
+      Acceptez-vous cette visite, et qui peut ouvrir ? Avez-vous fermé l'eau en partant ? Personne n'entrera chez vous sans votre accord.
+
+      Le rapport du 18 novembre 2025 signalait un joint de douche à refaire. A-t-il été repris ? Une facture ou une photo suffit.
+
+      Pensez aussi à prévenir votre assureur.
+
+      Cabinet Bordelune
+  - id: reponses-4e
+    nom: Les réponses aux 2e et 3e gauche
+    detail: Deux messages, chacun sur son logement
+    titre: Deux messages prêts à partir
+    texte: |
+      **À : Mme Varenchon, 3e gauche**
+      **Objet : Auréole dans votre salle de bains**
+
+      Bonjour Madame,
+
+      Merci d'avoir écrit, même si cela ne vous semblait pas pressé. Votre photo nous aide.
+
+      Deux autres signalements viennent de la même colonne d'eau. Son origine n'est pas encore connue. L'eau de votre salle de bains sera d'abord coupée, dans la journée. Gardez un peu d'eau de côté.
+
+      Un plombier devra ensuite voir votre plafond. Quels jours pouvez-vous le recevoir ?
+
+      D'ici là, ne percez pas la peinture. S'il y a une lampe près de l'auréole, ne l'allumez pas. Si la tache grandit encore ou si l'eau coule, appelez-nous aussitôt.
+
+      Prévenez votre assureur habitation et gardez vos photos. Nous écrivons à votre propriétaire.
+
+      Cabinet Bordelune
+
+      **À : M. Delestang, 2e gauche**
+      **Objet : Mur humide dans votre entrée**
+
+      Bonjour Monsieur,
+
+      Merci pour votre message. Deux autres signalements viennent de la même colonne d'eau, et le mur humide que vous décrivez longe cette colonne. Un plombier viendra donc avant le technicien de la ventilation.
+
+      L'eau de votre salle de bains sera d'abord coupée, dans la journée. Gardez un peu d'eau de côté.
+
+      Le plombier devra ensuite voir le coffrage. Quels jours pouvez-vous le recevoir ?
+
+      D'ici là, n'arrachez pas le papier peint et n'utilisez pas les prises de ce mur. Prenez des photos et prévenez votre assureur habitation.
+
+      Cabinet Bordelune
+  - id: voisins
+    nom: Trois messages de plus
+    detail: Au 1er gauche, à l'escalier B, au propriétaire du 3e gauche
+    titre: Trois messages prêts à partir
+    texte: |
+      **À : Mme Tessandier, 1er gauche**
+      **Objet : Coupure d'eau aujourd'hui, et un point à vérifier chez vous**
+
+      Bonjour Madame,
+
+      De l'eau a été repérée ce matin dans la gaine qui longe votre salle de bains. Vous ne nous avez rien signalé, et tout va peut-être bien chez vous.
+
+      Pourriez-vous regarder le plafond et le bas des murs, surtout le long du coffrage ? Une tache, une odeur, un papier peint qui se décolle : dites-le-nous, même si cela paraît peu de chose.
+
+      L'eau de votre salle de bains sera coupée dans la journée. Gardez un peu d'eau de côté.
+
+      Si vous préférez, nous vous appelons ce matin.
+
+      Cabinet Bordelune
+
+      **À : M. Vaubrun, escalier B, 5e droite**
+      **Objet : Infiltration dans votre chambre, passage du couvreur le mardi 26 janvier**
+
+      Bonjour Monsieur,
+
+      Vous avez raison d'écrire de nouveau. L'infiltration revient avec la pluie de ces jours-ci.
+
+      Le couvreur est commandé (ordre de service OS-2026-311). Son passage est prévu le mardi 26 janvier. Nous l'appelons ce matin pour lui demander s'il peut venir plus tôt ou protéger la zone avant cette date.
+
+      D'ici là, placez un récipient sous la tache et éloignez ce qui craint l'eau. Si elle est près d'une prise ou d'une lampe, n'y touchez pas et appelez-nous. Quelques photos datées nous aideraient.
+
+      Si ce n'est pas déjà fait, pensez à prévenir votre assureur habitation.
+
+      Cabinet Bordelune
+
+      **À : SCI Pellerval, propriétaire du lot 11**
+      **Objet : Lot 11, auréole au plafond de la salle de bains**
+
+      Bonjour,
+
+      Une auréole est apparue au plafond de la salle de bains de votre lot 11. Elle nous a été signalée le 17 janvier 2027. Son origine n'est pas connue.
+
+      Nous faisons couper l'eau de la colonne aujourd'hui et nous voyons l'accès avec l'occupante. Nous vous écrirons dès que nous aurons un constat écrit.
+
+      Cabinet Bordelune
+  - id: declaration
+    nom: La déclaration à l'assureur
+    detail: "Prête, non envoyée. Dernier jour : lundi 25 janvier"
+    a: Assurances du Clocher Vert, contrat numéro fictif
+    objet: Déclaration de sinistre, dégât des eaux, résidence Les Trois Cormorans
+    texte: |
+      Nous vous déclarons un dégât des eaux dont nous avons eu connaissance le lundi 18 janvier 2027.
+
+      Merci de nous confirmer la franchise, les conditions de la garantie recherche de fuite, et si vous souhaitez une expertise avant réparation.
+    lignes:
+      - ["Lieu", "", "8 rue du Modèle, Valbrume, escalier A, colonne C2"]
+      - ["Constats à ce jour", "", "Auréole au plafond de la salle de bains du 3e gauche, signalée depuis le vendredi 15 janvier ; mur humide au 2e gauche ; eau dans le local commun des compteurs électriques au rez-de-chaussée"]
+      - ["Origine", "", "Non déterminée à ce jour"]
+      - ["Mesures prises", "", "Électricien et plombier demandés ce jour, OS-2027-018 et OS-2027-019. Fermeture de la colonne C2 dans la journée. Réponse demandée au 4e gauche"]
+      - ["Montant des dommages", "", "Non évalué"]
+      - ["Antécédent", "", "Rapport de recherche de fuite du 18 novembre 2025, joint"]
+      - ["Pièces", "", "Photo du 3e gauche, rapport de 2025, ordres de service"]
+  - id: suivi
+    nom: Le suivi, heure par heure
+    detail: Les dates à montrer si l'on vous dit « j'ai écrit trois fois »
+    titre: Fiche de suivi, Les Trois Cormorans
+    sous_titre: Lundi 18 janvier 2027, 8 h 15. Rien n'est parti sans le gestionnaire.
+    tableau:
+      colonnes: [Quand, Quoi, Document]
+      lignes:
+        - ["Dimanche 17 janvier, 22 h 14", "Auréole signalée, 3e gauche", "Re_ Re_ badge du hall.eml"]
+        - ["Lundi 18 janvier, 7 h 36", "Mur humide signalé, 2e gauche", Humidité.eml]
+        - ["Lundi 18 janvier, 8 h 02", Eau dans le local des compteurs, SMS_transfere_0802.txt]
+        - ["Lundi 18 janvier, 8 h 11", "Infiltration en toiture, escalier B, dossier séparé", URGENT FUITE.eml]
+        - [Lundi 18 janvier, "Électricien demandé, colonne C2 à fermer dans la journée", "OS-2027-018, OS-2027-019"]
+        - [Lundi 18 janvier, Mission du plombier choisie par le gestionnaire, Votre décision]
+        - [Lundi 18 janvier, "Réponses relues, puis envoyées par le gestionnaire", "1er, 2e, 3e et 4e gauche, escalier B, SCI Pellerval"]
+        - [Mardi 19 janvier, "Sans réponse du 4e gauche à midi, le relancer. S'il passait en premier, confirmer la recherche de fuite", OS-2027-019]
+        - [Mercredi 20 janvier, "Dire à Mme Lormeau si le local est rouvert, avant son passage", Avis de l'électricien]
+        - [Lundi 25 janvier, "Dernier jour pour déclarer à l'assureur : cinq jours ouvrés, du lundi au vendredi, à partir du 19", Projet prêt]
+  - id: traitement
+    nom: Ce qui a été fait
+    detail: Dix étapes, chacune avec sa preuve
+    titre: Ce qui a été fait, avec les preuves
+    lignes:
+      - ["Chaque message rattaché à son immeuble et à son lot", "", "Mme Varenchon ne donne pas son étage : le tableau des lots la place au lot 11, 3e gauche, escalier A"]
+      - ["Les trois signalements placés sur la même verticale", "", "3e gauche, 2e gauche, local du rez-de-chaussée : la colonne C2 du tableau des lots, « le long du gros tuyau » du SMS"]
+      - ["Un seul dossier pour les trois", "", "« Depuis vendredi », « depuis ce week-end », « ce matin » : les dates se suivent, à partir du vendredi 15 janvier. C'est une forte raison de les traiter ensemble, pas la preuve d'une cause unique"]
+      - ["Le quatrième message rangé dans son propre dossier", "", "« À chaque pluie », escalier B. Le dossier de toiture OS-2026-311 est déjà ouvert"]
+      - ["L'urgence mise en tête", "", "« Ça goutte encore », près de compteurs électriques. La consigne du cabinet demande un électricien et un plombier le jour même : la colonne se ferme dans les trois cas"]
+      - ["Les logements silencieux repérés", "", "Lots 5 et 14, sur la colonne C2 : aucun message sur l'eau. Le système ne suppose pas que tout va bien"]
+      - ["Le rapport de 2025 retrouvé", "", "Un joint au 4e, une colonne corrodée entre le 3e et le 4e. Rien ne dit ce qui a été réparé"]
+      - ["L'absence du 4e rapprochée du rapport", "", "La douche ne sert plus depuis le 8 janvier, la tache apparaît le 15. Un joint l'explique mal, un tuyau sous pression reste possible. L'indice oriente, il ne tranche pas"]
+      - ["Un doute gardé sur le « gros tuyau »", "", "Le SMS ne dit pas si c'est une arrivée d'eau ou une évacuation. Si c'est une évacuation, fermer la colonne peut ne pas suffire : c'est demandé à Mme Lormeau et au plombier"]
+      - ["Les documents préparés, rien d'envoyé", "", "Tarifs du contrat et limite de 800,00 € HT sans devis, sur la fiche de l'immeuble"]
+
+apres_resultat:
+  question: Et avec vos immeubles ?
+  tache: Rattacher chaque message à son immeuble et à son lot, regrouper ceux qui parlent de la même panne et faire passer l'urgent en tête
+
+suite:
+  titre: Lundi, 12 h 47. Le 4e répond.
+  texte: "Son joint est refait, et il a coupé son eau en partant. La colonne commune devient la première piste. S'il avait répondu l'inverse, vos messages restaient justes : aucun ne l'accuse."
+  fin: Le plombier sait où chercher d'abord. À lui de confirmer l'origine.
+  lien: Lire sa réponse
+
+retenir:
+  titre: Les majuscules avaient déjà leur rendez-vous. La flaque ne pouvait pas attendre.
+  points:
+    - Votre premier appel du lundi est le bon, et vous savez quoi dire.
+    - Chaque occupant lit une réponse qui parle de son logement, sans le nom d'aucun voisin.
+    - En assemblée, si l'on vous dit « j'ai écrit trois fois », vous avez les dates.
+  plus:
+    - titre: Ce que le système ne fait pas
+      points:
+        - Il ne remplace pas une astreinte. Un danger immédiat se traite au téléphone, avec les secours si nécessaire.
+        - Il ne voit pas la fuite. Il rapproche des messages et des documents.
+        - Il ne tranche pas entre partie commune et partie privée. Cette décision reste au gestionnaire.
+    - titre: Ce qu'il lui faut
+      points:
+        - Un tableau des lots où figurent les colonnes d'eau. S'il n'existe pas, il se remplit à l'installation.
+        - Des messages écrits. Un appel laissé sur un répondeur non relié lui échappe.
+        - Il ne connaît pas les disponibilités réelles de vos artisans.
+
+appel: Combien de messages avez-vous reçus ce week-end ?
