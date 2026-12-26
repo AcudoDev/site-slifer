@@ -33,7 +33,7 @@ const FIN_TRAIT = 940;
 
 const NUIT = PORTE_1 - 0.42;
 const JOUR = PORTE_1 + 0.46;
-const BAC = 57.7;
+const BAC = 56.9;
 const VRAC = [14, 22, 27, 12, 28, 15, 24, 10, 19];
 /** Une lame ouverte est à plat. Celle qui se rouvre et celle qui attend restent inclinées : on lit encore leur nom. */
 const OUVERTE = 90;
