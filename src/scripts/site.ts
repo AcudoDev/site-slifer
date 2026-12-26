@@ -52,13 +52,16 @@ function garderLaLecture(changer: () => void) {
   const lue = [...document.querySelectorAll<HTMLElement>("main .section, .pied")].find((s) => s.getBoundingClientRect().bottom > innerHeight * 0.4);
   const avant = lue?.getBoundingClientRect();
   changer();
-  if (!lue || !avant || scrollY === 0) return;
-  const apres = lue.getBoundingClientRect();
-  const part = Math.min(1, Math.max(0, -avant.top / avant.height));
-  const y = scrollY + apres.top + (avant.top > 0 ? -avant.top : part * apres.height);
   etat.defilement?.resize();
-  if (etat.defilement) etat.defilement.scrollTo(y, { immediate: true, force: true });
-  else scrollTo({ top: y, behavior: "instant" });
+  if (lue && avant && scrollY !== 0) {
+    const apres = lue.getBoundingClientRect();
+    const part = Math.min(1, Math.max(0, -avant.top / avant.height));
+    const y = scrollY + apres.top + (avant.top > 0 ? -avant.top : part * apres.height);
+    if (etat.defilement) etat.defilement.scrollTo(y, { immediate: true, force: true });
+    else scrollTo({ top: y, behavior: "instant" });
+  }
+  /* Un trajet était en cours : il reprend vers sa section, qui vient de changer de place. */
+  if (voyage && performance.now() < voyage.fin) voyager(voyage.cible, voyage.duree);
 }
 
 /** Revient aux images fixes. */
@@ -164,14 +167,20 @@ function allerA(cible: HTMLElement, hash: string, foyer = cible, duree?: number)
   foyer.style.outline = "none";
 }
 
+/** Trajet en cours vers une section, tant que le visiteur ne reprend pas la main. */
+let voyage: { cible: HTMLElement; duree?: number; fin: number } | null = null;
+for (const geste of ["wheel", "touchstart", "keydown"]) addEventListener(geste, () => (voyage = null), { passive: true });
+
 const elan = (t: number) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2);
 
 /** Traverse la page jusqu'à une section ou une hauteur. `duree`, en secondes : pour un passage qui se regarde. */
 function voyager(cible: HTMLElement | number, duree?: number) {
   const ecart = Math.abs(typeof cible === "number" ? cible - scrollY : cible.getBoundingClientRect().top) / innerHeight;
+  const temps = duree ?? Math.min(3.2, 0.9 + ecart * 0.11);
+  voyage = typeof cible === "number" ? null : { cible, duree, fin: performance.now() + temps * 1000 };
   if (etat.defilement) {
     etat.defilement.scrollTo(cible, {
-      duration: duree ?? Math.min(3.2, 0.9 + ecart * 0.11),
+      duration: temps,
       easing: duree ? (t: number) => t * t * (3 - 2 * t) : elan,
     });
     return;
@@ -185,13 +194,14 @@ function voyager(cible: HTMLElement | number, duree?: number) {
 /** Au doigt, le navigateur ne laisse pas choisir la durée d'un défilement. Celui-ci s'arrête dès que le visiteur reprend la main. */
 function glisser(cible: HTMLElement | number, duree: number) {
   const { signal } = nettoyer;
+  const trajet = voyage;
   const depart = scrollY;
   const but = typeof cible === "number" ? cible : depart + cible.getBoundingClientRect().top;
   const debut = performance.now();
   let repris = false;
   for (const geste of ["touchstart", "wheel", "keydown"]) addEventListener(geste, () => (repris = true), { once: true, passive: true, signal });
   const avancer = (maintenant: number) => {
-    if (repris || signal.aborted) return;
+    if (repris || signal.aborted || trajet !== voyage) return;
     const t = Math.min(1, Math.max(0, (maintenant - debut) / duree / 1000));
     scrollTo({ top: depart + (but - depart) * t * t * (3 - 2 * t), behavior: "instant" });
     if (t < 1) requestAnimationFrame(avancer);
@@ -328,6 +338,7 @@ function page() {
   if (enPlace === document.body) return;
   enPlace = document.body;
   enPartance = false;
+  voyage = null;
   nettoyer.abort();
   nettoyer = new AbortController();
   const { signal } = nettoyer;

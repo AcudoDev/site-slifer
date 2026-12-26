@@ -94,3 +94,19 @@ test("changer de page avant la première image 3D garde l'image fixe", async ({ 
   await page.evaluate(() => ((window as any).finie = true));
   await expect(page.locator("html")).toHaveClass(/univers/, { timeout: 30_000 });
 });
+
+test("l'arrivée de la 3D pendant un trajet n'en change pas l'arrivée", async ({ page, viewport }) => {
+  await page.setViewportSize({ width: Math.min(viewport!.width, 900), height: 300 });
+  await page.addInitScript(retenirLaScene);
+  await page.goto("/avocats/?forcer3d");
+  await page.waitForFunction(() => (window as any).__slifer.univers, null, { timeout: 30_000 });
+  await page.waitForTimeout(1500);
+  /* Le visiteur clique, et la scène arrive pendant qu'il traverse la page. */
+  await page.evaluate(() => {
+    document.querySelector<HTMLAnchorElement>(".heros a[href='#cas']")!.click();
+    setTimeout(() => ((window as any).finie = true), 250);
+  });
+  await expect(page.locator("html")).toHaveClass(/univers/, { timeout: 30_000 });
+  await page.waitForTimeout(4500);
+  expect(Math.abs(await haut(page, "#cas"))).toBeLessThan(20);
+});
