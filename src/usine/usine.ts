@@ -432,6 +432,8 @@ export class Usine {
     const l = Math.max(2, Math.round(this.taille.x * f));
     const h = Math.max(2, Math.round(this.taille.y * f));
     this.image.setSize(l, h);
+    /* Le reflet repart d'une image vide : la prochaine image le refait, même quand il n'est refait qu'une fois sur deux. */
+    this.tour = 0;
     this.reflet.setSize(Math.round(l * REFLET), Math.round(h * REFLET));
     this.reflets.forEach((c, i) => c.setSize(Math.max(2, l >> (i + 1)), Math.max(2, h >> (i + 1))));
     this.halos.forEach((c, i) => c.setSize(Math.max(2, l >> (i + 1)), Math.max(2, h >> (i + 1))));

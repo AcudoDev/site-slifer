@@ -104,10 +104,11 @@ test("scène qui ne se télécharge pas : le moteur 3D s'arrête et rend sa mém
 
 test("carte graphique trop ancienne pour les images intermédiaires : pas d'écran noir", async ({ page }) => {
   await page.addInitScript(() => {
-    const lire = WebGL2RenderingContext.prototype.getExtension;
-    WebGL2RenderingContext.prototype.getExtension = function (nom: string) {
+    const contexte = WebGL2RenderingContext.prototype as unknown as { getExtension(nom: string): unknown };
+    const lire = contexte.getExtension;
+    contexte.getExtension = function (nom) {
       return nom.startsWith("EXT_color_buffer") ? null : lire.call(this, nom);
-    } as typeof lire;
+    };
   });
   const averti = page.waitForEvent("console", { predicate: annonce, timeout: 10_000 }).catch(() => null);
   await page.goto("/?forcer3d");
@@ -124,7 +125,7 @@ test("quitter la vue en plan : la caméra tourne en chemin, sans basculer d'un c
     /* Le trajet vers une page métier, rejoué image par image. */
     const plan = { ...u.etats.get("plan") };
     u.suivi = { ...u.etats.get("metier_1") };
-    const angles = [];
+    const angles: number[] = [];
     for (let t = 0; t <= 1500; t += 25) {
       u.depart = { etat: plan, debut: performance.now() - t };
       u.rendre();
@@ -136,4 +137,39 @@ test("quitter la vue en plan : la caméra tourne en chemin, sans basculer d'un c
   });
   expect(sauts.length).toBeGreaterThan(50);
   expect(Math.max(...sauts)).toBeLessThan(25);
+});
+
+test("changer de finesse ne fait pas clignoter le sol", async ({ page }) => {
+  await page.goto("/methode-et-prix/?forcer3d");
+  await avecScene(page);
+  const ecart = await page.evaluate(() => {
+    const u = (window as any).__slifer.univers;
+    u.suspendre(true);
+    u.suivi = { ...u.etats.get("cas_porte_1") };
+    const petite = document.createElement("canvas");
+    [petite.width, petite.height] = [48, 64];
+    const c = petite.getContext("2d", { willReadFrequently: true })!;
+    const image = () => {
+      u.rendre();
+      c.drawImage(document.querySelector<HTMLCanvasElement>(".toile")!, 0, 0, 48, 64);
+      return c.getImageData(0, 0, 48, 64).data;
+    };
+    /* Au palier 3, l'ombre et le reflet se refont à tour de rôle. */
+    u.palier = 3;
+    u.reglerFinesse();
+    image();
+    const stable = image();
+    const ecarts = [0, 1].map((tour) => {
+      u.tour = tour;
+      u.palier = 4;
+      u.reglerFinesse();
+      u.palier = 3;
+      u.reglerFinesse();
+      const premiere = image();
+      image();
+      return stable.reduce((pire, v, i) => Math.max(pire, Math.abs(v - premiere[i]!)), 0);
+    });
+    return Math.max(...ecarts);
+  });
+  expect(ecart).toBeLessThan(12);
 });
