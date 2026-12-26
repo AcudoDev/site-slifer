@@ -467,4 +467,25 @@ const lames = (poste.lames as Lame[]).map((l, r) => ({
       font-size: 0.875rem;
     }
   }
+  /* Sur 320 pixels de large, le nom du point ne passe pas sous sa pièce. */
+  @media (max-width: 22rem) {
+    .point {
+      gap: 0.15rem;
+      font-stretch: 78%;
+    }
+    :is(.attend, .rouvert) .sujet {
+      font-stretch: 78%;
+    }
+    .n {
+      width: 1.9rem;
+    }
+    .preuve,
+    .feuillet {
+      flex-basis: 7.2rem;
+    }
+    .piece {
+      padding-inline: 0.3rem;
+      font-stretch: 78%;
+    }
+  }
 </style>
