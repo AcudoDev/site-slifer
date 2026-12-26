@@ -18,6 +18,8 @@ declare global {
 const racine = document.documentElement;
 const parametres = new URLSearchParams(location.search);
 const calme = matchMedia("(prefers-reduced-motion: reduce)");
+/** Les iPhone arrêtés à iOS 16 ne connaissent pas les menus `popover` : le sélecteur y lève une erreur. */
+const menusOuverts = () => ("popover" in racine ? document.querySelectorAll<HTMLElement>("[popover]:popover-open") : []);
 /** Arrivé après quatre secondes, le script trouve la page déjà lisible, sans animation : elle le reste jusqu'à la suivante. */
 const anime = () => racine.classList.contains("anime");
 const etat: NonNullable<Window["__slifer"]> = (window.__slifer = { univers: null, defilement: null });
@@ -159,7 +161,7 @@ function lancerDefilement(signal: AbortSignal) {
       const cible = url.hash ? document.getElementById(url.hash.slice(1)) : null;
       if (!cible) return;
       e.preventDefault();
-      document.querySelectorAll<HTMLElement>("[popover]:popover-open").forEach((p) => p.hidePopover());
+      menusOuverts().forEach((p) => p.hidePopover());
       allerA(cible, url.hash);
     },
     { capture: true, signal },
@@ -168,7 +170,7 @@ function lancerDefilement(signal: AbortSignal) {
   document.addEventListener(
     "focusin",
     ({ target }) => {
-      for (const p of document.querySelectorAll<HTMLElement>("[popover]:popover-open"))
+      for (const p of menusOuverts())
         if (!p.contains(target as Node) && (target as Element).getAttribute("popovertarget") !== p.id) p.hidePopover();
     },
     { signal },

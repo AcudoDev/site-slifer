@@ -236,6 +236,14 @@ html:not(.univers) .section {
   white-space: nowrap;
 }
 
+/* Sans menu `popover` (iPhone arrêtés à iOS 16), les deux menus s'étaleraient dans la page. Le pied de page garde tous les liens. */
+@supports not selector(:popover-open) {
+  [popover],
+  [popovertarget] {
+    display: none !important;
+  }
+}
+
 /* Une fenêtre de lecture est ouverte : la page derrière ne défile plus. */
 .fige {
   overflow: hidden;

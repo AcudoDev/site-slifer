@@ -213,3 +213,20 @@ test("sur une tablette, le bouton du bas ne couvre pas l'élément atteint au cl
   const [bas, haut] = [(await lien.boundingBox())!, (await barre.boundingBox())!];
   expect(bas.y + bas.height).toBeLessThanOrEqual(haut.y);
 });
+
+test("sur un téléphone sans menu « popover », les boutons mènent toujours à leur section", async ({ page }) => {
+  /* Comme sur un iPhone arrêté à iOS 16 : ni la propriété, ni le sélecteur. */
+  await page.addInitScript(() => {
+    delete (HTMLElement.prototype as { popover?: unknown }).popover;
+    const lire = Document.prototype.querySelectorAll;
+    Document.prototype.querySelectorAll = function (this: Document, s: string) {
+      if (s.includes(":popover-open")) throw new DOMException("sélecteur inconnu", "SyntaxError");
+      return lire.call(this, s);
+    } as typeof lire;
+  });
+  const erreurs = surveiller(page);
+  await page.goto("/avocats/");
+  await page.locator(".heros a[href='#contact']").click();
+  await expect(page.locator("#contact .titre").first()).toBeInViewport({ timeout: 10_000 });
+  expect(erreurs).toEqual([]);
+});
