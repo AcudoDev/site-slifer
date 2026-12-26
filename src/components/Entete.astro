@@ -100,6 +100,12 @@ const choix = [
   .entete:global(.pose)::before {
     opacity: 1;
   }
+  /* Sans script, la barre ne change pas de couleur en passant sur une face claire : elle garde son fond. */
+  @media (scripting: none) {
+    .entete::before {
+      opacity: 1;
+    }
+  }
   /* En descendant, la barre s'efface mais le bouton reste : écrire est toujours à portée. */
   .entete:global(.cache):not(:focus-within) {
     pointer-events: none;
