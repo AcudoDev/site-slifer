@@ -76,9 +76,29 @@ poste:
     - { phrase: Versant nord à refaire entièrement, court: Versant nord à refaire, n: 10, page: page 2, piece: 10, passage: « à refaire entièrement », bilan: Neuf renvois tiennent }
     - { phrase: Devis de réfection demandé, court: Devis demandé, n: 9, piece: 9, passage: « un devis de réfection de la toiture », bilan: Neuf renvois tiennent }
     - { phrase: Argument retiré, court: Argument retiré, bilan: Huit renvois tiennent }
+# Ce que la scène 3D écrit : des mots courts, sur deux lignes, et le numéro.
 scene:
-  reserve: 9
-  absent: 14
+  numero: n°
+  feuille: Conclusions
+  signature: Date et signature
+  releve: Relevé de contrôle
+  # `n` : le numéro écrit. `piece` : la pièce où le fil arrive. `corrige` : le numéro une fois la pièce lue.
+  fils:
+    - { mots: [Bail commercial, du 1er mars 2021], n: 1, piece: 1 }
+    - { mots: [Aucune humidité, à l'entrée], n: 2, piece: 2 }
+    - { mots: [Alerte du, 4 novembre 2024], n: 4, piece: 4, corrige: 4, page: page 11 }
+    - { mots: [Mise en demeure, du 11 février], n: 5, piece: 5 }
+    - { mots: [Constat du, 9 décembre], n: 6, piece: 6 }
+    - { mots: [Fermée, quatre jours], n: 14, piece: 11, corrige: 11 }
+    - { mots: [Le bailleur, a reconnu], n: 9, piece: 9 }
+    - { mots: [72 ouvrages, "1 284,60 €"], n: 8, piece: 8 }
+    - { mots: ["612,00 € par jour", de marge], n: 12, piece: 12 }
+  # La phrase qui dépasse sa pièce, sa lettre retournée, puis ce qu'elle devient selon la décision. La troisième la retire.
+  doute: 7
+  lettre: { titre: Lettre du bailleur, mots: [ne vaut pas, reconnaissance] }
+  issues:
+    - { mots: [Versant nord, à refaire], n: 10, piece: 10 }
+    - { mots: [Devis demandé, par le bailleur], n: 9, piece: 9 }
 
 arrivee:
   nom: Relevé de contrôle

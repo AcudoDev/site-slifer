@@ -59,7 +59,7 @@ export default function creer(leger: boolean): Scene {
   const relief = /* glsl */ `
     float pied = smoothstep(0.0, 0.8, vMonde.y);
     float loin = smoothstep(54.6, 59.6, -vMonde.z);
-    outgoingLight = min(outgoingLight * mix(1.4, 1.3, jour), vec3(0.94)) * mix(mix(0.3, 0.62, pied) + 0.3 * loin, mix(0.72, 1.0, pied), jour);`;
+    outgoingLight = min(outgoingLight * mix(1.4, 1.3, jour), min(diffuseColor.rgb * 1.22, vec3(0.96))) * mix(mix(0.3, 0.62, pied) + 0.3 * loin, mix(0.72, 1.0, pied), jour);`;
   const carton = matiere({
     teintes: [
       ["#e6ebee", "#ffffff"],
