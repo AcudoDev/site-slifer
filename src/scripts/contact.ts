@@ -6,6 +6,9 @@ const FAUTES: Record<string, string> = {
   tache: "Décrivez la tâche en quelques mots.",
 };
 
+/** Sans réponse au bout de ce temps (en millisecondes), la connexion est tenue pour perdue et le visiteur reprend la main. */
+const ATTENTE = 20_000;
+
 /** Ce qui est déjà écrit, gardé en mémoire tant que l'onglet reste ouvert : lire une autre page ne fait rien perdre. */
 let brouillon: Record<string, string> = {};
 /** Dernière tâche écrite par un lien « Commencer par là » : elle peut être remplacée, pas ce que le visiteur a tapé. */
@@ -104,9 +107,12 @@ export function activerContact(signal: AbortSignal) {
 
       bouton.disabled = true;
       reponse.textContent = "Envoi en cours";
+      const coupure = new AbortController();
+      const minuterie = setTimeout(() => coupure.abort(), ATTENTE);
       try {
         const retour = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
           method: "POST",
+          signal: coupure.signal,
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             service_id: d.service,
@@ -132,6 +138,7 @@ export function activerContact(signal: AbortSignal) {
         lien.textContent = d.email!;
         reponse.replaceChildren(`${d.erreur} `, lien);
       } finally {
+        clearTimeout(minuterie);
         bouton.disabled = false;
         reponse.focus({ preventScroll: true });
         /* Le formulaire vient de rétrécir : on ramène la réponse sous les yeux, pas sous l'en-tête. */
