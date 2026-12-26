@@ -30,7 +30,7 @@ const fin = cas.etapes.length - 1;
 
 type Piece = { p: (typeof cas.pieces)[number]; i: number; jour: string };
 const toutes: Piece[] = cas.pieces.map((p, i) => ({ p, i, jour: p.case?.place ? d.jours[p.case.place - 1]! : d.lettre }));
-/** Un document sans jour précis. */
+/** Un document sans jour précis : il se range en dernier. */
 const vague = (x: Piece) => x.jour.length === 7;
 const est = (x: Piece, place: number) => !x.p.case!.apart && x.p.case!.place === place;
 const copie = toutes.find((x) => x.p.case!.apart === 1)!;
@@ -46,9 +46,10 @@ if (arrive) {
   file.splice(file.findIndex((x) => x.jour > pv.jour || vague(x)), 0, pv);
 }
 
-/* Un document sans jour se range en dernier, à une semaine du précédent. */
+/* Un document sans jour se place à une semaine du précédent. */
 const JOUR = 86_400_000;
-const ecart = (a: string, b: string) => (b.length === 7 ? 8 : Math.max(0, (Date.parse(b) - Date.parse(a)) / JOUR));
+const SANS_JOUR = 8;
+const ecart = (a: string, b: string) => (b.length === 7 ? SANS_JOUR : Math.max(0, (Date.parse(b) - Date.parse(a)) / JOUR));
 interface Place {
   /** Rangée, rang dans la rangée, nombre de places de la rangée, part du temps écoulé. */
   l: number;
@@ -59,35 +60,33 @@ interface Place {
 /** `debuts` : la première pièce de chaque rangée. La dernière garde une place de plus, pour la lettre mise à part. */
 function plier(debuts: number[]) {
   const places = new Map<number, Place>();
-  let echange: [Place, Place] | undefined;
+  const vagues = file.filter(vague).length;
+  let echange: Place[] = [];
   debuts.forEach((de, l) => {
     const rangee = file.slice(de - 1, (debuts[l + 1] ?? file.length + 1) - 1);
     const temps = rangee.map(() => 0);
     rangee.forEach((x, k) => k && (temps[k] = temps[k - 1]! + ecart(rangee[k - 1]!.jour, x.jour)));
     const derniere = l === debuts.length - 1;
     const c = rangee.length + (derniere ? 1 : 0);
-    const attente = ecart(file.at(-2)!.jour, d.lettre);
+    const attente = ecart(file.at(-1 - vagues)!.jour, d.lettre);
     const total = temps.at(-1)! + (derniere ? attente : 0);
     rangee.forEach((x, n) => places.set(x.i, { l, n, c, t: (temps[n] ?? 0) / total }));
     if (derniere) {
       places.set(lettre.i, { l, n: c - 1, c, t: 1 });
-      /* Tant que la lettre est dans le rang, elle précède le document sans jour. */
-      echange = [
-        { l, n: c - 2, c, t: (temps.at(-2)! + attente) / total },
-        { l, n: c - 1, c, t: 1 },
-      ];
+      /* Tant que la lettre est dans le rang, elle précède les documents sans jour. */
+      echange = Array.from({ length: vagues + 1 }, (_, k) => ({ l, n: c - 1 - vagues + k, c, t: (temps.at(-1 - vagues)! + attente + k * SANS_JOUR) / total }));
     }
   });
   const original = file.find((x) => x.p.case!.place === copie.p.case!.place)!;
   places.set(copie.i, places.get(original.i)!);
-  return { places, echange: echange! };
+  return { places, echange };
 }
 const large = plier([1, d.gene]);
 const etroit = plier([1, 10, d.gene, 27]);
 const arrondi = (v: number) => Math.round(v * 1000) / 1000;
 const variables = (p: Place, suffixe = "") => `--l${suffixe}:${p.l};--n${suffixe}:${p.n};--c${suffixe}:${p.c};--t${suffixe}:${arrondi(p.t)}`;
 const poser = (i: number) => `${variables(large.places.get(i)!)};${variables(etroit.places.get(i)!, "e")}`;
-const echanger = (rang: 0 | 1) => `;--n2:${large.echange[rang].n};--t2:${arrondi(large.echange[rang].t)};--n2e:${etroit.echange[rang].n};--t2e:${arrondi(etroit.echange[rang].t)}`;
+const echanger = (rang: number) => `;--n2:${large.echange[rang]!.n};--t2:${arrondi(large.echange[rang]!.t)};--n2e:${etroit.echange[rang]!.n};--t2e:${arrondi(etroit.echange[rang]!.t)}`;
 
 const nomMois = (jour: string, forme: "long" | "short") => new Intl.DateTimeFormat("fr-FR", { month: forme, timeZone: "UTC" }).format(new Date(`${jour.slice(0, 7)}-01`));
 const premiers = file.filter((x, k) => k === 0 || x.jour.slice(0, 7) !== file[k - 1]!.jour.slice(0, 7));
@@ -96,22 +95,24 @@ const tete = file.find((x) => est(x, d.gene))!;
 const liste = file.flatMap((x) => (x.p.case!.place === copie.p.case!.place ? [copie, x] : [x])).concat(lettre);
 const regles = (x: Piece) =>
   x === copie ? "copie:0 derriere:3 gris:3" : x === lettre ? "sorti:3 gris:3 echange:2-2" : vague(x) ? "echange:2-2" : x === tete && !arrive ? `gene:${fin}` : "";
+/** Le rang du procès-verbal, et le numéro d'une pièce tant que l'original n'est pas là : il était en dernier, les suivantes un cran plus tôt. */
+const rangPv = file.indexOf(pv) + 1;
+const ancien = (n: number) => (!arrive ? n : n === rangPv ? d.doute : n > rangPv ? n - 1 : n);
+const sansGene = (n: number) => (n > d.gene ? n - 1 : n);
 /** Tout ce que montre une chemise. `avant` : son numéro tant que l'original n'est pas là, s'il change. */
 const chemises = liste.map((x) => {
   const { nom, apart } = x.p.case!;
   const n = file.indexOf(x) + 1;
-  const sans = n > d.gene ? n - 1 : n;
-  const bougera = arrive && n >= d.doute && n < file.indexOf(pv) + 1;
   const nu = x.p.fichier.slice(0, x.p.fichier.lastIndexOf("."));
   const jour = x.jour.split("-")[2];
-  const echange = x === lettre ? echanger(0) : vague(x) ? echanger(1) : "";
+  const echange = x === lettre ? echanger(0) : vague(x) ? echanger(1 + file.filter(vague).indexOf(x)) : "";
   const { i } = x;
   return {
     i,
     nu,
     nom,
     ext: x.p.fichier.slice(nu.length),
-    jour: jour && (!arrive && x === pv ? d.doute_jour : String(Number(jour))),
+    jour: jour ? String(Number(jour)) : x === pv ? d.doute_jour : "",
     mois: nomMois(x.jour, "short"),
     lien: arrive && x === pv ? "#piece-arrivee" : `#piece-${i + 1}`,
     regles: regles(x),
@@ -119,12 +120,15 @@ const chemises = liste.map((x) => {
     /* Place sur la ligne de temps, puis place dans l'envoi : dix-neuf par rangée, ou dix sur téléphone. */
     style: [poser(i) + echange, `--v:${i % 19}`, `--vl:${Math.floor(i / 19)}`, `--ve:${i % 10}`, `--vle:${Math.floor(i / 10)}`, `--i:${i}`, `--p:${n}`].join(";"),
     /* La pièce produite prend un numéro, et chaque numéro qui suit monte d'un rang. Avant la décision, elle n'en a pas. */
-    numeros: apart || (x === tete && !arrive) ? [] : (arrive ? [n, sans] : [sans]).map((v, k) => ({ v, avant: bougera ? v + 1 : 0, classe: arrive ? ["avec", "sans"][k] : undefined })),
+    numeros:
+      apart || (x === tete && !arrive)
+        ? []
+        : (arrive ? [(v: number) => v, sansGene] : [sansGene]).map((f, k) => ({ v: f(n), avant: ancien(n) === n ? 0 : f(ancien(n)), classe: arrive ? ["avec", "sans"][k] : undefined })),
   };
 });
 const bouge = "vrac:0-1 lus:1 lecture:1-1 seuls:3 numerote:4 arret:5";
 const mois = premiers.map((x) => ({
-  nom: nomMois(x.jour, "long"),
+  nom: nomMois(x.jour, vague(x) ? "short" : "long"),
   style: poser(est(x, copie.p.case!.place!) ? copie.i : x.i),
   classes: { tete: x === tete, sansjour: vague(x) },
   signal: x === tete && !arrive ? d.gene_mot : "",

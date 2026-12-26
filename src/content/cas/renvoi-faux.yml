@@ -17,8 +17,8 @@ hero:
   bouton: Ouvrir le dossier
   mention: Exemple fictif, inventé pour la démonstration
 
-# Durée réelle du traitement, une fois mesurée. Vide : rien ne s'affiche.
-temps: ""
+# Durée réelle du traitement, mesurée sur ces fichiers.
+temps: 1 minute 33
 
 envoi:
   dossier: Varnelle, dossier fictif
@@ -74,7 +74,7 @@ poste:
   # Ce que devient la phrase sur le bailleur, selon la décision. La troisième la retire.
   issues:
     - { phrase: Versant nord à refaire entièrement, court: Versant nord à refaire, n: 10, page: page 2, piece: 10, passage: « à refaire entièrement », bilan: Neuf renvois tiennent }
-    - { phrase: "Devis demandé, rien de reconnu", court: "Devis demandé, sans aveu", n: 9, piece: 9, passage: « ne vaut pas reconnaissance », bilan: Neuf renvois tiennent }
+    - { phrase: Devis de réfection demandé, court: Devis demandé, n: 9, piece: 9, passage: « un devis de réfection de la toiture », bilan: Neuf renvois tiennent }
     - { phrase: Argument retiré, court: Argument retiré, bilan: Huit renvois tiennent }
 scene:
   reserve: 9
@@ -103,7 +103,7 @@ arrivee:
       - [R7, n° 9, Reconnaissance du bailleur, La pièce ne le dit pas, « Elle ne vaut pas reconnaissance de responsabilité de notre part », votre choix]
       - [R8, n° 8, "72 ouvrages, 1 284,60 € HT", Conforme, "« Total : 72, 1 284,60 € »", n° 8]
       - [R9, n° 12, "Marge de 612,00 € par jour", Conforme, "« s'établit à 612,00 € »", n° 12]
-    pied: "R7, selon votre choix : n° 10, page 2, attribué au couvreur ; ou n° 9, avec la réserve du bailleur ; ou phrase supprimée."
+    pied: "R7, selon votre choix : n° 10, page 2, attribué au couvreur ; ou n° 9, avec les mots de la lettre ; ou phrase supprimée."
   lu: Pour chaque renvoi, la phrase, la pièce et le passage lu. La ligne R7 suit la décision que vous avez prise.
 
 # « reçu tel quel » d'abord, « lu » ensuite. Entre deux doubles étoiles : la preuve, surlignée une fois la pièce lue.
@@ -398,20 +398,20 @@ decision:
       si: Si vous changez de pièce
       joint: changer de pièce et citer le couvreur
       titre: Votre demande s'appuie sur un fait précis.
-      texte: "La phrase cite le couvreur, page 2 de son rapport. La demande est ramenée au versant nord, dans le texte comme dans le dispositif, la partie où vous dites au juge ce que vous demandez."
-      risque_titre: Ce qui peut revenir
-      risque: Le rapport a été demandé par votre cliente, sans le bailleur. Le juge ne peut pas se fonder exclusivement sur lui (Cour de cassation, chambre mixte, 28 septembre 2012, n° 11-18.710).
+      texte: La phrase cite le couvreur, page 2 de son rapport. Rien d'autre ne change dans vos conclusions.
+      risque_titre: Signalé dans la marge
+      risque: Votre demande vise la toiture, le rapport ne refait entièrement que le versant nord. La garder ou la préciser vous revient. Le rapport a été demandé par votre cliente, sans le bailleur. Le juge ne peut pas se fonder exclusivement sur lui (Cour de cassation, chambre mixte, 28 septembre 2012, n° 11-18.710).
       principal: passage_a
       autres: [conclusions_a, corrections, cumul, traitement]
     - onglet: Réécrire
       choix: Je garde la pièce et je change la phrase
-      effet: Rien à y reprendre. L'étendue des travaux reste à prouver.
+      effet: Fidèle à la lettre. L'étendue des travaux reste à prouver.
       si: Si vous changez la phrase
       joint: garder la pièce et changer la phrase
-      titre: Votre phrase dit ce que dit la lettre, réserve comprise.
-      texte: Votre confrère n'a plus rien à y reprendre. Elle montre que le bailleur a pris la toiture au sérieux.
-      risque_titre: Ce qui reste à prouver
-      risque: La lettre n'établit ni l'origine de l'eau ni l'étendue des travaux, et aucune autre pièce citée ne le fait.
+      titre: Votre phrase ne dit plus que ce que dit la lettre.
+      texte: Elle ne parle plus de reconnaissance. Elle montre que le bailleur a pris la toiture au sérieux.
+      risque_titre: Ce qui peut revenir
+      risque: La réserve du bailleur n'est pas reprise dans la phrase. Elle se lit dans la pièce, et votre confrère peut la citer. La lettre n'établit ni l'origine de l'eau ni l'étendue des travaux.
       principal: passage_b
       autres: [conclusions_b, corrections, cumul, traitement]
     - onglet: Retirer
@@ -430,18 +430,18 @@ decision:
 documents:
   - id: passage_a
     nom: Le passage corrigé
-    detail: Deux endroits du texte
+    detail: Une phrase du texte
     titre: II. DISCUSSION. A. Sur les travaux de toiture
     texte: |
       Le bailleur est obligé d'entretenir la chose louée en état de servir à l'usage pour lequel elle a été louée (article 1719 du Code civil).
 
-      **Le couvreur qui a visité les lieux le 12 février 2026 conclut que la couverture du versant nord est à refaire entièrement (pièce n° 10, page 2).**
+      **Dans son rapport de visite du 12 février 2026, le couvreur conclut que la couverture du versant nord est à refaire entièrement (pièce n° 10, page 2).**
 
       La demande de travaux sous astreinte est donc fondée.
-
-      PAR CES MOTIFS
-
-      CONDAMNER la SCI Grangevent à faire exécuter **la réfection de la couverture du versant nord**, sous astreinte de 150 € par jour de retard passé un délai de deux mois à compter de la signification du jugement ;
+    groupes:
+      - titre: Signalé dans la marge, hors du texte
+        lignes:
+          - { nom: "Le dispositif demande toujours « la réfection de la toiture ».", note: "Le rapport limite la réfection entière au versant nord. Garder ou préciser cette demande vous revient.", fichier: Piece 10.pdf }
   - id: conclusions_a
     nom: Les conclusions entières
     detail: Neuf renvois. Les passages modifiés sont en gras
@@ -476,7 +476,7 @@ documents:
 
       Le bailleur est obligé d'entretenir la chose louée en état de servir à l'usage pour lequel elle a été louée (article 1719 du Code civil).
 
-      **Le couvreur qui a visité les lieux le 12 février 2026 conclut que la couverture du versant nord est à refaire entièrement (pièce n° 10, page 2).**
+      **Dans son rapport de visite du 12 février 2026, le couvreur conclut que la couverture du versant nord est à refaire entièrement (pièce n° 10, page 2).**
 
       La demande de travaux sous astreinte est donc fondée.
 
@@ -492,7 +492,7 @@ documents:
 
       Vu l'article 1719 du Code civil,
 
-      CONDAMNER la SCI Grangevent à faire exécuter **la réfection de la couverture du versant nord**, sous astreinte de 150 € par jour de retard passé un délai de deux mois à compter de la signification du jugement ;
+      CONDAMNER la SCI Grangevent à faire exécuter la réfection de la toiture, sous astreinte de 150 € par jour de retard passé un délai de deux mois à compter de la signification du jugement ;
 
       CONDAMNER la SCI Grangevent à payer à la SARL Librairie Varnelle la somme de 3 732,60 € à titre de dommages et intérêts ;
 
@@ -506,7 +506,7 @@ documents:
     texte: |
       Le bailleur est obligé d'entretenir la chose louée en état de servir à l'usage pour lequel elle a été louée (article 1719 du Code civil).
 
-      **Par lettre du 15 janvier 2026, la SCI Grangevent a indiqué avoir demandé un devis de réfection de la toiture, en précisant que cette démarche ne valait pas reconnaissance de responsabilité (pièce n° 9).**
+      Par lettre du 15 janvier 2026, la SCI Grangevent a **indiqué avoir demandé à une entreprise un devis de réfection de la toiture** (pièce n° 9).
 
       La demande de travaux sous astreinte est donc fondée.
   - id: conclusions_b
@@ -543,7 +543,7 @@ documents:
 
       Le bailleur est obligé d'entretenir la chose louée en état de servir à l'usage pour lequel elle a été louée (article 1719 du Code civil).
 
-      **Par lettre du 15 janvier 2026, la SCI Grangevent a indiqué avoir demandé un devis de réfection de la toiture, en précisant que cette démarche ne valait pas reconnaissance de responsabilité (pièce n° 9).**
+      Par lettre du 15 janvier 2026, la SCI Grangevent a **indiqué avoir demandé à une entreprise un devis de réfection de la toiture** (pièce n° 9).
 
       La demande de travaux sous astreinte est donc fondée.
 
@@ -641,15 +641,15 @@ documents:
     texte: |
       Le bailleur est obligé d'entretenir la chose louée en état de servir à l'usage pour lequel elle a été louée (article 1719 du Code civil).
 
-      **Par lettre du 15 janvier 2026, la SCI Grangevent a indiqué avoir demandé un devis de réfection de la toiture, en précisant que cette démarche ne valait pas reconnaissance de responsabilité (pièce n° 9).**
+      Par lettre du 15 janvier 2026, la SCI Grangevent a **indiqué avoir demandé à une entreprise un devis de réfection de la toiture** (pièce n° 9).
 
-      **Le couvreur qui a visité les lieux le 12 février 2026 conclut que la couverture du versant nord est à refaire entièrement (pièce n° 10, page 2).**
+      **Dans son rapport de visite du 12 février 2026, le couvreur conclut que la couverture du versant nord est à refaire entièrement (pièce n° 10, page 2).**
 
       La demande de travaux sous astreinte est donc fondée.
-
-      PAR CES MOTIFS
-
-      CONDAMNER la SCI Grangevent à faire exécuter **la réfection de la couverture du versant nord**, sous astreinte de 150 € par jour de retard passé un délai de deux mois à compter de la signification du jugement ;
+    groupes:
+      - titre: Signalé dans la marge, hors du texte
+        lignes:
+          - { nom: "Le dispositif demande toujours « la réfection de la toiture ».", note: "Le rapport limite la réfection entière au versant nord. Garder ou préciser cette demande vous revient.", fichier: Piece 10.pdf }
   - id: corrections
     nom: Les deux corrections proposées
     detail: À accepter ou à refuser
@@ -661,7 +661,7 @@ documents:
         - ["La librairie est restée fermée quatre jours, du 9 au 12 décembre 2025", pièce n° 14, pièce n° 11, "Le numéro 14 n'existe pas au bordereau, qui s'arrête à 12. La pièce n° 11 rapporte la fermeture, aux mêmes dates."]
   - id: traitement
     nom: Ce qui a été fait
-    detail: Huit contrôles, chacun avec sa preuve
+    detail: Neuf contrôles, chacun avec sa preuve
     titre: Ce qui a été fait, avec les preuves
     lignes:
       - [Les renvois relevés, "", "Neuf dans l'extrait, vers les pièces n° 1, 2, 4, 5, 6, 14, 9, 8 et 12"]
@@ -672,6 +672,7 @@ documents:
       - [Une phrase qui dit plus que sa pièce, "", "Pièce n° 9 : « Elle ne vaut pas reconnaissance de responsabilité de notre part »"]
       - [Les montants refaits, "", "612,00 € par jour, quatre jours : 2 448,00 €. Avec 1 284,60 €, le total est de 3 732,60 €"]
       - [Les pièces jamais citées dans l'extrait, "", "N° 3, 7 et 10. La n° 10 parle justement de la toiture"]
+      - ["Trois écarts de mots signalés, sans correction", "", "« Invendables » : la pièce n° 8 dit « abîmés par l'eau ». « Nuit du 8 au 9 » : ces mots ne sont pas dans la pièce n° 6. Marge de la pièce n° 12 : établie sur décembre 2023 et décembre 2024"]
 
 apres_resultat:
   question: Et avec vos écritures ?
