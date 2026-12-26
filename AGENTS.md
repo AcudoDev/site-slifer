@@ -29,7 +29,6 @@ Une ligne de dossiers qui avance toute seule. Dans le hall sombre, les dossiers 
 - On ne vend pas ce qu'on fait mais ce que le client obtient : le résultat, le temps retrouvé, la tranquillité. Un titre dit ce qui change pour lui. Le fonctionnement vient après, en petit.
 - Vouvoiement, phrases courtes, faits concrets. Aucun tiret long, aucun point d'exclamation.
 - Rien d'inventé : ni client, ni chiffre, ni avis, ni délai, ni certification. Les dossiers d'exemple restent signalés comme fictifs.
-- Aucune référence client et aucun secteur déjà servi, par choix.
 - Les textes sont dans `src/content`, jamais dans les composants. Les espaces insécables sont posées par `typo()`.
 
 ## Technique
@@ -41,6 +40,7 @@ Une ligne de dossiers qui avance toute seule. Dans le hall sombre, les dossiers 
 - Tout objet répété passe par `voit()` avant d'être posé : hors du champ, il n'est pas dessiné. Baisser la finesse n'allège pas les formes.
 - Une forme percée garde des angles vifs, et `vMonde` reste `centroid` : sinon des points de lumière ou des points noirs apparaissent au bord des objets.
 - Un panneau opaque sur toute la largeur porte `border-radius: var(--sans-coupe)`, sinon la 3D s'affiche coupée à côté.
+- Un champ ou un élément ajouté au formulaire s'ajoute aussi à la page Confidentialité ; un test compare les deux.
 - Tout doit marcher sans la 3D (`html:not(.univers)`) et sans animation (`prefers-reduced-motion`).
 - Contenu masqué avant animation : seulement sous `.anime`, posée par le script de la page.
 - Nuanceurs (`matieres.ts`, `decor.ts`, `usine.ts`) : jamais `pow()`, `sqrt()` ou `log()` sur un nombre qui peut être négatif, jamais `smoothstep()` aux bornes inversées. Une puce de téléphone affiche alors une tache noire cernée de blanc que la machine de test ne montre pas ; un test la recherche.

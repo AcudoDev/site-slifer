@@ -340,6 +340,24 @@ test.describe("formulaire", () => {
     await expect(page.locator("#tache")).toHaveValue(/Renommer/);
   });
 
+  test("la page Confidentialité dit tout ce que le formulaire envoie", async ({ page }) => {
+    const mots: Record<string, string> = {
+      nom: "Votre nom",
+      email: "adresse e-mail",
+      tache: "votre message",
+      metier: "Votre métier",
+      Estimation: "estimation de temps, seulement",
+      "Cas essayé": "Le cas concret que vous avez essayé",
+    };
+    await page.goto("/");
+    const envoyes = await page
+      .locator("[data-contact]")
+      .evaluate((f) => [...f.querySelectorAll<HTMLElement>("[name], [data-jointe]")].map((e) => e.dataset.jointe ?? e.getAttribute("name")!).filter((n) => n !== "site_web"));
+    expect(envoyes.sort()).toEqual(Object.keys(mots).sort());
+    await page.goto("/confidentialite/");
+    for (const mot of Object.values(mots)) await expect(page.locator(".prose")).toContainText(mot);
+  });
+
   test("garde ce qui est écrit pendant la lecture d'une autre page", async ({ page }) => {
     await remplir(page);
     await page.locator("[data-contact] a[href='/confidentialite/']").click();
