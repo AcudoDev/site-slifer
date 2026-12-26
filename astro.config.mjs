@@ -7,6 +7,8 @@ export default defineConfig({
   compressHTML: true,
   integrations: [sitemap()],
   prefetch: { prefetchAll: false, defaultStrategy: "hover" },
+  /* Sans cette liste, la feuille de style livrée réunit « text-decoration » et son épaisseur : Safari 18 à 26.1 ignore alors le soulignement. */
+  vite: { build: { cssTarget: ["chrome111", "edge111", "firefox114", "safari16.4", "ios16.4"] } },
   fonts: [
     {
       provider: fontProviders.local(),
