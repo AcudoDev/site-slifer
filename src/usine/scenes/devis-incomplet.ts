@@ -1,226 +1,343 @@
-import { BoxGeometry, Group, Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry } from "three";
+import { AdditiveBlending, BoxGeometry, DynamicDrawUsage, Group, InstancedBufferAttribute, Matrix4, Mesh, NoColorSpace, PlaneGeometry, Vector4 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { matiere, partages, piece, PORTE_1 } from "../matieres";
-import { allume, borne, bref, CASE, creerChemises, creerFilm, creerHorloge, dessinerPage, doux, HAUT, instances, laque, lisse, pageDe, papierClair, RAD, toile, va, type Donnees, type Scene } from "../scene";
+import { allume, borne, bref, CASE, creerFilm, creerHorloge, dessinerPage, doux, HAUT, instances, papierClair, police, RAD, toile, va, type Donnees, type Scene } from "../scene";
 import type { Etat } from "../vues";
 
 /*
-  Le relevé manquant : un mur de casiers dans la porte du hall clair. Chaque pièce rangée ferme une fenêtre de jour :
-  quand tout est rangé, la lumière ne passe plus que par la place de la pièce qui manque.
+  Le devis incomplet : douze cadres debout, en enfilade devant la porte du hall clair, un par point que la compagnie demande. Un point
+  rempli, et son panneau descend dans le sol : le jour avance d'un cadre vers le visiteur. Deux restent fermés, un reste à moitié.
 */
 
-const COLONNES = 3;
-const RANGEES = 4;
-const PLACES = COLONNES * RANGEES;
-/** Meuble, en mètres : épaisseur des planches, ouverture d'une place, socle, profondeur. Il remplit l'ouverture de la porte. */
-const E = 0.03;
-const L = 0.62;
-const H = 0.55;
-const SOCLE = 0.08;
-const PROF = 0.3;
-const xDe = (c: number) => (c - 1) * (L + E);
-const yDe = (r: number) => SOCLE + E + H / 2 + r * (H + E);
-/** Colonne et rangée (comptée du bas) d'une place. La place vide est au milieu, à hauteur d'yeux. */
-const lieuDe = (place: number) => [(place - 1) % COLONNES, RANGEES - 1 - Math.floor((place - 1) / COLONNES)] as const;
-const TROU = 5;
-const [CT, RT] = lieuDe(TROU);
-/** Chemise de casier. */
-const LC = 0.6;
-const HC = 0.5;
-const EC = 0.012;
-/** Le bac s'arrête ici, devant le mur. Il arrive de derrière le visiteur. */
-const BAC = 56.5;
-const VRAC = [14, 22, 27, 12, 28, 15, 24, 10, 22, 8, 30, 14, 26, 18];
+interface Cadre {
+  n: number;
+  mot: string;
+  /** L'étape où il s'ouvre. */
+  des?: number;
+  etat?: "vide" | "suspens";
+  /** Ouvert, mais à confirmer : le haut du panneau dépasse encore du sol. */
+  confirmer?: boolean;
+}
+interface Devis extends Donnees {
+  cadres: Cadre[];
+}
 
-/** Fin de chaque étape du film, en secondes. */
-const FIN = [0, 1.2, 3.3, 3.8, 5.4, 5.9];
+const N = 12;
+/** Les neuf premiers s'ouvrent dans la nuit, les trois derniers attendent. */
+const FAITS = 9;
+/** Un cadre, en mètres : largeur et hauteur, épaisseur du montant, profondeur. */
+const L = 1.62;
+const H = 2.24;
+const E = 0.07;
+const PROF = 0.17;
+const JOUR_L = L - 2 * E;
+const JOUR_H = H - E;
+/** Du plus proche de la porte au plus proche du visiteur. */
+const PLACE = [...Array.from({ length: FAITS }, (_, i) => PORTE_1 - 0.34 - i * 0.7), 52.55, 51.55, 50.55];
+/** Le lendemain, la même enfilade dans le hall clair, dans le même ordre. */
+const lendemain = (i: number) => 71.7 - i * 0.46;
+/** Désordre des cadres avant l'alignement : écart en largeur, puis rotation en degrés. */
+const VRAC = [0, 0.12, -0.16, 0.2, -0.1, 0.17, -0.2, 0.09, -0.15, 0.24, -0.2, 0.16];
+const TOURNE = [0, 4, -5, 3, 6, -4, 5, -6, 4, -7, 6, -5];
+
+/** Fin de chaque étape du film, en secondes : arrivée, cinq points, trois, un, les manques, le point en suspens. */
+const FIN = [0, 3, 4.6, 5.6, 6.4, 7.6];
+
+/** La planche : un panneau par place, quatre par ligne, trois lignes. */
+const DESSIN = 2048;
+const DESSIN_H = 2304;
+const MOT = 512;
+const MOT_H = 768;
 
 export default function creer(leger: boolean): Scene {
   const groupe = new Group();
-  /* Le meuble : quatre montants, cinq tablettes, un socle. Origine au centre du bas, face vers le visiteur. */
-  const large = COLONNES * L + (COLONNES + 1) * E;
-  const haut = RANGEES * H + (RANGEES + 1) * E;
-  const barres = [
-    ...Array.from({ length: COLONNES + 1 }, (_, i) => piece(new BoxGeometry(E, haut, PROF).translate(-large / 2 + E / 2 + i * (L + E), SOCLE + haut / 2, 0), 0)),
-    ...Array.from({ length: RANGEES + 1 }, (_, i) => piece(new BoxGeometry(large, E, PROF - 0.004).translate(0, SOCLE + E / 2 + i * (H + E), 0), 0)),
-    piece(new BoxGeometry(large, SOCLE, PROF).translate(0, SOCLE / 2, 0), 1),
-  ];
-  const meuble = new Mesh(mergeGeometries(barres)!, laque());
-  meuble.castShadow = meuble.receiveShadow = true;
+  /* x : l'axe de la ligne. y : jusqu'où le jour est arrivé. z : ce qui passe au-dessus du panneau à moitié ouvert. w : où ce jour-là s'arrête. */
+  const fil = { value: new Vector4(0, PORTE_1, 0, PORTE_1) };
+  const lumiere = /* glsl */ `
+    uniform vec4 uFil;
+    float jourVenu(vec3 p) {
+      float s = -p.z;
+      float plein = smoothstep(uFil.y - 0.03, uFil.y + 0.03, s);
+      float haut = uFil.z * smoothstep(uFil.w - 0.03, uFil.w + 0.03, s) * smoothstep(0.95, 1.2, p.y);
+      return max(plein, haut) * clamp(0.62 + (s - 51.0) * 0.045, 0.0, 1.0);
+    }`;
 
-  const chemises = creerChemises(leger, 16, LC, HC, EC);
-  /* Le fond d'une place se ferme derrière la pièce posée : sans lui, un filet de jour l'entourerait. */
-  const volets = instances(piece(new PlaneGeometry(L + 0.01, H + 0.01), 0), matiere({ teintes: [["#1a2025", "#e6eaec"]], rugosite: 0.9, reflets: 0.1 }), PLACES);
-  volets.castShadow = false;
-  const mobiles = [...chemises.maillages, volets];
-
-  /* La place vide : son cadre, le trait qui lit la pièce trompeuse, et la nuit vue depuis le hall clair. */
-  const e = 0.013;
-  const force = { value: 0 };
-  const cadre = new Mesh(
+  const cadres = instances(
     mergeGeometries([
-      ...[-1, 1].map((c) => piece(new BoxGeometry(L, e, e).translate(0, (c * (H - e)) / 2, 0), 0)),
-      ...[-1, 1].map((c) => piece(new BoxGeometry(e, H, e).translate((c * (L - e)) / 2, 0, 0), 0)),
+      ...[-1, 1].map((c) => piece(new BoxGeometry(E, H, PROF).translate((c * (L - E)) / 2, H / 2, 0), 0)),
+      piece(new BoxGeometry(L - 2 * E, E, PROF).translate(0, H - E / 2, 0), 0),
     ])!,
-    allume(force),
+    matiere({
+      teintes: [["#ffffff", "#ffffff"]],
+      rugosite: 0.7,
+      reflets: 0.3,
+      uniformes: { uFil: fil },
+      entete: lumiere,
+      fin: /* glsl */ `
+        float cote = vMonde.x > uFil.x ? 1.0 : -1.0;
+        /* Les faces tournées vers le passage prennent le jour, celle qui nous regarde reste à contre-jour. */
+        float dedans = max(max(0.0, -debout.x * cote), max(0.0, -debout.y));
+        float face = max(0.0, debout.z);
+        float venu = jourVenu(vMonde - vec3(0.0, 0.0, 0.03));
+        float ton = mix(0.055, mix(mix(0.13, 0.27, venu), mix(0.05, 0.94, venu), dedans), max(face, dedans));
+        float rang = clamp((-vMonde.z - 66.0) / 6.0, 0.0, 1.0);
+        float clair = mix(mix(0.5, 0.84, rang), mix(0.86, 0.99, rang), dedans);
+        outgoingLight = mix(vec3(0.92, 0.975, 1.0) * ton, vec3(0.97, 0.99, 1.0) * mix(0.74, clair, max(face, dedans)), jour);`,
+    }),
+    N,
   );
-  const trait = new Mesh(piece(new BoxGeometry(LC + 0.06, 0.012, 0.012), 0), allume());
-  const nuit = new Mesh(new PlaneGeometry(L, H), new MeshBasicMaterial());
 
-  /* La réponse déjà écrite. */
-  const papier = toile(CASE, HAUT, leger ? 1 : 1.5);
-  const lettre = new Mesh(pageDe(LC, HC, EC), papierClair(papier.texture));
-  groupe.add(meuble, ...mobiles, cadre, trait, nuit, lettre);
+  /* Le panneau : une feuille de papier dans son cadre. Il descend dans le sol, et le jour le traverse quand il arrive derrière lui. */
+  const planche = toile(DESSIN, DESSIN_H, leger ? 0.5 : 1);
+  planche.texture.colorSpace = NoColorSpace;
+  const formePanneau = piece(new BoxGeometry(JOUR_L, JOUR_H, 0.03).translate(0, JOUR_H / 2, 0), 0);
+  const uv = formePanneau.attributes.uv!;
+  /* Seule la face qui regarde le visiteur porte un mot, en haut à gauche. Le reste vise un point blanc de la planche. */
+  const position = formePanneau.attributes.position!;
+  const normale = formePanneau.attributes.normal!;
+  for (let k = 0; k < uv.count; k++) {
+    const devant = normale.getZ(k) > 0.5;
+    uv.setXY(k, devant ? (position.getX(k) + JOUR_L / 2) / JOUR_L / 4 : 0.249, devant ? 1 - (((JOUR_H - position.getY(k)) / JOUR_L) * MOT) / DESSIN_H : 0.999);
+  }
+  const panneaux = instances(
+    formePanneau,
+    matiere({
+      teintes: [["#ffffff", "#ffffff"]],
+      rugosite: 0.9,
+      reflets: 0,
+      carte: planche.texture,
+      planche: true,
+      fin: /* glsl */ `
+        if (vMonde.y < 0.012) discard;
+        float encre = texture2D(map, vMapUv).r * step(0.5, debout.z);
+        float lueur = vPale > 1.0 ? (vPale - 1.0) * smoothstep(0.85, 1.25, vMonde.y) : vPale;
+        float papier = mix(0.2 + 0.055 * vMonde.y, 0.88, lueur) * mix(0.75, 1.0, debout.z);
+        papier = mix(papier, 0.9, jour);
+        outgoingLight = vec3(0.94, 0.98, 1.0) * papier * (1.0 - encre * 0.95);`,
+    }),
+    N,
+  );
+  panneaux.castShadow = false;
+  const cases = new InstancedBufferAttribute(new Float32Array(N * 3), 3).setUsage(DynamicDrawUsage);
+  formePanneau.setAttribute("iCase", cases);
+
+  /* Le jour au sol, entre les cadres ouverts. */
+  const longueur = 11;
+  const nappe = new Mesh(
+    piece(new PlaneGeometry(4.4, longueur).rotateX(-Math.PI / 2), 0),
+    matiere({
+      teintes: [["#ffffff", "#ffffff"]],
+      rugosite: 1,
+      reflets: 0,
+      uniformes: { uFil: fil },
+      entete: lumiere,
+      fin: /* glsl */ `
+        float large = abs(vMonde.x - uFil.x);
+        float bande = (1.0 - smoothstep(0.66, 0.78, large)) * 0.8 + (1.0 - smoothstep(0.6, 2.1, large)) * 0.2;
+        diffuseColor.a = 1.0;
+        outgoingLight = vec3(0.8, 0.86, 0.9) * bande * jourVenu(vec3(vMonde.x, 0.0, vMonde.z)) * (1.0 - jour);`,
+    }),
+  );
+  /* Un voile de jour dans chaque cadre ouvert : de biais, un cadre ouvert se voit de loin. */
+  const voiles = instances(
+    piece(new PlaneGeometry(JOUR_L, JOUR_H).translate(0, JOUR_H / 2, 0), 0),
+    matiere({
+      teintes: [["#ffffff", "#ffffff"]],
+      rugosite: 1,
+      reflets: 0,
+      uniformes: { uFil: fil },
+      entete: lumiere,
+      fin: /* glsl */ `
+        outgoingLight = vec3(0.86, 0.95, 1.0) * jourVenu(vMonde) * (0.13 - 0.03 * vMonde.y) * (1.0 - jour);`,
+    }),
+    N,
+  );
+  for (const m of [nappe, voiles]) {
+    m.material.transparent = true;
+    m.material.blending = AdditiveBlending;
+    m.material.depthWrite = false;
+    m.castShadow = m.receiveShadow = false;
+  }
+
+  /* Le mur se referme autour du premier cadre : le jour ne passe que par l'enfilade. */
+  const bouchon = new Mesh(
+    mergeGeometries([
+      ...[-1, 1].map((c) => piece(new BoxGeometry(0.4, 2.6, 0.1).translate(c * (L / 2 + 0.215), 1.3, 0), 0)),
+      piece(new BoxGeometry(L + 0.1, 0.4, 0.1).translate(0, H + 0.215, 0), 0),
+    ])!,
+    matiere({ teintes: "uMurs", rugosite: 0.7, reflets: 0.4 }),
+  );
+
+  /* La tranche : un filet de lumière sur le bord intérieur du cadre. */
+  const e = 0.016;
+  const filet = () =>
+    mergeGeometries([
+      ...[-1, 1].map((c) => piece(new BoxGeometry(e, JOUR_H, e).translate(c * (JOUR_L / 2 + e / 2), JOUR_H / 2, PROF / 2), 0)),
+      piece(new BoxGeometry(JOUR_L + 2 * e, e, e).translate(0, JOUR_H + e / 2, PROF / 2), 0),
+    ])!;
+  const lus = instances(filet(), allume(), 4);
+  const forces = [0, 1, 2].map(() => ({ value: 0 }));
+  const attentes = forces.map((f) => new Mesh(filet(), allume(f)));
+  /* Le point 4 : un trait en travers du passage, au ras du sol. */
+  const trait = new Mesh(piece(new BoxGeometry(JOUR_L, 0.012, 0.036), 0), allume({ value: 0.55 }));
+
+  /* Le relevé, qui arrive le lendemain. */
+  const papier = toile(CASE, HAUT * 1.4, leger ? 0.75 : 1);
+  const releve = new Mesh(piece(new PlaneGeometry(0.62, (0.62 * HAUT * 1.4) / CASE).translate(0, (0.31 * HAUT * 1.4) / CASE, 0), 0), papierClair(papier.texture));
+  releve.castShadow = true;
+  groupe.add(cadres, panneaux, nappe, voiles, bouchon, lus, ...attentes, trait, releve);
   groupe.traverse((m) => (m.frustumCulled = false));
 
   const M = new Matrix4();
   const pellicule = creerFilm(FIN);
   const horloge = creerHorloge();
-  let mur: Donnees | null = null;
+  const ouvert = new Float32Array(N);
+  const place = new Float32Array(N);
+  let d: Devis | null = null;
   let source = "";
-  let ecrite = -1;
-  /** Rang de départ de chaque pièce : du bord vers le centre, la lumière se resserre d'elle-même. La trompeuse ferme le mur. */
-  let departs: number[] = [];
   let arrivee = 0;
+
+  function ecrire() {
+    const { c, texture } = planche;
+    c.fillStyle = "#000";
+    c.fillRect(0, 0, DESSIN, DESSIN_H);
+    c.fillStyle = "#f00";
+    d!.cadres.forEach((q, i) => {
+      const x = (i % 4) * MOT + 20;
+      const y = Math.floor(i / 4) * MOT_H;
+      c.font = `680 104px ${police()}`;
+      c.fillText(String(q.n), x, y + 104);
+      c.font = `600 46px ${police()}`;
+      c.font = `600 ${Math.min(46, (46 * 470) / c.measureText(q.mot).width)}px ${police()}`;
+      c.fillText(q.mot, x + 2, y + 162);
+    });
+    texture.needsUpdate = true;
+    papier.c.fillStyle = "#fbfcfc";
+    papier.c.fillRect(0, 0, CASE, HAUT * 1.4);
+    dessinerPage(papier.c, d!.arrivee.split(" ")[0]!, 0, 0);
+    papier.texture.needsUpdate = true;
+  }
 
   function charger(texte: string) {
     if (texte === source) return;
     source = texte;
-    mur = JSON.parse(texte) as Donnees;
-    /* Sur la page, quatre colonnes : la place vide est la sixième. Ici, trois colonnes : c'est la cinquième. */
-    for (const p of mur.pieces) p.place = p.place === 6 ? 5 : p.place === 5 ? 6 : p.place;
-    ecrite = -1;
+    d = JSON.parse(texte) as Devis;
     pellicule.recommencer();
     arrivee = 0;
-    chemises.ecrire([...mur.pieces.map((p) => p.mot), mur.arrivee]);
-    const loin = (place: number) => {
-      const [c, r] = lieuDe(place);
-      return place === TROU ? -1 : Math.hypot((c - CT) * 0.9, r - RT);
-    };
-    const ordre = mur.pieces.map((p, i) => ({ i, d: loin(p.place) })).filter(({ i }) => mur!.pieces[i]!.place);
-    ordre.sort((a, b) => b.d - a.d);
-    departs = mur.pieces.map((_, i) => ordre.findIndex((o) => o.i === i));
+    ecrire();
   }
 
   function placer(x: number, etat: Etat, temps: number, page: DOMStringMap, fige: boolean): number | null {
     const s0 = etat.s;
     const dt = horloge(temps);
-    const jour = s0 >= PORTE_1;
-    /* Dans l'épaisseur de la porte, le visiteur traverse : ni mur derrière lui, ni mur retourné. */
-    const la = !jour || s0 > PORTE_1 + 4;
-    /* Sur le premier écran, le film ne se voit pas : il se remet au début d'un coup. À la décision, tout est rangé, même si le visiteur n'a pas lancé la ligne. */
+    const apres = s0 >= PORTE_1 + 0.8 && etat.lettre < 0.5;
     const film = pellicule.avancer(dt, etat.lettre > 0.02 ? FIN.length - 1 : Number(page.etape), fige || etat.rangement === 1);
     if (page.arrive === undefined) arrivee = 0;
     else if (fige) arrivee = 1;
-    else if (jour && etat.voile < 0.25) arrivee = Math.min(1, arrivee + dt / 1.1);
-    chemises.vider();
-    volets.count = 0;
-    for (const m of [meuble, cadre, trait, nuit, ...mobiles]) m.visible = la;
+    else if (apres && etat.voile < 0.45) arrivee = Math.min(1, arrivee + dt / 2.6);
+    /* La porte passée, l'enfilade est derrière le visiteur. Elle l'attend plus loin, le lendemain. */
+    groupe.visible = apres || s0 < PORTE_1 + 1.4;
+    if (!groupe.visible) return null;
 
-    /* Côté nuit : dans l'épaisseur du mur. Côté jour : le même meuble, retourné, juste après la porte. */
-    const face = jour ? PORTE_1 + 0.68 : PORTE_1 - 0.34;
-    const sens = jour ? -1 : 1;
-    meuble.position.set(x, 0, -(face + (sens * PROF) / 2));
-    meuble.rotation.y = jour ? Math.PI : 0;
-
-    const poser = (i: number, x0: number, y: number, s: number, angle: number, lacet: number, lue: boolean, pale = 0) =>
-      chemises.poser({ image: i, x: x + x0, y, s, angle, lacet: lacet + (jour ? 180 : 0), lue, pale });
-    const fermer = (c: number, r: number) => {
-      M.makeRotationY(jour ? Math.PI : 0).setPosition(x + xDe(c) * sens, yDe(r), -(face + sens * (PROF - 0.02)));
-      volets.setMatrixAt(volets.count++, M);
-    };
-    const ranger = (i: number, place: number, pale: number) => {
-      const [c, r] = lieuDe(place);
-      poser(i, xDe(c) * sens, yDe(r) - H / 2 + 0.002, face + sens * 0.05, 5, 0, false, pale);
-      fermer(c, r);
-    };
-
-    /* Le premier écran montre le mur rangé. En descendant, tout revient au bac, qui arrive de derrière le visiteur. */
     const range = borne(etat.rangement);
-    const venue = borne((0.7 - range) / 0.7);
-    const sBac = venue > 0.02 ? va(51.2, BAC, venue) : null;
-    const vol = film - FIN[1]!;
-    const lecture = (film - FIN[3]!) / 0.65;
-    const retrait = borne((film - FIN[3]! - 0.75) / 0.85);
-    const palir = borne((film - FIN[2]!) / 0.4);
-    let ouvertes = PLACES;
-    if (la)
-      mur!.pieces.forEach((p, i) => {
-        const trompe = p.place === TROU;
-        const pale = p.pale ? (jour ? 0.14 : 0.45 * palir) : 0;
-        if (jour) return void (p.place && !trompe && ranger(i, p.place, pale));
-        const bs = (sBac ?? 51.2) - 0.76 + 0.115 * i;
-        const desordre = venue * (1 - borne(vol * 3));
-        const angle = 20 + (VRAC[i % VRAC.length]! - 20) * desordre;
-        const lacet = Math.sin(i * 7.1) * 7 * desordre;
-        const bx = Math.sin(i * 4.3) * 0.05 * desordre;
-        const by = 0.066 + Math.max(0, Math.sin(i * 3.7)) * 0.05 * desordre;
-        /* Lecture : le bord de chaque chemise s'allume, de l'arrière vers l'avant. Puis celui des pièces mises à part. */
-        const lue = bref(film - (mur!.pieces.length - 1 - i) * 0.045, 0.5) || (p.apart && !p.place && bref(film - FIN[2]!, 0.45));
-        if (!p.place) return void (sBac !== null && poser(i, bx, by, bs, angle, lacet, lue, pale));
-        const parFilm = borne((vol - departs[i]! * 0.11) / 0.78) * (trompe ? 1 - retrait : 1);
-        const parDefilement = trompe ? 0 : borne(range * 1.6 - departs[i]! * 0.05);
-        const t = Math.max(parFilm, parDefilement);
-        ouvertes -= lisse(0.8, 1, t);
-        if (t >= 1) return ranger(i, p.place, pale);
-        if (t === 0 && sBac === null) return;
-        /* Départ droit vers le haut, arrivée de face : une pièce ne traverse jamais une tablette. */
-        const [c, r] = lieuDe(p.place);
-        const v = doux(t);
-        const q = 1 - v;
-        const courbe = (a: number, b: number, c1: number, d: number) => q * q * q * a + 3 * q * q * v * b + 3 * q * v * v * c1 + v * v * v * d;
-        const [fx, fy, fs] = [xDe(c), yDe(r) - H / 2 + 0.002, face + 0.05];
-        poser(i, courbe(bx, bx, fx, fx), courbe(by, by + 0.7, fy, fy), courbe(bs, bs, fs - 0.9, fs), angle + (5 - angle) * v, lacet * q, lue || (vol > 0 && t > 0 && !retrait), pale);
-      });
-
-    /* La pièce attendue arrive enfin. Elle vient du visiteur, par le bas de l'image : depuis le noir, le fond de la place la cacherait. */
-    const recue = doux(arrivee);
-    if (jour && la && arrivee > 0) {
-      chemises.poser({ onglet: 1, image: mur!.pieces.length, x, y: va(-0.1, yDe(RT) - H / 2 + 0.002, arrivee / 0.7), s: va(s0 - 1.6, face - 0.05, (arrivee - 0.1) / 0.9), angle: 5, lacet: 180, lue: arrivee < 1 });
-      if (recue > 0.98) fermer(CT, RT);
-    }
-    if (!jour) {
-      const part = Math.max(0, ouvertes - 1) / (PLACES - 1);
-      partages.uPasse.value.set((0.34 + 0.12 * part) * borne(ouvertes), part ** 0.8);
-    }
-    chemises.finir();
-    volets.instanceMatrix.needsUpdate = true;
-
-    force.value = jour ? 1 - recue : Math.max(lisse(0.8, 1, range), borne((film - FIN[4]!) / 0.5));
-    cadre.visible &&= force.value > 0.02;
-    cadre.position.set(x, yDe(RT), -(face + sens * 0.01));
-    trait.visible &&= !jour && lecture > 0 && lecture < 1;
-    trait.position.set(x, yDe(RT) + 0.24 - 0.48 * lecture, -(face + 0.02));
-    nuit.material.color.copy(partages.uNuit.value);
-    nuit.visible &&= jour && recue < 0.99;
-    nuit.rotation.y = Math.PI;
-    nuit.position.set(x, yDe(RT), -(face - PROF + 0.01));
-
-    /*
-      La réponse prête : elle monte sous la place vide pendant la décision, puis suit le choix du visiteur.
-      Relancer : elle passe par la place et part devant. Avancer : elle s'y pose, puis précède le visiteur. Appeler : elle vient à lui, puis dans sa main.
-    */
+    const depuis = (n: number) => film - FIN[n]!;
+    const fait = (n: number, retard: number, duree: number, tour = 0) =>
+      Math.max(doux(borne((depuis(n) - retard) / duree)), doux(borne(range * 1.7 - 0.35 - tour * 0.35)));
     const choix = Number(page.choix ?? 0) % 3;
-    const g = borne(etat.lettre - 1);
-    lettre.visible = etat.lettre > 0.02 && etat.voile < 0.98 && s0 < PORTE_1 + 4 && !(jour && choix === 2);
-    if (lettre.visible) {
-      if (ecrite !== choix) {
-        ecrite = choix;
-        dessinerPage(papier.c, mur!.lettres[choix] ?? "", 0, 0, true);
-        papier.texture.needsUpdate = true;
-      }
-      const pret = 0.3 + 0.46 * doux(borne(etat.lettre));
-      let [y, s, droite] = [pret, PORTE_1 - 0.8, 0];
-      if (choix === 0) [y, s, droite] = [va(pret, yDe(RT) - 0.24, g / 0.45), va(s, PORTE_1 + 6, (g - 0.4) / 0.6), g];
-      if (choix === 1) [y, s, droite] = [va(pret, yDe(RT) - 0.27, g / 0.55), va(s, PORTE_1 - 0.44, (g - 0.4) / 0.6), g];
-      if (choix === 2) [y, s, droite] = [g < 0.5 ? va(pret, yDe(RT) - 0.33, g / 0.5) : va(yDe(RT) - 0.33, 0, (g - 0.5) / 0.5), va(s, s0 + 1.5, g / 0.55), g];
-      if (choix !== 2) s = Math.max(s, s0 + 2.4);
-      lettre.position.set(x, y, -s);
-      lettre.rotation.x = -10 * (1 - doux(droite)) * RAD;
-      lettre.scale.setScalar(doux(borne(etat.lettre * 3)) * (choix === 1 ? 1 - 0.2 * doux(g) : 1));
+    const g = apres ? 0 : borne(etat.lettre - 1);
+    const effet = doux(borne(g / 0.85));
+
+    lus.count = 0;
+    let front = apres ? 0 : place[0]!;
+    let suite = 1;
+    const rangs = [0, 0, 0, 0];
+    const aligne = fait(0, 0, 0.7);
+    d!.cadres.forEach((q, i) => {
+      /* Ouvrir : les neuf avancent d'un pas dans la porte, les trois restent en arrière. */
+      const s = apres ? lendemain(i) : PLACE[i]! + (choix === 1 && i < FAITS ? effet * 0.95 : 0);
+      place[i] = s;
+      /* La course : les trois panneaux fermés s'effacent sur le côté, sans s'ouvrir. */
+      const ecart = apres || i < FAITS ? 0 : doux(borne((s0 - 46.9) / 2.4)) * (2.5 + (i - FAITS) * 0.12);
+      const t = 1 - aligne;
+      M.makeRotationY(apres ? 0 : TOURNE[i]! * RAD * t).setPosition(x + ecart + (apres ? 0 : VRAC[i]! * t), 0, -s);
+      cadres.setMatrixAt(i, M);
+      voiles.setMatrixAt(i, M);
+
+      let o = 0;
+      if (apres) o = q.etat === "vide" && q.n !== d!.cadres[N - 1]!.n ? 1 : i === N - 1 ? doux(borne((arrivee - 0.42) / 0.4)) : i === FAITS ? 0.5 + 0.5 * doux(borne((arrivee - 0.62) / 0.38)) : 1;
+      else if (q.des) {
+        const rang = rangs[q.des]!++;
+        const retard = 0.55 * Number(q.des === 1) + 0.12 + rang * 0.42;
+        o = fait(q.des - 1, retard, 0.62, i / N);
+        if (q.confirmer) o *= 0.86;
+        if (bref(depuis(q.des - 1) - retard + 0.18, 0.5)) lus.setMatrixAt(lus.count++, M);
+      } else if (q.etat === "suspens") o = 0.5 * fait(4, 0.1, 0.9) + (choix === 0 ? 0.26 * effet : 0);
+      ouvert[i] = o;
+      M.elements[13] = -JOUR_H * o * 1.01;
+      panneaux.setMatrixAt(i, M);
+    });
+
+    /* Jusqu'où le jour est arrivé : il s'arrête au premier panneau qui n'est pas encore descendu. */
+    front = place[0]!;
+    for (let i = 0; i < N - 1; i++) {
+      const passe = borne((ouvert[i]! - 0.45) / 0.41);
+      suite *= i < FAITS ? passe : 0;
+      front = va(front, place[i + 1]!, suite);
     }
-    return jour ? null : sBac;
+    const demi = apres ? 0 : borne(ouvert[FAITS]! * 2) * suiteDe(ouvert, FAITS);
+    fil.value.set(x, apres ? 0 : front, demi, place[FAITS + 1]!);
+
+    /* Un panneau s'éclaire quand le jour est juste derrière lui. */
+    for (let i = 0; i < N; i++) {
+      const devant = i === 0 ? 1 : suiteDe(ouvert, i);
+      const lueur = apres ? 0 : i < FAITS + 1 ? devant * (1 - 0.35 * Number(i === FAITS)) : i === FAITS + 1 && demi > 0.01 ? 1 + 0.6 * demi : 0;
+      cases.setXYZ(i, (i % 4) / 4, -Math.floor(i / 4) / 3, lueur);
+    }
+
+    /* Les trois qui attendent. En cyan : ce qui manque. */
+    const manque = fait(3, 0.1, 0.5) * 0.5;
+    const doute = fait(4, 0.4, 0.5) * 0.5;
+    attentes.forEach((m, k) => {
+      const i = FAITS + k;
+      const suspens = k === 0;
+      let force = suspens ? doute : manque;
+      if (choix === 0) force = va(force, 1, effet);
+      else if (choix === 1) force = va(force, 0.3, effet);
+      else force = va(force, suspens ? 0 : 1, effet);
+      if (apres) force = 1 - doux(borne((arrivee - (suspens ? 0.7 : 0.45)) / 0.3));
+      if (apres && k === 1) force = 0;
+      forces[k]!.value = force;
+      m.visible = force > 0.02;
+      cadres.getMatrixAt(i, m.matrix);
+      m.matrixAutoUpdate = false;
+      m.matrixWorldNeedsUpdate = true;
+    });
+    const quatre = d!.cadres.findIndex((q) => q.confirmer);
+    trait.visible = !apres && ouvert[quatre]! > 0.8;
+    trait.position.set(x, JOUR_H * (1 - ouvert[quatre]! * 1.01) + 0.006, -place[quatre]!);
+
+    nappe.visible = voiles.visible = bouchon.visible = !apres;
+    nappe.position.set(x, 0.008, -(PORTE_1 - 0.1 - longueur / 2));
+    bouchon.position.set(x, 0, -(PORTE_1 - 0.34));
+
+    /* Le lendemain : le relevé arrive par le visiteur et se pose au pied du cadre qu'il ouvre. */
+    const t = doux(borne(arrivee / 0.45));
+    releve.visible = apres && arrivee > 0;
+    releve.position.set(x + va(0.2, 0.86, t), va(0.95, 0.012, t), -va(s0 + 1.2, place[N - 1]! - 0.24, t));
+    releve.rotation.set(-9 * RAD, -14 * RAD * t, 0, "YXZ");
+
+    for (const m of [cadres, panneaux, voiles, lus]) m.instanceMatrix.needsUpdate = true;
+    cases.needsUpdate = true;
+    if (s0 < PORTE_1) partages.uPasse.value.set(0.05 + 0.3 * suiteDe(ouvert, FAITS), 0.12);
+    return null;
   }
 
   return { groupe, charger, placer };
+}
+
+/** Le jour qui a franchi les `n` premiers cadres, de 0 à 1. */
+function suiteDe(ouvert: Float32Array, n: number) {
+  let total = 1;
+  for (let i = 0; i < Math.min(n, FAITS); i++) total *= borne((ouvert[i]! - 0.45) / 0.41);
+  return total;
 }
