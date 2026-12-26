@@ -46,6 +46,7 @@ export function activerContact(signal: AbortSignal) {
   montrerEnvoi = () => {};
   const form = document.querySelector<HTMLFormElement>("[data-contact]");
   if (!form) return;
+  form.noValidate = true;
   const champs = ["nom", "email", "tache"].map((nom) => form.elements.namedItem(nom) as HTMLInputElement | HTMLTextAreaElement);
   for (const champ of champs) champ.value ||= brouillon[champ.name] ?? "";
   const metier = form.elements.namedItem("metier") as HTMLSelectElement | HTMLInputElement;

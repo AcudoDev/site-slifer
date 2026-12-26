@@ -38,8 +38,12 @@ const metiers = (await getCollection("metiers")).sort((a, b) => a.data.ordre - b
       <p class="chapo suit">{typo(contact.texte)}</p>
       <p class="direct suit">Ou par e-mail, à <a href={`mailto:${email}`}>{email}</a></p>
     </div>
+    {/* Sans le script, le formulaire s'ouvre dans la messagerie. Sans adresse d'envoi, la page se rechargerait, le nom et le texte dans l'adresse. */}
     <form
       class="formulaire"
+      action={`mailto:${email}`}
+      method="post"
+      enctype="text/plain"
       data-contact
       data-service={emailjs.service}
       data-modele={emailjs.modele}
@@ -48,7 +52,6 @@ const metiers = (await getCollection("metiers")).sort((a, b) => a.data.ordre - b
       data-succes-titre={typo(contact.succes_titre)}
       data-succes={typo(contact.succes)}
       data-erreur={typo(contact.erreur)}
-      novalidate
     >
       <div class="champ">
         <label for="nom">Votre nom</label>

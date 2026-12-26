@@ -207,3 +207,19 @@ test("après un envoi, « Commencer par là » rouvre le formulaire", async ({ p
   await expect(page.locator("[data-invite] .chapo")).toBeVisible();
   await expect(reponse(page)).toBeEmpty();
 });
+
+test("sans script, le formulaire passe par la messagerie au lieu de se perdre dans l'adresse", async ({ browser, baseURL }) => {
+  const contexte = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  const page = await contexte.newPage();
+  await page.goto("/avocats/");
+  const form = page.locator("[data-contact]");
+  await expect(form).toHaveAttribute("action", /^mailto:solutions@slifer\.fr/);
+  await page.locator("#nom").fill("Camille Essai");
+  await page.locator("#email").fill("camille@example.com");
+  await page.locator("#tache").fill(TACHE);
+  await bouton(page).click();
+  await page.waitForTimeout(500);
+  expect(page.url()).toBe(`${baseURL}/avocats/`);
+  await expect(page.locator("#tache")).toHaveValue(TACHE);
+  await contexte.close();
+});
