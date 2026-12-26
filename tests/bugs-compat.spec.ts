@@ -33,6 +33,22 @@ test("Safari : un choix touché du doigt mène au résultat, les flèches du cla
   await expect(page).toHaveURL(/#issue-c$/);
 });
 
+test("Firefox : après un rechargement, aucun choix ne reste coché sans sa réponse", async ({ page }) => {
+  /* Firefox recoche de lui-même le choix d'avant le rechargement, sauf si le formulaire le refuse (nsContentUtils::GenerateStateKey). */
+  await page.addInitScript(() => {
+    new MutationObserver((_, vue) => {
+      const champ = document.querySelectorAll<HTMLInputElement>("#decision input[type=radio]")[1];
+      if (!champ) return;
+      vue.disconnect();
+      if (champ.form!.autocomplete !== "off") champ.checked = true;
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await page.goto(cas[0]!);
+  await expect(page.locator("html")).toHaveClass(/anime/);
+  await expect(page.locator("[data-choisir][aria-pressed=true]")).toHaveCount(0);
+  await expect(page.locator("#decision input:checked")).toHaveCount(0);
+});
+
 test("Safari : les liens restent soulignés", async ({ page, request }) => {
   /* Safari n'accepte l'épaisseur dans « text-decoration » que depuis la version 26.2 : avant, il ignore toute la ligne. */
   const reunies: string[] = [];
