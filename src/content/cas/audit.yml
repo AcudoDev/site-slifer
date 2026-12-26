@@ -88,7 +88,7 @@ poste:
     - { fichier: scan_grilles_0611.pdf, ligne: 6, nom: Grille, detail: 11/06/2027, des: 3, signee: true }
     - { fichier: PED-07_ORSIVAL.docx, ligne: 7, nom: Grille, detail: 11/06/2027, des: 5, faux: 5, preuve: créée le 8 octobre, apart: 6, retrait: [8 octobre, écartée] }
   # Un trait dans une boîte de 64 sur 24.
-  signature: M8 3C7 10 5 17 6 20c4 1 7-1 9-3 2-3 5-3 5 0s4 2 5-1c1-2 4-2 4 0s3 3 5 0c2-2 5-3 5 0s6 1 9-1 7-2 11-3
+  signature: &signature M8 3C7 10 5 17 6 20c4 1 7-1 9-3 2-3 5-3 5 0s4 2 5-1c1-2 4-2 4 0s3 3 5 0c2-2 5-3 5 0s6 1 9-1 7-2 11-3
   # Les deux étiquettes, sur la façade du tiroir.
   etiquettes:
     - { fichier: IMG_2208.jpg, nom: Indicateur 11, detail: Sa demande }
@@ -99,9 +99,25 @@ poste:
   pret: { nom: Prêt, detail: pour 16 h 30 }
 
 # La scène 3D reprend le même tiroir.
+# Les pages, dans l'ordre : la procédure de juin, celle de septembre, les cinq grilles, puis celle du 8 octobre avant et après sa lecture.
 scene:
   intercalaires: [Procédure, Anselval, Belcourtis, Duransol, Guilvèdre, Morvaillan, Orsival]
-  vide: 7
+  facade: Indicateur 11
+  pages:
+    - [Version 3, Procédure de juin]
+    - [Version 4, Depuis septembre]
+    - [11/06/2027, Grille signée]
+    - [11/06/2027, Grille signée]
+    - [11/06/2026, Grille signée]
+    - [11/06/2027, Grille signée]
+    - [11/06/2027, Grille signée]
+    - [11/06/2027, Grille non signée]
+    - [8 octobre, Créée après coup]
+  # Le rang des pages signées par la formatrice, et son trait.
+  signees: [3, 4, 5, 6, 7]
+  signature: *signature
+  # La trace du sixième, si l'on choisit de la montrer.
+  trace: [14 juin, Message de la formatrice]
 
 arrivee:
   nom: Notes de la formatrice
