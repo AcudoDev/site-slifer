@@ -18,7 +18,7 @@ hero:
   mention: Exemple fictif, inventé pour la démonstration
 
 # Durée réelle du traitement, une fois mesurée. Vide : rien ne s'affiche.
-temps: ""
+temps: 2 minutes 45
 
 envoi:
   dossier: Corvenne, dossier fictif
@@ -109,7 +109,15 @@ poste:
 scene:
   signatures: *signatures
   case_vide: [6, 2]
-  lue: [1, 2, 1, 1]
+  noms: [Brémandin, Courbelin, Kerdaléas, Oudelval, Pertuval, Tirvande]
+  jours: [Jeudi, Vendredi]
+  moments: [matin, après-midi]
+  pret: 14 h
+  solde: 10 h 30
+  # Au sol, sur le bas de la feuille : les heures que le rai de lumière parcourt. « sures » : combien une pièce en prouve.
+  heures: [13 h 30, 14 h 37, 15 h 30, 17 h 00]
+  sures: 2
+  report: 8 avril
 
 arrivee:
   nom: Réponse de Mme Tirvande
@@ -384,15 +392,15 @@ decision:
       autres: [facture, entreprise, note_compter, indices, traitement]
     - onglet: Refaire
       choix: Je lui propose de refaire l'après-midi
-      effet: Formation donnée en entier. Un mois d'attente, deux accords à avoir.
+      effet: 462,00 € HT facturés lundi. 154,00 € HT attendent deux accords.
       si: Si vous proposez de refaire l'après-midi
       joint: refaire l'après-midi
       titre: Elle suit la formation en entier, et sa signature sera vraie.
-      texte: Une place lui est gardée le jeudi 8 avril, de 13 h 30 à 17 h 00. Elle signera ce jour-là, pour ce jour-là.
+      texte: Lundi, vous signez 10 h 30 et la facture de 462,00 € HT part. Une place lui est gardée le jeudi 8 avril, de 13 h 30 à 17 h 00. Elle signera ce jour-là, pour ce jour-là.
       risque_titre: Ce qu'il faut obtenir
-      risque: L'accord de son entreprise et celui du financeur. Rien n'est facturé avant. Et si elle était là le 11 mars, refaire le module n'a pas de sens.
+      risque: L'accord de son entreprise, et celui du financeur par écrit. S'il refuse, aucune pièce ne dit qui paie ces 154,00 €. Et si elle était là le 11 mars, refaire le module n'a pas de sens.
       principal: proposition
-      autres: [avenant, financeur, note_refaire, indices, traitement]
+      autres: [certificat, facture, avenant, financeur, note_refaire, indices, traitement]
 
 # Une ligne vide sépare deux paragraphes. « - » ou « 1. » : une liste. Quatre traits bas : un blanc à remplir.
 documents:
@@ -528,15 +536,17 @@ documents:
     texte: |
       Bonjour,
 
-      La présence de Mme Tirvande n'est pas établie pour l'après-midi du jeudi 11 mars. Si elle en a manqué tout ou partie, nous lui gardons une place pour suivre le même module :
+      Mme Tirvande a signé trois demi-journées de la formation « Animer une réunion d'équipe », les 11 et 12 mars. Son certificat de 10 h 30 est joint. Votre opérateur de compétences reçoit une facture de 462,00 € HT au lieu de 616,00 € HT.
 
-      **Jeudi 8 avril 2027, de 13 h 30 à 17 h 00, salle 2.** Module « Donner la parole et conclure ». Sans supplément.
+      Sa présence n'est pas établie pour l'après-midi du jeudi 11 mars. Si elle en a manqué tout ou partie, nous lui gardons une place pour suivre le même module :
 
-      Elle signera la feuille de ce jour-là. Son certificat portera alors les heures suivies en mars et en avril.
+      **Jeudi 8 avril 2027, de 13 h 30 à 17 h 00, salle 2.** Module « Donner la parole et conclure ». Le prix total ne change pas.
+
+      Elle signera la feuille de ce jour-là. Un second certificat portera alors ces 3 h 30, et les 154,00 € HT restants seront facturés.
 
       Si elle a suivi tout l'après-midi du 11 mars, dites-le-nous : refaire le module n'aurait pas de sens.
 
-      Si la proposition vous convient, renvoyez-nous l'avenant joint, signé. Nous attendons également l'accord de votre opérateur de compétences sur la nouvelle date.
+      Si la proposition vous convient, renvoyez-nous l'avenant joint, signé. Nous attendons également l'accord écrit de votre opérateur de compétences sur la nouvelle date.
 
       Bien cordialement,
       Corvenne Formation
@@ -550,7 +560,7 @@ documents:
 
       Article 2. La durée totale (14 heures) et le prix (616,00 € HT) ne changent pas.
 
-      Article 3. La facture unique est émise après le 8 avril 2027, pour les seules heures réalisées.
+      Article 3. Sur ces 616,00 € HT, 462,00 € HT sont facturés pour mars et 154,00 € HT pour le 8 avril. Cette seconde somme est facturée après la demi-journée, si la feuille est signée et si l'opérateur de compétences a accepté la date par écrit.
 
       Les autres articles restent inchangés.
 
@@ -565,18 +575,22 @@ documents:
     texte: |
       Bonjour,
 
-      Votre accord du 22 février 2027 porte sur une action du 11 au 12 mars 2027. Une demi-journée de 3 h 30 n'est pas établie pour Mme Maëlle Tirvande. Avec l'accord de son entreprise, elle serait suivie le jeudi 8 avril 2027. La durée et le montant ne changent pas.
+      Votre accord du 22 février 2027 porte sur 14 heures, du 11 au 12 mars 2027. Pour Mme Maëlle Tirvande, nous avons certifié 10 h 30 et facturé 462,00 € HT.
 
-      Pouvez-vous nous confirmer que cette date est prise en charge ?
+      La demi-journée restante, 3 h 30, n'est pas établie. Avec l'accord de son entreprise, elle serait suivie le jeudi 8 avril 2027, de 13 h 30 à 17 h 00, pour 154,00 € HT. Le total ne dépasse pas les 616,00 € HT accordés.
+
+      Pouvez-vous nous confirmer par écrit, avant le 8 avril, que cette date est prise en charge ?
 
       Bien cordialement,
       Corvenne Formation
   - id: note_refaire
     nom: La note au dossier
-    detail: Ce qui attend les deux accords
+    detail: Ce qui part lundi, ce qui attend les deux accords
     titre: Note au dossier S2027-014
     texte: |
-      Report proposé, non accepté à ce jour. Rien n'est facturé avant l'avenant signé et la réponse du financeur.
+      **Lundi 15 mars :** certificat de 10 h 30 et facture de 462,00 € HT, pour les trois demi-journées signées.
+
+      **En attente :** 154,00 € HT. Report proposé, non accepté à ce jour. La somme est facturée après la demi-journée du 8 avril, si la feuille est signée et si le financeur a accepté la date par écrit. S'il refuse, aucune pièce ne dit qui la paie : la décision vous revient.
 
       La feuille du 11 mars reste vide pour cette demi-journée, même après le 8 avril. Une ligne sera ajoutée sur la feuille du 8 avril, session S2027-021.
   - id: indices
@@ -618,7 +632,7 @@ apres_resultat:
 suite:
   titre: Mardi 16 mars, 9 h 05. Mme Tirvande répond.
   texte: Elle est partie vers 15 h 30. Sa réponse est gardée à côté de la feuille. Si elle avait écrit l'inverse, il aurait fallu demander au financeur s'il accepte son attestation.
-  fin: Vous certifiez 10 h 30, les trois demi-journées signées. Ou 14 h, si elle refait l'après-midi le 8 avril.
+  fin: Vous certifiez 10 h 30, les trois demi-journées signées. Les 3 h 30 restantes auront leur propre certificat si elle les suit le 8 avril.
   lien: Ouvrir sa réponse
 
 retenir:

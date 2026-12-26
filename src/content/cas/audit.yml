@@ -18,7 +18,7 @@ hero:
   mention: Exemple fictif, inventé pour la démonstration
 
 # Durée réelle du traitement, une fois mesurée. Vide : rien ne s'affiche.
-temps: ""
+temps: 2 minutes 37
 
 envoi:
   dossier: Audit, dossier fictif
@@ -306,9 +306,9 @@ decision:
     - texte: Le message de la formatrice
       montant: 14 juin
       fichier: RE_ grilles juin.eml
-    - texte: L'avis de M. Orsival sur ses objectifs
-      montant: 4 sur 5
-      fichier: satisfaction_S2027-037.csv
+    - texte: La suite donnée à ce message
+      montant: aucune trace
+      fichier: RE_ grilles juin.eml
     - texte: La grille à la date impossible
       montant: 8 octobre
       fichier: PED-07_ORSIVAL.docx
@@ -326,7 +326,7 @@ decision:
       si: Si vous déclarez la sixième manquante
       joint: déclarer la grille manquante
       titre: Vous le dites avant qu'elle ne le trouve.
-      texte: Le bordereau est prêt, avec la fiche d'écart. Trois corrections y sont déjà proposées.
+      texte: Le bordereau est prêt, avec la fiche d'écart. Quatre corrections y sont déjà proposées.
       risque_titre: Ce que vous risquez
       risque: Sur cet indicateur, un écart ne peut pas être classé mineur. C'est elle qui juge.
       principal: bordereau_declarer
@@ -343,16 +343,16 @@ decision:
       principal: message
       autres: [dire_revenir, bordereau_revenir, suites, ecart, traitement]
     - onglet: Montrer
-      choix: Je présente les cinq et deux traces du sixième
-      effet: Deux pièces de juin parlent pour lui. Elles montrent aussi l'oubli.
-      si: Si vous présentez les deux traces
-      joint: présenter les deux traces de juin
-      titre: Elle voit tout ce que vous avez, daté de juin.
-      texte: Le message de la formatrice et la réponse de M. Orsival rejoignent le bordereau, sous leur vrai nom.
+      choix: Je présente les cinq et une trace du sixième
+      effet: Une pièce de juin parle pour lui. Elle montre aussi l'oubli.
+      si: Si vous présentez la trace de juin
+      joint: présenter la trace de juin
+      titre: Elle voit le manque, et le message de juin qui l'explique.
+      texte: Le message de la formatrice, daté du 14 juin, rejoint le bordereau sous son vrai nom. Il ne remplace pas la grille.
       risque_titre: Ce que cela ouvre
-      risque: Le message montre aussi que votre procédure n'a pas été suivie, et que personne n'a relancé.
+      risque: Le message montre aussi que votre procédure n'a pas été suivie. Rien au dossier ne montre une relance.
       principal: bordereau_montrer
-      autres: [dire_montrer, annexes, ecart_montrer, traitement]
+      autres: [dire_montrer, annexe, ecart_montrer, traitement]
 
 # Une ligne vide sépare deux paragraphes. « - » ou « 1. » : une liste. Quatre traits bas : un blanc à remplir.
 documents:
@@ -396,7 +396,7 @@ documents:
         - ["6. Orsival Bastien", Grille non trouvée à 10 h 40, "", "", "", "", "Recherche en cours, réponse à 16 h 30."]
   - <<: *bordereau
     id: bordereau_montrer
-    detail: Cinq évaluations, deux traces de juin
+    detail: Cinq évaluations, une trace de juin
     tableau:
       colonnes: *colonnes
       lignes:
@@ -405,18 +405,18 @@ documents:
         - *trois
         - *quatre
         - *cinq
-        - ["6. Orsival Bastien", "**Grille manquante**", "", "", "", "", "Deux traces de juin jointes, annexes 1 et 2."]
+        - ["6. Orsival Bastien", "**Grille manquante**", "", "", "", "", "Message de la formatrice du 14 juin 2027, en annexe. Aucun résultat. Voir fiche d'écart."]
   - &ecart
     id: ecart
     nom: La fiche d'écart
-    detail: Trois corrections proposées, à valider par vous
+    detail: Quatre corrections proposées, à valider par vous
     titre: Fiche d'écart, ouverte le mardi 12 octobre 2027
     texte: |
       **Constat :** la grille d'évaluation PED-07 de M. Bastien Orsival n'existe pas au dossier de la session S2027-037. M. Orsival a signé ses quatre demi-journées.
 
       **Règle non suivie :** procédure version 3. « Une grille remplie et signée le jour même. Session close quand le nombre de grilles est égal au nombre de présents. »
 
-      **Cause connue :** plus de grille vierge en salle, selon la formatrice. La session a été close sans contrôle du nombre de grilles.
+      **Cause connue :** plus de grille vierge en salle, selon la formatrice. Rien au dossier ne montre que le nombre de grilles a été contrôlé.
 
       **Ce qui n'est pas fait :** aucune grille n'est reconstituée.
 
@@ -424,9 +424,10 @@ documents:
 
       **Corrections proposées, à valider par vous :**
 
-      1. Le soir de chaque session, comparer le nombre de grilles différentes au nombre de présents. Alerter le jour même.
-      2. Vérifier toutes les sessions closes depuis le 1er février 2027.
-      3. Mettre une réserve de grilles vierges dans chaque salle.
+      1. Proposer à M. Orsival une nouvelle mise en situation, sur la grille en vigueur, datée et signée du jour où elle a lieu.
+      2. Le soir de chaque session, comparer le nombre de grilles différentes au nombre de présents. Alerter le jour même.
+      3. Vérifier toutes les sessions closes depuis le 1er février 2027.
+      4. Mettre une réserve de grilles vierges dans chaque salle.
 
       **Responsable :** ____ **Échéance :** ____
   - <<: *ecart
@@ -436,7 +437,7 @@ documents:
 
       **Règle non suivie :** procédure version 3. « Une grille remplie et signée le jour même. Session close quand le nombre de grilles est égal au nombre de présents. »
 
-      **Cause connue :** plus de grille vierge en salle, selon la formatrice. La session a été close sans contrôle du nombre de grilles.
+      **Cause connue :** plus de grille vierge en salle, selon la formatrice. Rien au dossier ne montre que le nombre de grilles a été contrôlé.
 
       **Suite donnée au message du 14 juin :** aucune trace de relance.
 
@@ -446,9 +447,10 @@ documents:
 
       **Corrections proposées, à valider par vous :**
 
-      1. Le soir de chaque session, comparer le nombre de grilles différentes au nombre de présents. Alerter le jour même.
-      2. Vérifier toutes les sessions closes depuis le 1er février 2027.
-      3. Mettre une réserve de grilles vierges dans chaque salle.
+      1. Proposer à M. Orsival une nouvelle mise en situation, sur la grille en vigueur, datée et signée du jour où elle a lieu.
+      2. Le soir de chaque session, comparer le nombre de grilles différentes au nombre de présents. Alerter le jour même.
+      3. Vérifier toutes les sessions closes depuis le 1er février 2027.
+      4. Mettre une réserve de grilles vierges dans chaque salle.
 
       **Responsable :** ____ **Échéance :** ____
   - id: dire_declarer
@@ -465,10 +467,10 @@ documents:
       « J'ai cinq évaluations sur six pour cette session. Je cherche la sixième auprès de la formatrice. Pouvons-nous y revenir à 16 h 30 ? Je vous dirai alors ce qui existe et ce qui n'existe pas. »
   - id: dire_montrer
     nom: Ce que vous pouvez lui dire
-    detail: Pour présenter les deux traces de juin
+    detail: Pour présenter la trace de juin
     titre: Ce que vous pouvez dire à l'auditrice
     texte: |
-      « Cinq évaluations sur six suivent la procédure. Pour le sixième stagiaire, la formatrice a écrit en juin que la mise en situation avait eu lieu et que la grille n'était pas remplie. Voici ce que nous avons, daté de juin. Nous n'avons rien refait depuis. À vous d'apprécier. »
+      « Cinq évaluations sur six suivent la procédure. Pour le sixième stagiaire, la grille manque. Voici le message de la formatrice, du 14 juin : la mise en situation avait eu lieu, la grille n'était pas remplie. Il ne donne aucun résultat. Nous n'avons rien refait depuis. À vous d'apprécier. »
   - id: message
     nom: Le message à la formatrice
     detail: À valider avant envoi
@@ -493,18 +495,18 @@ documents:
       **Une trace d'époque est arrivée :** elle entre au bordereau sous son vrai nom, « Notes manuscrites de la formatrice, 11 juin 2027 ». La grille reste déclarée manquante.
 
       **Rien n'est arrivé :** le bordereau est présenté avec cinq grilles, la sixième déclarée manquante, et la fiche d'écart.
-  - id: annexes
-    nom: Les deux annexes
-    detail: Ce qu'elles montrent, ce qu'elles ne montrent pas
-    titre: Annexes au bordereau, M. Orsival
+  - id: annexe
+    nom: L'annexe
+    detail: Ce qu'elle montre, ce qu'elle ne montre pas
+    titre: Annexe au bordereau, M. Orsival
     texte: |
-      **Annexe 1.** Message de la formatrice, lundi 14 juin 2027, 8 h 52. Il indique une mise en situation le vendredi 11 juin vers 16 h 40 et un retour à l'oral. Il indique aussi que la grille n'a pas été remplie. Il ne donne aucun résultat par objectif.
+      **La pièce jointe :** le message de la formatrice, lundi 14 juin 2027, 8 h 52. Il indique une mise en situation le vendredi 11 juin vers 16 h 40 et un retour à l'oral. Il indique aussi que la grille n'a pas été remplie. Il ne donne aucun résultat par objectif.
 
-      **Annexe 2.** Réponse de M. Orsival, vendredi 11 juin 2027, 16 h 58. À la question « Je pense avoir atteint les objectifs », il répond 4 sur 5. C'est son avis, pas une évaluation par la formatrice.
+      **Ce qu'elle montre :** une évaluation a été déclarée faite, trois jours après la session.
 
-      **Ce que ces traces montrent :** une évaluation a été déclarée faite, trois jours après la session.
+      **Ce qu'elle ne montre pas :** le niveau atteint sur chacun des trois objectifs, ni la suite donnée au message.
 
-      **Ce qu'elles ne montrent pas :** le niveau atteint sur chacun des trois objectifs.
+      **Ce qui n'est pas joint :** le questionnaire de M. Orsival. C'est son avis, pas une évaluation. Il reste à l'indicateur 30.
   - id: traitement
     nom: Ce qui a été fait
     detail: Huit contrôles, chacun avec sa preuve
