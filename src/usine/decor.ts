@@ -284,7 +284,8 @@ export function creerDecor(reflet: Texture, projection: Matrix4, leger: boolean)
       elans.setX(n, 0);
       sillages.setMatrixAt(n++, M);
     }
-    for (const p of attente) if (!(place !== undefined && p.s > PORTE_1 - 22) && voit(p.x, p.s)) dossiers.empiler(p.x, -p.s, p.a, p.g);
+    /* Vus de haut, ils laissent leur place aux noms des cas. */
+    for (const p of attente) if (!plan && !(place !== undefined && p.s > PORTE_1 - 22) && voit(p.x, p.s)) dossiers.empiler(p.x, -p.s, p.a, p.g);
     dossiers.finir();
     bacs.count = ombres.count = sillages.count = n;
     bacs.instanceMatrix.needsUpdate = ombres.instanceMatrix.needsUpdate = sillages.instanceMatrix.needsUpdate = elans.needsUpdate = true;
