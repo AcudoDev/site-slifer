@@ -5,6 +5,34 @@ import { cas } from "./outils";
 
 /* Ce qui ne se voit pas dans Chromium : Safari, Firefox, l'éditeur en ligne. */
 
+test("Safari : un choix touché du doigt mène au résultat, les flèches du clavier non", async ({ page }) => {
+  /* Safari ramène un bouton radio sans taille écrite à 13 px dans son coin (WebKit, RenderTheme). Le doigt touche alors l'étiquette, et le clic
+     qu'elle relaie porte un « detail » à 0, comme au clavier (SimulatedClick.cpp). */
+  await page.addInitScript(() => {
+    let relais = false;
+    addEventListener("pointerdown", () => (relais = false), true);
+    addEventListener("click", (e) => (relais ||= !(e.target instanceof HTMLInputElement)), true);
+    const lire = Object.getOwnPropertyDescriptor(UIEvent.prototype, "detail")!.get!;
+    Object.defineProperty(UIEvent.prototype, "detail", {
+      get(this: UIEvent) {
+        return relais && this.target instanceof HTMLInputElement ? 0 : lire.call(this);
+      },
+    });
+  });
+  await page.goto(cas[0]!);
+  await page.addStyleTag({ content: "@layer safari { input[type=radio] { width: 13px; height: 13px } }" });
+  const choix = page.locator("#decision label");
+  await choix.first().scrollIntoViewIfNeeded();
+  await page.locator("#decision input").first().focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(page.locator("#decision input").nth(1)).toBeChecked();
+  await expect(page.locator("#decision form")).toHaveClass(/clavier/);
+  await page.waitForTimeout(600);
+  expect(new URL(page.url()).hash).toBe("");
+  await choix.nth(2).click();
+  await expect(page).toHaveURL(/#issue-c$/);
+});
+
 test("Safari : les liens restent soulignés", async ({ page, request }) => {
   /* Safari n'accepte l'épaisseur dans « text-decoration » que depuis la version 26.2 : avant, il ignore toute la ligne. */
   const reunies: string[] = [];
