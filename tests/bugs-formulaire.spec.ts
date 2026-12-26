@@ -165,3 +165,14 @@ test("une adresse e-mail incomplète est signalée", async ({ page }) => {
   await page.locator("#email").fill("camille.essai+devis@cabinet-essai.example.fr");
   await expect(page.locator(".faute")).toHaveCount(0);
 });
+
+test("les fautes sont lues avec leur champ, et s'effacent quand un lien écrit la tâche", async ({ page }) => {
+  await page.goto("/avocats/");
+  await bouton(page).click();
+  await expect(page.locator("#nom")).toHaveAccessibleDescription("Indiquez votre nom.");
+  await expect(page.locator("#tache")).toHaveAccessibleDescription(/Décrivez la tâche.*Exemple/s);
+  await page.locator("[data-tache]").first().click();
+  await expect(page.locator("#tache")).not.toHaveValue("");
+  await expect(page.locator("#tache")).not.toHaveAttribute("aria-invalid");
+  await expect(page.locator("#tache")).toHaveAccessibleDescription(/^Exemple/);
+});

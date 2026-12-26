@@ -15,13 +15,13 @@ let brouillon: Record<string, string> = {};
 let proposee = "";
 /** Métier choisi dans la liste. Il l'emporte sur celui d'une page métier lue ensuite. */
 let choisi = "";
-/** La demande en route. Elle survit au changement de page : son résultat attend le prochain formulaire que le visiteur a sous les yeux. */
 interface Envoi {
   depuis: HTMLFormElement;
   etat: "en cours" | "parti" | "manque";
   email: string;
   secours: string;
 }
+/** La demande en route. Elle survit au changement de page : son résultat attend le prochain formulaire que le visiteur a sous les yeux. */
 let envoi: Envoi | null = null;
 let montrerEnvoi = () => {};
 
@@ -47,7 +47,8 @@ export function activerContact(signal: AbortSignal) {
         const tache = champs[2]!;
         if (tache.value.trim() && tache.value !== proposee) return;
         tache.value = proposee = `${lien.dataset.tache}.\n`;
-        garder();
+        /* Comme une saisie : le brouillon suit, et la faute signalée s'efface. */
+        tache.dispatchEvent(new Event("input", { bubbles: true }));
       },
       { signal },
     );
@@ -101,6 +102,13 @@ export function activerContact(signal: AbortSignal) {
   };
   montrerEnvoi();
 
+  /** La faute se lit avec le champ, avant son aide. `aria-errormessage` reste muet dans plusieurs lecteurs d'écran. */
+  const decrire = (champ: HTMLElement, faute?: string) => {
+    const aides = (champ.getAttribute("aria-describedby") ?? "").split(" ").filter((id) => id && !id.startsWith("faute-"));
+    if (faute) aides.unshift(faute);
+    if (aides.length) champ.setAttribute("aria-describedby", aides.join(" "));
+    else champ.removeAttribute("aria-describedby");
+  };
   const controler = (champ: HTMLInputElement | HTMLTextAreaElement) => {
     const vide = champ.required && !champ.value.trim();
     const faux = vide || !champ.checkValidity();
@@ -114,11 +122,11 @@ export function activerContact(signal: AbortSignal) {
       }
       note.textContent = FAUTES[champ.name] ?? "Ce champ est à corriger.";
       champ.setAttribute("aria-invalid", "true");
-      champ.setAttribute("aria-errormessage", note.id);
+      decrire(champ, note.id);
     } else {
       note?.remove();
       champ.removeAttribute("aria-invalid");
-      champ.removeAttribute("aria-errormessage");
+      decrire(champ);
     }
     return !faux;
   };
