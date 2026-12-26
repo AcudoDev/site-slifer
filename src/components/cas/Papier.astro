@@ -33,7 +33,8 @@ const classe = (i: number) => {
 };
 ---
 
-<div class:list={["papier", genre, forme]} lang={langue}>
+{/* Le genre de la pièce ne devient pas une classe : « tableur » est aussi une forme. Seul le ticket a sa largeur. */}
+<div class:list={["papier", forme, { ticket: genre === "ticket" }]} lang={langue}>
   <p class="de" set:html={l(p.de)} />
   <p class="nature" set:html={l(p.nature)} />
   {p.infos.length > 0 && <ul class="infos">{p.infos.map((t) => <li set:html={l(t)} />)}</ul>}
@@ -316,26 +317,20 @@ const classe = (i: number) => {
       color: var(--jour-texte);
     }
   }
-  .papier.grille td {
-    color: inherit;
-  }
-  .papier.grille td::before {
-    content: none;
-  }
   @container (max-width: 30rem) {
-    .papier.grille tr {
+    .grille tr {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 0.1rem 1rem;
       padding-block: 0.7rem;
     }
-    .papier.grille td {
+    .grille td {
       grid-column: auto;
     }
     /* Dans la dernière colonne, une case vide se voit : son titre reste, suivi de rien. */
-    .papier.grille .rien:last-child {
+    .grille .rien:last-child {
       display: block;
     }
-    .papier.grille td::before {
+    .grille td::before {
       content: attr(data-nom) " : ";
       color: var(--jour-discret);
     }

@@ -123,6 +123,16 @@ for (const chemin of cas) {
     await page.goto(chemin);
     for (const s of ["#piece-1", "#piece-arrivee", "#issue-a", "#issue-b", "#issue-c", "#messages"]) await expect(page.locator(s)).toBeVisible();
     await expect(page.locator("dialog")).toBeHidden();
+    /* Dans les tableaux reçus, deux cases d'une même ligne ne se recouvrent jamais. */
+    const recouvertes = await page.locator(".papier tr").evaluateAll((lignes) =>
+      lignes.flatMap((tr) => {
+        const cases = [...tr.children].map((c) => ({ mot: c.textContent, r: c.getBoundingClientRect() })).filter((c) => c.r.width > 1 && c.r.height > 1);
+        return cases.flatMap((a, i) =>
+          cases.slice(i + 1).filter((b) => Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) > 1 && Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top) > 1).map((b) => `${a.mot} / ${b.mot}`),
+        );
+      }),
+    );
+    expect(recouvertes, "cases qui se recouvrent").toEqual([]);
     await contexte.close();
   });
 }
