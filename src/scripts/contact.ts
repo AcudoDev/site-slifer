@@ -9,6 +9,23 @@ const FAUTES: Record<string, string> = {
 /** Sans réponse au bout de ce temps (en millisecondes), la connexion est tenue pour perdue et le visiteur reprend la main. */
 const ATTENTE = 20_000;
 
+/** Chrome sous Windows n'ouvre pas un lien de plus de 2 048 signes, et rien ne le dit au visiteur. */
+const LIEN_MAX = 1900;
+const SUITE = "\n[…] Copiez ici la suite de votre texte : il est toujours dans le formulaire.";
+
+/** Le même message dans la messagerie du visiteur. Trop long pour un lien, son texte est coupé et le dit. */
+function lienDeSecours(email: string, message: (tache: string) => string, tache: string) {
+  const lien = (texte: string) =>
+    `mailto:${email}?subject=${encodeURIComponent("Une tâche à alléger")}&body=${encodeURIComponent(message(texte).replace(/\r?\n/g, "\r\n"))}`;
+  let adresse = lien(tache);
+  const signes = [...tache];
+  while (adresse.length > LIEN_MAX && signes.length) {
+    signes.splice(-20);
+    adresse = lien(signes.join("") + SUITE);
+  }
+  return adresse;
+}
+
 /** Ce qui est déjà écrit, gardé en mémoire tant que l'onglet reste ouvert : lire une autre page ne fait rien perdre. */
 let brouillon: Record<string, string> = {};
 /** Dernière tâche écrite par un lien « Commencer par là » : elle peut être remplacée, pas ce que le visiteur a tapé. */
@@ -147,18 +164,11 @@ export function activerContact(signal: AbortSignal) {
       if (fautifs.length) return fautifs[0]!.focus();
 
       const v = Object.fromEntries(new FormData(form)) as Record<string, string>;
-      const message = [
-        `Métier : ${v.metier || "non précisé"}`,
-        ...[...jointes].map(([cle, texte]) => `${cle} : ${texte}`),
-        "",
-        v.tache,
-        "",
-        `Page : ${location.pathname}`,
-        `Envoyé le : ${new Date().toLocaleString("fr-FR")}`,
-      ].join("\n");
-
-      const corps = encodeURIComponent(`${message}\n\n${v.nom}`);
-      const secours = `mailto:${d.email}?subject=${encodeURIComponent("Une tâche à alléger")}&body=${corps}`;
+      const avant = [`Métier : ${v.metier || "non précisé"}`, ...[...jointes].map(([cle, texte]) => `${cle} : ${texte}`)];
+      const apres = [`Page : ${location.pathname}`, `Envoyé le : ${new Date().toLocaleString("fr-FR")}`];
+      const rediger = (tache: string) => [...avant, "", tache, "", ...apres].join("\n");
+      const message = rediger(v.tache!);
+      const secours = lienDeSecours(d.email!, (tache) => `${rediger(tache)}\n\n${v.nom}`, v.tache!);
       /* Un robot remplit le champ caché, ou répond moins de trois secondes après être arrivé sur le site. Un gestionnaire de mots de passe
          remplit parfois ce champ aussi : il est vidé, pour que le second essai d'un vrai visiteur parte. */
       const robot = v.site_web || performance.now() < 3000;

@@ -176,3 +176,20 @@ test("les fautes sont lues avec leur champ, et s'effacent quand un lien écrit l
   await expect(page.locator("#tache")).not.toHaveAttribute("aria-invalid");
   await expect(page.locator("#tache")).toHaveAccessibleDescription(/^Exemple/);
 });
+
+test("l'e-mail de secours s'ouvre même pour un long texte", async ({ page }) => {
+  await page.route(SERVICE, (r) => r.fulfill({ status: 500, body: "KO" }));
+  await remplir(page);
+  await page.locator("#tache").fill(`${"Vérifier l'échéance é😀 et relancer. ".repeat(90)}`);
+  await patienter(page);
+  await bouton(page).click();
+  const lien = await reponse(page).locator("a").getAttribute("href");
+  /* Au-delà de 2 048 signes, Chrome sous Windows n'ouvre rien. */
+  expect(lien!.length).toBeLessThan(2000);
+  const corps = decodeURIComponent(lien!.split("&body=")[1]!);
+  expect(corps).toContain("Camille Essai");
+  expect(corps).toContain("Métier : Avocats");
+  expect(corps).toContain("Vérifier l'échéance é😀");
+  expect(corps).toContain("Copiez ici la suite");
+  expect(corps).not.toMatch(/[^\r]\n/);
+});
