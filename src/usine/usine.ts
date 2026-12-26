@@ -289,6 +289,12 @@ export class Usine {
     this.surVisibilite();
   }
 
+  /** Attend la scène demandée par la page, s'il en manque une : ses vues arrivent avec elle. */
+  async enPlace() {
+    let attendue: unknown;
+    while (attendue !== this.chargement) await (attendue = this.chargement);
+  }
+
   /** Les vues de l'usine, puis celles du cas affiché. */
   get vues() {
     return [...this.options.vues, ...(this.cas?.vues ?? [])];

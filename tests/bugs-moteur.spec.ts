@@ -173,3 +173,16 @@ test("changer de finesse ne fait pas clignoter le sol", async ({ page }) => {
   });
   expect(ecart).toBeLessThan(12);
 });
+
+test("l'atelier s'ouvre aussi sur un cas atteint par un lien", async ({ page }) => {
+  const erreurs = surveiller(page);
+  await page.goto("/?forcer3d&atelier");
+  await avecScene(page);
+  await expect(page.locator("#atelier")).toBeVisible();
+  await aller(page, "/experts-comptables/doublon/");
+  /* Les réglages de la vue affichée, et ceux du cas gardés dans le moteur. */
+  await expect(page.locator("#atelier")).toContainText("cas_", { timeout: 20_000 });
+  await expect(page.locator("#atelier")).toContainText("Caméra avancée");
+  expect(await page.evaluate(() => (window as any).__slifer.univers.cas.vues.length)).toBeGreaterThan(5);
+  expect(erreurs).toEqual([]);
+});

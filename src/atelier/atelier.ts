@@ -11,7 +11,8 @@ const DEPOT = "https://github.com/AcudoDev/site-slifer/edit/main/src/content";
 
 type Dossier = FolderApi & Pane;
 
-export function ouvrirAtelier() {
+export async function ouvrirAtelier() {
+  await window.__slifer?.univers?.enPlace();
   if (document.querySelector("#atelier")) return;
   const boite = document.createElement("div");
   boite.id = "atelier";
