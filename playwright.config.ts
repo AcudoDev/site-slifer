@@ -8,10 +8,14 @@ const lancement = {
   args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
 };
 
+/* GitHub calcule la 3D environ trois fois plus lentement : les mêmes essais, avec trois fois plus de temps. */
+const patience = process.env.CI ? 3 : 1;
+
 export default defineConfig({
   testDir: "tests",
   fullyParallel: true,
-  timeout: 45_000,
+  timeout: 45_000 * patience,
+  expect: { timeout: 5_000 * patience },
   retries: process.env.CI ? 1 : 0,
   workers: process.env.CI ? 2 : 3,
   reporter: [["list"]],

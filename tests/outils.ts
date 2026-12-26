@@ -7,10 +7,13 @@ export const cas = readdirSync("src/content/cas").map((f) => {
   return `/${metier}/${f.replace(".yml", "")}/`;
 });
 
-/** Ouvre une page après une autre. Au départ de la première, le routeur touche à l'historique : `goto` peut alors se croire arrivé trop tôt. */
+/**
+ * Ouvre une page après une autre. Au départ de la première, le site note l'endroit lu dans l'historique : `goto` peut alors se croire arrivé
+ * trop tôt, et `waitForURL` manquer la vraie arrivée. On interroge donc la page elle-même.
+ */
 export async function allerSur(page: Page, chemin: string) {
   await page.goto(chemin);
-  await page.waitForURL((url) => url.pathname === chemin);
+  await page.waitForFunction((c) => location.pathname === c && document.readyState === "complete", chemin);
 }
 
 export function surveiller(page: Page) {
