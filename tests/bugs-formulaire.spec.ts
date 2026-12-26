@@ -223,3 +223,38 @@ test("sans script, le formulaire passe par la messagerie au lieu de se perdre da
   await expect(page.locator("#tache")).toHaveValue(TACHE);
   await contexte.close();
 });
+
+/** La mise en page de la 3D, sans calculer la scène. */
+async function ouvrirAvecMiseEnPage3d(page: Page, chemin: string, width: number, height: number) {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width, height });
+  await page.goto(chemin);
+  /* La page précédente répond parfois encore juste après `goto`. */
+  await page.waitForFunction((c) => location.pathname === c && "__slifer" in window, chemin);
+  await page.evaluate(() => document.documentElement.classList.add("univers"));
+}
+const defiler = (page: Page, cible: string, part: number) =>
+  page.evaluate(
+    ([cible, part]) => {
+      const s = document.querySelector<HTMLElement>(cible)!;
+      scrollTo({ top: s.getBoundingClientRect().top + scrollY + (s.offsetHeight - innerHeight) * part, behavior: "instant" });
+    },
+    [cible, part] as const,
+  );
+
+for (const [l, h] of [[844, 390], [667, 375], [1024, 768], [1180, 820]] as const) {
+  test(`la méthode en ${l} x ${h} : le prix de chaque étape se lit, et le grand dossier ne passe pas sous le texte`, async ({ page }) => {
+    await ouvrirAvecMiseEnPage3d(page, "/methode-et-prix/", l, h);
+    const barre = (await page.locator(".entete .appel").boundingBox())!;
+    const limite = l <= 896 ? h - barre.height : h;
+    for (let i = 0; i < 4; i++) {
+      await defiler(page, "#methode", i / 3);
+      await page.waitForTimeout(700);
+      const etape = page.locator("#methode .etape").nth(i);
+      const payer = (await etape.locator(".payer").boundingBox())!;
+      expect(payer.y + payer.height, `étape ${i + 1}`).toBeLessThanOrEqual(limite);
+      /* Bord gauche du grand dossier, relevé dans la scène. Sous 48 rem, le texte est posé sur un voile. */
+      if (l > 768) expect(payer.x + payer.width, `étape ${i + 1}`).toBeLessThanOrEqual(0.7156 * l - 0.33 * h);
+    }
+  });
+}

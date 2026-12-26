@@ -149,17 +149,23 @@ const pieces = JSON.stringify({ portes: etapes.map(({ nom, detail, montant }) =>
   :global(.univers) .dossier {
     display: none;
   }
-  /* Les quatre textes restent au même endroit et se remplacent. */
+  /* Les quatre textes restent au même endroit et se remplacent. Sur un écran bas, ils remontent : ce qu'il y a à payer reste visible. */
+  .portes {
+    --haut: min(34svh, 100svh - 26rem);
+    /* Bord gauche du grand dossier dans la scène : le texte s'arrête avant. */
+    --lisible: clamp(20rem, 69vw - 33svh - var(--marge), 33rem);
+  }
   :global(.anime.univers) ol {
     display: block;
-    padding-block: 34svh 0;
+    padding-block: var(--haut) 0;
   }
   :global(.anime.univers) li {
     display: contents;
   }
   :global(.anime.univers) .etape {
     position: sticky;
-    top: 34svh;
+    top: var(--haut);
+    max-width: var(--lisible);
     height: 46svh;
     margin-bottom: 84svh;
     transition:
@@ -182,30 +188,13 @@ const pieces = JSON.stringify({ portes: etapes.map(({ nom, detail, montant }) =>
     opacity: 0;
     translate: 0 -1.5rem;
   }
-  @media (max-aspect-ratio: 4/5), (max-width: 48rem) {
-    li {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .dossier {
-      order: -1;
-      aspect-ratio: 3 / 2;
-    }
-    :global(.anime.univers) ol {
-      padding-block: 45svh 0;
-    }
-    :global(.anime.univers) .etape {
-      top: 45svh;
-      height: 44svh;
-      margin-bottom: 86svh;
-    }
-    :global(.anime.univers) ol::after {
-      height: 41svh;
+  /* Fenêtre étroite, ou basse comme un téléphone couché : le texte se resserre. */
+  @media (max-aspect-ratio: 4/5), (max-width: 64rem), (max-height: 36rem) {
+    .portes {
+      --haut: min(34svh, 100svh - 18.5rem);
     }
     :global(.univers) .rang {
       display: none;
-    }
-    :global(.univers) .contenu::before {
-      background: linear-gradient(180deg, transparent 40%, color-mix(in srgb, var(--fond) 86%, transparent) 50%);
     }
     h2 {
       margin-top: 0;
@@ -220,6 +209,43 @@ const pieces = JSON.stringify({ portes: etapes.map(({ nom, detail, montant }) =>
       margin-top: 0.8rem;
       padding-top: 0.6rem;
       line-height: 1.35;
+    }
+  }
+  /* Fenêtre presque carrée : le grand dossier passe sous le texte, le voile va jusqu'au bout des lignes. */
+  @media (max-width: 64rem) {
+    :global(.univers) .contenu::before {
+      background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--fond) 84%, transparent) calc(var(--marge) + 20rem),
+        transparent calc(var(--marge) + 27rem)
+      );
+    }
+  }
+  @media (max-aspect-ratio: 4/5), (max-width: 48rem) {
+    li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .dossier {
+      order: -1;
+      aspect-ratio: 3 / 2;
+    }
+    .portes {
+      --haut: min(45svh, 100svh - 18.5rem);
+      --lisible: 33rem;
+    }
+    :global(.anime.univers) .etape {
+      height: 44svh;
+      margin-bottom: 86svh;
+    }
+    :global(.anime.univers) ol::after {
+      height: 41svh;
+    }
+    :global(.univers) .contenu::before {
+      background: linear-gradient(
+        180deg,
+        transparent calc(40% - 45svh + var(--haut)),
+        color-mix(in srgb, var(--fond) 86%, transparent) calc(50% - 45svh + var(--haut))
+      );
     }
   }
 </style>
