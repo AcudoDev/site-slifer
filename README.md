@@ -79,11 +79,13 @@ Un cas est un dossier fictif que le visiteur ouvre, voit traiter, puis tranche. 
 | `src/usine/scenes/<cas>.ts` | La scène 3D devant la porte du hall clair, sur le même geste |
 | `src/content/scenes/<cas>.json` | Les vues de la caméra, de `cas_face` à `cas_sortie` |
 
-**Le poste** est servi à la dernière étape, pour rester juste sans script. Il porte `data-poste`, chaque pièce à ouvrir est un lien `.piece` avec `data-ouvrir`. Ce qui change se déclare : `data-classes="lu:1 ecarte:3 vu:2-2"` pose « lu » à partir de l'étape 1, « ecarte » à partir de la 3, « vu » à la 2 seulement. `data-bouge` fait glisser un élément vers sa nouvelle place. Le même poste sert une seconde fois plus bas avec `arrive`, quand la pièce attendue est là : l'élément marqué `data-arrivant` y descend et le poste prend la classe `rempli`.
+**Le poste** est servi à la dernière étape, pour rester juste sans script. Il porte `data-poste`, chaque pièce à ouvrir est un lien `.piece` avec `data-ouvrir`. Ce qui change se déclare : `data-classes="lu:1 ecarte:3 vu:2-2"` pose « lu » à partir de l'étape 1, « ecarte » à partir de la 3, « vu » à la 2 seulement. Une même classe peut revenir plus loin. Pour cacher un élément, utiliser `visibility`, jamais `display`. `data-bouge` fait glisser un élément vers sa nouvelle place. Le même poste sert une seconde fois plus bas avec `arrive`, quand la pièce attendue est là : l'élément marqué `data-arrivant` y descend et le poste prend la classe `rempli`.
 
 **La scène** remplit le contrat de `src/usine/scene.ts`, où se trouvent aussi les outils communs (film des étapes, chemises de papier, matières). Elle lit `data-etape`, `data-choix` et `data-arrive` de la page, jamais l'inverse.
 
 **Les vues** se succèdent ainsi : `cas_face` (premier écran), `cas_rang` (le traitement), `cas_arret` (la décision), `cas_devant`, `cas_geste`, `cas_trou`, `cas_dedans` (le passage dans le hall clair), `cas_lire`, `cas_dos` (sous les textes, voilées), `cas_jour` (la pièce arrive), `cas_sortie`. Elles se règlent en direct avec `?atelier` sur la page du cas.
+
+Pour contrôler un seul cas, avec la barre finale : `npm test -- tests/cas.spec.ts -g "<cas>/"`.
 
 Avant de publier : faire traiter les fichiers une fois pour de vrai, comparer le résultat à la page, puis écrire la durée mesurée dans `temps`. Tant qu'elle est vide, rien ne s'affiche. Ensuite `npm run photos` s'il y a des photos ou des tickets, puis `npm run images -- <cas>`.
 
