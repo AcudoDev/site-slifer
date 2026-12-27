@@ -4,14 +4,16 @@
   de la liste elle-même, erreurs de lecture comprises. Le rang est une image : la liste écrite juste après dit la même chose.
 */
 import { getEntry, type CollectionEntry } from "astro:content";
+import { statSync } from "node:fs";
 import Titre from "../Titre.astro";
 import Erreurs from "./Erreurs.astro";
 import { compterLot } from "../../scripts/lot";
 import { typo } from "../../scripts/texte";
 interface Props {
+  cas: string;
   volume: NonNullable<CollectionEntry<"cas">["data"]["volume"]>;
 }
-const { volume } = Astro.props;
+const { cas, volume } = Astro.props;
 const { volume: mots } = (await getEntry("commun", "commun"))!.data.cas;
 const { lot, unite, tete, second } = volume;
 const n = lot.length;
@@ -29,6 +31,9 @@ const listes = (["question", "ecarte"] as const)
 const prets = lot.filter((l) => !listes.some((g) => g.lignes.includes(l)));
 /** Des rangées de même longueur : jamais deux dossiers seuls sur la dernière. */
 const parRangee = (max: number) => Math.ceil(n / Math.ceil(n / max));
+/** Le lot à télécharger. Annoncé sans son fichier, la construction s'arrête. */
+const lotEntier = volume.essai ? `cas/${cas}/essai.zip` : undefined;
+const poids = lotEntier && `${(statSync(`public/${lotEntier}`).size / 1e6).toFixed(1).replace(".", ",")} Mo`;
 /* Un nombre s'élargit avec la quantité : c'est l'effet de signature de la police. */
 const largeur = (k: number) => Math.round(75 + 50 * Math.min(1, k / n));
 ---
@@ -121,6 +126,15 @@ const largeur = (k: number) => Math.round(75 + 50 * Math.min(1, k / n));
               <p class="dit">{typo(second.texte)}</p>
               <p class="dit">{dire(mots.temps, { duree: second.temps, sur: second.n })}</p>
             </details>
+          )
+        }
+        {
+          volume.essai && (
+            <div class="essai">
+              <h3>{typo(mots.essai)}</h3>
+              <p class="dit">{typo(volume.essai)}</p>
+              <p><a class="fichier" href={`/${lotEntier}`} download={`${cas}.zip`}>{typo(mots.essai_lien.replace("{poids}", poids!))}</a></p>
+            </div>
           )
         }
       </div>
@@ -263,6 +277,9 @@ const largeur = (k: number) => Math.round(75 + 50 * Math.min(1, k / n));
   }
   .tete a {
     font-weight: 600;
+  }
+  .essai {
+    margin-top: clamp(2rem, 5vh, 3rem);
   }
   .fichier {
     display: inline-flex;

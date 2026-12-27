@@ -78,8 +78,8 @@ test("l'éditeur en ligne peut enregistrer chaque fichier sans casser le site", 
       const ici = `${ou}.${name}`;
       if (v === undefined || v === null || v === "") {
         if (required) soucis.push(`${ici} : obligatoire dans l'éditeur, absent du fichier`);
-        /* L'éditeur écrit une liste ou un bloc vide à la place de ce qui manque. Seul « deja_la » l'accepte. */
-        else if ((list || type === "object") && name !== "deja_la") soucis.push(`${ici} : serait écrit vide`);
+        /* L'éditeur écrit une liste ou un bloc vide à la place de ce qui manque. Seuls ces trois champs l'acceptent. */
+        else if ((list || type === "object") && !["deja_la", "preuve", "curseur"].includes(name)) soucis.push(`${ici} : serait écrit vide`);
         continue;
       }
       const bornes = typeof list === "object" ? list : {};

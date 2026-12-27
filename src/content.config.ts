@@ -19,6 +19,9 @@ const temoin = z.object({
     .max(6),
 });
 const question = z.object({ question: z.string(), reponse: z.string() });
+/** L'éditeur en ligne écrit un bloc aux champs vides à la place d'un bloc absent : il compte comme absent. */
+const facultatif = <T extends z.ZodType>(bloc: T) =>
+  z.preprocess((v) => (v && typeof v === "object" && Object.values(v).every((x) => x === "" || x == null) ? undefined : v), bloc.optional());
 const curseur = z.object({
   libelle: z.string(),
   min: z.number(),
@@ -115,6 +118,8 @@ export const collections = {
           une: z.string(),
           plusieurs: z.string(),
           liste: z.string(),
+          essai: z.string(),
+          essai_lien: z.string(),
         }),
         telecharger: z.string(),
         perimetre: z.string(),
@@ -240,11 +245,11 @@ export const collections = {
       estimateur: z.object({
         titre: z.string(),
         /** Un chiffre publié sur le métier, avec sa source. Jamais un gain. */
-        preuve: z.object({ texte: z.string(), source: z.string(), lien: z.url() }).optional(),
+        preuve: facultatif(z.object({ texte: z.string(), source: z.string(), lien: z.url() })),
         frequence: z.number(),
         minutes: z.number(),
         cout: z.number(),
-        curseur: z.object({ libelle: z.string(), max: z.number(), pas: z.number(), par_an: z.number(), dit: z.string(), minutes_min: z.number(), minutes_max: z.number(), minutes_pas: z.number() }).optional(),
+        curseur: facultatif(z.object({ libelle: z.string(), max: z.number(), pas: z.number(), par_an: z.number(), dit: z.string(), minutes_min: z.number(), minutes_max: z.number(), minutes_pas: z.number() })),
       }),
       outils: z.string(),
       appel: z.string(),
@@ -397,6 +402,8 @@ export const collections = {
               erreurs: z.array(z.object({ nom: z.string(), erreur: z.string() })),
             })
             .optional(),
+          /** Le lot à passer dans son propre outil : la question à poser, et quoi comparer. Le fichier : `public/cas/<cas>/essai.zip`. */
+          essai: z.string().optional(),
         })
         .optional(),
       retenir: z.object({
