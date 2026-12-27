@@ -17,7 +17,6 @@ const depart = {
 };
 const c = propre?.curseur;
 const parAn = c?.par_an ?? e.semaines_par_an;
-const heures = Math.round((depart.frequence * depart.minutes * parAn) / 60);
 const premiereAnnee = prix.installation.montant + 12 * prix.suivi.montant;
 const suivantes = 12 * prix.suivi.montant;
 const reperes = {
@@ -29,7 +28,7 @@ const reperes = {
   prioritaire: typo(e.prioritaire),
   seuil: typo(e.seuil),
 };
-const { equivalent, seuil, avis } = estimer(heures, depart.cout, reperes);
+const { heures, equivalent, seuil, avis } = estimer(depart.frequence * parAn, depart.minutes, depart.cout, reperes);
 const curseurs = [
   { cle: "frequence", ...e.frequence, ...(c && { libelle: c.libelle, min: c.pas, max: c.max, pas: c.pas }), depart: depart.frequence, suffixe: c ? "" : "fois" },
   { cle: "minutes", ...e.minutes, ...(c && { min: c.minutes_min, max: c.minutes_max, pas: c.minutes_pas }), depart: depart.minutes, suffixe: "min" },
