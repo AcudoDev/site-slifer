@@ -91,7 +91,16 @@ Pour contrôler un seul cas, avec la barre finale : `npm test -- tests/cas.spec.
 
 **Le volume** (`volume`, facultatif) montre le même travail sur un lot entier, un dossier par ligne avec son état : prêt, à confirmer ou mis de côté. Le lot est fictif, le passage est réel : traiter d'abord les dossiers sans voir le corrigé, comparer ensuite, puis écrire la durée mesurée et chaque erreur trouvée. Une erreur ne se retire pas du lot, elle se montre avec la règle qui l'évite.
 
-**Le logiciel du métier** (`logiciel`, dans le fichier du métier) dit ce que son outil fait déjà et ce qu'il laisse. Rien n'y est écrit qui n'ait été vérifié chez les éditeurs, et aucun logiciel n'est nommé.
+- `annonce` : le lot en une phrase, sur le premier écran et sur la carte du cas. `{n}`, `{pret}`, `{question}` et `{ecarte}` sont comptés dans le lot, jamais écrits à la main.
+- `tete` : ce que le visiteur prendrait en premier. `doc` ouvre un document du cas.
+- `second` : un nouveau passage à l'aveugle, avec les règles ajoutées ou des pièces plus difficiles. Le premier reste affiché.
+- La liste entière se télécharge d'elle-même en tableau (`liste.csv`).
+
+**Les documents préparés** (`documents`) acceptent `recu`, le message reçu montré au-dessus de la réponse, et `telecharger: nom.csv`, qui donne le tableau du document à ouvrir dans un tableur.
+
+**Le logiciel du métier** (`logiciel`, dans le fichier du métier) dit ce que son outil fait déjà et ce qu'il laisse. Rien n'y est écrit qui n'ait été vérifié chez les éditeurs, et aucun logiciel n'est nommé. Le bloc finit par un test que le visiteur fait seul, avec son outil : s'il réussit, son outil lui suffit.
+
+**L'estimateur** part des réglages communs. Un métier peut poser son propre premier curseur (`estimateur.curseur` : messages par jour, sessions par mois) et un chiffre publié avec sa source (`estimateur.preuve`).
 
 Avant de publier : faire traiter les fichiers une fois pour de vrai, comparer le résultat à la page, puis écrire la durée mesurée dans `temps`. Tant qu'elle est vide, rien ne s'affiche. Ensuite `npm run photos` s'il y a des photos ou des tickets, puis `npm run images -- <cas>`.
 
