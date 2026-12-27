@@ -9,7 +9,7 @@ import { classesA } from "../../scripts/postes";
 import { typo } from "../../scripts/texte";
 interface Props {
   cas: CollectionEntry<"cas">["data"];
-  /** Le jeudi : le tarif indicatif est arrivé, avec ses réserves. */
+  /** Le jeudi : les trois prix sont arrivés, avec ce qui reste à confirmer. */
   arrive?: boolean;
 }
 interface Point {
@@ -42,8 +42,8 @@ const { cas, arrive = false } = Astro.props;
 const { points, extraits, recus, liste, vide, suspens, tarif } = cas.poste as Record<"recus" | "liste" | "vide" | "suspens", string> & {
   points: Point[];
   extraits: Extrait[];
-  /** Le prix pour chaque valeur du contenu : le client ne l'a pas encore donnée. */
-  tarif: { de: string; prix: { combien: string; pour: string }[]; unite: string };
+  /** Un prix par compagnie, et ce qu'elle garantit en vol pour ce prix. */
+  tarif: { prix: { de: string; combien: string; vol: string }[]; unite: string };
 };
 const fin = cas.etapes.length - 1;
 /** L'étape où les points sans réponse se signalent, quand aucune pièce ne les a montrés vides plus tôt. */
@@ -75,14 +75,12 @@ const regle = (p: Point) =>
   {
     arrive ? (
       <a class="piece tarif" href="#piece-arrivee" data-ouvrir data-arrivant>
-        <small>{tarif.de}</small>
         {tarif.prix.map((p, i) => (
           <span class="prix" style={`--n:${i}`}>
-            <b class="combien">{typo(p.combien)}</b> <span>{typo(p.pour)}</span>
+            <span class="de">{p.de}</span> <b class="combien">{typo(p.combien)}</b> <small>{typo(p.vol)}</small>
           </span>
         ))}
-        <span class="unite">{typo(tarif.unite)}</span>
-        <small class="quand">{typo(cas.arrivee.arrive!)}</small>
+        <small class="unite">{typo(tarif.unite)}</small>
       </a>
     ) : (
       <ul class="recus" aria-label={recus} data-classes="vrac:0-0 aligne:1" class:list={classesA("aligne:1", fin)}>
@@ -416,7 +414,7 @@ const regle = (p: Point) =>
     outline-offset: 2px;
   }
 
-  /* Jeudi, dans le hall clair : le tarif est là, à deux prix, et les cases de ses réserves restent ouvertes. */
+  /* Jeudi, dans le hall clair : trois prix sont là, et les cases de ce qui reste à confirmer sont encore ouvertes. */
   .tarif {
     container-type: inline-size;
     position: relative;
@@ -435,11 +433,18 @@ const regle = (p: Point) =>
   }
   .prix {
     display: grid;
-    gap: 0.1rem;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0.1rem 0.5rem;
+    padding-bottom: 0.55rem;
+    border-bottom: 1px solid #4a5963;
+  }
+  .prix small {
+    grid-column: 1 / -1;
   }
   .prix .combien {
-    font-size: min(2.25rem, 18cqi);
-    font-stretch: calc(100% + var(--n) * 14%);
+    font-size: min(1.75rem, 14cqi);
+    font-stretch: calc(88% + var(--n) * 12%);
   }
   .arrive .feuille {
     background: #fff;
@@ -550,24 +555,27 @@ const regle = (p: Point) =>
       font-size: min(1.5rem, 7cqi);
     }
     .tarif {
-      grid-template-columns: auto auto minmax(0, 1fr);
-      gap: 0.1rem 0.9rem;
+      grid-template-columns: repeat(3, auto);
+      justify-content: space-between;
+      gap: 0.25rem 0.6rem;
       padding: 0.3rem 0.8rem 0.3rem 1rem;
     }
     .prix {
-      grid-area: 1 / calc(var(--n) + 1) / span 3;
-      align-self: center;
+      grid-template-columns: auto;
+      gap: 0;
+      padding: 0;
+      border: 0;
       font-stretch: 86%;
     }
     .prix .combien {
       grid-area: auto;
       padding: 0;
-      font-size: min(1.75rem, 7cqi);
+      font-size: min(1.5rem, 6.6cqi);
+      font-stretch: calc(84% + var(--n) * 8%);
     }
-    .tarif > :not(.prix) {
-      grid-column: 3;
+    .unite {
+      grid-column: 1 / -1;
       font-stretch: 86%;
-      text-align: right;
     }
   }
   /* Sur un petit téléphone, la source se lit à la couleur de la pièce et à l'ouverture. */

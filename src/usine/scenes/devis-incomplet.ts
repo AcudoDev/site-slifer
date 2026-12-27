@@ -1,13 +1,13 @@
 import { AdditiveBlending, BoxGeometry, DynamicDrawUsage, Group, InstancedBufferAttribute, Matrix4, Mesh, NoColorSpace, PlaneGeometry, Vector4 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { matiere, partages, piece, PORTE_1 } from "../matieres";
-import { allume, borne, bref, CASE, creerFilm, creerHorloge, dessinerPage, doux, HAUT, instances, papierClair, police, RAD, toile, va, type Donnees, type Scene } from "../scene";
+import { allume, borne, bref, CASE, creerFilm, creerHorloge, doux, HAUT, instances, papierClair, police, RAD, toile, va, type Donnees, type Scene } from "../scene";
 import type { Etat } from "../vues";
 
 /*
   Le devis incomplet : douze cadres debout, en enfilade devant la porte du hall clair, un par point que la compagnie demande. Un point
   rempli, et son panneau descend dans le sol : le jour avance d'un cadre vers le visiteur. Quatre restent fermés, un reste à moitié. Le
-  jeudi, le client a complété deux points, et le tarif passe au-dessus des trois panneaux qui dépassent encore : ses réserves.
+  jeudi, le client a répondu, et trois tarifs passent au-dessus des trois panneaux qui dépassent encore : ce qui reste à confirmer.
 */
 
 interface Cadre {
@@ -18,11 +18,13 @@ interface Cadre {
   etat?: "vide" | "suspens";
   /** Ouvert, mais à compléter : le haut du panneau dépasse encore du sol. */
   completer?: boolean;
-  /** Encore fermé le jeudi : une réserve du tarif. Trois au plus, les autres panneaux sont alors descendus. */
+  /** Encore fermé le jeudi : un point à confirmer. Trois au plus, les autres panneaux sont alors descendus. */
   reserve?: boolean;
 }
 interface Devis extends Donnees {
   cadres: Cadre[];
+  /** Les trois compagnies, dans l'ordre où leurs tarifs arrivent. */
+  tarifs: { de: string; prix: string; vol: string }[];
 }
 
 const N = 12;
@@ -185,14 +187,15 @@ export default function creer(leger: boolean): Scene {
   const lus = instances(filet(), allume(), 4);
   const forces = Array.from({ length: ATTENTES }, () => ({ value: 0 }));
   const attentes = forces.map((f) => new Mesh(filet(), allume(f)));
-  /* La surface et l'occupation : un trait en travers du passage, au ras du sol, tant que le client n'a pas précisé. */
-  const traits = Array.from({ length: 2 }, () => new Mesh(piece(new BoxGeometry(JOUR_L, 0.012, 0.036), 0), allume({ value: 0.55 })));
+  /* Le vol, la surface et l'occupation : un trait en travers du passage, au ras du sol, tant que le client n'a pas précisé. */
+  const traits = Array.from({ length: 3 }, () => new Mesh(piece(new BoxGeometry(JOUR_L, 0.012, 0.036), 0), allume({ value: 0.55 })));
 
-  /* Le tarif indicatif, qui arrive le jeudi. */
-  const papier = toile(CASE, HAUT * 1.4, leger ? 0.75 : 1);
-  const tarif = new Mesh(piece(new PlaneGeometry(0.62, (0.62 * HAUT * 1.4) / CASE).translate(0, (0.31 * HAUT * 1.4) / CASE, 0), 0), papierClair(papier.texture));
-  tarif.castShadow = true;
-  groupe.add(cadres, panneaux, nappe, voiles, bouchon, lus, ...attentes, ...traits, tarif);
+  /* Les trois tarifs indicatifs, un par compagnie, qui arrivent pour le jeudi. */
+  const papiers = Array.from({ length: 3 }, () => toile(CASE, HAUT * 1.5, leger ? 0.5 : 0.75));
+  const feuille = piece(new PlaneGeometry(0.42, (0.42 * HAUT * 1.5) / CASE).translate(0, (0.21 * HAUT * 1.5) / CASE, 0), 0);
+  const tarifs = papiers.map((p) => new Mesh(feuille, papierClair(p.texture)));
+  for (const t of tarifs) t.castShadow = true;
+  groupe.add(cadres, panneaux, nappe, voiles, bouchon, lus, ...attentes, ...traits, ...tarifs);
   groupe.traverse((m) => (m.frustumCulled = false));
 
   const M = new Matrix4();
@@ -221,10 +224,24 @@ export default function creer(leger: boolean): Scene {
       c.fillText(q.mot, x + 2, y + 162);
     });
     texture.needsUpdate = true;
-    papier.c.fillStyle = "#fbfcfc";
-    papier.c.fillRect(0, 0, CASE, HAUT * 1.4);
-    dessinerPage(papier.c, d!.arrivee.split(" ")[0]!, 0, 0);
-    papier.texture.needsUpdate = true;
+    papiers.forEach(({ c, texture }, k) => {
+      const { de, prix, vol } = d!.tarifs[k]!;
+      const ecrire = (mot: string, y: number, taille: number, graisse: number) => {
+        c.font = `${graisse} ${taille}px ${police()}`;
+        c.font = `${graisse} ${Math.min(taille, (taille * 440) / c.measureText(mot).width)}px ${police()}`;
+        c.fillText(mot, 36, y);
+      };
+      c.fillStyle = "#fbfcfc";
+      c.fillRect(0, 0, CASE, HAUT * 1.5);
+      c.fillStyle = "#12181d";
+      ecrire(de, 104, 78, 560);
+      c.fillRect(36, 138, 440, 5);
+      ecrire(prix, 290, 132, 700);
+      ecrire(vol, 390, 60, 560);
+      c.fillStyle = "#9aa6ae";
+      for (let l = 0; l < 4; l++) c.fillRect(36, 450 + l * 40, 440 - 70 * ((l * 2 + k) % 3), 9);
+      texture.needsUpdate = true;
+    });
   }
 
   function charger(texte: string) {
@@ -266,8 +283,8 @@ export default function creer(leger: boolean): Scene {
     const marche = (i: number) => rangs[i]! - (N - MARCHES.length);
     const aligne = fait(0, 0, 0.7);
     d!.cadres.forEach((q, i) => {
-      /* Ouvrir : les sept avancent d'un pas dans la porte, les cinq restent en arrière. */
-      const s = apres ? jeudi(rangs[i]!) : PLACE[i]! + (choix > 0 && i < FAITS ? effet * 1.7 : 0);
+      /* Demander tout de suite : les sept avancent d'un pas dans la porte, les cinq restent en arrière. */
+      const s = apres ? jeudi(rangs[i]!) : PLACE[i]! + (choix === 1 && i < FAITS ? effet * 1.7 : 0);
       place[i] = s;
       /* La course : les panneaux fermés s'effacent sur le côté, sans s'ouvrir. */
       const ecart = apres || i < FAITS ? 0 : doux(borne((s0 - 46.9) / 2.4)) * (2.5 + (i - FAITS) * 0.12);
@@ -309,15 +326,17 @@ export default function creer(leger: boolean): Scene {
 
     /* Ceux qui attendent. En cyan : ce qui manque. */
     const doute = fait(4, 0.4, 0.5) * 0.5;
+    /* Le jeudi, le point en suspens a sa réponse : son filet passe au vol, qui attend encore le choix de l'alarme. */
+    const vol0 = apres ? d!.cadres.findIndex((q, i) => i < FAITS && q.reserve) : -1;
     attentes.forEach((m, k) => {
-      const i = FAITS + k;
+      const i = k === 0 && vol0 >= 0 ? vol0 : FAITS + k;
       const q = d!.cadres[i]!;
       const suspens = q.etat === "suspens";
       let force = suspens ? doute : fait((q.des ?? 4) - 1, 0.1 + 0.25 * (k % 2), 0.5) * 0.5;
       if (choix === 0) force = va(force, 1, effet);
-      /* La demande part. Si le client n'a pas pu être joint, la question des sinistres reste allumée. */
+      /* La demande part, ce qui manque suivra. Ou bien rien ne part : la question des sinistres reste allumée, seule. */
       else force = va(force, choix === 2 && suspens ? 1 : 0.3, effet);
-      /* Le jeudi, les deux réserves restent allumées. */
+      /* Le jeudi, ce qui reste à confirmer est allumé. */
       if (apres) force = suspens || !q.reserve ? 0 : 0.55 + 0.25 * marche(i);
       forces[k]!.value = force;
       m.visible = force > 0.02;
@@ -336,12 +355,15 @@ export default function creer(leger: boolean): Scene {
     nappe.position.set(x, 0.008, -(PORTE_1 - 0.1 - longueur / 2));
     bouchon.position.set(x, 0, -(PORTE_1 - 0.34));
 
-    /* Le jeudi : le tarif vient du fond, passe au-dessus des panneaux baissés, puis se pose devant le visiteur. */
-    const vol = doux(borne((arrivee - 0.16) / 0.52));
-    const pose = doux(borne((arrivee - 0.62) / 0.36));
-    tarif.visible = apres && arrivee > 0.16;
-    tarif.position.set(x + 0.52 * pose, va(1.4, 0.012, pose), -(va(jeudi(0) + 0.4, jeudi(N - 1) - 0.3, vol) - 0.55 * pose));
-    tarif.rotation.set(-9 * RAD * pose, -14 * RAD * pose, 0, "YXZ");
+    /* Le jeudi : les tarifs viennent du fond, l'un après l'autre, passent au-dessus des panneaux baissés, puis se posent côte à côte, chaque prix visible. */
+    tarifs.forEach((tarif, k) => {
+      const parti = arrivee - k * 0.09;
+      const vol = doux(borne((parti - 0.12) / 0.42));
+      const pose = doux(borne((parti - 0.48) / 0.32));
+      tarif.visible = apres && parti > 0.12;
+      tarif.position.set(x + 0.44 * k * pose, va(1.4, 0.012, pose), -(va(jeudi(0) + 0.4, jeudi(N - 1) - 0.3, vol) - 0.45 * pose));
+      tarif.rotation.set(-9 * RAD * pose, -4 * RAD * pose, 0, "YXZ");
+    });
 
     for (const m of [cadres, panneaux, voiles, lus]) m.instanceMatrix.needsUpdate = true;
     cases.needsUpdate = true;
