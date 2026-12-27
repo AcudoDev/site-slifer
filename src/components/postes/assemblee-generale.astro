@@ -183,6 +183,7 @@ const lames = (poste.lames as Lame[]).map((l, r) => ({
     display: none;
     margin-left: 0.75rem;
     font-size: 0.875rem;
+    font-stretch: 100%;
     font-weight: 400;
   }
   .egal .precision,
@@ -210,6 +211,12 @@ const lames = (poste.lames as Lame[]).map((l, r) => ({
   }
   .lame:has(.feuillet + .feuillet) .feuillet {
     flex-basis: calc(14rem - 1.5px);
+  }
+  /* De deux pièces, la première est plus courte : ce qui manque au dossier se lit à côté du nom du point. */
+  @media (min-width: 52.0625rem) {
+    .lame:has(.feuillet + .feuillet) .feuillet:has(+ .feuillet) {
+      flex-basis: 12.5rem;
+    }
   }
 
   /* La pièce qui prouve le point : le bout de la lame, que l'on peut ouvrir. */
@@ -418,6 +425,25 @@ const lames = (poste.lames as Lame[]).map((l, r) => ({
     }
     .lame:has(.feuillet + .feuillet) .feuillet {
       flex-basis: calc(12rem - 1.5px);
+    }
+    .lame:has(.feuillet + .feuillet) .feuillet:has(+ .feuillet) {
+      flex-basis: 10rem;
+    }
+    .piece,
+    .precision,
+    .manque,
+    :is(.attend, .rouvert) .sujet {
+      font-stretch: 88%;
+    }
+    .piece {
+      gap: 0.4rem;
+    }
+    .unite {
+      margin-left: -0.15rem;
+    }
+    .precision,
+    .manque {
+      margin-left: 0.5rem;
     }
   }
   @media (max-width: 52rem) {
