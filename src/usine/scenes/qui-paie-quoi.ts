@@ -4,7 +4,8 @@ import { borne, CASE, creerFilm, creerHorloge, dessinerPage, doux, HAUT, lisse, 
 import type { Etat } from "../vues";
 
 /*
-  La signature absente : une feuille de présence plus grande que la porte. Elle monte du sol en courbe et s'appuie au mur.
+  Provisoire : la scène de ce cas reste à dessiner (deux voies devant la porte, un dossier partagé, un autre à la fourche). Ses données sont prêtes dans « scene ».
+  En attendant, une feuille de présence plus grande que la porte. Elle monte du sol en courbe et s'appuie au mur.
   Le jour la traverse, les signatures s'y tracent à la plume. La case vide est une vraie découpe : le jour y passe et vient
   se poser sur le bas de la feuille, où il parcourt les heures de l'après-midi comme sur un cadran.
 */
