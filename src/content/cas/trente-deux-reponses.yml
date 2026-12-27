@@ -1,0 +1,1060 @@
+# Un cas concret : un dossier fictif que le visiteur ouvre, voit traiter, puis tranche.
+metier: experts-comptables
+ordre: 2
+nom: Les trente-deux réponses
+
+seo:
+  titre: "Compte 471 : trente-deux lignes sans justificatif, cas concret"
+  description: Un client répond en vrac, un dimanche soir, à la liste des paiements sans justificatif. Ouvrez ses réponses, retrouvez leurs lignes et décidez.
+partage:
+  titre: Votre client répond en vrac. Lundi, il reste cinq questions.
+  description: Trente-deux paiements sans justificatif, vingt photos sans nom, un message vocal. Ouvrez les fichiers, puis tranchez. Exemple fictif.
+
+hero:
+  titre: Votre client répond en vrac. Lundi, il reste cinq questions.
+  texte: "Lundi 15 mars 2027, 8 h 40. Trente-deux paiements sans justificatif retiennent un bilan. Sa réponse est tombée hier soir : « la 4 c'est l'essence, la 7 je sais plus, celle de juin c'est Leroy quelque chose ». Suivent vingt photos sans nom."
+  texte_court: "Trente-deux paiements sans justificatif retiennent un bilan. Sa réponse : « la 4 c'est l'essence, la 7 je sais plus ». Et vingt photos."
+  bouton: Ouvrir ses réponses
+  mention: Exemple fictif, inventé pour la démonstration
+
+# Durée réelle du traitement, mesurée une fois sur ces fichiers.
+temps: 4 minutes 20
+
+envoi:
+  dossier: Courtebise Paysage, dossier fictif
+  decor: Trente-deux feuilles posées devant la porte, une par paiement. Cinq places restent vides.
+  lien_messages: Ses messages
+  titre_messages: La liste du cabinet et les réponses du client
+  client: Courtebise Paysage, SARL, paysagiste, 5 personnes. Dépôt 3 rue de la Serre, gérant Loïc Courtebise, domicile 14 chemin des Aulnes. Exercice clos le 31 décembre 2026. Rendez-vous de bilan le jeudi 18 mars à 14 h.
+  messages:
+    - quand: Jeudi 4 mars, 9 h 30, du cabinet
+      texte: Bonjour Monsieur Courtebise, il nous manque un justificatif ou une explication pour trente-deux paiements de 2026. La liste est jointe. Pouvez-vous répondre avant notre rendez-vous de bilan du 18 mars ? Cabinet Aubrelin
+    - quand: Dimanche 14 mars, 21 h 47, e-mail
+      texte: "Bonsoir, désolé pour le retard, on est à fond. Je réponds comme ça vient. La 4 c'est l'essence, la 1 aussi, tout ce qui est Valdor en fait. La 2 resto avec un client. La 3 le badge. La 6 les arbres de la place. La 7 je sais plus. La 8 c'est l'hôtel, le chantier était loin. La 10 une prune, garé sur un trottoir. La 11 la mini pelle. La 12 des bricoles. La 14 l'assurance des fourgons. Celle de juin c'est Leroy quelque chose, du gravier. La 17 les chaussures des gars. La 18 des fleurs pour une cliente. La 19 c'est pour le boulot, je le teste avant d'en proposer. La 22 le souffleur. La 25 c'est Yanis, deux jours en octobre. La 27 le logiciel de plans. La 28 la trousse de secours du fourgon. La 29 la vidange. Les 2 de décembre c'est des cadeaux, un pour les clients, un pour mon neveu. Je vous mets les photos. Loïc"
+    - quand: Dimanche 14 mars, 21 h 58
+      texte: Les photos. Y en a peut-être deux fois la même.
+    - quand: Dimanche 14 mars, 22 h 09
+      texte: Et deux captures, une facture en PDF, et un message vocal, j'en avais marre d'écrire.
+
+# La première étape est l'envoi tel qu'il arrive. À la dernière, les cinq lignes ouvertes s'allument.
+etapes:
+  - phrase: Dimanche soir, il répond à tout, dans le désordre.
+    preuve: "« celle de juin c'est Leroy quelque chose » Ouvrez un fichier."
+    etat: 32 ouvertes
+  - phrase: Ses vingt-quatre fichiers sont lus.
+    preuve: "« IMG_3305.jpg » devient « Hôtel des Tilleuls, facture 1187, 118,00 € »"
+    etat: 24 fichiers lus
+  - phrase: Chaque réponse retrouve son paiement.
+    preuve: "« Leroy quelque chose » : LEROYNEL, 17 juin, 642,00 €"
+    etat: 18 expliquées
+  - phrase: La 7, il ne sait plus. La 8, il se trompe.
+    preuve: "Sa photo dit 89,00 €, affûtage. Et l'hôtel, c'est la ligne 9."
+    etat: 20 expliquées
+  - phrase: Deux virements, une facture. Un paiement, trois tickets.
+    preuve: "600,00 + 1 270,00 = 1 870,00 € et 48,20 + 31,30 + 46,50 = 126,00 €"
+    etat: 23 expliquées
+  - phrase: Quatre dépenses sont pour lui. Elles ne passent pas en charge.
+    preuve: "« les gants de ski des petits, c'est pour moi ça, pas pour la boîte »"
+    etat: 27 expliquées
+  - phrase: Cinq lignes restent ouvertes. L'une pèse 2 388,00 €.
+    preuve: Un robot de tonte au nom de l'entreprise, livré chez le gérant.
+    etat: 5 ouvertes
+bouton_lancer: Lire ses réponses
+bouton_decider: Passer à la décision
+annonce_fin: Lecture terminée. Vingt-sept lignes expliquées, cinq ouvertes. Une décision vous attend.
+
+# Les trente-deux lignes, dans l'ordre de la liste. `piece` : le rang du fichier qui se pose dessus. `par` : là où le client l'a dit.
+# `des` : l'étape où la ligne est expliquée. `perso` : elle passe sur le compte d'associé. `ouverte` : elle reste à éclaircir.
+poste:
+  lignes: &lignes
+    - { n: 1, banque: VALDOR, mot: Gazole, montant: "84,20", piece: 2, des: 2 }
+    - { n: 2, banque: BOUCHON DORE, mot: Resto, montant: "47,60", piece: 3, des: 2 }
+    - { n: 3, banque: BADGE, mot: Péage, montant: "64,20", piece: 22, des: 2 }
+    - { n: 4, banque: VALDOR, mot: Gazole, montant: "91,30", par: mail, des: 2 }
+    - { n: 5, banque: ALTIVAL, mot: Gants, montant: "78,00", par: vocal, des: 5, perso: true }
+    - { n: 6, banque: HAUT PRE, mot: Arbres, montant: "600,00", piece: 4, des: 4 }
+    - { n: 7, banque: "PAYLO*JLMV", mot: Affûtage, montant: "89,00", piece: 5, des: 3 }
+    - { n: 8, banque: HAUT PRE, mot: Arbres, montant: "1 270,00", par: 4, des: 4 }
+    - { n: 9, banque: TILLEULS, mot: Hôtel, montant: "118,00", piece: 6, des: 3 }
+    - { n: 10, banque: AMENDES, mot: Amende, montant: "135,00", par: mail, des: 2 }
+    - { n: 11, banque: LOCAMARTEL, mot: Pelle, montant: "396,00", piece: 7, des: 2 }
+    - { n: 12, banque: BERTHEMIN, mot: Outils, montant: "126,00", piece: 8, des: 4 }
+    - { n: 13, banque: SUPERETTE, mot: Courses, montant: "63,47", par: vocal, des: 5, perso: true }
+    - { n: 14, banque: SARVOISE, mot: Assurance, montant: "486,00", piece: 21, des: 2 }
+    - { n: 15, banque: VALDOR, mot: Gazole, montant: "98,40", piece: 10, des: 2 }
+    - { n: 16, banque: LEROYNEL, mot: Gravier, montant: "642,00", piece: 24, des: 2 }
+    - { n: 17, banque: ORSEVAL, mot: Sécurité, montant: "214,80", piece: 11, des: 2 }
+    - { n: 18, banque: ISAURE, mot: Fleurs, montant: "62,50", par: mail, des: 2 }
+    - { n: 19, banque: JARDIMATIC, mot: Robot, montant: "2 388,00", piece: 12, des: 2, ouverte: true }
+    - { n: 20, banque: RETRAIT, mot: Retrait, montant: "200,00", par: vocal, des: 5, perso: true }
+    - { n: 21, banque: ROSELIERES, mot: Camping, montant: "318,00", par: vocal, des: 5, perso: true }
+    - { n: 22, banque: BRENOL, mot: Souffleur, montant: "1 068,00", piece: 13, des: 2 }
+    - { n: 23, banque: SALON, mot: Salon, montant: "48,00", piece: 14, des: 2 }
+    - { n: 24, banque: DU LAVOIR, mot: Matériaux, montant: "282,00", piece: 15, des: 2, ouverte: true }
+    - { n: 25, banque: M DUMONTEL, mot: Yanis, montant: "480,00", par: mail, des: 2, ouverte: true }
+    - { n: 26, banque: VALDOR, mot: Gazole, montant: "102,60", piece: 16, des: 2 }
+    - { n: 27, banque: VERDIPLAN, mot: Logiciel, montant: "348,00", piece: 23, des: 2 }
+    - { n: 28, banque: PHARMACIE, mot: Secours, montant: "41,90", par: mail, des: 2 }
+    - { n: 29, banque: PELLERAN, mot: Vidange, montant: "268,80", piece: 17, des: 2 }
+    - { n: 30, banque: LA TOUPIE, mot: Cadeau, montant: "74,90", par: mail, des: 2, ouverte: true, arrive: Neveu }
+    - { n: 31, banque: ARCADES, mot: Coffrets, montant: "216,00", piece: 18, des: 2 }
+    - { n: 32, banque: "PAYLO*MDR", mot: Inconnu, montant: "57,00", par: rien, des: 6, ouverte: true, arrive: Sapin }
+  # Ce qui attend un instant au-dessus des lignes : l'affûtage, l'hôtel, les arbres.
+  attente: [5, 6, 4]
+  # Ce qui n'a pas de ligne : la liste, puis le message vocal, la photo prise deux fois, le ticket de 2027.
+  cote: [1, 25, 19, 20]
+  # Le second fichier d'une ligne déjà servie.
+  seconds: [{ piece: 9, n: 12 }]
+  liste: Les trente-deux paiements
+  fichiers: Fichiers reçus
+  ouvrir: Ouvrir
+  sans_piece: dit par le client
+  reste: sans réponse suffisante
+
+scene:
+  # Une place par ligne sur la passerelle, avec l'étape où sa feuille se pose et ce qui reste ouvert.
+  paiements: *lignes
+  # « La 8 c'est l'hôtel » : la feuille de la ligne 9 se pose d'abord sur la 8.
+  trompe: [9, 8]
+  facture: { mot: Arbres, montant: "1 870,00", lignes: [6, 8] }
+  tickets: { ligne: 12, montants: ["48,20", "31,30", "46,50"] }
+  # Après sa réponse, ces lignes passent sur son compte, comme les quatre autres.
+  compte: [19, 30]
+  note: Note
+
+arrivee:
+  nom: La réponse aux cinq questions
+  arrive: 32 sur 32
+  fichier: Reçue le mardi 16 mars à 12 h 41, exemple fictif
+  annonce: Le client a répondu aux cinq questions. Les trente-deux paiements sont expliqués.
+  papier:
+    de: Loïc Courtebise
+    nature: E-mail du mardi 16 mars 2027, 12 h 41
+    infos:
+      - "Objet : Re : Votre bilan 2026"
+    colonnes: [Ligne, Sa réponse]
+    lignes:
+      - ["19, Jardimatic", "Pour le robot, soyons honnêtes, **il tond mon jardin**. Mettez-le sur mon compte."]
+      - ["24, Matériaux du Lavoir", "J'ai retrouvé **le deuxième ticket, 100 euros** tout rond. Photo jointe."]
+      - ["25, M. Dumontel", "Yanis est à son compte. **Sa facture est jointe**, elle dormait dans ma boîte depuis octobre."]
+      - ["30, La Toupie", "**Le neveu, c'est La Toupie.** Ça va sur mon compte."]
+      - ["32, PAYLO*MDR", "MDR c'est le **Moulin de Rive**, le sapin du bureau. Pas gardé le ticket."]
+      - ["Leroynel", "**Une seule livraison**, et je n'ai pas payé la deuxième facture."]
+    pied: "Pièces jointes : ticket Matériaux du Lavoir du 24/09/2026, 100,00 € dont 16,67 € de TVA ; facture 2026-09 de Yanis Dumontel du 13/10/2026, 480,00 €, « TVA non applicable »."
+  lu: Un seul message, cinq réponses. Les trente-deux lignes ont leur explication.
+
+# « reçu tel quel » d'abord, « lu » ensuite. Entre deux doubles étoiles : la preuve, surlignée une fois la pièce lue.
+pieces:
+  - fichier: liste 471.xlsx
+    case: { nom: La liste, detail: 32 paiements }
+    envoi: 1
+    genre: feuille
+    propre: La liste des trente-deux paiements
+    date: 4 mars 2027
+    etat: ecarte
+    note: Envoyée par le cabinet
+    papier:
+      de: Courtebise Paysage, compte 471
+      nature: Paiements de 2026 sans justificatif
+      infos:
+        - Liste établie le 04/03/2027
+        - 471, compte d'attente
+      colonnes: [N°, Date, Libellé de la banque, Montant]
+      lignes:
+        - ["1", "09/01", CB VALDOR CARBURANTS, "84,20"]
+        - ["2", "16/01", CB LE BOUCHON DORE, "47,60"]
+        - ["3", "29/01", PRLV BADGE AUTOROUTE, "64,20"]
+        - ["4", "11/02", CB VALDOR CARBURANTS, "91,30"]
+        - ["5", "17/02", CB ALTIVAL SPORT, "78,00"]
+        - ["6", "26/02", VIR PEPINIERES HAUT PRE, "600,00"]
+        - ["7", "05/03", "CB PAYLO*JLMV", "89,00"]
+        - ["8", "24/03", VIR PEPINIERES HAUT PRE, "1 270,00"]
+        - ["9", "30/03", CB HOTEL DES TILLEULS, "118,00"]
+        - ["10", "09/04", CB AMENDES, "135,00"]
+        - ["11", "17/04", CB LOCAMARTEL, "396,00"]
+        - ["12", "28/04", CB QUINC BERTHEMIN, "126,00"]
+        - ["13", "06/05", CB SUPERETTE DU MAIL, "63,47"]
+        - ["14", "19/05", PRLV MUTUELLE SARVOISE, "486,00"]
+        - ["15", "02/06", CB VALDOR CARBURANTS, "98,40"]
+        - ["16", "17/06", CB LEROYNEL, "642,00"]
+        - ["17", "25/06", CB ORSEVAL VETEMENTS, "214,80"]
+        - ["18", "07/07", CB FLEURS D'ISAURE, "62,50"]
+        - ["19", "16/07", CB JARDIMATIC, "2 388,00"]
+        - ["20", "31/07", RETRAIT DAB, "200,00"]
+        - ["21", "12/08", CB CAMPING LES ROSELIERES, "318,00"]
+        - ["22", "03/09", CB MOTOCULTURE BRENOL, "1 068,00"]
+        - ["23", "14/09", CB SALON JARDIN PAYSAGE, "48,00"]
+        - ["24", "24/09", CB MATERIAUX DU LAVOIR, "282,00"]
+        - ["25", "14/10", VIR M DUMONTEL, "480,00"]
+        - ["26", "21/10", CB VALDOR CARBURANTS, "102,60"]
+        - ["27", "05/11", CB VERDIPLAN DUBLIN, "348,00"]
+        - ["28", "13/11", CB PHARMACIE DU MAIL, "41,90"]
+        - ["29", "24/11", CB GARAGE PELLERAN, "268,80"]
+        - ["30", "04/12", CB LA TOUPIE, "74,90"]
+        - ["31", "11/12", CB CAVE DES ARCADES, "216,00"]
+        - ["32", "18/12", "CB PAYLO*MDR", "57,00"]
+      totaux:
+        - ["", "", Total, "10 559,67"]
+  - fichier: IMG_3301.jpg
+    case: { nom: Gazole, detail: "84,20 €" }
+    envoi: 3
+    genre: ticket
+    propre: Valdor, gazole
+    date: 9 janvier 2026
+    montants: ["70,17", "14,03", "84,20"]
+    note: Ligne 1
+    lu: "Ligne 1. Même montant, même jour."
+    papier:
+      de: VALDOR CARBURANTS
+      nature: Ticket client
+      infos:
+        - "**09/01/2026**, 7 h 42, pompe 3"
+      lignes:
+        - ["Gazole, 50,00 L x 1,684", "84,20"]
+      totaux:
+        - [Total TTC, "**84,20**"]
+        - [Dont TVA 20 %, "14,03"]
+      pied: Payé par carte
+  - fichier: IMG_3302.jpg
+    case: { nom: Resto, detail: "47,60 €" }
+    envoi: 3
+    genre: ticket
+    propre: Le Bouchon Doré
+    date: 16 janvier 2026
+    montants: ["42,55", "5,05", "47,60"]
+    note: Ligne 2
+    lu: "Ligne 2. Le nom et l'adresse de l'entreprise sont écrits à la main : la TVA se récupère. L'invité n'est pas noté."
+    description: "Ticket de restaurant du 16 janvier 2026, 47,60 €. Au stylo bleu : Courtebise Paysage, 3 rue de la Serre."
+    papier:
+      de: LE BOUCHON DORÉ
+      nature: 00000 Valmorin
+      infos:
+        - "16/01/2026, 13 h 26, table 4"
+        - "Couverts : 2"
+      lignes:
+        - [2 FORMULE DU JOUR, "38,00"]
+        - [1 PICHET ROUGE, "9,60"]
+      totaux:
+        - [Total TTC, "**47,60**"]
+        - [Dont TVA 10 %, "3,45"]
+        - [Dont TVA 20 %, "1,60"]
+      pied: Nom et adresse du client à compléter
+      stylo: Courtebise Paysage, 3 rue de la Serre
+  - fichier: IMG_3303.jpg
+    case: { nom: Arbres, detail: "1 870,00 €" }
+    envoi: 3
+    genre: feuille
+    propre: Pépinières du Haut Pré
+    date: 20 mars 2026
+    montants: ["1 700,00", "170,00", "1 870,00"]
+    note: Lignes 6 et 8
+    lu: "Aucun paiement de 1 870,00 €. La facture est réglée en deux fois : ligne 6, puis ligne 8."
+    papier:
+      de: PÉPINIÈRES DU HAUT PRÉ
+      nature: Facture n° 26-0412
+      infos:
+        - "Date : 20/03/2026"
+        - "Client : Courtebise Paysage, 3 rue de la Serre, 00000 Valmorin"
+      colonnes: [Désignation, Qté, P.U. HT, Total HT]
+      lignes:
+        - [Érable champêtre 18/20 en motte, "8", "145,00", "1 160,00"]
+        - [Charme 14/16 en motte, "6", "90,00", "540,00"]
+      totaux:
+        - [Total HT, "", "", "1 700,00"]
+        - [TVA 10 %, "", "", "170,00"]
+        - [Total TTC, "", "", "1 870,00"]
+      pied: "**Acompte reçu le 26/02/2026 : 600,00 €. Reste dû : 1 270,00 €**"
+  - fichier: IMG_3304.jpg
+    case: { nom: Affûtage, detail: "89,00 €" }
+    envoi: 3
+    genre: ticket
+    propre: JLM Affûtage
+    date: 5 mars 2026
+    montants: ["74,17", "14,83", "89,00"]
+    note: Ligne 7
+    lu: "Ligne 7, « je sais plus ». Même jour, même montant, et JLMV veut dire JLM Valmorin."
+    description: "Petite facture de JLM Affûtage, Valmorin, datée du 5 mars 2026 : 89,00 €."
+    papier:
+      de: JLM AFFÛTAGE
+      nature: "Valmorin. Facture n° 88"
+      infos:
+        - "**05/03/2026**"
+        - "Client : Courtebise Paysage"
+      lignes:
+        - ["Affûtage, 4 lames et 6 chaînes", "74,17"]
+      totaux:
+        - [Total HT, "74,17"]
+        - [TVA 20 %, "14,83"]
+        - [Total TTC, "**89,00**"]
+      pied: Réglé par carte
+  - fichier: IMG_3305.jpg
+    case: { nom: Hôtel, detail: "118,00 €" }
+    envoi: 3
+    genre: feuille
+    propre: Hôtel des Tilleuls
+    date: 27 mars 2026
+    montants: ["107,36", "10,64", "118,00"]
+    note: Ligne 9, TVA non récupérable
+    lu: "Ligne 9, pas la 8. La TVA d'une chambre pour le dirigeant ou un salarié ne se récupère pas."
+    papier:
+      de: HÔTEL DES TILLEULS
+      nature: Facture n° 1187
+      infos:
+        - "Date : 27/03/2026"
+        - "Client : Courtebise Paysage, 3 rue de la Serre, 00000 Valmorin"
+      colonnes: [Désignation, Montant]
+      lignes:
+        - ["Chambre double, nuit du 26 au 27 mars", "117,00"]
+        - [Taxe de séjour, "1,00"]
+      totaux:
+        - [Total TTC, "**118,00**"]
+        - ["Dont TVA 10 %", "10,64"]
+      pied: Payé par carte
+  - fichier: IMG_3306.jpg
+    case: { nom: Pelle, detail: "396,00 €" }
+    envoi: 3
+    genre: feuille
+    propre: Locamartel, mini-pelle
+    date: 17 avril 2026
+    montants: ["330,00", "66,00", "396,00"]
+    note: Ligne 11
+    papier:
+      de: LOCAMARTEL
+      nature: Facture n° LM-2604-77
+      infos:
+        - "Date : 17/04/2026"
+        - "Client : Courtebise Paysage, 3 rue de la Serre, 00000 Valmorin"
+      colonnes: [Désignation, Qté, P.U. HT, Total HT]
+      lignes:
+        - ["Mini-pelle 1,8 t, la journée", "2", "140,00", "280,00"]
+        - [Livraison et reprise, "1", "50,00", "50,00"]
+      totaux:
+        - [Total HT, "", "", "330,00"]
+        - [TVA 20 %, "", "", "66,00"]
+        - [Total TTC, "", "", "**396,00**"]
+      pied: Payé par carte
+  - fichier: IMG_3307.jpg
+    case: { nom: Tickets, detail: "79,50 €" }
+    envoi: 3
+    genre: feuille
+    propre: Quincaillerie Berthemin, deux tickets
+    date: 21 et 24 avril 2026
+    montants: ["66,25", "13,25", "79,50"]
+    note: "Ligne 12, avec IMG_3308.jpg"
+    lu: "79,50 € ici, 46,50 € sur la photo suivante : 126,00 €, le paiement du 28 avril."
+    papier:
+      de: QUINCAILLERIE BERTHEMIN
+      nature: Deux tickets sur la même photo
+      infos:
+        - "Compte client : Courtebise Paysage, 3 rue de la Serre"
+        - À régler en fin de mois
+      colonnes: [Ticket, Date, TVA 20 %, Total TTC]
+      lignes:
+        - ["40817, serre-câbles et gants", "21/04/2026", "8,03", "**48,20**"]
+        - ["40933, visserie", "24/04/2026", "5,22", "**31,30**"]
+  - fichier: IMG_3308.jpg
+    case: { nom: Ticket, detail: "46,50 €" }
+    envoi: 3
+    genre: ticket
+    propre: Quincaillerie Berthemin, troisième ticket
+    date: 28 avril 2026
+    montants: ["38,75", "7,75", "46,50"]
+    note: "Ligne 12, avec IMG_3307.jpg"
+    lu: "Le troisième ticket du paiement de 126,00 €."
+    papier:
+      de: QUINCAILLERIE BERTHEMIN
+      nature: Ticket 41002
+      infos:
+        - "28/04/2026"
+        - "Compte client : Courtebise Paysage, 3 rue de la Serre"
+      lignes:
+        - ["Sécateur, pierre à eau", "46,50"]
+      totaux:
+        - [Total TTC, "**46,50**"]
+        - [Dont TVA 20 %, "7,75"]
+      pied: Compte soldé ce jour par carte
+  - fichier: IMG_3309.jpg
+    case: { nom: Gazole, detail: "98,40 €" }
+    envoi: 3
+    genre: ticket
+    propre: Valdor, gazole
+    date: 2 juin 2026
+    montants: ["82,00", "16,40", "98,40"]
+    note: Ligne 15
+    lu: "Ligne 15. Même montant, même jour."
+    papier: &gazole
+      de: VALDOR CARBURANTS
+      nature: Ticket client
+      infos:
+        - "**02/06/2026**, 18 h 05, pompe 1"
+      lignes:
+        - ["Gazole, 60,00 L x 1,640", "98,40"]
+      totaux:
+        - [Total TTC, "**98,40**"]
+        - [Dont TVA 20 %, "16,40"]
+      pied: Payé par carte
+  - fichier: IMG_3310.jpg
+    case: { nom: Sécurité, detail: "214,80 €" }
+    envoi: 3
+    genre: feuille
+    propre: Orseval Vêtements, chaussures de sécurité
+    date: 25 juin 2026
+    montants: ["179,00", "35,80", "214,80"]
+    note: Ligne 17
+    papier:
+      de: ORSEVAL VÊTEMENTS
+      nature: Facture n° 26-1190
+      infos:
+        - "Date : 25/06/2026"
+        - "Client : Courtebise Paysage, 3 rue de la Serre, 00000 Valmorin"
+      colonnes: [Désignation, Qté, P.U. HT, Total HT]
+      lignes:
+        - ["Chaussures de sécurité, la paire", "2", "89,50", "179,00"]
+      totaux:
+        - [Total HT, "", "", "179,00"]
+        - [TVA 20 %, "", "", "35,80"]
+        - [Total TTC, "", "", "**214,80**"]
+      pied: Payé par carte
+  - fichier: IMG_3311.jpg
+    case: { nom: Robot, detail: "2 388,00 €" }
+    envoi: 3
+    genre: photo
+    propre: Jardimatic, robot de tonte
+    date: 16 juillet 2026
+    etat: question
+    montants: ["1 990,00", "398,00", "2 388,00"]
+    note: "Ligne 19 : pour l'entreprise ou pour chez lui ?"
+    lu: "Facturé à l'entreprise, livré au domicile du gérant. Il écrit : « c'est pour le boulot »."
+    description: "Photo de la facture Jardimatic du 16 juillet 2026, prise de biais. Facturée à Courtebise Paysage, 3 rue de la Serre. Livrée 14 chemin des Aulnes. Total : 2 388,00 €."
+    papier:
+      de: JARDIMATIC
+      nature: Facture n° JM-26-0716
+      infos:
+        - "Date : 16/07/2026"
+        - "Facturé à : Courtebise Paysage SARL, 3 rue de la Serre, Valmorin"
+        - "**Livré à : L. Courtebise, 14 chemin des Aulnes, Valmorin**"
+      colonnes: [Désignation, Qté, P.U. HT, Total HT]
+      lignes:
+        - ["Robot de tonte, 800 m²", "1", "1 690,00", "1 690,00"]
+        - [Pose du câble sur place, "1", "300,00", "300,00"]
+      totaux:
+        - [Total HT, "", "", "1 990,00"]
+        - [TVA 20 %, "", "", "398,00"]
+        - [Total TTC, "", "", "2 388,00"]
+      pied: Payé par carte
+  - fichier: IMG_3312.jpg
+    case: { nom: Souffleur, detail: "1 068,00 €" }
+    envoi: 3
+    genre: feuille
+    propre: Motoculture Brenol, souffleur
+    date: 3 septembre 2026
+    montants: ["890,00", "178,00", "1 068,00"]
+    note: Ligne 22, à immobiliser
+    lu: "Ligne 22. 890,00 € hors taxe : au-dessus de 500,00 €, il s'inscrit en immobilisation."
+    papier:
+      de: MOTOCULTURE BRENOL
+      nature: Facture n° 2609-014
+      infos:
+        - "Date : 03/09/2026"
+        - "Client : Courtebise Paysage, 3 rue de la Serre, 00000 Valmorin"
+      colonnes: [Désignation, Qté, P.U. HT, Total HT]
+      lignes:
+        - [Souffleur à dos professionnel, "1", "**890,00**", "890,00"]
+      totaux:
+        - [Total HT, "", "", "890,00"]
+        - [TVA 20 %, "", "", "178,00"]
+        - [Total TTC, "", "", "1 068,00"]
+      pied: Payé par carte
+  - fichier: IMG_3313.jpg
+    case: { nom: Salon, detail: "48,00 €" }
+    envoi: 3
+    genre: ticket
+    propre: Salon du jardin et du paysage
+    date: 12 septembre 2026
+    montants: ["48,00", "0,00", "48,00"]
+    note: Ligne 23, sans TVA indiquée
+    lu: "Ligne 23. Il n'en parle pas, mais les billets disent tout. Aucune TVA indiquée, aucune reprise."
+    papier:
+      de: SALON DU JARDIN ET DU PAYSAGE
+      nature: Deux billets d'entrée
+      infos:
+        - Valable le samedi 12/09/2026
+      lignes:
+        - ["Entrée professionnel, 2 x 24,00", "48,00"]
+      totaux:
+        - [Payé en ligne, "**48,00**"]
+  - fichier: IMG_3314.jpg
+    case: { nom: Matériaux, detail: "182,00 €" }
+    envoi: 3
+    genre: feuille
+    propre: Matériaux du Lavoir
+    date: 24 septembre 2026
+    etat: question
+    montants: ["151,67", "30,33", "182,00"]
+    note: "Ligne 24 : 100,00 € de moins que le paiement"
+    lu: "La banque dit 282,00 €, la facture 182,00 €. Il manque 100,00 € d'explication."
+    papier:
+      de: MATÉRIAUX DU LAVOIR
+      nature: Facture n° 9-2207
+      infos:
+        - "Date : 24/09/2026"
+        - "Client : Courtebise Paysage, 3 rue de la Serre, 00000 Valmorin"
+      lignes:
+        - ["Sable et ciment, enlevés au dépôt", "151,67"]
+      totaux:
+        - [Total HT, "151,67"]
+        - [TVA 20 %, "30,33"]
+        - [Total TTC, "**182,00**"]
+      pied: Payé par carte
+  - fichier: IMG_3315.jpg
+    case: { nom: Gazole, detail: "102,60 €" }
+    envoi: 3
+    genre: ticket
+    propre: Valdor, gazole
+    date: 21 octobre 2026
+    montants: ["85,50", "17,10", "102,60"]
+    note: Ligne 26
+    lu: "Ligne 26. Même montant, même jour."
+    papier:
+      de: VALDOR CARBURANTS
+      nature: Ticket client
+      infos:
+        - "**21/10/2026**, 7 h 18, pompe 3"
+      lignes:
+        - ["Gazole, 60,00 L x 1,710", "102,60"]
+      totaux:
+        - [Total TTC, "**102,60**"]
+        - [Dont TVA 20 %, "17,10"]
+      pied: Payé par carte
+  - fichier: IMG_3316.jpg
+    case: { nom: Vidange, detail: "268,80 €" }
+    envoi: 3
+    genre: feuille
+    propre: Garage Pelleran, fourgon
+    date: 23 novembre 2026
+    montants: ["224,00", "44,80", "268,80"]
+    note: Ligne 29
+    papier:
+      de: GARAGE PELLERAN
+      nature: Facture n° 26-3307
+      infos:
+        - "Date : 23/11/2026"
+        - "Client : Courtebise Paysage, 3 rue de la Serre, 00000 Valmorin"
+        - "Véhicule : fourgon utilitaire, gazole"
+      colonnes: [Désignation, Total HT]
+      lignes:
+        - ["Vidange, filtres et niveaux", "224,00"]
+      totaux:
+        - [Total HT, "224,00"]
+        - [TVA 20 %, "44,80"]
+        - [Total TTC, "**268,80**"]
+      pied: Payé par carte le 24/11/2026
+  - fichier: IMG_3317.jpg
+    case: { nom: Coffrets, detail: "216,00 €" }
+    envoi: 3
+    genre: feuille
+    propre: Cave des Arcades, coffrets
+    date: 11 décembre 2026
+    montants: ["180,00", "36,00", "216,00"]
+    note: Ligne 31, cadeaux aux clients
+    lu: "Six coffrets au nom de l'entreprise : le cadeau des clients. Pour celui du neveu, deux paiements sont possibles."
+    papier:
+      de: CAVE DES ARCADES
+      nature: Facture n° 3341
+      infos:
+        - "Date : 11/12/2026"
+        - "Client : Courtebise Paysage, 3 rue de la Serre, 00000 Valmorin"
+      colonnes: [Désignation, Qté, P.U. HT, Total HT]
+      lignes:
+        - [Coffret deux bouteilles, "**6**", "30,00", "180,00"]
+      totaux:
+        - [Total HT, "", "", "180,00"]
+        - [TVA 20 %, "", "", "36,00"]
+        - [Total TTC, "", "", "**216,00**"]
+      pied: Payé par carte
+  - fichier: IMG_3318.jpg
+    case: { nom: Copie, detail: "98,40 €" }
+    envoi: 3
+    genre: photo
+    propre: Valdor, la même photo
+    date: 2 juin 2026
+    etat: ecarte
+    note: Copie, gardée
+    lu: "Le ticket du 2 juin, photographié deux fois. Il ne sert qu'à la ligne 15."
+    papier: *gazole
+  - fichier: IMG_3319.jpg
+    case: { nom: De 2027, detail: "88,10 €" }
+    envoi: 3
+    genre: ticket
+    propre: Valdor, gazole de 2027
+    date: 19 février 2027
+    etat: ecarte
+    montants: ["73,42", "14,68", "88,10"]
+    note: Exercice suivant
+    lu: "Ce plein date de février 2027. Il attend le dossier de l'exercice suivant."
+    papier:
+      de: VALDOR CARBURANTS
+      nature: Ticket client
+      infos:
+        - "**19/02/2027**, 7 h 51, pompe 2"
+      lignes:
+        - ["Gazole, 50,00 L x 1,762", "88,10"]
+      totaux:
+        - [Total TTC, "88,10"]
+        - [Dont TVA 20 %, "14,68"]
+      pied: Payé par carte
+  - fichier: IMG_3320.jpg
+    case: { nom: Assurance, detail: "486,00 €" }
+    envoi: 3
+    genre: feuille
+    propre: Mutuelle Sarvoise, deux fourgons
+    date: 12 mai 2026
+    montants: ["486,00", "0,00", "486,00"]
+    note: Ligne 14, sans TVA
+    lu: "Ligne 14. Une assurance ne porte pas de TVA."
+    papier:
+      de: MUTUELLE SARVOISE ASSURANCES
+      nature: Avis d'échéance
+      infos:
+        - "Date : 12/05/2026"
+        - "Assuré : Courtebise Paysage"
+        - "Contrat : deux fourgons, n° fictif"
+      colonnes: [Désignation, Montant]
+      lignes:
+        - ["Cotisation, taxe d'assurance comprise", "486,00"]
+      totaux:
+        - [Total à payer, "**486,00**"]
+      pied: "**Prélèvement le 19/05/2026**"
+  - fichier: IMG_3321.PNG
+    case: { nom: Péage, detail: "64,20 €" }
+    envoi: 4
+    genre: feuille
+    propre: Badge d'autoroute, janvier
+    date: 27 janvier 2026
+    montants: ["53,50", "10,70", "64,20"]
+    note: Ligne 3
+    papier:
+      de: BADGE AUTOROUTE
+      nature: Espace client, facture BA-2601-5530
+      infos:
+        - "Date : 27/01/2026"
+        - "Client : Courtebise Paysage, 3 rue de la Serre, 00000 Valmorin"
+      colonnes: [Désignation, Montant]
+      lignes:
+        - [Trajets du 28/12/2025 au 26/01/2026, "53,50"]
+      totaux:
+        - [Total HT, "53,50"]
+        - [TVA 20 %, "10,70"]
+        - [Total TTC, "**64,20**"]
+      pied: "**Prélèvement le 29/01/2026**"
+  - fichier: IMG_3322.PNG
+    case: { nom: Logiciel, detail: "348,00 €" }
+    envoi: 4
+    genre: feuille
+    langue: en
+    propre: Verdiplan, logiciel de plans
+    date: 5 novembre 2026
+    montants: ["348,00", "0,00", "348,00"]
+    note: "Ligne 27, 69,60 € à autoliquider"
+    lu: "Facture irlandaise sans TVA : 69,60 € à déclarer et à déduire le même mois. Dix mois environ comptent pour 2027."
+    papier:
+      de: VERDIPLAN LTD, Dublin, Ireland
+      nature: Invoice VP-10442
+      infos:
+        - "Date: 5 November 2026"
+        - "Bill to: Courtebise Paysage"
+      colonnes: [Description, EUR]
+      lignes:
+        - ["Garden planning software, 12 months", "348.00"]
+      totaux:
+        - [VAT 0 %, "0.00"]
+        - [Total, "**348.00**"]
+      pied: "**Reverse charge:** VAT to be accounted for by the customer. Paid by card"
+  - fichier: facture (2).pdf
+    case: { nom: Gravier, detail: "642,00 €" }
+    envoi: 4
+    genre: feuille
+    propre: Leroynel, deux factures pour une livraison
+    date: 17 et 30 juin 2026
+    montants: ["535,00", "107,00", "642,00"]
+    note: "Ligne 16, une seule facture à saisir"
+    lu: "Deux numéros, le même bon de livraison. La première est payée. La seconde attend sa réponse."
+    papier:
+      de: LEROYNEL
+      nature: "Deux factures dans le même PDF, une par page"
+      infos:
+        - "Client : Courtebise Paysage, 3 rue de la Serre, 00000 Valmorin"
+      colonnes: ["", Page 1, Page 2]
+      lignes:
+        - [Facture, "**FA 26-0618**", "**FA 26-0702**"]
+        - [Date, "17/06/2026", "30/06/2026"]
+        - [Bon de livraison, "**7741**", "**7741**"]
+        - ["Gravier 10/20, 12 t", "456,00", "456,00"]
+        - [Livraison, "79,00", "79,00"]
+        - [Total HT, "535,00", "535,00"]
+        - [TVA 20 %, "107,00", "107,00"]
+      totaux:
+        - [Total TTC, "642,00", "642,00"]
+      pied: "Page 1 : payé par carte le 17/06/2026. Page 2 : à régler à réception."
+  - fichier: vocal 22h06.txt
+    case: { nom: Le vocal, detail: 4 lignes }
+    envoi: 4
+    genre: feuille
+    propre: Le message vocal, transcrit
+    date: 14 mars 2027
+    etat: ecarte
+    note: "Lignes 5, 13, 20 et 21"
+    lu: "Quatre lignes, qu'il dit personnelles lui-même : 5, 13, 20 et 21."
+    papier:
+      de: Message vocal de Loïc Courtebise
+      nature: "Dimanche 14 mars 2027, 22 h 06, 48 secondes. Transcription du téléphone"
+      infos:
+        - "Oui bonsoir, c'est encore Loïc. J'ai oublié des trucs. Euh, **la 5, Altival, les gants de ski des petits, c'est pour moi ça, pas pour la boîte**."
+        - "**La 13, les courses, pareil**, je me suis trompé de carte."
+        - "Euh, **le distributeur, les deux cents euros, c'est moi**."
+        - "**Le camping, au mois d'août, c'est les vacances**, vous me le mettez sur mon compte là, comme d'habitude."
+        - "Voilà. Si vous avez besoin vous m'appelez, enfin pas demain, je suis sur un chantier. Bonne soirée."
+
+decision:
+  titre: Cinq lignes ouvertes. L'une d'elles change le bilan.
+  texte: "Votre client a acheté un robot de tonte « pour le boulot », à tester avant d'en proposer. La facture est au nom de l'entreprise. La livraison et la pose sont chez lui."
+  avant: Dans les trois cas, il reçoit un seul message de cinq questions. Seule la première change.
+  doutes:
+    - texte: "Ligne 19 : un robot livré chez le gérant"
+      montant: "2 388,00 €"
+      fichier: IMG_3311.jpg
+    - texte: "Ligne 24 : 282,00 € payés, 182,00 € facturés"
+      montant: "100,00 €"
+      fichier: IMG_3314.jpg
+    - texte: "Ligne 25 : deux jours de Yanis, sans facture ni bulletin de paie"
+      montant: "480,00 €"
+      fichier: liste 471.xlsx
+    - texte: "Lignes 30 et 32 : deux cadeaux annoncés, trois paiements en décembre"
+      montant: "131,90 €"
+      fichier: liste 471.xlsx
+  question: Le rendez-vous de bilan est jeudi. Que faire du robot ?
+  refus:
+    choix: Et tout passer en charge, pour en finir ?
+    raison: "Il dit lui-même que quatre de ces paiements sont pour lui. Et 100,00 € n'ont encore aucune explication. Ces lignes ne sont proposées en charge dans aucune des trois réponses."
+  note: Les trois messages au client sont déjà écrits.
+  voir: Voir ce qui est prêt
+  revenir: Revenir à la décision
+  choix:
+    - onglet: Demander
+      choix: Je lui pose la question par écrit
+      effet: "Sa réponse restera au dossier. D'ici là, la ligne reste au 471."
+      si: Si vous posez la question par écrit
+      joint: poser la question par écrit
+      titre: Votre client reçoit un seul message, avec cinq questions.
+      texte: "Chacune dit ce qui ne colle pas. Pour le robot : où est-il, et à quoi sert-il ?"
+      risque_titre: S'il ne répond pas avant jeudi
+      risque: Le bilan ne part pas avec ces lignes au 471. Vous les réglez avec lui au rendez-vous, la liste sous les yeux.
+      principal: message-demander
+      autres: [tableau, tva, compte, note, traitement]
+    - onglet: Son compte
+      choix: "Je lui propose son compte d'associé"
+      effet: "S'il accepte, l'entreprise ne porte plus l'achat. Rien sans son accord."
+      si: Si vous proposez son compte d'associé
+      joint: proposer de passer l'achat sur son compte d'associé
+      titre: "S'il est d'accord, l'entreprise ne porte plus le doute."
+      texte: "2 388,00 € passeraient sur son compte d'associé, sans charge ni reprise de TVA. Ce compte resterait en sa faveur : 1 102,53 €. Le message lui demande son accord."
+      risque_titre: Si le robot sert vraiment aux chantiers
+      risque: "Votre client vous le dira en répondant. L'achat s'inscrit alors en immobilisation, avec 398,00 € de TVA à reprendre."
+      principal: message-compte
+      autres: [compte, note, tableau, tva, traitement]
+    - onglet: Garder
+      choix: "Je le garde dans l'entreprise, avec une note"
+      effet: "Sa parole et sa facture au dossier, 398,00 € de TVA à reprendre."
+      si: Si vous le gardez dans l'entreprise
+      joint: garder l'achat dans l'entreprise avec une note au dossier
+      titre: "L'achat reste dans l'entreprise, et le dossier dit pourquoi."
+      texte: "Le robot s'inscrit en immobilisation pour 1 990,00 € hors taxe, pose comprise. La TVA à reprendre passe à 1 134,71 €. Le message lui demande un mot sur l'usage, pour le dossier."
+      risque_titre: Si un contrôle y voit son jardin
+      risque: "La TVA est à rendre et l'amortissement est refusé. La somme peut aussi être imposée à son nom, comme un revenu."
+      principal: message-garder
+      autres: [note, tableau, tva, compte, traitement]
+
+# Une ligne vide sépare deux paragraphes. « - » ou « 1. » : une liste. Quatre traits bas : un blanc à remplir.
+documents:
+  - id: message-demander
+    nom: Le message aux cinq questions
+    detail: Un e-mail, prêt à partir
+    a: Loïc Courtebise
+    objet: "Vos paiements de 2026 : cinq questions avant mercredi 18 h"
+    texte: |
+      Bonjour Monsieur Courtebise,
+
+      Merci pour vos réponses et vos photos. Vingt-sept paiements sur trente-deux sont expliqués. Il nous reste cinq questions.
+
+      1. **Le robot Jardimatic, 16 juillet, 2 388,00 €.** La facture est au nom de la société, mais la livraison et la pose ont eu lieu chez vous. Où est-il aujourd'hui ? Sert-il à votre jardin, à vos essais pour les clients, ou aux deux ? Si vous l'avez déjà montré ou proposé à un client, envoyez-nous le devis ou une photo.
+      2. **Matériaux du Lavoir, 24 septembre.** Vous avez payé 282,00 €, la facture est de 182,00 €. À quoi correspondent les 100,00 € de plus ? S'il y a une autre facture, envoyez-la-nous.
+      3. **Virement à M. Dumontel, 14 octobre, 480,00 €.** Est-ce bien Yanis ? Vous a-t-il fait une facture, ou a-t-il eu un bulletin de paie ? Envoyez-nous le document. S'il n'y en a pas, dites-le-nous simplement.
+      4. **Décembre.** Vous parlez de deux cadeaux, mais il y a trois paiements. Celui de la Cave des Arcades est clair. Lequel est pour votre neveu : La Toupie, 74,90 €, le 4, ou PAYLO*MDR, 57,00 €, le 18 ? Et l'autre, c'était quoi ?
+      5. **Leroynel.** Votre PDF contient deux factures de 642,00 € pour le même bon de livraison, le 7741. La première est payée. Avez-vous reçu une seule livraison ? Avez-vous payé la seconde, FA 26-0702 ? Sinon, attendez notre retour avant de la régler.
+
+      D'après votre message vocal, les gants de ski, les courses, le retrait de 200,00 € et le camping sont personnels. Nous les passons sur votre compte d'associé. Dites-nous si l'un d'eux ne l'est pas.
+
+      Pouvez-vous nous répondre avant le mercredi 17 mars à 18 h ? Un simple e-mail suffit. Nous nous voyons jeudi 18 mars à 14 h.
+
+      Cabinet Aubrelin
+  - id: message-compte
+    nom: Le message aux cinq questions
+    detail: Il lui demande son accord pour le robot
+    a: Loïc Courtebise
+    objet: "Vos paiements de 2026 : cinq questions avant mercredi 18 h"
+    texte: |
+      Bonjour Monsieur Courtebise,
+
+      Merci pour vos réponses et vos photos. Vingt-sept paiements sur trente-deux sont expliqués. Il nous reste cinq questions.
+
+      1. **Le robot Jardimatic, 16 juillet, 2 388,00 €.** Il a été livré et posé chez vous. Nous proposons donc de le passer sur votre compte d'associé, qui resterait en votre faveur. Êtes-vous d'accord ? Nous ne le ferons pas sans votre réponse.
+      2. **Matériaux du Lavoir, 24 septembre.** Vous avez payé 282,00 €, la facture est de 182,00 €. À quoi correspondent les 100,00 € de plus ? S'il y a une autre facture, envoyez-la-nous.
+      3. **Virement à M. Dumontel, 14 octobre, 480,00 €.** Est-ce bien Yanis ? Vous a-t-il fait une facture, ou a-t-il eu un bulletin de paie ? Envoyez-nous le document. S'il n'y en a pas, dites-le-nous simplement.
+      4. **Décembre.** Vous parlez de deux cadeaux, mais il y a trois paiements. Celui de la Cave des Arcades est clair. Lequel est pour votre neveu : La Toupie, 74,90 €, le 4, ou PAYLO*MDR, 57,00 €, le 18 ? Et l'autre, c'était quoi ?
+      5. **Leroynel.** Votre PDF contient deux factures de 642,00 € pour le même bon de livraison, le 7741. La première est payée. Avez-vous reçu une seule livraison ? Avez-vous payé la seconde, FA 26-0702 ? Sinon, attendez notre retour avant de la régler.
+
+      D'après votre message vocal, les gants de ski, les courses, le retrait de 200,00 € et le camping sont personnels. Nous les passons sur votre compte d'associé. Dites-nous si l'un d'eux ne l'est pas.
+
+      Pouvez-vous nous répondre avant le mercredi 17 mars à 18 h ? Un simple e-mail suffit. Nous nous voyons jeudi 18 mars à 14 h.
+
+      Cabinet Aubrelin
+  - id: message-garder
+    nom: Le message aux cinq questions
+    detail: Il lui demande un mot sur l'usage du robot
+    a: Loïc Courtebise
+    objet: "Vos paiements de 2026 : cinq questions avant mercredi 18 h"
+    texte: |
+      Bonjour Monsieur Courtebise,
+
+      Merci pour vos réponses et vos photos. Vingt-sept paiements sur trente-deux sont expliqués. Il nous reste cinq questions.
+
+      1. **Le robot Jardimatic, 16 juillet, 2 388,00 €.** Nous le notons comme matériel de l'entreprise, en essai. Comme il a été livré et posé chez vous, il nous faut un mot pour le dossier : où est-il aujourd'hui, et quand servira-t-il à vos clients ?
+      2. **Matériaux du Lavoir, 24 septembre.** Vous avez payé 282,00 €, la facture est de 182,00 €. À quoi correspondent les 100,00 € de plus ? S'il y a une autre facture, envoyez-la-nous.
+      3. **Virement à M. Dumontel, 14 octobre, 480,00 €.** Est-ce bien Yanis ? Vous a-t-il fait une facture, ou a-t-il eu un bulletin de paie ? Envoyez-nous le document. S'il n'y en a pas, dites-le-nous simplement.
+      4. **Décembre.** Vous parlez de deux cadeaux, mais il y a trois paiements. Celui de la Cave des Arcades est clair. Lequel est pour votre neveu : La Toupie, 74,90 €, le 4, ou PAYLO*MDR, 57,00 €, le 18 ? Et l'autre, c'était quoi ?
+      5. **Leroynel.** Votre PDF contient deux factures de 642,00 € pour le même bon de livraison, le 7741. La première est payée. Avez-vous reçu une seule livraison ? Avez-vous payé la seconde, FA 26-0702 ? Sinon, attendez notre retour avant de la régler.
+
+      D'après votre message vocal, les gants de ski, les courses, le retrait de 200,00 € et le camping sont personnels. Nous les passons sur votre compte d'associé. Dites-nous si l'un d'eux ne l'est pas.
+
+      Pouvez-vous nous répondre avant le mercredi 17 mars à 18 h ? Un simple e-mail suffit. Nous nous voyons jeudi 18 mars à 14 h.
+
+      Cabinet Aubrelin
+  - id: tableau
+    nom: Les trente-deux lignes
+    detail: "La page à relire : paiement, preuve, compte proposé"
+    titre: Courtebise Paysage, compte 471 au 31 décembre 2026
+    sous_titre: "Propositions au 15 mars 2027. Rien n'est saisi. 7 277,77 € expliqués, 3 281,90 € ouverts."
+    tableau:
+      colonnes: [Ligne, Paiement, "Ce qui le prouve", Compte proposé, TVA à reprendre]
+      lignes:
+        - ["1", "09/01, Valdor, 84,20 €", "Ticket IMG_3301, même jour, même montant", "6061, carburant", "14,03"]
+        - ["2", "16/01, Le Bouchon Doré, 47,60 €", "Ticket IMG_3302, nom de l'entreprise au stylo. L'invité n'est pas noté", "6257, réceptions", "5,05"]
+        - ["3", "29/01, Badge autoroute, 64,20 €", "Capture IMG_3321", "6251, déplacements", "10,70"]
+        - ["4", "11/02, Valdor, 91,30 €", "Dit par le client, sans pièce", "6061, carburant", ""]
+        - ["5", "17/02, Altival Sport, 78,00 €", "Message vocal : gants de ski des enfants", "4551, compte d'associé", ""]
+        - ["6", "26/02, Pépinières du Haut Pré, 600,00 €", "Acompte de la facture 26-0412, IMG_3303", "6011, végétaux", "Avec la ligne 8"]
+        - ["7", "05/03, PAYLO*JLMV, 89,00 €", "Facture JLM Affûtage, IMG_3304", "6155, entretien du matériel", "14,83"]
+        - ["8", "24/03, Pépinières du Haut Pré, 1 270,00 €", "Solde de la même facture", "6011, végétaux", "170,00"]
+        - ["9", "30/03, Hôtel des Tilleuls, 118,00 €", "Facture 1187, IMG_3305", "6251, déplacements", "Non récupérable"]
+        - ["10", "09/04, Amendes, 135,00 €", "Dit par le client, sans pièce", "6582, amendes, à réintégrer", ""]
+        - ["11", "17/04, Locamartel, 396,00 €", "Facture LM-2604-77, IMG_3306", "6135, locations", "66,00"]
+        - ["12", "28/04, Quincaillerie Berthemin, 126,00 €", "Trois tickets, IMG_3307 et IMG_3308", "6063, petit équipement", "21,00"]
+        - ["13", "06/05, Supérette du Mail, 63,47 €", "Message vocal : ses courses", "4551, compte d'associé", ""]
+        - ["14", "19/05, Mutuelle Sarvoise, 486,00 €", "Avis d'échéance, IMG_3320", "6161, assurances", ""]
+        - ["15", "02/06, Valdor, 98,40 €", "Ticket IMG_3309, reçu en double", "6061, carburant", "16,40"]
+        - ["16", "17/06, Leroynel, 642,00 €", "Facture FA 26-0618, page 1 du PDF", "6011, matériaux", "107,00"]
+        - ["17", "25/06, Orseval Vêtements, 214,80 €", "Facture 26-1190, IMG_3310", "6063, équipements de protection", "35,80"]
+        - ["18", "07/07, Fleurs d'Isaure, 62,50 €", "Dit par le client, sans pièce", "6234, cadeaux à la clientèle", ""]
+        - ["**19**", "16/07, Jardimatic, 2 388,00 €", "**Ouverte** : au nom de l'entreprise, livré chez lui", "4551 ou 2154", "398,00 si gardé"]
+        - ["20", "31/07, retrait, 200,00 €", "Message vocal : « c'est moi »", "4551, compte d'associé", ""]
+        - ["21", "12/08, Camping, 318,00 €", "Message vocal : ses vacances", "4551, compte d'associé", ""]
+        - ["22", "03/09, Motoculture Brenol, 1 068,00 €", "Facture 2609-014, IMG_3312", "2154, matériel, à immobiliser", "178,00"]
+        - ["23", "14/09, Salon jardin et paysage, 48,00 €", "Deux billets, IMG_3313, TVA non indiquée", "6185, salons et conférences", ""]
+        - ["**24**", "24/09, Matériaux du Lavoir, 282,00 €", "**Ouverte** : facture de 182,00 €, écart de 100,00 €", "6011 pour 182,00 €", "30,33 en attente"]
+        - ["**25**", "14/10, virement à M. Dumontel, 480,00 €", "**Ouverte** : deux jours de travail, aucune facture", "6110 ou 6411", ""]
+        - ["26", "21/10, Valdor, 102,60 €", "Ticket IMG_3315", "6061, carburant", "17,10"]
+        - ["27", "05/11, Verdiplan, 348,00 €", "Facture VP-10442, IMG_3322", "6511, logiciel", "69,60 à autoliquider"]
+        - ["28", "13/11, Pharmacie du Mail, 41,90 €", "Dit par le client, sans pièce", "6063, équipement de sécurité", ""]
+        - ["29", "24/11, Garage Pelleran, 268,80 €", "Facture 26-3307, IMG_3316", "6155, entretien du fourgon", "44,80"]
+        - ["**30**", "04/12, La Toupie, 74,90 €", "**Ouverte** : deux cadeaux annoncés, trois paiements", "4551, si c'est pour son neveu", ""]
+        - ["31", "11/12, Cave des Arcades, 216,00 €", "Facture 3341, IMG_3317, six coffrets", "6234, cadeaux à la clientèle", "36,00"]
+        - ["**32**", "18/12, PAYLO*MDR, 57,00 €", "**Ouverte** : la banque ne dit pas qui est payé", "Selon la réponse", ""]
+  - id: tva
+    nom: La TVA à reprendre
+    detail: "736,71 €, ligne 21 de la prochaine déclaration"
+    titre: TVA de 2026 à reprendre
+    sous_titre: "Elle n'a pas été déduite, faute de pièce. Elle se reprend sur la prochaine déclaration, ligne 21, « autre TVA à déduire »."
+    lignes:
+      - ["Pépinières du Haut Pré, lignes 6 et 8", "170,00 €", "TVA à 10 %"]
+      - ["Motoculture Brenol, ligne 22", "178,00 €", "Avec l'immobilisation"]
+      - ["Leroynel, ligne 16", "107,00 €", "Première facture seulement"]
+      - ["Locamartel, ligne 11", "66,00 €", ""]
+      - ["Valdor, lignes 1, 15 et 26", "47,53 €", "14,03 + 16,40 + 17,10, gazole des fourgons"]
+      - ["Garage Pelleran, ligne 29", "44,80 €", ""]
+      - ["Cave des Arcades, ligne 31", "36,00 €", "36,00 € le coffret. À vérifier : un seul par client"]
+      - ["Orseval Vêtements, ligne 17", "35,80 €", ""]
+      - ["Quincaillerie Berthemin, ligne 12", "21,00 €", "Trois tickets au nom de l'entreprise"]
+      - ["JLM Affûtage, ligne 7", "14,83 €", ""]
+      - ["Badge autoroute, ligne 3", "10,70 €", ""]
+      - ["Le Bouchon Doré, ligne 2", "5,05 €", "3,45 + 1,60"]
+    total: ["TVA à reprendre", "736,71 €", "En attente : 398,00 € pour le robot, 30,33 € pour la ligne 24. L'abonnement Verdiplan s'autoliquide : 69,60 € déclarés et déduits."]
+  - id: compte
+    nom: Son compte d'associé
+    detail: "Quatre dépenses personnelles, 659,47 €"
+    titre: Compte d'associé de Loïc Courtebise
+    sous_titre: "Dans une SARL, la société ne peut pas prêter d'argent à son gérant : ce compte doit rester en sa faveur."
+    lignes:
+      - ["Solde avant ces lignes", "4 150,00 €", "En sa faveur"]
+      - ["Ligne 5, gants de ski", "- 78,00 €", "Message vocal"]
+      - ["Ligne 13, courses", "- 63,47 €", "Message vocal"]
+      - ["Ligne 20, retrait", "- 200,00 €", "Message vocal"]
+      - ["Ligne 21, camping", "- 318,00 €", "Message vocal"]
+      - ["Solde après ces lignes", "3 490,53 €", "3 415,63 si La Toupie est bien pour son neveu"]
+    total: ["Solde si le robot y passe", "1 102,53 €", "3 490,53 moins 2 388,00. Toujours en sa faveur"]
+  - id: note
+    nom: La note sur le robot
+    detail: Ce qui va dans un sens, ce qui va dans l'autre
+    titre: Note au dossier, ligne 19
+    sous_titre: "Jardimatic, 16 juillet 2026, 2 388,00 €, dont 398,00 € de TVA"
+    texte: |
+      **Pour l'entreprise**
+
+      - La facture est au nom de la SARL, 3 rue de la Serre.
+      - Le gérant écrit le 14 mars 2027 : « c'est pour le boulot, je le teste avant d'en proposer ».
+      - Ce matériel entre dans le métier d'un paysagiste.
+
+      **Pour un achat personnel**
+
+      - Le robot est livré 14 chemin des Aulnes, à son domicile.
+      - Le câble est posé sur place, pour 300,00 € hors taxe. Il est donc installé chez lui.
+      - Aucune pièce ne montre un essai chez un client, un devis ou un retour au dépôt.
+
+      **Traitement retenu :** ____
+
+      **À revoir :** la réponse du client sur l'usage, avec une photo ou un devis à l'appui.
+
+      Validé par : ____ le : ____
+  - id: traitement
+    nom: Ce qui a été fait
+    detail: Dix contrôles, chacun avec sa preuve
+    titre: Ce qui a été fait, avec les preuves
+    lignes:
+      - ["Un e-mail et vingt-quatre fichiers lus", "", "Date, montant et commerçant relevés sur chaque pièce"]
+      - ["Vingt-sept lignes expliquées", "", "Dix-neuf par une pièce, huit par sa seule parole"]
+      - ["Une réponse replacée", "", "Il écrit « la 8 c'est l'hôtel ». L'hôtel est la ligne 9, 118,00 €. La 8 est la pépinière"]
+      - ["Un oubli retrouvé", "", "« La 7 je sais plus » : la facture JLM Affûtage porte la même date et le même montant, 89,00 €"]
+      - ["Deux sommes recomposées", "", "Facture de 1 870,00 € payée en deux virements. Paiement de 126,00 € pour trois tickets"]
+      - ["Une seconde facture à ne pas régler tout de suite", "", "Leroynel, FA 26-0702 : même bon de livraison 7741 que la FA 26-0618, déjà payée. La question est posée"]
+      - ["Deux photos mises à part", "", "IMG_3318, copie du ticket du 2 juin. IMG_3319, un plein du 19 février 2027"]
+      - ["Quatre dépenses passées sur son compte", "", "Il les dit personnelles : lignes 5, 13, 20 et 21, 659,47 €. Le message le lui rappelle"]
+      - ["Un cadeau laissé ouvert", "", "Deux cadeaux annoncés en décembre, trois paiements. La Toupie ou PAYLO*MDR : rien ne le prouve"]
+      - ["Quatre traitements particuliers signalés", "", "TVA de l'hôtel non récupérable, amende à réintégrer, souffleur à immobiliser, dix mois de logiciel environ pour 2027"]
+
+apres_resultat:
+  question: Et avec vos dossiers ?
+  tache: Rattacher les réponses des clients aux lignes en attente et préparer les questions qui restent
+
+suite:
+  titre: Mardi 16 mars, 12 h 41. Une réponse, et plus rien au 471.
+  texte: "Un second ticket pour les 100,00 €, la facture de Yanis, le cadeau du neveu, le sapin du bureau. Le robot tond son jardin : il va sur son compte. S'il servait aux chantiers, il restait dans l'entreprise, avec cette réponse au dossier."
+  fin: "Trente-deux lignes sur trente-deux, 783,71 € de TVA à reprendre. Il vous reste à relire et à valider."
+  lien: Ouvrir sa réponse
+
+volume:
+  titre: Sept clients répondent la même semaine. Lundi, sept messages sont prêts.
+  texte: "Soixante-quatre réponses inventées, du lundi au dimanche : e-mails, textos, messages vocaux, photos, mots écrits à la main. Une infirmière explique cinq lignes d'une traite. Un garagiste revient sur ce qu'il a dit. Un plombier écrit d'un numéro inconnu, pour un restaurant. Au bout : 54 lignes expliquées sur 74, 1 996,82 € de TVA à reprendre, et un seul message par client."
+  unite: réponses
+  temps: 5 minutes 38
+  etats:
+    pret: Rattachées à leur ligne, prêtes à relire
+    question: "À éclaircir, la question est écrite"
+    ecarte: Sans ligne à expliquer
+  relecture: "Une seconde IA a comparé chaque réponse à un corrigé écrit avant le traitement, puis rouvert les pièces et relu les sept messages. Sur quatre réponses, l'erreur venait du corrigé, rectifié après coup. Dix autres portent un compte de charge voisin du sien, sans effet sur le résultat : elles ne sont pas comptées. Deux lectures se discutent : le plein « je rentrais de vacances », passé sur le compte de la gérante sans le lui demander, et l'amende d'un salarié payée par l'entreprise, peut-être un avantage à déclarer. Aucun expert-comptable n'a relu ce lot. Nous l'avons inventé, avec des photos presque toutes nettes : avec vos clients, il y aura des erreurs."
+  lot:
+    - { nom: "Grangemont : photo d'un ticket de péage", etat: pret, motif: "Ligne 1, même jour, même montant." }
+    - { nom: "Grangemont : photo de la facture de la nacelle", etat: pret, motif: "Ligne 2, même montant." }
+    - { nom: "Vasselin : la 1 et la 7, le gasoil", etat: pret, motif: "Deux pleins. Le ticket de la 7 suit, la 1 est sous 150,00 €." }
+    - { nom: "Vasselin : photo d'un ticket de gazole", etat: pret, motif: "Ligne 7, même jour, même montant." }
+    - { nom: "Arvenne : quatre réponses dans l'ordre", etat: pret, motif: "Lignes 1, 2, 3 et 7. Activité exonérée, aucune TVA reprise." }
+    - { nom: "Mèche Brune : un mot écrit à la main, trois lignes", etat: question, motif: "Les lignes 1 et 3 sont claires. Son message vocal du dimanche contredit la 2." }
+    - { nom: "Mèche Brune : photo de la facture du grossiste", etat: pret, motif: "Ligne 1, même jour, même montant." }
+    - { nom: "Petit Marcellin : la 1 et la 2, le marché de gros", etat: pret, motif: "La facture de la 1 suit, la 2 est sous 150,00 €." }
+    - { nom: "Petit Marcellin : photo de la facture du marché de gros", etat: pret, motif: "Ligne 1, TVA à 5,5 %." }
+    - { nom: "Quatre Ormes : la liste annotée au stylo", etat: pret, motif: "Cinq lignes : 1, 2, 3, 8 et 11." }
+    - { nom: "Quatre Ormes : photo de la facture des disques", etat: pret, motif: "Ligne 1, même jour, même montant." }
+    - { nom: "Arvenne : capture de l'abonnement de visio", etat: pret, motif: "Ligne 5. Activité exonérée, aucune TVA reprise." }
+    - { nom: "Arvenne : photo de la facture de l'ordinateur", etat: pret, motif: "Ligne 6. L'ordinateur s'immobilise, la sacoche et la garantie passent en charges." }
+    - { nom: "Quatre Ormes : une facture, deux paiements identiques", etat: question, motif: "64,80 € débités deux fois le 12 mars, une seule facture : une seconde facture, ou un double paiement ?" }
+    - { nom: "Vasselin : la 2, un repas avec l'architecte", etat: pret, motif: "Dit par le client, 58,20 €, sans TVA." }
+    - { nom: "Vasselin : photo du ticket de quincaillerie", etat: pret, motif: "Ligne 3. Le ticket ne porte pas le nom de l'entreprise : aucune TVA reprise." }
+    - { nom: "Grangemont : des ardoises pour un chantier", etat: question, motif: "La facture est au nom de M. et Mme Ouadah, à une autre adresse." }
+    - { nom: "Petit Marcellin : photo de la facture des assiettes", etat: pret, motif: "Ligne 3, même montant." }
+    - { nom: "Soubeyre : cinq lignes en un message vocal", etat: pret, motif: "Lignes 1, 2, 3, 7 et 8. Le camping passe sur le compte de l'exploitante." }
+    - { nom: "Soubeyre : photo de la facture du garage", etat: pret, motif: "Ligne 4. Activité exonérée, aucune TVA reprise." }
+    - { nom: "Mèche Brune : le train et l'hôtel de mars", etat: pret, motif: "Lignes 5 et 6. La TVA de l'hôtel ne se récupère pas." }
+    - { nom: "Grangemont : l'hôtel et le restaurant du chantier", etat: question, motif: "Le restaurant est réglé. La facture de l'hôtel, 204,00 €, reste à envoyer." }
+    - { nom: "Quatre Ormes : la sellerie, payée en deux fois", etat: pret, motif: "Une facture de 1 080,00 € pour les lignes 6 et 7." }
+    - { nom: "Mèche Brune : la 7, le vétérinaire de Pépette", etat: question, motif: "« Le chien du salon », 76,50 € : à elle de dire si c'est personnel." }
+    - { nom: "Petit Marcellin : les fleurs de la Saint-Valentin", etat: pret, motif: "Ligne 4, 14 février." }
+    - { nom: "Arvenne : la 8, une somme reçue", etat: pret, motif: "Règlement de sa facture 2026-31." }
+    - { nom: "Vasselin : la 5, « j'ai la facture quelque part »", etat: question, motif: "276,00 € : la facture reste à envoyer." }
+    - { nom: "Vasselin : l'anniversaire du fils, dit par son épouse", etat: pret, motif: "Dépense personnelle, passée sur le compte d'associé." }
+    - { nom: "Petit Marcellin : la 6, le frigo un vendredi soir", etat: question, motif: "Sa facture, reçue ensuite, ne couvre pas tout le paiement." }
+    - { nom: "Petit Marcellin : photo de la facture du frigo", etat: question, motif: "474,00 € payés, 374,40 € facturés : 99,60 € à expliquer." }
+    - { nom: "Soubeyre : la 5, sa part des blouses", etat: pret, motif: "45,00 €, dit par la cliente." }
+    - { nom: "Vasselin : la 8, un sous-traitant pour l'escalier", etat: question, motif: "320,00 € : sa facture est à demander." }
+    - { nom: "Grangemont : « plein du fourgon », en super 95", etat: question, motif: "Les trois fourgons roulent au gazole : quel véhicule ?" }
+    - { nom: "Quatre Ormes : facture scannée du démonte-pneus", etat: pret, motif: "Ligne 9, à immobiliser." }
+    - { nom: "Mèche Brune : photo de la facture des fauteuils", etat: pret, motif: "Ligne 8. 495,00 € hors taxe l'unité, sous le seuil du cabinet : en charge." }
+    - { nom: "Arvenne : « c'est pro non ? », le pressing", etat: question, motif: "En principe personnel. La réponse est écrite, avec sa question : est-elle d'accord ?" }
+    - { nom: "Vasselin : photo de la facture de la scierie", etat: pret, motif: "Ligne 9, même montant." }
+    - { nom: "Grangemont : le virement au beau-frère", etat: question, motif: "650,00 € pour l'avoir aidé sur un toit : a-t-il une entreprise, ou est-ce un travail à déclarer ?" }
+    - { nom: "Grangemont : photo de la facture des échelles", etat: pret, motif: "Ligne 8. 552,50 € hors taxe l'unité : à immobiliser." }
+    - { nom: "Vasselin : facture transférée, une défonceuse", etat: pret, motif: "Ligne 10. 695,00 € hors taxe : à immobiliser." }
+    - { nom: "Arvenne : l'ordinateur, une seconde photo", etat: ecarte, motif: "La même facture, déjà reçue." }
+    - { nom: "Mèche Brune : la 9, « je cherche la facture »", etat: question, motif: "164,88 € : la facture reste à envoyer." }
+    - { nom: "Petit Marcellin : facture scannée de la cave", etat: pret, motif: "Ligne 7, même montant." }
+    - { nom: "Petit Marcellin : le retrait de juin, un fond de caisse", etat: pret, motif: "Ligne 8, 21 juin : de la banque vers la caisse." }
+    - { nom: "Mèche Brune : « voilà la facture de la 9 »", etat: question, motif: "C'est celle de janvier, déjà reçue : 212,40 € au lieu de 164,88 €." }
+    - { nom: "Quatre Ormes : le traiteur, « mettez-le sur mon compte »", etat: pret, motif: "Ligne 10, compte d'associé." }
+    - { nom: "Quatre Ormes : « finalement c'est la voiture »", etat: pret, motif: "Lignes 2 et 8 corrigées : la voiture, et non la dépanneuse." }
+    - { nom: "Quatre Ormes : photo du ticket de la voiture", etat: pret, motif: "Ligne 2. Voiture de tourisme : 80 % de la TVA, soit 9,52 €." }
+    - { nom: "Mèche Brune : les chocolats de décembre", etat: pret, motif: "Ligne 10, cadeaux à la clientèle." }
+    - { nom: "Mèche Brune : un rendez-vous pour une apprentie", etat: ecarte, motif: "Autre demande. Son message lui propose de choisir un jour." }
+    - { nom: "Grangemont : photo de la facture du téléphone", etat: pret, motif: "Ligne 9. 599,00 € hors taxe : à immobiliser." }
+    - { nom: "Petit Marcellin : la 9, un plein au retour des vacances", etat: pret, motif: "Aucun véhicule dans la société : passé sur le compte de la gérante." }
+    - { nom: "Petit Marcellin : un papier collant, deux lignes", etat: pret, motif: "Lignes 10 et 11. Le plombier a envoyé sa facture." }
+    - { nom: "Petit Marcellin : le plombier écrit d'un numéro inconnu", etat: pret, motif: "Ligne 11, PAYLO*GPM. Elle avait annoncé cet envoi." }
+    - { nom: "Vasselin : la 11, un retrait, et une plaisanterie", etat: pret, motif: "« C'est pour moi » : compte d'associé. La plaisanterie est signalée." }
+    - { nom: "Soubeyre : la librairie, « je sais plus »", etat: question, motif: "Son ticket montre un agenda et un album pour enfants." }
+    - { nom: "Soubeyre : photo du ticket de la librairie", etat: question, motif: "L'agenda est professionnel, 14,90 €. L'album, 15,00 €, est-il personnel ?" }
+    - { nom: "Quatre Ormes : un ticket retrouvé dans la boîte à gants", etat: ecarte, motif: "14 janvier 2027 : exercice suivant." }
+    - { nom: "Grangemont : Paulo, la pharmacie et l'amende", etat: pret, motif: "Lignes 10 et 11. L'amende ne se déduit pas du résultat." }
+    - { nom: "Grangemont : la photo d'un toit terminé", etat: ecarte, motif: "Aucun montant, aucune pièce." }
+    - { nom: "Petit Marcellin : la poissonnerie, un bon sans prix", etat: question, motif: "367,50 € : la facture est à demander." }
+    - { nom: "Mèche Brune : elle revient sur ses courses", etat: question, motif: "Une part pour les clientes, une part pour elle. Le ticket est demandé." }
+    - { nom: "Vasselin : « bon courage pour les bilans »", etat: ecarte, motif: "Aucune ligne concernée." }
+    - { nom: "Petit Marcellin : « c'est bon vous avez tout ? »", etat: ecarte, motif: "Il manque trois réponses. Son message les demande." }
+
+retenir:
+  titre: Votre bilan avance, et vous n'avez redemandé qu'une fois.
+  logiciel:
+    question: Mon logiciel liste déjà les lignes sans pièce et relance le client.
+    reponse: "Oui, et il rapproche bien une facture d'un paiement du même montant. Restent les réponses écrites en une phrase, les photos sans nom, trois tickets pour un paiement, un numéro de ligne faux. S'il fait déjà tout cela chez vous, nous vous le disons au diagnostic."
+  points:
+    - "Vous signez, donc vous relisez : un tableau, une ligne par paiement, avec sa preuve et son compte."
+    - "Une ligne dite par le client, sans pièce, est marquée comme telle. Vous savez sur quoi repose chaque écriture."
+    - "736,71 € de TVA restée de côté reviennent à votre client, pièce par pièce."
+  plus:
+    - titre: Et si le système se trompe ?
+      points:
+        - "Vous restez responsable du bilan. Relisez d'abord ce qui engage : les sommes recomposées, les quatre dépenses personnelles, les immobilisations."
+        - Une ligne sans explication suffisante reste ouverte, avec la question à poser. Ici, il pouvait deviner le cadeau du neveu. Il l'a demandé.
+        - "Sa consigne : ne jamais décider seul qu'une dépense est personnelle. Relisez quand même ces lignes, les mots d'un client se lisent parfois de deux façons."
+    - titre: Ce que le système ne fait pas
+      points:
+        - Il n'écrit rien dans votre comptabilité et n'envoie rien à votre client. Vous validez, puis vous le faites.
+        - Il ne vérifie pas qu'une réponse est vraie. Il montre ce qui la confirme, et ce qui la contredit.
+        - "La facture électronique n'apportera pas ces réponses : un ticket de caisse, un retrait ou une phrase au téléphone n'y passent pas."
+
+appel: Combien de lignes attendent une réponse dans vos dossiers ?
