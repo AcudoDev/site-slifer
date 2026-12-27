@@ -40,7 +40,7 @@ histoire:
         fait: Vous relisez le message. Une seule fois, toutes les questions.
         humain: true
       - moment: Mardi matin
-        fait: Le dossier est complet, prêt pour vos compagnies.
+        fait: Il a répondu à l'essentiel. La question qui reste est déjà relancée.
 gains:
   titre: Ce que votre cabinet y gagne
   liste:
@@ -57,16 +57,16 @@ gains:
       texte: Un local plus grand, un stock plus gros, une activité en plus. Les pièces de l'année sont relues en face des garanties.
       tache: Relire les contrats avant l'échéance
 logiciel:
-  titre: Votre logiciel compare des garanties. Il n'ouvre pas la page 31.
-  texte: Gardez-le, comme vos extranets et vos comparateurs. Nous prenons ce qu'ils demandent encore à quelqu'un de lire.
+  titre: Votre outil ouvre la page 31 si vous le lui demandez. Encore faut-il penser à la question.
+  texte: Gardez-le, comme vos extranets et vos comparateurs. Certains lisent déjà les contrats et préremplissent les formulaires. Nous prenons ce qui demande de connaître ce client-là.
   lignes:
-    - lui: Il donne un tarif à partir de ce que le client déclare.
+    - lui: Il reprend ce que le client déclare.
       nous: Le bail qui dit 183 m² quand le client en déclare 120.
-    - lui: Il compare les garanties une fois saisies.
-      nous: L'exclusion écrite page 31, appliquée à ce client.
-    - lui: Il vous rappelle l'échéance.
-      nous: Ce que le contrat ne couvre plus, relu avant l'échéance.
-  suffit: Si l'outil de votre éditeur ou de votre syndicat fait déjà la tâche, prenez-le. Nous vous le disons pendant le diagnostic.
+    - lui: Il compare deux contrats, garantie par garantie.
+      nous: Les cartons posés à même le sol de la cave, et l'exclusion page 31 que personne n'avait cherchée.
+    - lui: Il préremplit les formulaires des compagnies.
+      nous: Ce qui va y être écrit, vérifié avant dans le bail, les comptes et la carte grise.
+  suffit: "Faites le test : reprenez vos cinq dernières demandes. La surface déclarée est-elle celle du bail ? Cinq oui, et votre outil vous suffit."
 crainte:
   titre: Le conseil reste le vôtre
   texte: Les éléments sont préparés, jamais envoyés à votre place. Le contenu et la signature vous appartiennent.
@@ -75,7 +75,8 @@ estimateur:
   frequence: 12
   minutes: 30
   cout: 35
-outils: Votre messagerie, vos dossiers clients et votre logiciel de courtage restent en place. Les essais se font sur de vraies demandes.
+  curseur: { libelle: Demandes de devis par semaine, max: 100, pas: 1, par_an: 46, dit: "{n} demandes de devis par semaine", minutes_min: 5, minutes_max: 120, minutes_pas: 5 }
+outils: Le message au client vous attend dans votre messagerie, la fiche dans son dossier. Votre logiciel de courtage reste en place. Les essais se font sur de vraies demandes.
 appel: Combien de devis attendent encore une information ?
 exemple: "Exemple : pour chaque commerce, nous ouvrons le bail et les comptes pour vérifier ce que le client a déclaré."
 questions:
@@ -84,6 +85,6 @@ questions:
   - question: Peut-il se tromper de garantie ?
     reponse: Oui, et nous le montrons. Dans l'exemple des deux contrats, trois clauses sur 124 étaient mal lues, et la page dit lesquelles. Chaque valeur renvoie à la page du contrat, vous vérifiez avant de conseiller.
   - question: Remplit-il les extranets de mes compagnies ?
-    reponse: Nous ne vous le promettons pas. Vous obtenez une fiche de risque unique, avec ce que chaque compagnie demande en plus, prête à reporter. Si une compagnie accepte une liaison, nous l'étudions avant le chiffrage.
+    reponse: "Nous ne vous le promettons pas. Des outils les préremplissent déjà : si c'est la saisie qui vous pèse, prenez-en un. Nous vérifions ce qui va y être saisi, et vous obtenez une fiche unique, avec ce que chaque compagnie demande en plus."
   - question: Et les données de santé ?
-    reponse: Vous pouvez les exclure. La liste des documents lus est écrite avec vous avant de commencer, et ce qui n'y figure pas n'est pas ouvert.
+    reponse: Vous pouvez les exclure. La liste des documents lus est écrite avec vous avant de commencer. Tant que vous ne l'avez pas validée, rien n'est lu, et ce qui n'y figure pas n'est jamais ouvert.

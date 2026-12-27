@@ -26,6 +26,16 @@ test("tous les liens internes mènent quelque part", async ({ request, baseURL }
     for (const [, lien] of html.matchAll(/<a[^>]*? href="([^"]+)"/g)) {
       const url = new URL(lien!, new URL(chemin, baseURL));
       if (url.origin !== baseURL) continue;
+      if (url.pathname.endsWith(".csv")) {
+        /* Un tableau à télécharger : il existe, et chaque ligne a autant de colonnes que l'en-tête. */
+        const fichier = await request.get(url.pathname);
+        expect(fichier.ok(), `${chemin} → ${lien}`).toBe(true);
+        const lignes = (await fichier.text()).replace(/^\ufeff/, "").trim().split("\r\n");
+        const colonnes = lignes.map((l) => l.replace(/"(?:[^"]|"")*"/g, "").split(";").length);
+        expect(lignes.length, `${chemin} → ${lien}`).toBeGreaterThan(2);
+        expect(new Set(colonnes).size, `${chemin} → ${lien}`).toBe(1);
+        continue;
+      }
       const cible = contenus.get(url.pathname);
       expect(cible, `${chemin} → ${lien}`).toBeDefined();
       if (url.hash) expect(cible, `${chemin} → ${lien}`).toContain(`id="${url.hash.slice(1)}"`);
@@ -280,6 +290,16 @@ test("la méthode : une étape à la fois, jamais coupée", async ({ page, viewp
     const [barre, fin] = await Promise.all([page.locator(".entete .appel").boundingBox(), etapes.nth(i).locator(".payer").boundingBox()]);
     const limite = viewport!.width > 900 ? 640 : barre!.y;
     expect(fin!.y + fin!.height, `étape ${i + 1}`).toBeLessThanOrEqual(limite);
+  }
+});
+
+test("chaque curseur affiche le réglage de départ écrit pour le métier", async ({ page }) => {
+  for (const metier of metiers) {
+    await page.goto(`/${metier}/`);
+    for (const champ of await page.locator("[data-estimateur] input[type=range]").all()) {
+      const { valeur, ecrit } = await champ.evaluate((e: HTMLInputElement) => ({ valeur: e.value, ecrit: e.getAttribute("value") }));
+      expect(valeur, `${metier}, ${await champ.getAttribute("name")}`).toBe(ecrit);
+    }
   }
 });
 

@@ -8,13 +8,13 @@ hero:
   titre: « J'ai écrit trois fois. » En assemblée, vous avez la réponse.
   texte: Chaque message rejoint son immeuble. Le danger passe en tête, même quand personne n'écrit « urgent ». La réponse et l'ordre de service sont prêts, votre gestionnaire relit et envoie.
 temoin:
-  brut: "Re: re: fuite"
-  propre: Fuite, parking niveau -2
+  brut: "Re: re: badge du hall"
+  propre: Auréole au plafond, 3e étage gauche
   titre: Message
   lignes:
-    - { texte: De, valeur: Un occupant }
-    - { texte: Objet, valeur: eau au parking }
-    - { texte: "Il y a de l'eau partout au niveau -2, près de ma place. C'est la troisième fois que j'écris." }
+    - { texte: De, valeur: Une copropriétaire }
+    - { texte: Objet, valeur: badge du hall }
+    - { texte: "Mon badge ne marche toujours pas. Au passage, j'ai une auréole au plafond de la salle de bains. Rien de pressé." }
 histoire:
   lent:
     titre: Une fuite est signalée au sous-sol.
@@ -56,27 +56,32 @@ gains:
       texte: Les demandes et les devis sont réunis et lus. Celui qui oublie l'échafaudage se voit avant le vote.
       tache: Préparer les assemblées générales
 logiciel:
-  titre: Votre logiciel range chaque message. Il n'ouvre pas les pièces.
-  texte: Gardez-le pour les tickets, les convocations, les votes et la comptabilité. Nous prenons ce que vos gestionnaires lisent encore un par un.
+  titre: Votre logiciel range chaque message. Voit-il que trois messages sont la même fuite ?
+  texte: Gardez-le, sans migration, pour les tickets, les convocations, les votes et la comptabilité. Certains lisent déjà vos e-mails et leurs pièces. Nous prenons ce qu'il reste à recouper.
   lignes:
-    - lui: Il ouvre un ticket par message.
+    - lui: Il ouvre un ticket par message, parfois avec une réponse toute prête.
       nous: Trois tickets, une seule fuite, et deux logements à appeler.
     - lui: Il compte les 21 jours et édite la convocation.
       nous: Le devis le moins cher, qui oublie l'échafaudage demandé par l'assemblée.
     - lui: Il garde l'historique de l'immeuble.
       nous: Le rapport de l'an dernier, resté sans suite, retrouvé le matin de la fuite.
-  suffit: Si votre logiciel trie déjà vos messages et que cela vous suffit, nous vous le disons pendant le diagnostic.
+  suffit: "Posez trois questions à votre éditeur. Regroupe-t-il les messages d'une même fuite ? Ressort-il un rapport resté sans suite ? Voit-il ce qu'un devis oublie ? Trois oui : il vous suffit."
 crainte:
   titre: Aucun copropriétaire ne reçoit une réponse que vous n'avez pas relue
   texte: Le message est écrit, votre gestionnaire décide. Vous pourrez ensuite laisser partir seuls les accusés de réception, si vous le souhaitez.
 estimateur:
   titre: Combien d'heures passez-vous à trier les messages ?
-  frequence: 80
-  minutes: 5
+  preuve:
+    texte: 88 % des professionnels de la copropriété vivent les e-mails comme une charge permanente.
+    source: Baromètre ANGC 2026, 1 584 réponses
+    lien: https://monimmeuble.com/actualite/syndic-de-copropriete-le-barometre-angc-2026-revele-tout
+  frequence: 60
+  minutes: 3
   cout: 35
+  curseur: { libelle: "Messages par jour, pour tout le cabinet", max: 400, pas: 10, par_an: 230, dit: "{n} messages par jour", minutes_min: 1, minutes_max: 15, minutes_pas: 1 }
 outils: Votre messagerie, vos carnets d'immeuble et votre logiciel de gestion restent en place. Les essais se font sur de vraies demandes.
 appel: Que feriez-vous d'une messagerie déjà triée ?
-exemple: "Exemple : chaque semaine, 80 messages nous obligent à chercher l'immeuble ou à rouvrir un vieux dossier."
+exemple: "Exemple : le cabinet reçoit soixante messages par jour, et la moitié nous oblige à chercher l'immeuble ou à rouvrir un vieux dossier."
 questions:
   - question: Le système répond-il seul aux copropriétaires ?
     reponse: Pas au départ. Les réponses sont préparées et le gestionnaire valide. Vous pouvez ensuite autoriser les accusés de réception à partir seuls, si vous le souhaitez.
@@ -85,4 +90,6 @@ questions:
   - question: Et le téléphone ?
     reponse: Les appels restent à votre standard, et l'astreinte garde les siens. Un message vocal transcrit, reçu par e-mail, est lu comme les autres.
   - question: Écrit-il dans notre logiciel de gestion ?
-    reponse: Quand votre logiciel l'accepte, les réponses et les ordres de service y sont déposés. Sinon, ils vous attendent prêts à copier. Vous savez lequel des deux avant le chiffrage.
+    reponse: Quand votre logiciel l'accepte, les réponses et les ordres de service y sont déposés. Sinon, ils vous attendent prêts à copier. Indiquez son nom dans votre demande, vous savez lequel des deux avant le chiffrage.
+  - question: Que faut-il fournir au départ ?
+    reponse: Des pièces que vous avez déjà. La liste des lots et des occupants, les derniers procès-verbaux, les contrats en cours et vos règles d'urgence, immeuble par immeuble.
