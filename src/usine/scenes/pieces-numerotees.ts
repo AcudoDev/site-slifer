@@ -5,8 +5,9 @@ import type { Etat } from "../vues";
 
 /*
   La pièce qui dessert : trente fichiers debout, qui fuient vers la porte. L'un d'eux, épais, s'ouvre sur neuf documents. L'écart entre
-  deux dossiers suit alors le temps qui sépare les deux pièces. Sept documents partent à part. Des onglets se retournent : ce que l'adversaire
-  a déjà. Puis un seul dossier sort du rang, celui qui gêne. Les numéros ne viennent qu'une fois l'assignation écrite, et ne bougent plus.
+  deux dossiers suit alors le temps qui sépare les deux pièces. Cinq documents partent à part. Des onglets se retournent : ce que l'adversaire
+  a déjà. Puis un seul dossier sort du rang, celui qui gêne. Les numéros ne viennent qu'une fois l'assignation écrite, sur les seules pièces
+  qu'elle invoque, et ne bougent plus.
 */
 
 interface Dossier extends Donnees {
@@ -17,6 +18,9 @@ interface Dossier extends Donnees {
   jours: string[];
   /** Les places qui ne font qu'une pièce avec la précédente. */
   suites: number[];
+  /** Les places que l'assignation invoque, et celles qui n'y sont plus quand la pièce qui gêne reste au dossier. */
+  acte: number[];
+  gardees: number[];
   /** Les places que l'adversaire n'a pas. Toutes les autres, il les a déjà. */
   absents: number[];
   vu: string;
@@ -42,8 +46,10 @@ const VOIES = 5;
 /** Le rang, de la première pièce à la dernière : début, écart entre deux dossiers, longueur d'un jour. */
 const DEBUT = 56.2;
 const CRAN = 0.062;
-const JOUR = 0.0135;
+const JOUR = 0.011;
 const SANS_JOUR = 8;
+/** La longueur de l'envoi, avant que rien ne soit lu. */
+const ENVOI = 5.88;
 /** Le même rang, l'après-midi, dans le hall clair. */
 const DEBUT_JOUR = 61.1;
 const SERRE = 0.93;
@@ -165,9 +171,19 @@ export default function creer(leger: boolean): Scene {
   /** La pièce tardive, dans la liste des pages. */
   const TARDIVE = N;
 
-  /** Le numéro d'une place : la seconde d'un échange garde celui de la première, et la pièce qui gêne n'en a pas toujours. */
-  const numero = (n: number, produite: boolean) => n - d!.suites.filter((k) => k <= n).length - (!produite && n >= d!.gene ? 1 : 0);
   const suivie = (n: number) => d!.suites.includes(n);
+  /** Le numéro d'une place, selon que la pièce qui gêne est gardée (0) ou produite (1). La seconde d'un échange garde celui de la première. Hors de l'acte : 0. */
+  let numeros: number[][] = [];
+  const numeroter = (produite: boolean) => {
+    let dernier = 0;
+    return d!.jours.map((_, k) => {
+      const n = k + 1;
+      if (!d!.acte.includes(n) || (!produite && d!.gardees.includes(n))) return 0;
+      return suivie(n) ? dernier : ++dernier;
+    });
+  };
+  const numero = (n: number, produite: boolean) => numeros[Number(produite)]![n - 1]!;
+  const dernier = (produite: boolean) => Math.max(...numeros[Number(produite)]!);
 
   /** Une page reste visible quand elle est la première, quand un long temps la sépare de la précédente, en bout de rang, ou quand elle se lève. */
   const seule = (n: number) => n === 1 || n === d!.doute || n >= d!.jours.length - 1 || Date.parse(d!.jours[n - 1]!) - Date.parse(d!.jours[n - 2]!) > 12 * 86_400_000;
@@ -250,10 +266,10 @@ export default function creer(leger: boolean): Scene {
     d.ecartes.forEach((j, k) => onglet(d.jours.length + 1 + k, j && date(j), "#cdd6db", "#12181d"));
     onglet(VU, d.vu, "#0d1216", "#ffffff");
     onglet(GENE, date(d.jours[d.gene - 1]!), cyan, "#12181d");
-    const dernier = numero(d.jours.length, true);
-    for (let n = 1; n <= dernier; n++) onglet(NUMEROS + n, String(n), "#0d1216", "#ffffff");
-    /* Le numéro que prend la pièce tardive : gardée au dossier, la pièce qui gêne n'en a pas, et la suite commence plus tôt. */
-    for (const k of [0, 1]) onglet(NUMEROS + dernier + 1 + k, String(dernier + k), cyan, "#12181d");
+    const total = dernier(true);
+    for (let n = 1; n <= total; n++) onglet(NUMEROS + n, String(n), "#0d1216", "#ffffff");
+    /* Le numéro que prend la pièce tardive : il suit le dernier, donc il dépend de la décision. */
+    for (const k of [0, 1]) onglet(NUMEROS + total + 1 + k, String(dernier(k === 1) + 1), cyan, "#12181d");
     texture.needsUpdate = true;
   }
 
@@ -261,6 +277,7 @@ export default function creer(leger: boolean): Scene {
     if (texte === source) return;
     source = texte;
     d = JSON.parse(texte) as Dossier;
+    numeros = [numeroter(false), numeroter(true)];
     pellicule.recommencer();
     arrivee = 0;
     const depuis = (j: string) => (Date.parse(j) - Date.parse(d!.jours[0]!)) / 86_400_000;
@@ -332,7 +349,7 @@ export default function creer(leger: boolean): Scene {
     const { gene, doute } = d!;
     const apres = (t0: number, duree: number) => doux(borne((film - t0) / duree));
 
-    /* 3. Sept documents quittent le rang. 5. La pièce qui gêne sort à son tour, le rang se referme. */
+    /* 3. Cinq documents quittent le rang. 5. La pièce qui gêne sort à son tour, le rang se referme. */
     const ecarte = apres(4.6, 1.1);
     const sort = apres(8, 1.2);
     force.value = 0;
@@ -347,7 +364,7 @@ export default function creer(leger: boolean): Scene {
       let voie = part ? rang0[i]! % VOIES : n % VOIES;
       if (!retourne) {
         /* Dans l'envoi : à intervalles égaux, dans l'ordre d'arrivée, de travers. */
-        const pas = (CRAN * (N - 1) + JOUR * 266) / (N - 1);
+        const pas = ENVOI / (N - 1);
         /* 1. Un seul fichier en tient neuf, serrés comme un seul dossier. Il s'ouvre à la lecture. */
         const serre = i < d!.bloc ? 1 - doux(borne((film - 0.1) / 0.9)) : 0;
         const milieu = (d!.bloc - 1) / 2;
@@ -358,7 +375,7 @@ export default function creer(leger: boolean): Scene {
         const tri = doux(t);
         const suivante = n > gene;
         /* Une fois l'assignation écrite, les numéros tombent dans l'ordre. Produite, la pièce reprend sa place : l'écart se rouvre en vague. */
-        const compte = choix && !part ? borne((g - 0.3 - numero(n, produite) * 0.019) / 0.2) : 0;
+        const compte = choix && !part ? borne((g - 0.3 - n * 0.015) / 0.2) : 0;
         const vague = produite && suivante ? doux(compte) : 0;
         const ferme = suivante ? doux(borne((film - 8.3 - (n - gene) * 0.02) / 0.6)) * (1 - vague) : 0;
         /* 3. Les écartés partis, le rang se resserre. Au bordereau, deux courriers d'un même échange se collent l'un à l'autre. */
@@ -389,8 +406,10 @@ export default function creer(leger: boolean): Scene {
           /* 4. Ce que l'adversaire a déjà : l'onglet se retourne et passe au noir. Puis le numéro, après la décision. */
           if (!d!.absents.includes(n)) [mot, bascule] = retourner(borne((film - 6 - n * 0.036) / 0.42), mot, VU);
           if (compte > 0) {
-            [mot, bascule] = retourner(compte, mot, suite ? 0 : NUMEROS + numero(n, produite));
-            y += Math.sin(Math.PI * compte) * 0.12;
+            /* Hors de l'acte, l'onglet montre de nouveau sa date. */
+            const k = numero(n, produite);
+            if (k || !d!.absents.includes(n)) [mot, bascule] = retourner(compte, mot, k ? (suite ? 0 : NUMEROS + k) : n);
+            if (k) y += Math.sin(Math.PI * compte) * 0.12;
           }
         }
         if (estGene) {
@@ -430,7 +449,7 @@ export default function creer(leger: boolean): Scene {
         poser(i, px, y, s, lacet, angle, voie, mot, bascule, lue, pale);
         if (estGene && force.value > 0.01) cadre.setMatrixAt(cadre.count++, M);
       } else {
-        /* Après l'assignation, de l'autre bout du rang : chaque pièce a son numéro, et aucun ne bouge plus. */
+        /* Après l'assignation, de l'autre bout du rang : chaque pièce de l'acte a son numéro, et aucun ne bouge plus. */
         const leve = n === doute ? doux(borne((arrivee - 0.72) / 0.2)) : 0;
         const creux = !produite && n > gene ? 1 : 0;
         const age = jours[suite ? place.indexOf(n - 1) : i]!;
@@ -438,7 +457,7 @@ export default function creer(leger: boolean): Scene {
         let px = x + 0.1;
         let lacet = 180 - 24;
         let angle = 0;
-        let mot = suite ? 0 : NUMEROS + numero(n, produite);
+        let mot = suite ? 0 : numero(n, produite) ? NUMEROS + numero(n, produite) : n;
         if (part) {
           px = x + 0.94 + c0 * 0.052;
           s = DEBUT_JOUR + 1.2;
@@ -461,7 +480,7 @@ export default function creer(leger: boolean): Scene {
       const total = d!.jours.length;
       const pose = doux(borne(arrivee / 0.5));
       const s = DEBUT_JOUR + ((total - (produite ? 0 : 1)) * CRAN + (jours[place.indexOf(total)]! + SANS_JOUR) * JOUR) * SERRE;
-      const [mot, bascule] = retourner(borne((arrivee - 0.54) / 0.14), 0, NUMEROS + numero(total, true) + (produite ? 2 : 1));
+      const [mot, bascule] = retourner(borne((arrivee - 0.54) / 0.14), 0, NUMEROS + dernier(true) + (produite ? 2 : 1));
       contredit.value = doux(borne((arrivee - 0.4) / 0.2));
       force.value = 1;
       poser(TARDIVE, x + va(1.9, 0.1, pose), va(0.75, 0, pose), s, 180 - 24, 0, (total + 1) % VOIES, mot, bascule, false, 0);

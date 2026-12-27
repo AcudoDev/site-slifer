@@ -2,7 +2,8 @@
 /*
   La pièce qui dessert. Trente fichiers debout, dans le désordre de l'envoi. L'un d'eux, le « dossier complet », en cache neuf : il s'ouvre.
   Puis une ligne de temps, où l'écart entre deux chemises suit les jours qui les séparent. Deux rangées sur ordinateur, quatre sur téléphone.
-  Un pied noir marque ce que l'adversaire a déjà. Les numéros ne viennent qu'à la fin, une fois l'assignation écrite.
+  Un pied noir marque ce que l'adversaire a déjà. Les numéros ne viennent qu'à la fin, une fois l'assignation écrite, sur les seules pièces
+  qu'elle invoque.
   Toutes les places sont calculées ici ; le script ne change que des classes (data-classes), et les chemises glissent.
 */
 import type { CollectionEntry } from "astro:content";
@@ -15,6 +16,8 @@ interface Props {
 interface Donnees {
   jours: string[];
   absents: number[];
+  acte: number[];
+  gardees: number[];
   suites: number[];
   ecartes: string[];
   a_part: string;
@@ -29,6 +32,7 @@ interface Donnees {
   tardive: { jour: string; mois: string; nom: string; mot: string };
   liste: string;
   numero: string;
+  dehors: string;
   suite: string;
 }
 const { cas, arrive = false } = Astro.props;
@@ -41,6 +45,9 @@ const pieces = cas.pieces.map((p, i) => ({ p, i }));
 const ecartes: Piece[] = pieces.filter((x) => x.p.case!.apart).map((x, k) => ({ ...x, jour: d.ecartes[k]! }));
 /** Un document sans jour précis : il se range en dernier. */
 const vague = (x: Piece) => x.jour.length === 7;
+/** Son mois s'écrit sur la chemise, pas au-dessus : la place y est prise. La pièce tardive la prend aussi au dernier document daté. */
+const dernier = (x: Piece) => x === file.filter((y) => !vague(y)).at(-1);
+const muet = (x: Piece) => vague(x) || (arrive && dernier(x));
 const est = (x: Piece, place: number) => x.p.case!.place === place;
 const suite = (x: Piece) => d.suites.includes(x.p.case!.place ?? 0);
 /** Les pièces du dossier, dans l'ordre. */
@@ -106,10 +113,13 @@ const nomMois = (jour: string, forme: "long" | "short") => (jour ? new Intl.Date
 const premiers = file.filter((x, k) => k === 0 || x.jour.slice(0, 7) !== file[k - 1]!.jour.slice(0, 7));
 const tete = file.find((x) => est(x, d.gene))!;
 
-/** Le numéro d'une chemise : la seconde d'un échange garde celui de la première, et la pièce qui gêne n'en a pas toujours. */
+/** Une pièce que l'assignation invoque. La pièce qui gêne et celle qui l'éclaire n'y sont pas toujours. */
+const invoquee = (x: Piece) => d.acte.includes(x.p.case!.place!);
+const gardee = (x: Piece) => d.gardees.includes(x.p.case!.place!);
+/** Le numéro d'une chemise : la seconde d'un échange garde celui de la première, et une pièce non communiquée n'en a pas. */
 const numeros = (avec: boolean) => {
   let n = 0;
-  return new Map(file.map((x) => [x.i, suite(x) || (x === tete && !avec) ? n : ++n]));
+  return new Map(file.map((x) => [x.i, !invoquee(x) || (gardee(x) && !avec) ? 0 : suite(x) ? n : ++n]));
 };
 const cas2 = [
   { classe: "avec", n: numeros(true) },
@@ -137,24 +147,25 @@ const chemises = [...file, ...ecartes].map((x) => {
       bloc,
       dos: bloc && !cas.pieces[i + 1]!.fichier.startsWith(`${d.bloc},`),
       apart: !!apart,
-      vague: vague(x),
+      vague: muet(x),
       suite: suite(x),
       joint: !apart && !!file[file.indexOf(x) + 1] && suite(file[file.indexOf(x) + 1]!),
-      tenue: arrive && x === tete,
+      tenue: arrive && !apart && gardee(x),
+      dehors: arrive && !apart && !invoquee(x),
       contredite: arrive && x === pv,
     },
     couverture: bloc && i === 0,
     /* Place sur la ligne de temps, puis place dans l'envoi : dix-neuf par rangée, ou dix sur téléphone. */
     style: [poser(x), `--v:${i % 19}`, `--vl:${Math.floor(i / 19)}`, `--ve:${i % 10}`, `--vle:${Math.floor(i / 10)}`, `--i:${i}`, `--p:${file.indexOf(x)}`].join(";"),
     vu: !arrive && !apart && !d.absents.includes(x.p.case!.place!),
-    numeros: arrive && !apart ? cas2.map(({ classe, n }) => ({ classe, v: suite(x) ? 0 : n.get(i)! })) : [],
+    numeros: arrive && !apart && invoquee(x) ? cas2.map(({ classe, n }) => ({ classe, v: suite(x) ? 0 : n.get(i)! })) : [],
   };
 });
 const bouge = "vrac:0-1 lus:1 lecture:1-1 tous:2-2 seuls:3 chez:4 arret:5";
 const mois = premiers.map((x) => ({
-  nom: nomMois(x.jour, vague(x) ? "short" : "long"),
+  nom: nomMois(x.jour, vague(x) || dernier(x) ? "short" : "long"),
   style: poser(x),
-  classes: { tete: x === tete, sansjour: vague(x), suite: suite(x) },
+  classes: { tete: x === tete, sansjour: muet(x), suite: suite(x) },
   signal: x === tete && !arrive ? d.gene_mot : "",
 }));
 ---
@@ -205,6 +216,7 @@ const mois = premiers.map((x) => ({
                 <span class="visuellement-cache">, {d.vu_dit}</span>
               </span>
             )}
+            {c.fixes.dehors && <span class="visuellement-cache">, {d.dehors}</span>}
             {c.numeros.length > 0 && (
               <span class="pied num">
                 <span class="visuellement-cache">{c.fixes.suite ? d.suite : d.numero} </span>
@@ -520,15 +532,12 @@ const mois = premiers.map((x) => ({
   .arrive .piece {
     background-color: #fff;
   }
-  .arrive .gris .piece {
+  .arrive :is(.gris, .dehors) .piece {
     background-color: #d3dbdf;
     color: var(--jour-texte);
   }
   .arrive .gris .jour {
     color: var(--jour-discret);
-  }
-  .arrive .tete .m {
-    visibility: hidden;
   }
   .arrive .recue {
     --L: calc(var(--R) - 1);
@@ -538,6 +547,9 @@ const mois = premiers.map((x) => ({
     border-right-width: 0;
     background-color: var(--jour-texte);
     color: #fff;
+  }
+  .arrive .dehors .piece::before {
+    background: #9fadb5;
   }
   .arrive .recue .piece::before {
     background: var(--cyan);
@@ -555,7 +567,7 @@ const mois = premiers.map((x) => ({
     color: var(--texte);
     font-weight: 560;
   }
-  /* Produite, la pièce qui gêne a son numéro. Gardée, ou encore en question, elle s'efface et n'en a pas. */
+  /* Produites, la pièce qui gêne et la fiche technique ont leur numéro. Gardées, ou encore en question, elles s'effacent et n'en ont pas. */
   .avec,
   .tenue .num {
     display: none;
@@ -722,9 +734,10 @@ const mois = premiers.map((x) => ({
       left: min(var(--X), 100% - 2.8rem);
     }
   }
-  /* Sur un très petit téléphone, l'extension laisse sa place au nom. */
+  /* Sur un très petit téléphone, l'extension laisse sa place au nom, et le mois de la pièce tardive à son numéro. */
   @media (max-width: 52rem) and (max-height: 42rem) {
-    .ext {
+    .ext,
+    .temps:not(.vrac) .recue .court {
       display: none;
     }
   }
