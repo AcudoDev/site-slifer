@@ -30,6 +30,7 @@ const { logiciel: mots } = (await getEntry("commun", "commun"))!.data;
         ))
       }
     </ul>
+    <p class="date suit">{typo(mots.date)}</p>
     <p class="suffit suit">{typo(logiciel.suffit)}</p>
   </div>
 </section>
@@ -74,6 +75,12 @@ const { logiciel: mots } = (await getEntry("commun", "commun"))!.data;
     margin-top: 1.5rem;
     font-weight: 560;
     text-wrap: pretty;
+  }
+  .date {
+    max-width: 46em;
+    margin-top: 1.4rem;
+    font-size: var(--t-petit);
+    color: var(--discret);
   }
   @media (max-width: 52rem) {
     li {

@@ -5,6 +5,8 @@ const port = process.env.PORT ?? "4398";
 const adresse = `http://localhost:${port}`;
 /* Le navigateur sans fenêtre de Playwright, le même que sur GitHub : il révèle des lenteurs que Chrome complet ne montre pas. */
 const lancement = {
+  /** NAVIGATEUR : un autre programme, pour mesurer les textes comme sur GitHub (AGENTS.md). */
+  executablePath: process.env.NAVIGATEUR,
   args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
 };
 

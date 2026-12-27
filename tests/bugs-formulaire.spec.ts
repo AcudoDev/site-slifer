@@ -293,7 +293,7 @@ test.describe("sans script", () => {
       await page.goto(chemin);
       await avec.goto(chemin);
       await avec.waitForFunction(() => (window as unknown as { __slifer?: object }).__slifer);
-      for (const bloc of ["[data-montant]", "[data-avis]", "[data-heures]"]) {
+      for (const bloc of ["[data-montant]", "[data-avis]", "[data-heures]", "[data-seuil-atteint]"]) {
         const texte = await avec.locator(bloc).textContent();
         expect(texte).toBeTruthy();
         expect(await page.locator(bloc).textContent()).toBe(texte);
