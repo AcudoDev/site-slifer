@@ -7,7 +7,7 @@ import type { Etat } from "../vues";
 /*
   Le renvoi faux : à gauche, la page des conclusions ; à droite, les douze pièces. Un fil va de chaque phrase à la pièce qu'elle cite,
   devant le jour de la porte. Un fil juste est tendu. Un numéro faux mène le sien à une autre pièce, une pièce qui dit moins le détend.
-  Le lendemain, les conclusions d'en face prennent la même place : une citation coupée, une affirmation sans pièce, puis la réponse.
+  Ensuite, les conclusions d'en face prennent la même place : une citation coupée, une affirmation sans pièce, un devis qui ne dit pas cela, puis la réponse.
 */
 
 interface Phrase {
@@ -28,8 +28,8 @@ interface Renvois extends Donnees {
   lettre: { titre: string; mots: string[] };
   /** Les deux issues qui changent la phrase. La troisième la garde. */
   issues: Phrase[];
-  /** Les conclusions d'en face : cinq pièces, sept affirmations. Sans `n`, aucune pièce citée ; `coupe`, une citation arrêtée trop tôt. */
-  en_face: { feuille: string; pieces: string[]; fils: { mots: [string, string]; n?: number; coupe?: boolean }[]; reponse: { titre: string; fils: Phrase[] } };
+  /** Les conclusions d'en face : cinq pièces, huit affirmations. Sans `n`, aucune pièce citée ; `ecart`, la pièce citée ne dit pas cela. */
+  en_face: { feuille: string; pieces: string[]; fils: { mots: [string, string]; n?: number; ecart?: boolean }[]; reponse: { titre: string; fils: Phrase[] } };
 }
 
 /** Côté nuit, juste avant la porte. Côté jour, juste après. */
@@ -46,8 +46,8 @@ const XF = -1.02;
 const LIGNE = 0.17;
 const HAUT_LIGNES = 2.15;
 /** La réponse, posée au bas de la page d'en face. */
-const HR = 0.6;
-const BAS_REPONSE = 0.27;
+const HR = 0.74;
+const BAS_REPONSE = 0.12;
 /** Une pièce. Chacune recouvre le bas de la précédente et ne montre que sa bande. */
 const LP = 0.72;
 const HP = 0.5;
@@ -68,16 +68,16 @@ const TLETTRE = 430;
 /** Rangs des lignes qui suivent les neuf phrases. À partir de `SUITE`, elles sont sous la lettre. */
 const CORRIGE = 9;
 const ISSUE = 11;
-const REPONSE = [13, 16];
 const TITRE = 14;
 const SIGNATURE = 15;
 const SUITE = 17;
-const TITRE_FACE = SUITE + 7;
-const TITRE_REPONSE = SUITE + 8;
+const TITRE_FACE = SUITE + 8;
+const TITRE_REPONSE = SUITE + 9;
+const REPONSE = [13, 16, SUITE + 10];
 const NP = 12;
 /** Où commencent une ligne et une bande sur la planche. */
 const placeLigne = (k: number) => (k < SUITE ? [0, k * TLIGNE] : [2 * (TL + 4), TLETTRE + (k - SUITE) * TLIGNE]) as [number, number];
-const placeBande = (k: number) => (k < 15 ? [TL + 4, k * TBANDE] : [2 * (TL + 4), TLETTRE + 9 * TLIGNE + (k - 15) * TBANDE]) as [number, number];
+const placeBande = (k: number) => (k < 15 ? [TL + 4, k * TBANDE] : [2 * (TL + 4), TLETTRE + 11 * TLIGNE + (k - 15) * TBANDE]) as [number, number];
 
 const SEG = 22;
 const FILS = 9;
@@ -85,7 +85,7 @@ const RAYON = 0.0052;
 
 export default function creer(leger: boolean): Scene {
   const groupe = new Group();
-  /** Tout le montage, vu de face. Le lendemain, il est retourné vers le visiteur. */
+  /** Tout le montage, vu de face. Côté jour, il est retourné vers le visiteur. */
   const montage = new Group();
   const planche = toile(PLANCHE, PLANCHE, leger ? 0.5 : 1);
   const papier = `outgoingLight = min(outgoingLight * mix(1.5, 1.7, jour), min(diffuseColor.rgb * 1.22, vec3(mix(0.92, 0.98, jour)))) * mix(mix(0.5, 0.95, smoothstep(0.0, 2.2, vMonde.y)), mix(0.88, 1.0, smoothstep(0.0, 1.4, vMonde.y)), jour);`;
@@ -130,7 +130,7 @@ export default function creer(leger: boolean): Scene {
   const filDoute = instances(
     troncon(),
     matiere({ teintes: [["#c9d1d6", "#39454d"]], rugosite: 0.95, reflets: 0.1, entete: "uniform float uAlerte;", uniformes: { uAlerte: alerte }, fin: `${matFil} outgoingLight = mix(outgoingLight, mix(uCyan * 0.95, uCyanJour, jour), uAlerte);` }),
-    SEG * 2,
+    SEG * 3,
   );
   const epingles = instances(piece(new CylinderGeometry(0.015, 0.015, 0.02, 14).rotateX(Math.PI / 2), 1), carton, FILS * 2);
   /* Ce qui porte les pièces : deux montants fins. La page, elle, tient sur un pied. */
@@ -411,7 +411,7 @@ export default function creer(leger: boolean): Scene {
     }
   }
 
-  /** Le lendemain : les conclusions d'en face, leurs cinq pièces, puis la réponse. */
+  /** Le jour : les conclusions d'en face, leurs cinq pièces, puis la réponse. */
   function enFace() {
     const { en_face: face } = d!;
     const phase = (t0: number, duree: number) => doux(borne((arrivee - t0) / duree));
@@ -431,8 +431,8 @@ export default function creer(leger: boolean): Scene {
       /* Sans pièce citée, le fil part comme les autres, n'arrive nulle part et retombe. */
       viser(y, p.n ?? 4.6);
       if (!p.n) return tendre(filDoute, 0.5 * phase(depart, 0.16) * (1 - phase(depart + 0.16, 0.2)), 0, 0.46);
-      if (p.coupe) B[1] = B[1]! - 0.04;
-      tendre(p.coupe ? filDoute : fils, phase(depart, 0.18), p.coupe ? 0.24 : va(0.13, 0.003, phase(depart + 0.16, 0.1)), long);
+      if (p.ecart) B[1] = B[1]! - 0.04;
+      tendre(p.ecart ? filDoute : fils, phase(depart, 0.18), p.ecart ? 0.24 : va(0.13, 0.003, phase(depart + 0.16, 0.1)), long);
     });
 
     /* La réponse vient du visiteur et se pose au bas de la page d'en face. */

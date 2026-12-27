@@ -8,7 +8,7 @@ import type { CollectionEntry } from "astro:content";
 import { classesA } from "../../scripts/postes";
 interface Props {
   cas: CollectionEntry<"cas">["data"];
-  /** Le lendemain : les conclusions d'en face, puis la réponse préparée. */
+  /** Les conclusions d'en face, puis la réponse préparée. */
   arrive?: boolean;
 }
 interface Renvoi {
@@ -30,8 +30,8 @@ interface Affirmation {
   court: string;
   /** Le numéro de la pièce citée. Sans lui, l'affirmation ne vise rien. */
   n?: number;
-  /** La citation s'arrête avant la suite. */
-  coupe?: boolean;
+  /** La pièce citée ne dit pas cela : une citation coupée, un devis muet. */
+  ecart?: boolean;
   fichier?: string;
   passage: string;
   passage_court?: string;
@@ -62,7 +62,7 @@ const courbe = (de: number, vers: number) => `M0,${milieu(de)} C45,${milieu(de)}
 const mou = (de: number, creux = 155) => `M0,${milieu(de)} C10,${milieu(de) + creux} 72,${milieu(de) + creux + 5} 100,${milieu(de)}`;
 const pendu = (de: number) => `M0,${milieu(de)} C34,${milieu(de)} 52,${milieu(de) + 6} 52,${milieu(de) + 92}`;
 const fils = arrive
-  ? face.lignes.map((r, i) => ({ trace: r.coupe ? mou(i + 1, 66) : r.n ? courbe(i + 1, i + 1) : pendu(i + 1), classe: r.coupe || !r.n ? "mou" : "", i }))
+  ? face.lignes.map((r, i) => ({ trace: r.ecart ? mou(i + 1, 66) : r.n ? courbe(i + 1, i + 1) : pendu(i + 1), classe: r.ecart || !r.n ? "mou" : "", i }))
   : d.renvois.flatMap((r, i) => {
       const [de, vers] = [i + 1, ligne(r.piece)];
       /* Le numéro existe : le fil part d'abord vers la pièce écrite, comme les autres. */
@@ -94,7 +94,7 @@ const regles = "vrac:0-0 tendu:1 lecture:1-1 compare:2 page:3 trouve:4 arret:5";
       <p class="mot">{face.bilan}</p>
       <ol class="phrases" aria-label={face.phrases}>
         {face.lignes.map((r, i) => (
-          <li class:list={[(r.coupe || !r.n) && "tombe"]} style={`--l:${i + 1}`}>
+          <li class:list={[(r.ecart || !r.n) && "tombe"]} style={`--l:${i + 1}`}>
             <span class="mots">
               <span class="long">{r.phrase}</span>
               <span class="court">{r.court}</span>
@@ -105,7 +105,7 @@ const regles = "vrac:0-0 tendu:1 lecture:1-1 compare:2 page:3 trouve:4 arret:5";
       </ol>
       <div class="fils" aria-hidden="true">
         {fils.map((f) => (
-          <svg class:list={["fil", f.classe]} viewBox="0 0 100 700" preserveAspectRatio="none" style={`--i:${f.i}`}>
+          <svg class:list={["fil", f.classe]} viewBox={`0 0 100 ${face.lignes.length * 100}`} preserveAspectRatio="none" style={`--i:${f.i}`}>
             <path d={f.trace} />
           </svg>
         ))}
@@ -114,7 +114,7 @@ const regles = "vrac:0-0 tendu:1 lecture:1-1 compare:2 page:3 trouve:4 arret:5";
         {face.lignes.map((r, i) => {
           const p = r.fichier ? cas.pieces[nommee(r.fichier)] : undefined;
           return (
-            <li class:list={["citee", r.coupe && "tombe", !r.n && "rien"]} style={`--l:${i + 1}`}>
+            <li class:list={["citee", r.ecart && "tombe", !r.n && "rien"]} style={`--l:${i + 1}`}>
               {p ? (
                 <a class="piece" href={`#piece-${nommee(r.fichier!) + 1}`} data-ouvrir>
                   <span class="visuellement-cache">Ouvrir </span>
@@ -605,7 +605,11 @@ const regles = "vrac:0-0 tendu:1 lecture:1-1 compare:2 page:3 trouve:4 arret:5";
     outline-offset: 2px;
   }
 
-  /* Le lendemain, dans le hall clair : les conclusions d'en face. Cinq fils tendus, deux qui ne tiennent pas, et la réponse. */
+  /* Dans le hall clair : les conclusions d'en face. Cinq fils tendus, trois qui ne tiennent pas, et la réponse. Une ligne de plus que la nuit. */
+  .arrive {
+    --H: clamp(18.7rem, 38.5svh, 22rem);
+    --h: calc(var(--H) / 11);
+  }
   .arrive .phrases {
     bottom: calc(var(--h) * 2);
     background-color: #fff;
@@ -665,7 +669,7 @@ const regles = "vrac:0-0 tendu:1 lecture:1-1 compare:2 page:3 trouve:4 arret:5";
     white-space: nowrap;
   }
   ul > .reponse {
-    top: calc(var(--h) * 8.45);
+    top: calc(var(--h) * 9.45);
     left: 0;
     height: calc(var(--h) * 1.55);
   }
@@ -711,6 +715,9 @@ const regles = "vrac:0-0 tendu:1 lecture:1-1 compare:2 page:3 trouve:4 arret:5";
     .renvois {
       --H: clamp(15.5rem, 54svh - 6rem, 22.5rem);
       font-size: 0.8125rem;
+    }
+    .arrive {
+      --H: clamp(17rem, 54svh - 6rem, 22.5rem);
     }
   }
   /* Bac étroit : des phrases courtes, et le nom des pièces à la place de leurs mots. */
