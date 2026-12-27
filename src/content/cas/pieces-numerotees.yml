@@ -1,11 +1,11 @@
 # Trente fichiers reçus dans la nuit. Une pièce gêne : le visiteur décide ce qu'il en fait.
 metier: avocats
-ordre: 1
+ordre: 2
 nom: La pièce qui dessert
 
 seo:
   titre: "Pièce défavorable au client : la voir le premier jour"
-  description: Un client envoie trente fichiers en vrac. Une pièce le dessert, une autre dit l'inverse. Ouvrez-les, voyez le bordereau se faire, puis décidez.
+  description: Un client envoie trente fichiers en vrac. Une phrase le dessert. Voyez laquelle, si l'adversaire l'a déjà, puis décidez ce que vous en faites.
 partage:
   titre: Trente fichiers. Une phrase dessert votre client.
   description: Il arrive à 14 h et demandera si son dossier est bon. Ouvrez ses fichiers, puis décidez de la pièce qui gêne. Exemple fictif.
@@ -22,7 +22,7 @@ temps: 8 minutes
 
 envoi:
   dossier: Solivraie, dossier fictif
-  decor: Une ligne de temps. Vingt-cinq pièces y ont leur numéro, sept documents sont mis à part. Une seule chemise dépasse, le compte rendu de chantier n° 3.
+  decor: Une ligne de temps. Trente et un documents s'y rangent, sept sont mis à part. Vingt-deux sont déjà chez l'adversaire. Une seule chemise dépasse, le compte rendu de chantier n° 3.
   lien_messages: L'e-mail reçu
   titre_messages: L'e-mail de M. Ormeval
   client: "Solivraie, revêtements de sol, dirigée par M. Ormeval. La SCM Kinélune refuse de lui payer 12 264 € : le sol se décolle."
@@ -39,76 +39,79 @@ etapes:
     preuve: "« dossier complet.pdf » : 18 pages, deux à l'envers, une illisible."
     etat: 38 documents lus
   - phrase: Toute l'affaire se lit dans l'ordre.
-    preuve: De la demande de devis, le 12 mai, à la mise en demeure, le 23 novembre.
+    preuve: Un procès-verbal au jour taché se range en septembre, à vérifier.
     etat: 38 rangés
   - phrase: Sept documents sortent du rang.
     preuve: Un doublon, un autre chantier, une lettre entre avocats, confidentielle.
     etat: 31 dans le rang
-  - phrase: Vingt-cinq pièces ont leur numéro.
-    preuve: Un échange d'e-mails fait une seule pièce. Une date reste illisible.
-    etat: 25 numérotées
+  - phrase: Vingt-deux sont déjà chez l'adversaire.
+    preuve: "« Vu » au pied : Kinélune l'a écrit, signé ou reçu."
+    etat: 22 chez l'adversaire
   - phrase: Une pièce dessert votre client.
     preuve: "Compte rendu n° 3 : « on pose quand même pour tenir la date »."
     etat: 1 pièce à trancher
 bouton_lancer: Voir ce qui gêne
 bouton_decider: Passer à la décision
-annonce_fin: Lecture terminée. Vingt-cinq pièces numérotées, sept documents mis à part. Le compte rendu n° 3 attend votre décision.
+annonce_fin: Lecture terminée. Trente et un documents dans l'ordre, dont vingt-deux déjà chez l'adversaire. Sept mis à part. Le compte rendu n° 3 attend votre décision.
 
 poste:
-  # Un jour par place, dans l'ordre du dossier. Un document sans jour précis vient en dernier : la fiche technique, puis le procès-verbal.
-  jours: &jours ["2026-05-12", "2026-05-19", "2026-05-26", "2026-05-27", "2026-06-02", "2026-06-03", "2026-06-09", "2026-07-07", "2026-08-20", "2026-08-24", "2026-08-25", "2026-08-28", "2026-09-01", "2026-09-01", "2026-09-01", "2026-09-02", "2026-09-09", "2026-09-11", "2026-09-14", "2026-09-15", "2026-09-16", "2026-09-18", "2026-10-05", "2026-10-13", "2026-10-21", "2026-11-04", "2026-11-09", "2026-11-23", "2026-11-25", "2026-03", "2026-09"]
-  # Deux places qui se suivent et ne font qu'une pièce : la seconde.
-  suites: &suites [5, 16, 21, 27, 29]
+  # Un jour par place, dans l'ordre du dossier. Le procès-verbal au jour taché se range au 17, jour que donne la facture de solde. La fiche technique n'a pas de jour : elle vient en dernier.
+  jours: &jours ["2026-05-12", "2026-05-19", "2026-05-26", "2026-05-27", "2026-06-02", "2026-06-03", "2026-06-09", "2026-07-07", "2026-08-20", "2026-08-24", "2026-08-25", "2026-08-28", "2026-09-01", "2026-09-01", "2026-09-01", "2026-09-02", "2026-09-09", "2026-09-11", "2026-09-14", "2026-09-15", "2026-09-16", "2026-09-17", "2026-09-18", "2026-10-05", "2026-10-13", "2026-10-21", "2026-11-04", "2026-11-09", "2026-11-23", "2026-11-25", "2026-03"]
+  # Les places que l'adversaire n'a pas, à ce que disent les pièces. Il a écrit, signé ou reçu toutes les autres.
+  absents: &absents [2, 7, 9, 10, 11, 12, 13, 17, 31]
+  # Deux places qui se suivent et ne font qu'une pièce au bordereau : la seconde.
+  suites: &suites [5, 16, 21, 28, 30]
   # Le jour des documents mis à part, dans leur ordre d'arrivée. Vide : aucune date ne se lit.
   ecartes: &ecartes ["2026-08-20", "", "2026-06-22", "2026-06-17", "2026-12-10", "2027-01-12", "2026-09-29"]
-  a_part: à part, sans numéro
+  a_part: à part
   # Le fichier qui en contient neuf : le début de son nom.
   bloc: dossier complet.pdf
   bloc_detail: 18 pages, scannées d'un bloc
   # La pièce qui dépasse : sa place, et ce qui s'écrit à côté d'elle.
   gene: 13
   gene_mot: 1er septembre, compte rendu n° 3
-  # Le procès-verbal : sa place, le jour tel qu'il se lit, puis le jour lu sur l'original.
-  doute: 31
+  # Le procès-verbal : sa place, et le jour tel qu'il se lit sur la copie.
+  doute: 22
   doute_jour: "1?"
-  original: "2026-09-17"
-  original_mot: 17 septembre, l'original
+  vu: vu
+  vu_dit: déjà chez l'adversaire
+  # La pièce arrivée après l'assignation : son jour, son nom, et ce qui s'écrit au-dessus d'elle.
+  tardive: { jour: "17", mois: sept., nom: Chantier 5, mot: reçue le 18 février }
   liste: Documents reçus
   numero: pièce n°
   suite: même pièce que la précédente
 scene:
   gene: 13
-  doute: 31
+  doute: 22
   jours: *jours
+  absents: *absents
   suites: *suites
   ecartes: *ecartes
   # Les neuf premiers documents arrivent dans un seul fichier.
   bloc: 9
+  vu: vu
   jour_illisible: 1? sept.
-  original: "2026-09-17"
   # La phrase qui se lit sur la pièce quand elle sort du rang.
   titre: Compte rendu n° 3
   phrase: [on pose, quand même, pour tenir, la date]
+  # La pièce arrivée après l'assignation, et la phrase qui contredit l'acte.
+  tardive: { titre: Compte rendu n° 5, phrase: [elle demande, de reprendre, la bulle] }
 
 arrivee:
-  nom: Procès-verbal de réception, l'original
-  absent: jour inconnu
-  arrive: 17 septembre
-  fichier: Apporté le lundi 18 janvier 2027 à 14 h, exemple fictif
-  annonce: L'original porte le 17 septembre. Le procès-verbal prend sa place, sept autres numéros avancent d'un cran.
+  nom: Compte rendu de chantier n° 5, le jour de la réception
+  fichier: IMG_1258.jpg, reçu le jeudi 18 février 2027, exemple fictif
+  annonce: Communiqué, le compte rendu n° 5 prend la suite. Aucun numéro déjà communiqué ne bouge. Il contredit une phrase de l'assignation.
   papier:
-    de: PROCÈS-VERBAL DE RÉCEPTION DES TRAVAUX
-    nature: "Maître de l'ouvrage : SCM Kinélune. Entreprise : Solivraie SARL"
+    de: COMPTE RENDU N° 5
+    nature: "Chantier : Kinélune, salle de rééducation"
     infos:
-      - "Marché : devis n° D-2026-118 accepté le 2 juin 2026"
-      - "Travaux : sol de la salle de rééducation, 140 m², achevés le 10 septembre 2026"
-    lignes:
-      - ["[X] Réception sans réserve"]
-      - ["[  ] Réception avec réserves"]
-      - ["Réserves : néant"]
-    pied: "Fait à Montcéleste, le **17 septembre 2026**, en deux exemplaires"
-    stylo: Mme Quenelac. M. Tisserin
-  lu: Sur l'original, le second chiffre est un 7. La copie ne permettait pas de le dire.
+      - Jeudi 17 septembre 2026
+      - "1. Réception signée, sans réserve."
+      - "2. **Mme Quenelac : elle demande de reprendre la bulle** côté balnéothérapie. Je lui ai dit que nous reviendrons."
+      - "3. Fin du chantier, matériel rendu."
+    pied: "Diffusion : **Mme Quenelac, remis en main propre**"
+    stylo: M. Tisserin
+  lu: "Votre assignation dit, page 2 : « Ce jour-là, elle n'a demandé aucune reprise. » Cette feuille dit l'inverse, et Kinélune l'a déjà. Un compte rendu au moins lui a donc été remis : la question se pose de nouveau pour le n° 3."
 
 # « reçu tel quel » d'abord, « lu » ensuite. Entre deux doubles étoiles : la preuve, surlignée une fois la pièce lue.
 # Les six photos ont été faites à la main, pas par « npm run photos » : leur genre reste « feuille ».
@@ -150,7 +153,7 @@ pieces:
     propre: Bon de livraison n° BL-4471, second exemplaire
     date: 20 août 2026
     etat: ecarte
-    lu: Même numéro, même date, mêmes quantités et même signature que Scan_07.pdf. La copie est gardée, sans numéro.
+    lu: Même numéro, même date, mêmes quantités et même signature que Scan_07.pdf. La copie est gardée, à part.
     papier: &livraison
       de: NÉGOCE BRUMELOT, fournitures pour sols
       nature: "BON DE LIVRAISON N° **BL-4471**"
@@ -164,7 +167,7 @@ pieces:
       pied: Reçu complet le 20 août 2026.
       stylo: M. Tisserin
   - fichier: dossier complet.pdf, p. 4 et 5
-    case: { place: 24, nom: Constat, detail: 13 oct. }
+    case: { place: 25, nom: Constat, detail: 13 oct. }
     envoi: 1
     genre: feuille
     propre: Constat de visite signé des deux parties, 11 m² décollés
@@ -193,7 +196,7 @@ pieces:
         - "Client : SCM Kinélune. Salle de rééducation"
         - "Surface relevée : **140 m²**"
   - fichier: dossier complet.pdf, p. 7 à 14
-    case: { place: 30, nom: Fiche, detail: mars 2026 }
+    case: { place: 31, nom: Fiche, detail: mars 2026 }
     envoi: 1
     genre: feuille
     propre: Fiche technique du revêtement, édition de mars 2026, huit pages
@@ -239,13 +242,13 @@ pieces:
         - [TVA 20 %, "470,00 €"]
         - [Total TTC, "2 820,00 €"]
   - fichier: dossier complet.pdf, p. 17
-    case: { place: 31, nom: PV signé, detail: "sept., jour ?" }
+    case: { place: 22, nom: PV signé, detail: "sept., jour ?" }
     envoi: 1
     genre: feuille
     propre: Procès-verbal de réception sans réserve, signé des deux parties
     date: septembre 2026, jour illisible
     etat: question
-    lu: Le second chiffre du jour est masqué. Une seule pièce donne un jour, la facture de Solivraie, qui dit le 17.
+    lu: Le second chiffre du jour est masqué. Une seule pièce donne un jour, la facture de Solivraie, qui dit le 17. Il se range là, à vérifier sur l'original.
     papier:
       de: PROCÈS-VERBAL DE RÉCEPTION DES TRAVAUX
       nature: "Maître de l'ouvrage : SCM Kinélune. Entreprise : Solivraie SARL"
@@ -311,7 +314,7 @@ pieces:
       pied: "Diffusion : ____"
       stylo: M. Tisserin
   - fichier: F-2026-342.pdf
-    case: { place: 22, nom: Solde, detail: 18 sept. }
+    case: { place: 23, nom: Solde, detail: 18 sept. }
     envoi: 1
     genre: feuille
     propre: Facture de solde n° F-2026-342 de 12 264,00 € TTC
@@ -359,7 +362,7 @@ pieces:
     lu: Le même bon se trouve à la page 3 du « dossier complet ». Il porte le lot de la colle, 7C-181.
     papier: *livraison
   - fichier: relance 2.pdf
-    case: { place: 26, nom: Relance 2, detail: 4 nov. }
+    case: { place: 27, nom: Relance 2, detail: 4 nov. }
     envoi: 1
     genre: feuille
     propre: Seconde relance, 12 264,00 €
@@ -419,7 +422,7 @@ pieces:
     propre: Confirmation de commande du fournisseur
     date: 17 juin 2026
     etat: ecarte
-    lu: "Elle ne prouve rien que le bon de livraison ne dise déjà. Proposition : la laisser au dossier, sans numéro."
+    lu: "Elle ne prouve rien que le bon de livraison ne dise déjà. Proposition : la laisser au dossier, à part."
     papier:
       de: NÉGOCE BRUMELOT, fournitures pour sols
       nature: Confirmation de commande
@@ -476,7 +479,7 @@ pieces:
         - ["**Nous ne retenons pas la barrière à 3 192 €.** Le budget est bouclé et la salle doit rouvrir le 14, les rendez-vous sont pris. Merci de poser comme prévu au devis."]
         - [Mme Quenelac]
   - fichier: LRAR.pdf
-    case: { place: 28, nom: Demeure, detail: 23 nov. }
+    case: { place: 29, nom: Demeure, detail: 23 nov. }
     envoi: 1
     genre: feuille
     propre: Mise en demeure de payer 12 264,00 €, lettre recommandée
@@ -507,7 +510,7 @@ pieces:
       pied: "Diffusion : ____"
       stylo: M. Tisserin
   - fichier: sol qui se decolle.msg
-    case: { place: 23, nom: Décollé, detail: 5 oct. }
+    case: { place: 24, nom: Décollé, detail: 5 oct. }
     envoi: 1
     genre: feuille
     propre: E-mail signalant l'extension du décollement et suspendant le paiement
@@ -586,7 +589,7 @@ pieces:
         - ["Bonjour, voici le devis signé."]
         - [Mme Quenelac]
   - fichier: relance 1.pdf
-    case: { place: 25, nom: Relance 1, detail: 21 oct. }
+    case: { place: 26, nom: Relance 1, detail: 21 oct. }
     envoi: 1
     genre: feuille
     propre: Première relance, 12 264,00 €
@@ -622,7 +625,7 @@ pieces:
     propre: Attestation de M. Lorcival, poseur chez Solivraie
     date: 12 janvier 2027
     etat: ecarte
-    lu: "Elle dit le contraire du compte rendu n° 3, écrit le jour même. Il y manque aussi des mentions et une pièce d'identité. Pas de numéro tant que vous n'avez pas tranché."
+    lu: "Elle dit le contraire du compte rendu n° 3, écrit le jour même. Il y manque aussi des mentions et une pièce d'identité. Elle reste à part tant que vous n'avez pas tranché."
     description: "Photo d'une feuille écrite à la main : attestation de M. Bastien Lorcival, poseur, datée du 12 janvier 2027. Il écrit que le chef de chantier a prévenu Mme Quenelac du risque de décollement."
     papier:
       de: Attestation
@@ -681,7 +684,7 @@ pieces:
         - ["Bonjour, le fabricant reprend les seaux du **lot 7C-118, dont l'adhérence est insuffisante**. Merci de vérifier vos livraisons de l'été."]
         - [Négoce Brumelot]
   - fichier: RE relance 2.msg
-    case: { place: 27, nom: Refus, detail: 9 nov. }
+    case: { place: 28, nom: Refus, detail: 9 nov. }
     envoi: 1
     genre: feuille
     propre: E-mail de refus de paiement
@@ -696,7 +699,7 @@ pieces:
         - ["Le sol se décolle. **Nous ne paierons pas le solde tant que la cause n'est pas établie.**"]
         - [Mme Quenelac]
   - fichier: Scan_31.jpg
-    case: { place: 29, nom: Reçu, detail: 25 nov. }
+    case: { place: 30, nom: Reçu, detail: 25 nov. }
     envoi: 1
     genre: feuille
     propre: Avis de réception de la mise en demeure
@@ -741,8 +744,7 @@ pieces:
 
 decision:
   titre: Le compte rendu n° 3 attend votre décision.
-  texte: Il prouve que l'humidité a été mesurée et la barrière proposée. Il contient aussi une phrase du chef de chantier qui dessert votre client.
-  avant: "Rien ne dit si Kinélune l'a déjà reçu : la case « Diffusion » est vide."
+  texte: Il prouve que l'humidité a été mesurée et la barrière proposée. Une phrase du chef de chantier y dessert votre client. Rien ne montre que Kinélune l'ait reçu.
   doutes:
     - texte: Le compte rendu de chantier n° 3
       montant: point 5
@@ -753,54 +755,83 @@ decision:
     - texte: L'attestation qui dit le contraire
       montant: 12 janvier
       fichier: attestation.jpg
-    - texte: Le procès-verbal de réception
-      montant: jour illisible
-      fichier: dossier complet.pdf, p. 17
   question: Que faites-vous de cette pièce ?
   refus:
     choix: Et la lettre où l'avocat adverse propose 8 000 € ?
-    raison: "C'est une lettre entre avocats, sans la mention « officielle ». Le secret professionnel la couvre (article 66-5 de la loi du 31 décembre 1971) et elle ne peut pas être produite. Écrire « officielle » dessus ne suffirait plus : depuis 2026, la lettre ne doit aussi reprendre aucun échange confidentiel (règlement intérieur national, article 3.2). Votre client n'aurait pas dû la recevoir. L'offre, elle, est à lui dire de vive voix."
-  note: Dans les trois cas, tout est déjà prêt à relire.
+    raison: "C'est une lettre entre avocats : le secret professionnel la couvre (article 66-5 de la loi du 31 décembre 1971), elle ne peut pas être produite. La mention « officielle » ne suffirait pas. Depuis la décision de juin 2026, il faut deux conditions : la lettre ne fait référence à rien de confidentiel, et elle vaut acte de procédure ou donne la position du client (règlement intérieur national, article 3.2). L'offre, elle, est à dire à votre client de vive voix."
+  note: La fiche de 14 h est prête. Le bordereau vient plus tard, quand votre assignation est écrite.
   voir: Voir ce qui est prêt
   revenir: Revenir à la décision
   choix:
-    - onglet: Produire
-      choix: Je la produis et je l'explique
-      effet: L'adversaire ne pourra pas la « découvrir ». Le juge la lira en entier.
-      si: Si vous la produisez
-      joint: produire la pièce et l'expliquer
-      titre: Le juge la lira avec votre explication.
-      texte: Elle devient la pièce n° 12. Le bordereau passe à 26 pièces, et chaque numéro qui suit a déjà bougé. Le jeu à communiquer aussi.
-      risque_titre: Avant de communiquer
-      risque: Vous versez vous-même la phrase qui gêne. Le message demande donc l'accord de votre client.
-      principal: message_a
-      autres: [avant14, bordereau_a, jeu_a, chronologie_a, note_a, dates, relecture]
-    - onglet: Garder
-      choix: Je la garde au dossier
-      effet: Le bordereau reste à 25 pièces. Vos écritures ne la contrediront pas.
-      si: Si vous la gardez au dossier
-      joint: garder la pièce au dossier
-      titre: Elle reste au dossier, et vous savez où elle se devine.
-      texte: Quatre traces en restent visibles dans vos autres pièces. Vous les lisez avant que l'adversaire ne les relève.
-      risque_titre: Ce qui peut revenir
-      risque: L'adversaire peut demander au juge d'en ordonner la production (articles 11 et 142 du Code de procédure civile).
-      principal: message_b
-      autres: [avant14, note_b, bordereau_b, jeu_b, chronologie_b, dates, relecture]
     - onglet: Interroger
       choix: J'interroge d'abord mon client
-      effet: Vous lui demandez qui l'a reçue. Le bordereau, lui, reste provisoire.
+      effet: À 14 h, vous lui demandez qui l'a reçue. Rien n'est encore écrit.
       si: Si vous interrogez d'abord votre client
       joint: interroger d'abord le client
-      titre: Vous décidez à 14 h, avec sa réponse.
-      texte: Le message lui demande de venir avec son chef de chantier, d'apporter les originaux et de dire qui les a reçus.
-      risque_titre: Ce qui reste ouvert
-      risque: Les numéros 1 à 11 sont acquis. Les suivants attendent sa réponse, et rien ne peut être communiqué.
-      principal: message_c
-      autres: [avant14, bordereau_c, chronologie_c, dates, relecture]
+      titre: Vous savez quoi demander à votre client.
+      texte: "À 14 h, trois questions : qui a reçu les comptes rendus de chantier, quel jour la réception a été signée, et si l'offre de 8 000 € a eu une réponse."
+      risque_titre: Avant tout
+      risque: Le courrier à Me Aubrelin attend votre signature.
+      principal: avant14
+      autres: [confrere, message, chronologie, liste, relecture]
+    - onglet: Produire
+      choix: Après 14 h, je la produis et je l'explique
+      effet: Le juge la lit en entier, avec votre explication.
+      si: Si vous la produisez, une fois l'assignation écrite
+      joint: produire la pièce et l'expliquer
+      titre: Le juge la lira avec votre explication.
+      texte: "Votre assignation est écrite : le bordereau et le jeu suivent, 26 pièces. Le compte rendu porte le n° 12. L'original, apporté à 14 h, date le procès-verbal du 17 septembre."
+      risque_titre: Avant de communiquer
+      risque: Vous versez vous-même la phrase qui gêne. Il vous faut l'accord de votre client.
+      principal: note_a
+      autres: [bordereau_a, jeu_a, avant14, relecture]
+    - onglet: Garder
+      choix: Après 14 h, je la garde au dossier
+      effet: Le bordereau se fait sans elle. Vos écritures ne la contrediront pas.
+      si: Si vous la gardez au dossier, une fois l'assignation écrite
+      joint: garder la pièce au dossier
+      titre: Elle reste au dossier, et vous savez où elle se devine.
+      texte: "Votre assignation est écrite : le bordereau et le jeu suivent, 25 pièces. Quatre d'entre elles laissent deviner celle que vous gardez."
+      risque_titre: Ce qui peut revenir
+      risque: L'adversaire peut demander au juge d'en ordonner la production (articles 11 et 142 du Code de procédure civile).
+      principal: note_b
+      autres: [bordereau_b, jeu_b, avant14, relecture]
 
 # Une ligne vide sépare deux paragraphes. « - » ou « 1. » : une liste. Quatre traits bas : un blanc à remplir.
 documents:
-  - id: message_a
+  - id: avant14
+    nom: À lire avant 14 h
+    detail: "Trois phrases, et ce que l'adversaire a déjà"
+    titre: À lire avant 14 h
+    texte: |
+      **D'abord, Me Aubrelin vous a précédé.** À prévenir par écrit avant toute diligence (RIN, article 9.1).
+
+      **Trois phrases vont contre votre client.** Kinélune en a déjà deux.
+    tableau:
+      colonnes: [La phrase, "Où, et pourquoi", "Déjà chez Kinélune ?"]
+      lignes:
+        - ["« on pose quand même pour tenir la date […]. Je ne le lui ai pas dit clairement »", "Compte rendu n° 3, point 5. Humidité mesurée le même jour : 5,8 %, pour un seuil de 4,5 %.", "Rien ne le montre"]
+        - ["« C'est la colle qui finit de tirer, rien d'anormal. »", "E-mail de M. Ormeval, 16 septembre 2026. Il rassure, sans parler de la mesure.", "Oui, elle l'a reçu"]
+        - ["« Elle informe le client par écrit de tout dépassement du seuil. »", "Devis, page 2, article 6. Aucun écrit envoyé ne donne le chiffre.", "Oui, avec le devis"]
+  - id: confrere
+    nom: Le courrier à Me Aubrelin
+    detail: "À signer avant toute diligence"
+    a: "Me Aubrelin, avocat"
+    objet: "Solivraie / SCM Kinélune"
+    texte: |
+      Le 18 janvier 2027
+
+      Mon cher Confrère,
+
+      M. Ormeval, dirigeant de la société Solivraie, me demande de prendre votre suite dans l'affaire qui l'oppose à la SCM Kinélune.
+
+      Je vous en informe avant toute diligence, comme le veut l'article 9.1 de notre règlement intérieur national. **Des sommes vous restent-elles dues dans ce dossier ?**
+
+      Je vous remercie de me transmettre ses éléments, et de me dire si une réponse a été donnée à notre confrère Me Corvandier, avocat de la SCM Kinélune.
+
+      Votre bien dévoué confrère,
+      Me Valtorin
+  - id: message
     nom: Le message au client
     detail: Un e-mail, prêt à partir
     a: "M. Ormeval, Solivraie"
@@ -810,28 +841,172 @@ documents:
 
       Vos trente fichiers sont bien arrivés, et ils sont classés.
 
-      J'envisage de communiquer à la partie adverse le compte rendu de chantier n° 3, du 1er septembre 2026. Il contient les mesures d'humidité, et une phrase de M. Tisserin que nous devons relire ensemble. **Rien ne part avant votre accord.**
+      Avant de décider quelles pièces communiquer, je dois vous entendre, ainsi que M. Tisserin, sur la journée du 1er septembre 2026. **Merci de venir avec lui à 14 h.** S'il ne peut pas se déplacer, il doit pouvoir être joint. D'ici là, ne transmettez aucune pièce à personne.
 
-      Merci d'apporter à 14 h :
+      Merci d'apporter :
 
-      1. L'original du procès-verbal de réception. Le jour est taché sur le scan.
-      2. L'original du compte rendu n° 3.
+      1. Les originaux des quatre comptes rendus de chantier, en me disant qui les a reçus.
+      2. L'original du procès-verbal de réception. Le jour est taché sur le scan.
       3. Tout écrit envoyé à Mme Quenelac sur l'humidité ou le risque de décollement.
       4. Les trois photos jointes à son message du 5 octobre.
       5. L'original de la page 15 du classeur, illisible.
-      6. Toute réponse déjà donnée à l'avocat de Kinélune, par vous ou par Me Aubrelin.
-
-      Dites-moi aussi qui a reçu les comptes rendus de chantier. M. Tisserin doit pouvoir être joint pendant notre rendez-vous.
+      6. Toute réponse déjà donnée à l'avocat de Kinélune, et les dernières notes d'honoraires de Me Aubrelin, payées ou non.
 
       Ne modifiez aucun document et n'en rédigez pas de nouveau.
 
       À tout à l'heure,
       Me Valtorin
+  - id: chronologie
+    nom: La chronologie
+    detail: "Trente-trois lignes, chacune avec sa pièce"
+    titre: "Chronologie, Solivraie contre Kinélune"
+    sous_titre: Document interne
+    tableau:
+      colonnes: [Date, Ce que disent les pièces, Pièce]
+      lignes:
+        - ["Mars 2026", "La fiche technique fixe l'humidité du support à 4,5 % au maximum. Au-delà, elle demande une barrière anti-humidité.", "Fiche technique, p. 4"]
+        - ["12 mai 2026", "Kinélune demande un devis pour le sol de sa salle de rééducation.", "E-mail du 12 mai"]
+        - ["19 mai 2026", "Solivraie visite la salle et relève 140 m².", "Fiche de visite"]
+        - ["26 mai 2026", "Solivraie établit le devis n° D-2026-118 : 17 520,00 € TTC, « pour un support sec et sain ».", "Devis, p. 1"]
+        - ["27 mai 2026", "Solivraie envoie le devis et signale ses conditions générales en page 2.", "E-mail du 27 mai"]
+        - ["2 juin 2026", "Mme Quenelac accepte le devis et le renvoie signé.", "Devis, p. 1, et e-mail du 2 juin"]
+        - ["3 juin 2026", "Solivraie facture l'acompte de 30 % : 5 256,00 € TTC.", "Facture d'acompte"]
+        - ["9 juin 2026", "Solivraie reçoit de Kinélune un virement de 5 256,00 €.", "Avis de virement"]
+        - ["16 juin 2026", "Solivraie commande les fournitures chez Négoce Brumelot.", "Bon de livraison"]
+        - ["6 juillet 2026", "Solivraie fixe le chantier du 24 août au 10 septembre 2026.", "E-mail du 7 juillet, message cité"]
+        - ["7 juillet 2026", "Mme Quenelac accepte ces dates et annonce la réouverture pour le 14 septembre.", "E-mail du 7 juillet"]
+        - ["20 août 2026", "147 m² de revêtement et trois seaux de colle, lot 7C-181, sont livrés à Solivraie.", "Bon de livraison"]
+        - ["24 août 2026", "Le chantier démarre par la dépose de l'ancien sol.", "Compte rendu n° 1"]
+        - ["25 août 2026", "M. Tisserin photographie une auréole ancienne de 60 cm, côté balnéothérapie. L'ancien sol y était déjà décollé.", "Photo du 25 août"]
+        - ["28 août 2026", "Le ragréage est coulé. Le séchage est à contrôler avant la pose.", "Compte rendu n° 2"]
+        - ["1er septembre 2026", "M. Tisserin mesure l'humidité : 4,1 %, 4,4 %, et 5,8 % côté balnéothérapie. Il note une barrière proposée à Mme Quenelac, et un risque de décollement qu'il ne lui a « pas dit clairement ».", "Compte rendu n° 3"]
+        - ["1er septembre 2026", "Solivraie établit et envoie un devis de barrière anti-humidité : 3 192,00 € TTC, « au vu de la mesure d'humidité du 1er septembre 2026 ».", "Devis complémentaire, et e-mail du 1er septembre"]
+        - ["2 septembre 2026, 9 h 14", "Mme Quenelac refuse la barrière et demande de « poser comme prévu au devis ».", "E-mail du 2 septembre"]
+        - ["9 septembre 2026", "La pose est finie.", "Compte rendu n° 4"]
+        - ["10 septembre 2026", "Les travaux sont achevés, selon le procès-verbal.", "Procès-verbal de réception"]
+        - ["11 septembre 2026, 11 h 06", "Mme Quenelac écrit que le sol est très beau. Elle propose de signer la réception le soir même, sinon la semaine suivante.", "E-mail du 11 septembre"]
+        - ["14 septembre 2026, 9 h 12", "La salle est rouverte, selon le message de téléphone de Kinélune.", "SMS du 14 septembre"]
+        - ["15 septembre 2026, 8 h 31", "Mme Quenelac signale une bulle côté balnéothérapie.", "E-mail du 15 septembre"]
+        - ["16 septembre 2026, 18 h 47", "M. Ormeval répond que la colle finit de tirer, « rien d'anormal ».", "E-mail du 16 septembre"]
+        - ["Septembre 2026, jour à vérifier", "Mme Quenelac et M. Tisserin signent la réception des travaux, sans réserve. La facture de solde dit le 17.", "Procès-verbal de réception"]
+        - ["18 septembre 2026", "Solivraie facture le solde : 12 264,00 € TTC, échéance au 18 octobre 2026. La facture dit les travaux réceptionnés le 17 septembre.", "Facture de solde"]
+        - ["5 octobre 2026", "Mme Quenelac écrit que le décollement s'étend et suspend le paiement.", "E-mail du 5 octobre"]
+        - ["13 octobre 2026", "Les deux parties relèvent 11 m² décollés, côté balnéothérapie, et 129 m² qui adhèrent. Solivraie reprendra la zone à ses frais, une fois le solde réglé.", "Constat, p. 1 et 2"]
+        - ["21 octobre 2026", "Première relance de Solivraie, pour 12 264,00 €.", "Première relance"]
+        - ["4 novembre 2026", "Seconde relance, pour le même montant.", "Seconde relance"]
+        - ["9 novembre 2026", "Mme Quenelac refuse de payer le solde tant que la cause n'est pas établie.", "E-mail du 9 novembre"]
+        - ["23 novembre 2026", "Solivraie met Kinélune en demeure de payer 12 264,00 € sous quinze jours.", "Mise en demeure"]
+        - ["25 novembre 2026", "Kinélune reçoit la lettre recommandée.", "Avis de réception"]
+  - id: liste
+    nom: La liste de travail
+    detail: "31 documents dans l'ordre, sept à part"
+    titre: "Liste de travail, Solivraie contre Kinélune"
+    sous_titre: "Interne. À reprendre dans votre logiciel"
+    telecharger: liste-de-travail.csv
+    tableau:
+      colonnes: [Date, Document, Émetteur, "Déjà chez Kinélune ?"]
+      lignes:
+        - ["12/05/2026", "E-mail, demande de devis", "SCM Kinélune", "Oui, elle l'a écrit"]
+        - ["19/05/2026", "Fiche de visite, 140 m²", "Solivraie", "Rien ne le montre"]
+        - ["26/05/2026", "Devis n° D-2026-118 et conditions générales, signé le 02/06/2026", "Solivraie", "Oui, elle l'a signé"]
+        - ["27/05/2026", "E-mail, envoi du devis", "Solivraie", "Oui, elle l'a reçu"]
+        - ["02/06/2026", "E-mail, retour du devis signé", "SCM Kinélune", "Oui, elle l'a écrit"]
+        - ["03/06/2026", "Facture d'acompte n° F-2026-207", "Solivraie", "Oui, il lui est adressé"]
+        - ["09/06/2026", "Avis de virement reçu, 5 256,00 €", "Banque de Solivraie", "Rien ne le montre"]
+        - ["07/07/2026", "E-mails, dates du chantier", "SCM Kinélune et Solivraie", "Oui, elle l'a écrit"]
+        - ["20/08/2026", "Bon de livraison n° BL-4471", "Négoce Brumelot", "Rien ne le montre"]
+        - ["24/08/2026", "Compte rendu de chantier n° 1", "Solivraie", "Rien ne le montre"]
+        - ["25/08/2026", "Photo annotée, pied du mur", "Solivraie", "Rien ne le montre"]
+        - ["28/08/2026", "Compte rendu de chantier n° 2", "Solivraie", "Rien ne le montre"]
+        - ["01/09/2026", "Compte rendu de chantier n° 3", "Solivraie", "Rien ne le montre"]
+        - ["01/09/2026", "Devis complémentaire n° D-2026-131", "Solivraie", "Oui, elle l'a reçu"]
+        - ["01/09/2026", "E-mail, envoi du devis complémentaire", "Solivraie", "Oui, elle l'a reçu"]
+        - ["02/09/2026", "E-mail, refus de la barrière", "SCM Kinélune", "Oui, elle l'a écrit"]
+        - ["09/09/2026", "Compte rendu de chantier n° 4", "Solivraie", "Rien ne le montre"]
+        - ["11/09/2026", "E-mail, signature de la réception", "SCM Kinélune", "Oui, elle l'a écrit"]
+        - ["14/09/2026", "SMS, réouverture de la salle", "SCM Kinélune", "Oui, elle l'a écrit"]
+        - ["15/09/2026", "E-mail, une bulle", "SCM Kinélune", "Oui, elle l'a écrit"]
+        - ["16/09/2026", "E-mail, réponse sur la bulle", "Solivraie", "Oui, elle l'a reçu"]
+        - ["09/2026, jour à vérifier", "Procès-verbal de réception", "Solivraie et SCM Kinélune", "Oui, elle l'a signé"]
+        - ["18/09/2026", "Facture de solde n° F-2026-342", "Solivraie", "Oui, il lui est adressé"]
+        - ["05/10/2026", "E-mail, le décollement s'étend", "SCM Kinélune", "Oui, elle l'a écrit"]
+        - ["13/10/2026", "Constat de visite, 11 m²", "Solivraie et SCM Kinélune", "Oui, elle l'a signé"]
+        - ["21/10/2026", "Première relance", "Solivraie", "Oui, il lui est adressé"]
+        - ["04/11/2026", "Seconde relance", "Solivraie", "Oui, il lui est adressé"]
+        - ["09/11/2026", "E-mail, refus de payer", "SCM Kinélune", "Oui, elle l'a écrit"]
+        - ["23/11/2026", "Mise en demeure", "Solivraie", "Oui, elle l'a reçu"]
+        - ["25/11/2026", "Avis de réception", "Service postal", "Oui, elle l'a signé"]
+        - ["03/2026", "Fiche technique du revêtement", "Talvérine, fabricant", "Rien ne le montre"]
+    groupes:
+      - titre: "À part, sept documents"
+        lignes:
+          - { nom: "Le second bon de livraison", note: "Doublon de Scan_07.pdf.", fichier: "dossier complet.pdf, p. 3" }
+          - { nom: "Une page illisible", note: "Demandée à votre client.", fichier: "dossier complet.pdf, p. 15" }
+          - { nom: "La facture de la résidence des Ormes", note: "Un autre client, un autre chantier.", fichier: "dossier complet.pdf, p. 16" }
+          - { nom: "La confirmation de commande", note: "Le bon de livraison suffit.", fichier: "document.pdf" }
+          - { nom: "L'alerte sur la colle", note: "Un autre lot que celui livré.", fichier: "TR info colle.msg" }
+          - { nom: "La lettre de l'avocat adverse", note: "Couverte par le secret.", fichier: "TR offre avocat adverse URGENT.pdf" }
+          - { nom: "L'attestation de M. Lorcival", note: "Contredite par le compte rendu n° 3.", fichier: "attestation.jpg" }
+  - id: relecture
+    nom: Votre relecture
+    detail: Ce qui est à vérifier avant de signer
+    titre: Ce qui est à vérifier avant de signer
+    texte: |
+      Vous signez, donc vous relisez. Voici où une erreur de lecture coûterait le plus cher. Chaque ligne ouvre sa pièce. Les originaux reçus n'ont pas été modifiés.
+    groupes:
+      - titre: "Six lectures à refaire vous-même"
+        lignes:
+          - { nom: "La phrase sur le risque", note: "Lu : « Je ne le lui ai pas dit clairement. » Sans ce « pas », la décision change de sens.", fichier: "IMG_1207.jpg" }
+          - { nom: "Les mesures", note: "Lu : 4,1 %, 4,4 % et 5,8 %, pour un seuil de 4,5 %.", fichier: "IMG_1207.jpg" }
+          - { nom: "Le jour de la réception", note: "Lu : « 1 », puis une tache, puis « septembre 2026 ».", fichier: "dossier complet.pdf, p. 17" }
+          - { nom: "L'engagement de reprise", note: "Lu sur une page à l'envers : « à ses frais, une fois le solde réglé », avec deux signatures.", fichier: "dossier complet.pdf, p. 4 et 5" }
+          - { nom: "Le lot de colle", note: "Lu : 7C-181 livré, 7C-118 repris. Une étiquette de seau lèverait le doute.", fichier: "Scan_07.pdf" }
+          - { nom: "La mention de la mesure", note: "Lu : « au vu de la mesure d'humidité du 1er septembre 2026 ». Kinélune a donc su qu'une mesure existait.", fichier: "dossier complet.pdf, p. 18" }
+      - titre: "Six regroupements proposés au bordereau"
+        lignes:
+          - { nom: "Le devis envoyé, puis renvoyé signé", date: "27 mai et 2 juin 2026", note: "Deux e-mails, une pièce." }
+          - { nom: "Les dates du chantier, puis leur accord", date: "6 et 7 juillet 2026", note: "Déjà dans le même fichier.", fichier: "RE planning.msg" }
+          - { nom: "L'option envoyée, puis refusée", date: "1er et 2 septembre 2026", note: "Deux e-mails, une pièce." }
+          - { nom: "La bulle signalée, puis la réponse", date: "15 et 16 septembre 2026", note: "Deux e-mails, une pièce." }
+          - { nom: "La seconde relance, puis le refus de payer", date: "4 et 9 novembre 2026", note: "Un courrier et sa réponse, une pièce." }
+          - { nom: "La mise en demeure et son avis de réception", date: "23 et 25 novembre 2026", note: "Une pièce. Aucun numéro de recommandé ne les relie : seuls les noms et les dates concordent." }
+      - titre: "Ce qui manque"
+        lignes:
+          - { nom: "Le jour du procès-verbal", note: "Il existe un second exemplaire. À défaut, l'agenda de M. Tisserin, qui a signé.", fichier: "dossier complet.pdf, p. 17" }
+          - { nom: "Les trois photos de l'e-mail du 5 octobre", note: "Annoncées, jamais reçues.", fichier: "sol qui se decolle.msg" }
+          - { nom: "L'écrit que le chef de chantier devait envoyer", note: "« à faire par écrit » : aucun des trente fichiers n'y répond.", fichier: "IMG_1207.jpg" }
+      - titre: "Les montants, recoupés"
+        lignes:
+          - { nom: "17 520,00 € moins 5 256,00 € : il reste 12 264,00 €", note: "Le devis, l'avis de virement, la facture de solde, les relances et la mise en demeure concordent." }
+  - id: note_a
+    nom: La note pour relire votre assignation
+    detail: "Interne. Ce qui est prouvé, et ce qui ne l'est pas"
+    titre: Note pour relire votre assignation
+    sous_titre: "Confidentiel, ne sort pas du cabinet"
+    texte: |
+      **Ce que les pièces permettent d'écrire**
+
+      - L'humidité a été mesurée avant la pose (pièce n° 12).
+      - Une barrière a été proposée le même jour, puis chiffrée (pièces n° 12 et 13). Mme Quenelac l'a refusée par écrit et a demandé de poser (pièce n° 14, page 2).
+      - Le décollement touche 11 m² sur 140 (pièce n° 22, page 1).
+
+      **Ce qu'elles ne permettent pas d'écrire**
+
+      - Que Mme Quenelac a été clairement avertie du risque. La pièce n° 12 dit l'inverse.
+      - Que le dépassement du seuil lui a été signalé par écrit. Aucun écrit ne le montre, et les conditions générales de Solivraie le promettent (pièce n° 3, page 2, article 6).
+
+      **Ce que l'adversaire lira**
+
+      - « on pose quand même pour tenir la date » (pièce n° 12). Il la rapprochera de la fiche technique (pièce n° 26, page 4) et de « rien d'anormal » (pièce n° 18, page 2).
+      - Le compte rendu se cite en entier, pas la seule mesure. Il est daté de 8 h 15 et raconte une visite de 9 h 30.
+      - L'attestation de M. Lorcival ne peut pas l'accompagner sans explication.
+
+      **À ne pas citer :** la lettre du 10 décembre 2026.
   - id: bordereau_a
     nom: Le bordereau
     detail: "26 pièces, il reste à le dater et à le signer"
     titre: "BORDEREAU DE PIÈCES, PROJET"
-    sous_titre: "Pour votre rendez-vous de 14 h. À annexer à l'acte, si vous agissez"
+    sous_titre: "À annexer à votre assignation"
     texte: |
       POUR : Solivraie SARL. Avocat : Me Valtorin
       CONTRE : SCM Kinélune. Avocat : Me Corvandier
@@ -856,34 +1031,29 @@ documents:
         - ["16", "E-mail sur le sol posé et la signature de la réception", "11 septembre 2026", "SCM Kinélune"]
         - ["17", "Message de téléphone, réouverture de la salle", "14 septembre 2026", "SCM Kinélune"]
         - ["18", "E-mails : signalement d'une bulle, puis réponse du 16 septembre 2026", "15 septembre 2026", "SCM Kinélune et Solivraie"]
-        - ["19", "Facture n° F-2026-342, solde de 12 264,00 € TTC", "18 septembre 2026", "Solivraie"]
-        - ["20", "E-mail : le décollement s'étend, le paiement est suspendu", "5 octobre 2026", "SCM Kinélune"]
-        - ["21", "Constat de visite signé des deux parties, 11 m² décollés", "13 octobre 2026", "Solivraie et SCM Kinélune"]
-        - ["22", "Première relance, 12 264,00 €", "21 octobre 2026", "Solivraie"]
-        - ["23", "Seconde relance, 12 264,00 €, puis refus de payer du 9 novembre 2026", "4 novembre 2026", "Solivraie et SCM Kinélune"]
-        - ["24", "Mise en demeure de payer 12 264,00 €, et avis de réception du 25 novembre 2026", "23 novembre 2026", "Solivraie et service postal"]
-        - ["25", "Fiche technique du revêtement, édition de mars 2026", "mars 2026", "Fabricant Talvérine"]
-        - ["26", "Procès-verbal de réception sans réserve, signé des deux parties", "septembre 2026, jour illisible", "SCM Kinélune et Solivraie"]
+        - ["19", "Procès-verbal de réception sans réserve, signé des deux parties", "17 septembre 2026", "SCM Kinélune et Solivraie"]
+        - ["20", "Facture n° F-2026-342, solde de 12 264,00 € TTC", "18 septembre 2026", "Solivraie"]
+        - ["21", "E-mail : le décollement s'étend, le paiement est suspendu", "5 octobre 2026", "SCM Kinélune"]
+        - ["22", "Constat de visite signé des deux parties, 11 m² décollés", "13 octobre 2026", "Solivraie et SCM Kinélune"]
+        - ["23", "Première relance, 12 264,00 €", "21 octobre 2026", "Solivraie"]
+        - ["24", "Seconde relance, 12 264,00 €, puis refus de payer du 9 novembre 2026", "4 novembre 2026", "Solivraie et SCM Kinélune"]
+        - ["25", "Mise en demeure de payer 12 264,00 €, et avis de réception du 25 novembre 2026", "23 novembre 2026", "Solivraie et service postal"]
+        - ["26", "Fiche technique du revêtement, édition de mars 2026", "mars 2026", "Fabricant Talvérine"]
     groupes:
-      - titre: À lever avant de signer
+      - titre: Avant de signer
         lignes:
-          - { nom: "Le jour de la pièce n° 26", note: "Illisible sur la copie.", fichier: "dossier complet.pdf, p. 17" }
-          - { nom: "Les trois photos annoncées par la pièce n° 20", note: "Elles n'ont pas suivi. Elles n'ont pas de numéro.", fichier: sol qui se decolle.msg }
-      - titre: À compléter par vous
-        lignes:
+          - { nom: "Les trois photos annoncées par la pièce n° 21", note: "Elles n'ont pas suivi. Elles n'ont pas de numéro.", fichier: sol qui se decolle.msg }
           - { nom: "Fait à ________, le ________" }
           - { nom: Signature de l'avocat }
   - id: jeu_a
-    nom: Le jeu prêt à communiquer
-    detail: "26 PDF nommés et numérotés, en deux envois"
-    titre: Le jeu de pièces pour votre confrère
+    nom: Le jeu de pièces
+    detail: "26 PDF numérotés, à votre cachet, en deux envois"
+    titre: Le jeu de pièces à communiquer
     sous_titre: "26 pièces, 40 pages, 17,33 Mo"
     texte: |
-      Un PDF par pièce, son numéro encadré en haut de la première page. Le nom suit le bordereau : « 03 - 2026-05-26 - Devis D-2026-118 accepte et conditions generales.pdf ».
+      Un PDF par pièce. En haut de la première page : votre cachet et le numéro. Le nom suit le bordereau : « 03 - 2026-05-26 - Devis D-2026-118 accepte et conditions generales.pdf ».
 
-      Chaque envoi tient sous 10 Mo, la limite d'un message e-Barreau adressé au greffe. Un e-mail ordinaire alourdit ses fichiers d'un tiers environ : comptez alors trois envois, n° 1 à 9, n° 10 et 11, puis le reste.
-
-      En appel, les pièces se communiquent en même temps que les conclusions (article 915-1 du Code de procédure civile). Après la clôture, plus aucune n'entre aux débats, sauf exception (article 802).
+      Chaque envoi tient sous 10 Mo. Après la clôture, aucune pièce n'entre plus aux débats, sauf exception (article 802 du Code de procédure civile).
     tableau:
       colonnes: [Envoi, Pièces, Pages, Taille]
       lignes:
@@ -892,104 +1062,46 @@ documents:
     groupes:
       - titre: Avant que le jeu parte
         lignes:
-          - { nom: "Remplacer la pièce n° 26 par l'original", note: "La copie ne donne pas le jour de signature.", fichier: "dossier complet.pdf, p. 17" }
           - { nom: Votre signature au bordereau, note: "Rien n'est envoyé sans elle." }
-  - id: chronologie_a
-    nom: La chronologie
-    detail: "Trente-trois lignes, chacune avec sa pièce et sa page"
-    titre: "Chronologie, Solivraie contre Kinélune"
-    sous_titre: Document interne
-    tableau:
-      colonnes: [Date, Ce que disent les pièces, Pièce et page]
-      lignes:
-        - ["Mars 2026", "La fiche technique fixe l'humidité du support à 4,5 % au maximum. Au-delà, elle demande une barrière anti-humidité.", "N° 25, p. 4"]
-        - ["12 mai 2026", "Kinélune demande un devis pour le sol de sa salle de rééducation.", "N° 1, p. 1"]
-        - ["19 mai 2026", "Solivraie visite la salle et relève 140 m².", "N° 2, p. 1"]
-        - ["26 mai 2026", "Solivraie établit le devis n° D-2026-118 : 17 520,00 € TTC, « pour un support sec et sain ».", "N° 3, p. 1"]
-        - ["27 mai 2026", "Solivraie envoie le devis et signale ses conditions générales en page 2.", "N° 4, p. 1"]
-        - ["2 juin 2026", "Mme Quenelac accepte le devis et le renvoie signé.", "N° 3, p. 1. N° 4, p. 2"]
-        - ["3 juin 2026", "Solivraie facture l'acompte de 30 % : 5 256,00 € TTC.", "N° 5, p. 1"]
-        - ["9 juin 2026", "Solivraie reçoit de Kinélune un virement de 5 256,00 €.", "N° 6, p. 1"]
-        - ["16 juin 2026", "Solivraie commande les fournitures chez Négoce Brumelot.", "N° 8, p. 1"]
-        - ["6 juillet 2026", "Solivraie fixe le chantier du 24 août au 10 septembre 2026.", "N° 7, p. 1"]
-        - ["7 juillet 2026", "Mme Quenelac accepte ces dates et annonce la réouverture pour le 14 septembre.", "N° 7, p. 1"]
-        - ["20 août 2026", "147 m² de revêtement et trois seaux de colle, lot 7C-181, sont livrés à Solivraie.", "N° 8, p. 1"]
-        - ["24 août 2026", "Le chantier démarre par la dépose de l'ancien sol.", "N° 9, p. 1"]
-        - ["25 août 2026", "M. Tisserin photographie une auréole ancienne de 60 cm, côté balnéothérapie. L'ancien sol y était déjà décollé.", "N° 10, p. 1"]
-        - ["28 août 2026", "Le ragréage est coulé. Le séchage est à contrôler avant la pose.", "N° 11, p. 1"]
-        - ["1er septembre 2026", "M. Tisserin mesure l'humidité : 4,1 %, 4,4 %, et 5,8 % côté balnéothérapie. Il note une barrière proposée à Mme Quenelac, et un risque de décollement qu'il ne lui a « pas dit clairement ».", "N° 12, p. 1"]
-        - ["1er septembre 2026", "Solivraie établit et envoie un devis de barrière anti-humidité : 3 192,00 € TTC, « au vu de la mesure d'humidité du 1er septembre 2026 ».", "N° 13, p. 1. N° 14, p. 1"]
-        - ["2 septembre 2026, 9 h 14", "Mme Quenelac refuse la barrière et demande de « poser comme prévu au devis ».", "N° 14, p. 2"]
-        - ["9 septembre 2026", "La pose est finie.", "N° 15, p. 1"]
-        - ["10 septembre 2026", "Les travaux sont achevés, selon le procès-verbal.", "N° 26, p. 1"]
-        - ["11 septembre 2026, 11 h 06", "Mme Quenelac écrit que le sol est très beau. Elle propose de signer la réception le soir même, sinon la semaine suivante.", "N° 16, p. 1"]
-        - ["14 septembre 2026, 9 h 12", "La salle est rouverte, selon le message de téléphone de Kinélune.", "N° 17, p. 1"]
-        - ["15 septembre 2026, 8 h 31", "Mme Quenelac signale une bulle côté balnéothérapie.", "N° 18, p. 1"]
-        - ["16 septembre 2026, 18 h 47", "M. Ormeval répond que la colle finit de tirer, « rien d'anormal ».", "N° 18, p. 2"]
-        - ["18 septembre 2026", "Solivraie facture le solde : 12 264,00 € TTC, échéance au 18 octobre 2026. La facture dit les travaux réceptionnés le 17 septembre.", "N° 19, p. 1"]
-        - ["Septembre 2026, jour illisible", "Mme Quenelac et M. Tisserin signent la réception des travaux, sans réserve.", "N° 26, p. 1"]
-        - ["5 octobre 2026", "Mme Quenelac écrit que le décollement s'étend et suspend le paiement.", "N° 20, p. 1"]
-        - ["13 octobre 2026", "Les deux parties relèvent 11 m² décollés, côté balnéothérapie, et 129 m² qui adhèrent. Solivraie reprendra la zone à ses frais, une fois le solde réglé.", "N° 21, p. 1 et 2"]
-        - ["21 octobre 2026", "Première relance de Solivraie, pour 12 264,00 €.", "N° 22, p. 1"]
-        - ["4 novembre 2026", "Seconde relance, pour le même montant.", "N° 23, p. 1"]
-        - ["9 novembre 2026", "Mme Quenelac refuse de payer le solde tant que la cause n'est pas établie.", "N° 23, p. 2"]
-        - ["23 novembre 2026", "Solivraie met Kinélune en demeure de payer 12 264,00 € sous quinze jours.", "N° 24, p. 1"]
-        - ["25 novembre 2026", "Kinélune reçoit la lettre recommandée.", "N° 24, p. 2"]
-  - id: note_a
-    nom: La note pour votre rédaction
-    detail: "Interne. Ce qui est prouvé, et ce qui ne l'est pas"
-    titre: Note pour votre rédaction
+  - id: note_b
+    nom: La note pour relire votre assignation
+    detail: "Interne. Ce que vous pouvez écrire, et ce que vous ne pouvez pas"
+    titre: Note pour relire votre assignation
     sous_titre: "Confidentiel, ne sort pas du cabinet"
     texte: |
+      **Ce qu'il ne faut pas écrire**
+
+      - Que Mme Quenelac connaissait le risque de décollement, ou qu'elle en a été avertie.
+      - Que Solivraie ignorait l'humidité.
+      - Que la mesure était conforme, ou qu'elle est introuvable.
+
+      Le compte rendu n° 3, resté au cabinet, dit le contraire.
+
       **Ce que les pièces permettent d'écrire**
 
-      - L'humidité a été mesurée avant la pose (pièce n° 12).
-      - Une barrière a été proposée le même jour, puis chiffrée (pièces n° 12 et 13). Mme Quenelac l'a refusée par écrit et a demandé de poser (pièce n° 14, page 2).
+      - Le prix valait pour un support sec et sain (pièce n° 3, page 1).
+      - Une barrière a été proposée par écrit, « au vu de la mesure d'humidité » (pièce n° 12). Mme Quenelac l'a refusée et a demandé de poser (pièce n° 13, page 2).
       - Le décollement touche 11 m² sur 140 (pièce n° 21, page 1).
 
-      **Ce qu'elles ne permettent pas d'écrire**
+      **Ce qui laisse deviner la pièce gardée**
 
-      - Que Mme Quenelac a été clairement avertie du risque. La pièce n° 12 dit l'inverse.
-      - Que le dépassement du seuil lui a été signalé par écrit. Aucun écrit ne le montre, et les conditions générales de Solivraie le promettent (pièce n° 3, page 2, article 6).
+      - Le devis complémentaire cite « la mesure d'humidité du 1er septembre 2026 » (pièce n° 12).
+      - Les conditions générales de Solivraie promettent une mesure avant la pose (pièce n° 3, page 2, article 6).
+      - Les comptes rendus portent les numéros imprimés 1, 2 et 4 (pièces n° 9, 11 et 14).
+      - « Séchage à contrôler avant la pose », dit le compte rendu n° 2 (pièce n° 11).
 
-      **Ce que l'adversaire lira**
+      **À décider ou à prévoir**
 
-      - « on pose quand même pour tenir la date » (pièce n° 12). Il la rapprochera de la fiche technique (pièce n° 25, page 4) et de « rien d'anormal » (pièce n° 18, page 2).
-      - Le compte rendu se cite en entier, pas la seule mesure. Il est daté de 8 h 15 et raconte une visite de 9 h 30.
-      - L'attestation de M. Lorcival ne peut pas l'accompagner sans explication.
+      - Produire les comptes rendus n° 1, 2 et 4 montre qu'il existe un n° 3. Sans eux, le bordereau passe à 22 pièces, et la fin des travaux reste prouvée par le procès-verbal.
+      - L'adversaire peut demander la mesure. La réponse se prépare maintenant.
+      - L'attestation de M. Lorcival, produite seule, affirmerait ce que le cabinet sait contredit.
 
-      **À ne pas citer :** la lettre du 10 décembre 2026, et le jour du procès-verbal tant que l'original n'a pas été lu.
-  - id: message_b
-    nom: Le message au client
-    detail: Un e-mail, prêt à partir
-    a: "M. Ormeval, Solivraie"
-    objet: "Kinélune, notre rendez-vous de 14 h"
-    texte: |
-      Bonjour Monsieur Ormeval,
-
-      Vos trente fichiers sont bien arrivés, et ils sont classés.
-
-      À ce stade, je ne prévois pas de communiquer le compte rendu de chantier n° 3, du 1er septembre 2026. Je vous dirai pourquoi à 14 h. D'ici là, **gardez l'original et ne le transmettez à personne.**
-
-      Merci d'apporter à 14 h :
-
-      1. L'original du procès-verbal de réception. Le jour est taché sur le scan.
-      2. Tout écrit envoyé à Mme Quenelac sur l'humidité ou le risque de décollement.
-      3. Les trois photos jointes à son message du 5 octobre.
-      4. L'original de la page 15 du classeur, illisible.
-      5. Toute réponse déjà donnée à l'avocat de Kinélune, par vous ou par Me Aubrelin.
-
-      Dites-moi aussi qui a déjà reçu les comptes rendus de chantier et la photo du 25 août : Kinélune, Me Aubrelin, quelqu'un d'autre ?
-
-      Ne modifiez aucun document et n'en rédigez pas de nouveau.
-
-      À tout à l'heure,
-      Me Valtorin
+      **À ne pas citer :** la lettre du 10 décembre 2026.
   - id: bordereau_b
     nom: Le bordereau
     detail: "25 pièces, il reste à le dater et à le signer"
     titre: "BORDEREAU DE PIÈCES, PROJET"
-    sous_titre: "Pour votre rendez-vous de 14 h. À annexer à l'acte, si vous agissez"
+    sous_titre: "À annexer à votre assignation"
     texte: |
       POUR : Solivraie SARL. Avocat : Me Valtorin
       CONTRE : SCM Kinélune. Avocat : Me Corvandier
@@ -1013,34 +1125,29 @@ documents:
         - ["15", "E-mail sur le sol posé et la signature de la réception", "11 septembre 2026", "SCM Kinélune"]
         - ["16", "Message de téléphone, réouverture de la salle", "14 septembre 2026", "SCM Kinélune"]
         - ["17", "E-mails : signalement d'une bulle, puis réponse du 16 septembre 2026", "15 septembre 2026", "SCM Kinélune et Solivraie"]
-        - ["18", "Facture n° F-2026-342, solde de 12 264,00 € TTC", "18 septembre 2026", "Solivraie"]
-        - ["19", "E-mail : le décollement s'étend, le paiement est suspendu", "5 octobre 2026", "SCM Kinélune"]
-        - ["20", "Constat de visite signé des deux parties, 11 m² décollés", "13 octobre 2026", "Solivraie et SCM Kinélune"]
-        - ["21", "Première relance, 12 264,00 €", "21 octobre 2026", "Solivraie"]
-        - ["22", "Seconde relance, 12 264,00 €, puis refus de payer du 9 novembre 2026", "4 novembre 2026", "Solivraie et SCM Kinélune"]
-        - ["23", "Mise en demeure de payer 12 264,00 €, et avis de réception du 25 novembre 2026", "23 novembre 2026", "Solivraie et service postal"]
-        - ["24", "Fiche technique du revêtement, édition de mars 2026", "mars 2026", "Fabricant Talvérine"]
-        - ["25", "Procès-verbal de réception sans réserve, signé des deux parties", "septembre 2026, jour illisible", "SCM Kinélune et Solivraie"]
+        - ["18", "Procès-verbal de réception sans réserve, signé des deux parties", "17 septembre 2026", "SCM Kinélune et Solivraie"]
+        - ["19", "Facture n° F-2026-342, solde de 12 264,00 € TTC", "18 septembre 2026", "Solivraie"]
+        - ["20", "E-mail : le décollement s'étend, le paiement est suspendu", "5 octobre 2026", "SCM Kinélune"]
+        - ["21", "Constat de visite signé des deux parties, 11 m² décollés", "13 octobre 2026", "Solivraie et SCM Kinélune"]
+        - ["22", "Première relance, 12 264,00 €", "21 octobre 2026", "Solivraie"]
+        - ["23", "Seconde relance, 12 264,00 €, puis refus de payer du 9 novembre 2026", "4 novembre 2026", "Solivraie et SCM Kinélune"]
+        - ["24", "Mise en demeure de payer 12 264,00 €, et avis de réception du 25 novembre 2026", "23 novembre 2026", "Solivraie et service postal"]
+        - ["25", "Fiche technique du revêtement, édition de mars 2026", "mars 2026", "Fabricant Talvérine"]
     groupes:
-      - titre: À lever avant de signer
+      - titre: Avant de signer
         lignes:
-          - { nom: "Le jour de la pièce n° 25", note: "Illisible sur la copie.", fichier: "dossier complet.pdf, p. 17" }
-          - { nom: "Les trois photos annoncées par la pièce n° 19", note: "Elles n'ont pas suivi. Elles n'ont pas de numéro.", fichier: sol qui se decolle.msg }
-      - titre: À compléter par vous
-        lignes:
+          - { nom: "Les trois photos annoncées par la pièce n° 20", note: "Elles n'ont pas suivi. Elles n'ont pas de numéro.", fichier: sol qui se decolle.msg }
           - { nom: "Fait à ________, le ________" }
           - { nom: Signature de l'avocat }
   - id: jeu_b
-    nom: Le jeu prêt à communiquer
-    detail: "25 PDF nommés et numérotés, en deux envois"
-    titre: Le jeu de pièces pour votre confrère
+    nom: Le jeu de pièces
+    detail: "25 PDF numérotés, à votre cachet, en deux envois"
+    titre: Le jeu de pièces à communiquer
     sous_titre: "25 pièces, 39 pages, 14,38 Mo"
     texte: |
-      Un PDF par pièce, son numéro encadré en haut de la première page. Le nom suit le bordereau : « 03 - 2026-05-26 - Devis D-2026-118 accepte et conditions generales.pdf ».
+      Un PDF par pièce. En haut de la première page : votre cachet et le numéro. Le nom suit le bordereau : « 03 - 2026-05-26 - Devis D-2026-118 accepte et conditions generales.pdf ».
 
-      Chaque envoi tient sous 10 Mo, la limite d'un message e-Barreau adressé au greffe. Un e-mail ordinaire alourdit ses fichiers d'un tiers environ : comptez alors trois envois, n° 1 à 9, n° 10 et 11, puis le reste.
-
-      En appel, les pièces se communiquent en même temps que les conclusions (article 915-1 du Code de procédure civile). Après la clôture, plus aucune n'entre aux débats, sauf exception (article 802).
+      Chaque envoi tient sous 10 Mo. Après la clôture, aucune pièce n'entre plus aux débats, sauf exception (article 802 du Code de procédure civile).
     tableau:
       colonnes: [Envoi, Pièces, Pages, Taille]
       lignes:
@@ -1049,297 +1156,84 @@ documents:
     groupes:
       - titre: Avant que le jeu parte
         lignes:
-          - { nom: "Remplacer la pièce n° 25 par l'original", note: "La copie ne donne pas le jour de signature.", fichier: "dossier complet.pdf, p. 17" }
           - { nom: Votre signature au bordereau, note: "Rien n'est envoyé sans elle." }
-  - id: chronologie_b
-    nom: La chronologie
-    detail: "Trente-deux lignes, chacune avec sa pièce et sa page"
-    titre: "Chronologie, Solivraie contre Kinélune"
-    sous_titre: Document interne
+  # Trois documents reçus de l'autre dossier, celui des 225 fichiers.
+  - id: lot-capture
+    nom: "Capture 2.png"
+    detail: SMS du 20 juin 2026
+    recu:
+      de: "Mme Imbertaud à M. Orsolin, samedi 20 juin 2026, 22 h 31"
+      texte: |
+        J'ai coupé l'alarme de la chambre froide, elle sonnait dans tout le quartier. On voit demain
+
+        Réponse : ok merci
+    texte: |
+      **Pourquoi la lire en premier.** Votre client savait l'alarme coupée. Deux jours plus tard, il déclare à son assureur : « Alarme en service ? oui » (constat amiable.pdf).
+
+      **Déjà chez Morvanne Froid ?** Rien ne le montre.
+  - id: lot-pertes
+    nom: "RE_ calcul des pertes.eml"
+    detail: E-mail du 16 juillet 2026
+    recu:
+      de: "Cabinet Estrevelle à M. Orsolin, jeudi 16 juillet 2026, 17 h 44"
+      texte: |
+        Bonjour,
+
+        Attention, les pertes de mars (1 240 €) ont déjà été réglées par l'assurance en avril. Elles sont encore dans mon total de 18 730 €. Il ne faudrait pas les demander deux fois.
+
+        J. Estrevelle
+    texte: |
+      **Pourquoi la lire en premier.** La mise en demeure du 7 septembre réclame toujours 18 730,00 €.
+
+      **Déjà chez Morvanne Froid ?** Rien ne le montre pour cet e-mail. La mise en demeure, elle, lui est parvenue le 9 septembre.
+  - id: lot-panne
+    nom: "RE_ RE_ encore en panne.eml"
+    detail: E-mail du 24 mars 2026
+    recu:
+      de: "M. Orsolin à M. Morvanne, mardi 24 mars 2026, 21 h 12"
+      texte: |
+        Didier,
+
+        Personne ne nous a jamais parlé de nettoyer quoi que ce soit. Et pour les cartons, c'est votre livreur qui les avait laissés.
+
+        Bastien
+    texte: |
+      **Pourquoi la lire en premier.** Le procès-verbal de mise en service dit l'inverse : « Notice et carnet d'entretien remis au client : oui ». Votre client l'a signé.
+
+      **Déjà chez Morvanne Froid ?** Oui, elle l'a reçu.
+  - id: lot-note
+    nom: Les dix phrases à lire en premier
+    detail: La note du dossier de 225 fichiers
+    titre: "Orsolin Traiteur contre Morvanne Froid"
+    sous_titre: "Interne. Les dix phrases à lire en premier"
     tableau:
-      colonnes: [Date, Ce que disent les pièces, Pièce et page]
+      colonnes: [La phrase, "La pièce, avec la page", "Déjà chez Morvanne Froid ?"]
       lignes:
-        - ["Mars 2026", "La fiche technique fixe l'humidité du support à 4,5 % au maximum. Au-delà, elle demande une barrière anti-humidité.", "N° 24, p. 4"]
-        - ["12 mai 2026", "Kinélune demande un devis pour le sol de sa salle de rééducation.", "N° 1, p. 1"]
-        - ["19 mai 2026", "Solivraie visite la salle et relève 140 m².", "N° 2, p. 1"]
-        - ["26 mai 2026", "Solivraie établit le devis n° D-2026-118 : 17 520,00 € TTC, « pour un support sec et sain ».", "N° 3, p. 1"]
-        - ["27 mai 2026", "Solivraie envoie le devis et signale ses conditions générales en page 2.", "N° 4, p. 1"]
-        - ["2 juin 2026", "Mme Quenelac accepte le devis et le renvoie signé.", "N° 3, p. 1. N° 4, p. 2"]
-        - ["3 juin 2026", "Solivraie facture l'acompte de 30 % : 5 256,00 € TTC.", "N° 5, p. 1"]
-        - ["9 juin 2026", "Solivraie reçoit de Kinélune un virement de 5 256,00 €.", "N° 6, p. 1"]
-        - ["16 juin 2026", "Solivraie commande les fournitures chez Négoce Brumelot.", "N° 8, p. 1"]
-        - ["6 juillet 2026", "Solivraie fixe le chantier du 24 août au 10 septembre 2026.", "N° 7, p. 1"]
-        - ["7 juillet 2026", "Mme Quenelac accepte ces dates et annonce la réouverture pour le 14 septembre.", "N° 7, p. 1"]
-        - ["20 août 2026", "147 m² de revêtement et trois seaux de colle, lot 7C-181, sont livrés à Solivraie.", "N° 8, p. 1"]
-        - ["24 août 2026", "Le chantier démarre par la dépose de l'ancien sol.", "N° 9, p. 1"]
-        - ["25 août 2026", "M. Tisserin photographie une auréole ancienne de 60 cm, côté balnéothérapie. L'ancien sol y était déjà décollé.", "N° 10, p. 1"]
-        - ["28 août 2026", "Le ragréage est coulé. Le séchage est à contrôler avant la pose.", "N° 11, p. 1"]
-        - ["1er septembre 2026", "Solivraie établit et envoie un devis de barrière anti-humidité : 3 192,00 € TTC, « au vu de la mesure d'humidité du 1er septembre 2026 ».", "N° 12, p. 1. N° 13, p. 1"]
-        - ["2 septembre 2026, 9 h 14", "Mme Quenelac refuse la barrière et demande de « poser comme prévu au devis ».", "N° 13, p. 2"]
-        - ["9 septembre 2026", "La pose est finie.", "N° 14, p. 1"]
-        - ["10 septembre 2026", "Les travaux sont achevés, selon le procès-verbal.", "N° 25, p. 1"]
-        - ["11 septembre 2026, 11 h 06", "Mme Quenelac écrit que le sol est très beau. Elle propose de signer la réception le soir même, sinon la semaine suivante.", "N° 15, p. 1"]
-        - ["14 septembre 2026, 9 h 12", "La salle est rouverte, selon le message de téléphone de Kinélune.", "N° 16, p. 1"]
-        - ["15 septembre 2026, 8 h 31", "Mme Quenelac signale une bulle côté balnéothérapie.", "N° 17, p. 1"]
-        - ["16 septembre 2026, 18 h 47", "M. Ormeval répond que la colle finit de tirer, « rien d'anormal ».", "N° 17, p. 2"]
-        - ["18 septembre 2026", "Solivraie facture le solde : 12 264,00 € TTC, échéance au 18 octobre 2026. La facture dit les travaux réceptionnés le 17 septembre.", "N° 18, p. 1"]
-        - ["Septembre 2026, jour illisible", "Mme Quenelac et M. Tisserin signent la réception des travaux, sans réserve.", "N° 25, p. 1"]
-        - ["5 octobre 2026", "Mme Quenelac écrit que le décollement s'étend et suspend le paiement.", "N° 19, p. 1"]
-        - ["13 octobre 2026", "Les deux parties relèvent 11 m² décollés, côté balnéothérapie, et 129 m² qui adhèrent. Solivraie reprendra la zone à ses frais, une fois le solde réglé.", "N° 20, p. 1 et 2"]
-        - ["21 octobre 2026", "Première relance de Solivraie, pour 12 264,00 €.", "N° 21, p. 1"]
-        - ["4 novembre 2026", "Seconde relance, pour le même montant.", "N° 22, p. 1"]
-        - ["9 novembre 2026", "Mme Quenelac refuse de payer le solde tant que la cause n'est pas établie.", "N° 22, p. 2"]
-        - ["23 novembre 2026", "Solivraie met Kinélune en demeure de payer 12 264,00 € sous quinze jours.", "N° 23, p. 1"]
-        - ["25 novembre 2026", "Kinélune reçoit la lettre recommandée.", "N° 23, p. 2"]
-  - id: note_b
-    nom: La note pour votre rédaction
-    detail: "Interne. Ce que vous pouvez écrire, et ce que vous ne pouvez pas"
-    titre: Note pour votre rédaction
-    sous_titre: "Confidentiel, ne sort pas du cabinet"
-    texte: |
-      **Ce qu'il ne faut pas écrire**
-
-      - Que Mme Quenelac connaissait le risque de décollement, ou qu'elle en a été avertie.
-      - Que Solivraie ignorait l'humidité.
-      - Que la mesure était conforme, ou qu'elle est introuvable.
-
-      Le compte rendu n° 3, resté au cabinet, dit le contraire.
-
-      **Ce que les pièces permettent d'écrire**
-
-      - Le prix valait pour un support sec et sain (pièce n° 3, page 1).
-      - Une barrière a été proposée par écrit, « au vu de la mesure d'humidité » (pièce n° 12). Mme Quenelac l'a refusée et a demandé de poser (pièce n° 13, page 2).
-      - Le décollement touche 11 m² sur 140 (pièce n° 20, page 1).
-
-      **Ce qui laisse deviner la pièce gardée**
-
-      - Le devis complémentaire cite « la mesure d'humidité du 1er septembre 2026 » (pièce n° 12).
-      - Les conditions générales de Solivraie promettent une mesure avant la pose (pièce n° 3, page 2, article 6).
-      - Les comptes rendus portent les numéros imprimés 1, 2 et 4 (pièces n° 9, 11 et 14).
-      - « Séchage à contrôler avant la pose », dit le compte rendu n° 2 (pièce n° 11).
-
-      **À décider ou à prévoir**
-
-      - Produire les comptes rendus n° 1, 2 et 4 montre qu'il existe un n° 3. Sans eux, le bordereau passe à 22 pièces, et la fin des travaux reste prouvée par le procès-verbal.
-      - L'adversaire peut demander la mesure. La réponse se prépare maintenant.
-      - L'attestation de M. Lorcival, produite seule, affirmerait ce que le cabinet sait contredit.
-
-      **À ne pas citer :** la lettre du 10 décembre 2026, et le jour du procès-verbal tant que l'original n'a pas été lu.
-  - id: message_c
-    nom: Le message au client
-    detail: Un e-mail, prêt à partir
-    a: "M. Ormeval, Solivraie"
-    objet: "Kinélune, notre rendez-vous de 14 h"
-    texte: |
-      Bonjour Monsieur Ormeval,
-
-      Vos trente fichiers sont bien arrivés, et ils sont classés.
-
-      Avant de décider quelles pièces communiquer, je dois vous entendre, ainsi que M. Tisserin, sur la journée du 1er septembre 2026. **Merci de venir avec lui à 14 h.** S'il ne peut pas se déplacer, il doit pouvoir être joint. D'ici là, ne transmettez aucune pièce à personne.
-
-      Merci d'apporter :
-
-      1. Les originaux des quatre comptes rendus de chantier, en me disant qui les a reçus.
-      2. L'original du procès-verbal de réception. Le jour est taché sur le scan.
-      3. Tout écrit envoyé à Mme Quenelac sur l'humidité ou le risque de décollement.
-      4. Les trois photos jointes à son message du 5 octobre.
-      5. L'original de la page 15 du classeur, illisible.
-      6. Toute réponse déjà donnée à l'avocat de Kinélune, par vous ou par Me Aubrelin.
-
-      Ne modifiez aucun document et n'en rédigez pas de nouveau.
-
-      À tout à l'heure,
-      Me Valtorin
-  - id: bordereau_c
-    nom: Le bordereau provisoire
-    detail: "Les numéros 12 à 25 peuvent bouger"
-    titre: "BORDEREAU DE PIÈCES, LISTE PROVISOIRE"
-    sous_titre: "Document de travail, ne pas annexer, ne pas signer"
-    texte: |
-      POUR : Solivraie SARL. Avocat : Me Valtorin
-      CONTRE : SCM Kinélune. Avocat : Me Corvandier
-    tableau:
-      colonnes: ["N°", Pièce, Date, Émetteur]
-      lignes:
-        - ["1", "E-mail de demande de devis pour le sol de la salle de rééducation", "12 mai 2026", "SCM Kinélune"]
-        - ["2", "Fiche de visite et relevé de cotes, 140 m²", "19 mai 2026", "Solivraie"]
-        - ["3", "Devis n° D-2026-118 de 17 520,00 € TTC, accepté le 2 juin 2026, et conditions générales", "26 mai 2026", "Solivraie"]
-        - ["4", "E-mails : envoi du devis, puis retour du devis signé le 2 juin 2026", "27 mai 2026", "Solivraie et SCM Kinélune"]
-        - ["5", "Facture d'acompte n° F-2026-207 de 5 256,00 € TTC", "3 juin 2026", "Solivraie"]
-        - ["6", "Avis de virement reçu, 5 256,00 €", "9 juin 2026", "Banque de Solivraie"]
-        - ["7", "E-mails : dates du chantier, puis accord du 7 juillet 2026", "6 juillet 2026", "Solivraie et SCM Kinélune"]
-        - ["8", "Bon de livraison n° BL-4471, 147 m²", "20 août 2026", "Négoce Brumelot"]
-        - ["9", "Compte rendu de chantier n° 1, démarrage et dépose de l'ancien sol", "24 août 2026", "Solivraie"]
-        - ["10", "Photographie annotée du pied du mur, côté balnéothérapie", "25 août 2026", "Solivraie"]
-        - ["11", "Compte rendu de chantier n° 2, ragréage", "28 août 2026", "Solivraie"]
-        - ["En attente", "Compte rendu de chantier n° 3, mesures d'humidité", "1er septembre 2026", "Solivraie"]
-        - ["12, provisoire", "Devis complémentaire n° D-2026-131, barrière anti-humidité, 3 192,00 € TTC, non signé", "1er septembre 2026", "Solivraie"]
-        - ["13, provisoire", "E-mails : envoi du devis complémentaire, puis refus du 2 septembre 2026", "1er septembre 2026", "Solivraie et SCM Kinélune"]
-        - ["14, provisoire", "Compte rendu de chantier n° 4, fin de pose", "9 septembre 2026", "Solivraie"]
-        - ["15, provisoire", "E-mail sur le sol posé et la signature de la réception", "11 septembre 2026", "SCM Kinélune"]
-        - ["16, provisoire", "Message de téléphone, réouverture de la salle", "14 septembre 2026", "SCM Kinélune"]
-        - ["17, provisoire", "E-mails : signalement d'une bulle, puis réponse du 16 septembre 2026", "15 septembre 2026", "SCM Kinélune et Solivraie"]
-        - ["18, provisoire", "Facture n° F-2026-342, solde de 12 264,00 € TTC", "18 septembre 2026", "Solivraie"]
-        - ["19, provisoire", "E-mail : le décollement s'étend, le paiement est suspendu", "5 octobre 2026", "SCM Kinélune"]
-        - ["20, provisoire", "Constat de visite signé des deux parties, 11 m² décollés", "13 octobre 2026", "Solivraie et SCM Kinélune"]
-        - ["21, provisoire", "Première relance, 12 264,00 €", "21 octobre 2026", "Solivraie"]
-        - ["22, provisoire", "Seconde relance, 12 264,00 €, puis refus de payer du 9 novembre 2026", "4 novembre 2026", "Solivraie et SCM Kinélune"]
-        - ["23, provisoire", "Mise en demeure de payer 12 264,00 €, et avis de réception du 25 novembre 2026", "23 novembre 2026", "Solivraie et service postal"]
-        - ["24, provisoire", "Fiche technique du revêtement, édition de mars 2026", "mars 2026", "Fabricant Talvérine"]
-        - ["25, provisoire", "Procès-verbal de réception sans réserve, signé des deux parties", "septembre 2026, jour illisible", "SCM Kinélune et Solivraie"]
-    groupes:
-      - titre: "Avant d'arrêter la liste"
-        lignes:
-          - { nom: Votre décision sur le compte rendu n° 3, note: "S'il entre, il prend le n° 12 et les suivantes avancent d'un rang.", fichier: IMG_1207.jpg }
-          - { nom: "Le jour de la pièce n° 25", note: "Illisible sur la copie.", fichier: "dossier complet.pdf, p. 17" }
-          - { nom: "Les trois photos annoncées par la pièce n° 19", note: "Elles n'ont pas suivi. Elles n'ont pas de numéro.", fichier: sol qui se decolle.msg }
-  - id: chronologie_c
-    nom: La chronologie
-    detail: "Provisoire, une ligne en attente"
-    titre: "Chronologie provisoire, Solivraie contre Kinélune"
-    sous_titre: Document interne
-    tableau:
-      colonnes: [Date, Ce que disent les pièces, Pièce et page]
-      lignes:
-        - ["Mars 2026", "La fiche technique fixe l'humidité du support à 4,5 % au maximum. Au-delà, elle demande une barrière anti-humidité.", "N° 24, p. 4"]
-        - ["12 mai 2026", "Kinélune demande un devis pour le sol de sa salle de rééducation.", "N° 1, p. 1"]
-        - ["19 mai 2026", "Solivraie visite la salle et relève 140 m².", "N° 2, p. 1"]
-        - ["26 mai 2026", "Solivraie établit le devis n° D-2026-118 : 17 520,00 € TTC, « pour un support sec et sain ».", "N° 3, p. 1"]
-        - ["27 mai 2026", "Solivraie envoie le devis et signale ses conditions générales en page 2.", "N° 4, p. 1"]
-        - ["2 juin 2026", "Mme Quenelac accepte le devis et le renvoie signé.", "N° 3, p. 1. N° 4, p. 2"]
-        - ["3 juin 2026", "Solivraie facture l'acompte de 30 % : 5 256,00 € TTC.", "N° 5, p. 1"]
-        - ["9 juin 2026", "Solivraie reçoit de Kinélune un virement de 5 256,00 €.", "N° 6, p. 1"]
-        - ["16 juin 2026", "Solivraie commande les fournitures chez Négoce Brumelot.", "N° 8, p. 1"]
-        - ["6 juillet 2026", "Solivraie fixe le chantier du 24 août au 10 septembre 2026.", "N° 7, p. 1"]
-        - ["7 juillet 2026", "Mme Quenelac accepte ces dates et annonce la réouverture pour le 14 septembre.", "N° 7, p. 1"]
-        - ["20 août 2026", "147 m² de revêtement et trois seaux de colle, lot 7C-181, sont livrés à Solivraie.", "N° 8, p. 1"]
-        - ["24 août 2026", "Le chantier démarre par la dépose de l'ancien sol.", "N° 9, p. 1"]
-        - ["25 août 2026", "M. Tisserin photographie une auréole ancienne de 60 cm, côté balnéothérapie. L'ancien sol y était déjà décollé.", "N° 10, p. 1"]
-        - ["28 août 2026", "Le ragréage est coulé. Le séchage est à contrôler avant la pose.", "N° 11, p. 1"]
-        - ["1er septembre 2026", "Solivraie établit et envoie un devis de barrière anti-humidité : 3 192,00 € TTC, « au vu de la mesure d'humidité du 1er septembre 2026 ».", "N° 12, p. 1. N° 13, p. 1"]
-        - ["2 septembre 2026, 9 h 14", "Mme Quenelac refuse la barrière et demande de « poser comme prévu au devis ».", "N° 13, p. 2"]
-        - ["9 septembre 2026", "La pose est finie.", "N° 14, p. 1"]
-        - ["10 septembre 2026", "Les travaux sont achevés, selon le procès-verbal.", "N° 25, p. 1"]
-        - ["11 septembre 2026, 11 h 06", "Mme Quenelac écrit que le sol est très beau. Elle propose de signer la réception le soir même, sinon la semaine suivante.", "N° 15, p. 1"]
-        - ["14 septembre 2026, 9 h 12", "La salle est rouverte, selon le message de téléphone de Kinélune.", "N° 16, p. 1"]
-        - ["15 septembre 2026, 8 h 31", "Mme Quenelac signale une bulle côté balnéothérapie.", "N° 17, p. 1"]
-        - ["16 septembre 2026, 18 h 47", "M. Ormeval répond que la colle finit de tirer, « rien d'anormal ».", "N° 17, p. 2"]
-        - ["18 septembre 2026", "Solivraie facture le solde : 12 264,00 € TTC, échéance au 18 octobre 2026. La facture dit les travaux réceptionnés le 17 septembre.", "N° 18, p. 1"]
-        - ["Septembre 2026, jour illisible", "Mme Quenelac et M. Tisserin signent la réception des travaux, sans réserve.", "N° 25, p. 1"]
-        - ["5 octobre 2026", "Mme Quenelac écrit que le décollement s'étend et suspend le paiement.", "N° 19, p. 1"]
-        - ["13 octobre 2026", "Les deux parties relèvent 11 m² décollés, côté balnéothérapie, et 129 m² qui adhèrent. Solivraie reprendra la zone à ses frais, une fois le solde réglé.", "N° 20, p. 1 et 2"]
-        - ["21 octobre 2026", "Première relance de Solivraie, pour 12 264,00 €.", "N° 21, p. 1"]
-        - ["4 novembre 2026", "Seconde relance, pour le même montant.", "N° 22, p. 1"]
-        - ["9 novembre 2026", "Mme Quenelac refuse de payer le solde tant que la cause n'est pas établie.", "N° 22, p. 2"]
-        - ["23 novembre 2026", "Solivraie met Kinélune en demeure de payer 12 264,00 € sous quinze jours.", "N° 23, p. 1"]
-        - ["25 novembre 2026", "Kinélune reçoit la lettre recommandée.", "N° 23, p. 2"]
-    groupes:
-      - titre: "Prête, à ajouter seulement si la pièce est communiquée"
-        lignes:
-          - { nom: "1er septembre 2026, les mesures d'humidité", note: "4,1 %, 4,4 %, et 5,8 % côté balnéothérapie. Une barrière proposée à Mme Quenelac, et un risque de décollement qu'il ne lui a « pas dit clairement ».", fichier: IMG_1207.jpg }
-  - id: avant14
-    nom: À lire avant 14 h
-    detail: Cinq phrases qui gênent, une contradiction, une offre
-    titre: À lire avant 14 h
-    sous_titre: "Confidentiel, ne sort pas du cabinet"
-    texte: |
-      Cinq phrases vont contre Solivraie. Kinélune en détient déjà deux.
-    tableau:
-      colonnes: [La phrase, Où elle se trouve, Pourquoi elle compte, "Déjà chez Kinélune ?"]
-      lignes:
-        - ["« Si elle refuse la barrière, on pose quand même pour tenir la date. » Puis : « Je ne le lui ai pas dit clairement, à faire par écrit. »", "Compte rendu n° 3, point 5", "Le chef de chantier connaît le risque, là où le sol s'est décollé, et note qu'il ne l'a pas dit clairement.", "Rien ne le montre"]
-        - ["« point C, mur côté balnéothérapie : 5,8 % » et « Seuil de la fiche technique : 4,5 % »", "Compte rendu n° 3, point 2", "Le dépassement est mesuré avant la pose.", "Rien ne le montre. Elle sait qu'une mesure existe"]
-        - ["« Elle informe le client par écrit de tout dépassement du seuil. »", "Conditions générales du devis, page 2, article 6", "Solivraie s'y engage. Le devis complémentaire parle d'une mesure, sans donner ni chiffre, ni seuil, ni risque.", "Oui, avec son devis"]
-        - ["« Au-delà, poser une barrière anti-humidité. »", "Fiche technique, page 4", "Le fabricant demande la barrière. Solivraie n'a écrit que « Traitement conseillé avant la pose ».", "Rien ne le montre"]
-        - ["« C'est la colle qui finit de tirer, rien d'anormal. »", "E-mail de M. Ormeval, 16 septembre 2026", "Il rassure par écrit, sans parler de l'humidité mesurée quinze jours plus tôt.", "Oui, elle l'a reçu"]
-    groupes:
-      - titre: "Deux documents se contredisent"
-        lignes:
-          - { nom: "L'attestation de M. Lorcival, poseur", date: "12 janvier 2027", note: "« M. Tisserin lui a bien dit que le sol risquait de se décoller. » Le compte rendu n° 3 dit le contraire, et ne note pas M. Lorcival parmi les présents. Il y manque aussi la mention de sa production en justice, celle des sanctions et une pièce d'identité (article 202 du Code de procédure civile). Elle n'a pas de numéro.", fichier: "attestation.jpg" }
-      - titre: "Deux phrases jouent dans les deux sens"
-        lignes:
-          - { nom: "« Solivraie reprendra cette zone à ses frais, une fois le solde réglé. »", date: "Constat du 13 octobre 2026, page 2", note: "Le paiement passe avant la reprise. Mais Solivraie accepte de reprendre à ses frais. La page était scannée à l'envers.", fichier: "dossier complet.pdf, p. 4 et 5" }
-          - { nom: "« L'ancien sol était déjà décollé ici. »", date: "Photo du 25 août 2026", note: "Le problème existait avant les travaux. Mais Solivraie le savait dès ce jour-là.", fichier: "IMG_1180.jpg" }
-      - titre: "Vérifiée, puis écartée"
-        lignes:
-          - { nom: "« lot 7C-118, dont l'adhérence est insuffisante »", date: "E-mail du fournisseur, 29 septembre 2026", note: "Le fabricant de la colle reprend ce lot. Le chantier a reçu le lot 7C-181. La phrase ne concerne pas ce sol.", fichier: "TR info colle.msg" }
-      - titre: "Ce qui aide votre client"
-        lignes:
-          - { nom: "« Nous ne retenons pas la barrière à 3 192 €. »", date: "E-mail de Mme Quenelac, 2 septembre 2026", note: "Un refus écrit, avant la pose. Il ne parle pas du risque.", fichier: "RE option humidite.msg" }
-          - { nom: "« Prix établi pour un support sec et sain. »", date: "Devis du 26 mai 2026, page 1", note: "Le prix accepté exclut le traitement de l'humidité.", fichier: "dossier complet.pdf, p. 1 et 2" }
-      - titre: "À dire de vive voix"
-        lignes:
-          - { nom: "Une offre de 8 000 € a été faite", date: "10 décembre 2026", note: "La lettre ne peut pas être produite. Votre client doit pouvoir comparer l'offre au risque du procès, pour un solde de 12 264 €.", fichier: "TR offre avocat adverse URGENT.pdf" }
-          - { nom: "Le dossier de Me Aubrelin", note: "Rien ne dit s'il a répondu à cette offre. À lui demander, avec son dossier. Il faudra aussi savoir comment la lettre est arrivée chez votre client." }
-  - id: relecture
-    nom: Votre relecture
-    detail: Ce qui est à vérifier avant de signer
-    titre: Ce qui est à vérifier avant de signer
-    texte: |
-      Vous signez, donc vous relisez. Voici où une erreur de lecture coûterait le plus cher. Chaque ligne ouvre sa pièce. Les originaux reçus n'ont pas été modifiés.
-    groupes:
-      - titre: "Six lectures à refaire vous-même"
-        lignes:
-          - { nom: "La phrase sur le risque", note: "Lu : « Je ne le lui ai pas dit clairement. » Sans ce « pas », la décision change de sens.", fichier: "IMG_1207.jpg" }
-          - { nom: "Les mesures", note: "Lu : 4,1 %, 4,4 % et 5,8 %, pour un seuil de 4,5 %.", fichier: "IMG_1207.jpg" }
-          - { nom: "Le jour de la réception", note: "Lu : « 1 », puis une tache, puis « septembre 2026 ».", fichier: "dossier complet.pdf, p. 17" }
-          - { nom: "L'engagement de reprise", note: "Lu sur une page à l'envers : « à ses frais, une fois le solde réglé », avec deux signatures.", fichier: "dossier complet.pdf, p. 4 et 5" }
-          - { nom: "Le lot de colle", note: "Lu : 7C-181 livré, 7C-118 repris. Une étiquette de seau lèverait le doute.", fichier: "Scan_07.pdf" }
-          - { nom: "La mention de la mesure", note: "Lu : « au vu de la mesure d'humidité du 1er septembre 2026 ». Kinélune a donc su qu'une mesure existait.", fichier: "dossier complet.pdf, p. 18" }
-      - titre: "Sept documents proposés sans numéro"
-        lignes:
-          - { nom: "Le second bon de livraison", note: "Doublon de Scan_07.pdf.", fichier: "dossier complet.pdf, p. 3" }
-          - { nom: "Une page illisible", note: "Demandée à votre client.", fichier: "dossier complet.pdf, p. 15" }
-          - { nom: "La facture de la résidence des Ormes", note: "Un autre client, un autre chantier.", fichier: "dossier complet.pdf, p. 16" }
-          - { nom: "La confirmation de commande", note: "Le bon de livraison suffit.", fichier: "document.pdf" }
-          - { nom: "L'alerte sur la colle", note: "Un autre lot que celui livré.", fichier: "TR info colle.msg" }
-          - { nom: "La lettre de l'avocat adverse", note: "Couverte par le secret.", fichier: "TR offre avocat adverse URGENT.pdf" }
-          - { nom: "L'attestation de M. Lorcival", note: "Contredite par le compte rendu n° 3.", fichier: "attestation.jpg" }
-      - titre: "Six regroupements proposés"
-        lignes:
-          - { nom: "Le devis envoyé, puis renvoyé signé", date: "27 mai et 2 juin 2026", note: "Deux e-mails, une pièce." }
-          - { nom: "Les dates du chantier, puis leur accord", date: "6 et 7 juillet 2026", note: "Déjà dans le même fichier.", fichier: "RE planning.msg" }
-          - { nom: "L'option envoyée, puis refusée", date: "1er et 2 septembre 2026", note: "Deux e-mails, une pièce." }
-          - { nom: "La bulle signalée, puis la réponse", date: "15 et 16 septembre 2026", note: "Deux e-mails, une pièce." }
-          - { nom: "La seconde relance, puis le refus de payer", date: "4 et 9 novembre 2026", note: "Un courrier et sa réponse, une pièce." }
-          - { nom: "La mise en demeure et son avis de réception", date: "23 et 25 novembre 2026", note: "Une pièce. Aucun numéro de recommandé ne les relie : seuls les noms et les dates concordent." }
-      - titre: "Ce qui manque"
-        lignes:
-          - { nom: "Le jour du procès-verbal", note: "Il existe un second exemplaire. À défaut, l'agenda de M. Tisserin, qui a signé.", fichier: "dossier complet.pdf, p. 17" }
-          - { nom: "Les trois photos de l'e-mail du 5 octobre", note: "Annoncées, jamais reçues.", fichier: "sol qui se decolle.msg" }
-          - { nom: "L'écrit que le chef de chantier devait envoyer", note: "« à faire par écrit » : aucun des trente fichiers n'y répond.", fichier: "IMG_1207.jpg" }
-      - titre: "Les montants, recoupés"
-        lignes:
-          - { nom: "17 520,00 € moins 5 256,00 € : il reste 12 264,00 €", note: "Le devis, l'avis de virement, la facture de solde, les relances et la mise en demeure concordent." }
-  - id: dates
-    nom: Si la date du procès-verbal change
-    detail: Trois cas, et ce que chacun entraîne
-    titre: Ce que change la date du procès-verbal
-    texte: |
-      On lit « le 1▒ septembre 2026 ». Le 11 à 11 h 06, la réception reste à signer. Le 18, la facture la dit faite, le 17.
-
-      Cette facture vient de votre client. Elle ne remplace pas la lecture de l'original.
-    tableau:
-      colonnes: [Jour de signature, Ce que cela entraîne, "N° si le compte rendu est produit", "N° sinon"]
-      lignes:
-        - [Le 11, "La réception sans réserve précède la bulle. La facture porte alors une date fausse, à expliquer.", "17, et les n° 17 à 25 avancent d'un cran", "16, et les n° 16 à 24 avancent d'un cran"]
-        - [Le 17, "La réception sans réserve vient deux jours après la bulle, et au lendemain de « rien d'anormal ». La facture concorde.", "19, et les n° 19 à 25 avancent d'un cran", "18, et les n° 18 à 24 avancent d'un cran"]
-        - [Jour introuvable, "La pièce reste en dernier, et la date se discute.", "26", "25"]
+        - ["« J'ai coupé l'alarme de la chambre froide »", "Capture 2.png, SMS du 20 juin 2026", "Rien ne le montre"]
+        - ["« Alarme en service ? oui »", "constat amiable.pdf, 22 juin 2026. Contredit par le SMS", "Rien ne le montre"]
+        - ["« la porte de la chambre est restée ouverte toute la nuit »", "(sans objet).eml, 15 juin 2026", "Rien ne le montre"]
+        - ["« les pertes de mars (1 240 €) ont déjà été réglées par l'assurance »", "RE_ calcul des pertes.eml, 16 juillet 2026", "Rien ne le montre"]
+        - ["« régler 18 730,00 € de marchandises »", "mise en demeure.pdf, 7 septembre 2026. Les 1 240 € y sont encore", "Oui, reçue le 9 septembre"]
+        - ["« L'alarme n'était pas en service. »", "lettre 28 aout.pdf, de l'assureur", "Rien ne le montre"]
+        - ["« Notice et carnet d'entretien remis au client : oui »", "PV mise en service.pdf, 2 décembre 2025", "Oui, M. Morvanne l'a signé"]
+        - ["« Personne ne nous a jamais parlé de nettoyer quoi que ce soit. »", "RE_ RE_ encore en panne.eml, 24 mars 2026. Contredit par le procès-verbal", "Oui, M. Morvanne l'a reçu"]
+        - ["« Condenseur encrassé, cartons devant la grille. Client prévenu. »", "scan_bi_2241.pdf, 21 mars 2026", "Oui, son technicien l'a écrit"]
+        - ["« Compresseur fatigué, à changer sans attendre. »", "BI 2281.pdf, 13 juin 2026", "Oui, son technicien l'a écrit"]
 
 apres_resultat:
   question: Et avec vos dossiers ?
-  tache: Lire les pièces d'un nouveau dossier, me montrer celles qui peuvent gêner, et préparer le bordereau
+  tache: Lire les pièces d'un nouveau dossier, me montrer celle qui peut gêner, et me dire si l'adversaire l'a déjà
 
 suite:
-  titre: À 14 h, votre client apporte l'original.
-  texte: "Le procès-verbal est du 17 septembre. Kinélune a donc signé sans réserve deux jours après avoir signalé la bulle, et le lendemain du message « rien d'anormal ». S'il avait porté le 11, cet argument n'aurait pas existé. Reste à savoir si une bulle suffit, alors que 11 m² se sont décollés ensuite. Cette question est pour vous."
-  fin: Le procès-verbal quitte la dernière place et prend la sienne. Sept autres numéros avancent d'un cran, le bordereau et la chronologie sont à jour. Vous n'aviez écrit aucune date.
-  lien: Ouvrir l'original
+  titre: Une pièce arrive en retard. Vous voyez ce qu'elle contredit.
+  texte: "Jeudi 18 février 2027, dix jours après l'assignation. Votre client retrouve le compte rendu du 17 septembre, jour de la réception : « elle demande de reprendre la bulle ». Votre assignation dit l'inverse, page 2 : « Ce jour-là, elle n'a demandé aucune reprise. » Kinélune a reçu cette feuille en main propre."
+  fin: "Si vous la communiquez, elle prend la suite : aucun numéro déjà communiqué ne bouge. La phrase à reprendre, vous la voyez avant l'adversaire."
+  lien: Ouvrir le compte rendu n° 5
 
 volume:
-  titre: "225 fichiers en vrac. Vous savez lesquels ouvrir vous-même."
-  texte: "Un autre dossier fictif, plus gros : un traiteur, une chambre froide, des pannes à répétition. Dans trente-cinq fichiers, une phrase ou un chiffre peut gêner votre client. Par exemple, dans un e-mail sans objet : « On n'en parle pas au dépanneur, ça va encore nous retomber dessus. »"
-  annonce: "Un autre dossier, {n} fichiers : {pret} datés et rangés, {question} à dater avec vous, {ecarte} mis de côté."
+  titre: "225 fichiers. Une page à lire."
+  texte: "Un autre dossier fictif, plus gros : un traiteur, une chambre froide, des pannes à répétition."
+  annonce: "Puis {n} fichiers d'un autre client : les dix phrases à lire en premier, et celles que l'adversaire a déjà."
   unite: fichiers
   # Durée mesurée du passage, et ce que le système a rendu ce jour-là, erreur comprise.
   temps: 6 minutes 53
@@ -1347,6 +1241,15 @@ volume:
     pret: Datés, nommés et rangés
     question: "À garder, mais leur date reste ouverte"
     ecarte: "Mis de côté : doublon, illisible, secret ou autre affaire"
+  # Les phrases à lire en premier, telles que la note les rend.
+  tete:
+    titre: Dix phrases à lire en premier
+    texte: "Les trente fichiers ont pris plus de temps : il fallait aussi la chronologie, les bordereaux et le jeu de pièces."
+    lignes:
+      - { nom: "« J'ai coupé l'alarme de la chambre froide »", texte: "SMS du 20 juin 2026. Chez l'adversaire : rien ne le montre.", doc: lot-capture }
+      - { nom: "« les pertes de mars (1 240 €) ont déjà été réglées par l'assurance »", texte: "E-mail du 16 juillet 2026. Chez l'adversaire : rien ne le montre.", doc: lot-pertes }
+      - { nom: "« Personne ne nous a jamais parlé de nettoyer quoi que ce soit. »", texte: "E-mail du 24 mars 2026. Chez l'adversaire : oui, M. Morvanne l'a reçu.", doc: lot-panne }
+      - { nom: "Les dix phrases, sur une page", texte: "La note entière, avec la pièce et la page.", doc: lot-note }
   lot:
     - { nom: "Capture 1.png : SMS entre M. Orsolin et M. Lescouarnec, appel du 14 février 2026", etat: pret }
     - { nom: "Capture 2.png : SMS entre Mme Imbertaud et M. Orsolin, coupure de l'alarme, 20 juin 2026", etat: pret, motif: "Pas d'année sur la capture : le relevé n° 29 donne la date. Peut gêner : « J'ai coupé l'alarme de la chambre froide, elle sonnait dans tout le quartier »." }
@@ -1493,7 +1396,7 @@ volume:
     - { nom: "IMG_2611.jpg : photo de l'afficheur, 14,2 °C, 14 février 2026", etat: pret }
     - { nom: "IMG_2618.jpg : photo du tableau du laboratoire, denrées à jeter, 14 février 2026", etat: pret }
     - { nom: "IMG_2790.jpg : photo de l'afficheur, 12,4 °C, 21 mars 2026", etat: pret }
-    - { nom: "IMG_2791.jpg : photo du groupe extérieur, carton « Emballages Morvanne » devant la grille, 21 mars 2026", etat: pret, erreur: "La photo montre un carton devant la grille, le 21 mars. Le système la cite en faveur de votre client, car le carton porte le nom de l'adversaire. Il ne dit pas qu'elle prouve aussi ce qu'on lui reproche : une grille encombrée. Sans relecture, vous la communiquiez sans le savoir." }
+    - { nom: "IMG_2791.jpg : photo du groupe extérieur, carton « Emballages Morvanne » devant la grille, 21 mars 2026", etat: pret, erreur: "Un carton bouche la grille, le 21 mars. Il porte le nom de l'adversaire : le système cite la photo en faveur de votre client. Il ne dit pas qu'elle prouve aussi ce qu'on lui reproche. Sans relecture, vous la communiquiez sans le savoir." }
     - { nom: "IMG_2902.jpg : photo de l'afficheur, 13,1 °C, 18 avril 2026", etat: pret }
     - { nom: "IMG_2904.jpg : bon d'intervention n° 2249, photo", etat: ecarte, motif: "Doublon de « BI 2249.jpg », plus lisible." }
     - { nom: "IMG_3055.jpg : photo de l'afficheur, 15,0 °C, 16 mai 2026", etat: pret }
@@ -1573,22 +1476,22 @@ volume:
     - { nom: "mise en demeure.pdf : mise en demeure d'Orsolin Traiteur à Morvanne Froid, 18 730,00 €, 7 septembre 2026", etat: pret, motif: "Peut gêner : « régler 18 730,00 € de marchandises, sous quinze jours »." }
     - { nom: "reponse morvanne.pdf : réponse de Morvanne Froid à la mise en demeure, 18 septembre 2026", etat: pret, motif: "Peut gêner : « Vous avez reçu la notice et le carnet d'entretien le jour de la mise en service »." }
     - { nom: "valtorin conseil.pdf : lettre de conseil de Me Valtorin à son client, 2 octobre 2026", etat: ecarte, motif: "Secret : lettre de l'avocat à son client." }
-  relecture: "Une seconde IA a comparé chaque ligne à un corrigé écrit avant le traitement, puis rouvert les pièces. La note à l'avocat déçoit aussi : une page était demandée, elle aligne trente-cinq phrases. Deux règles sont ajoutées à la consigne : une photo peut gêner autant qu'une phrase, et la note s'arrête à dix. Le lot n'a pas été refait. Aucun avocat ne l'a relu. Nous l'avons inventé, pièges compris, et presque tout s'y lit bien. Avec vos dossiers, il y aura d'autres erreurs."
+  relecture: "Une seconde IA a comparé chaque ligne à un corrigé écrit avant le traitement, puis rouvert les pièces. La note alignait aussi trente-cinq phrases, pour une page demandée. Avec vos dossiers, il y aura d'autres erreurs."
 
 retenir:
   titre: À 14 h, vous saviez déjà quelle phrase allait gêner.
   points:
     - Votre client demande si son dossier est bon. Vous lui répondez pièces en main.
-    - Un doublon, une page illisible, une lettre entre avocats. Rien de cela n'est entré dans vos pièces.
-    - La phrase qui dessert, vous la lisez le premier jour. Pas dans les conclusions adverses, à quelques jours de la clôture.
+    - La phrase qui dessert, vous la lisez le premier jour, avant de la trouver dans les conclusions adverses.
   logiciel:
     question: "« J'ai déjà un logiciel qui numérote, et une IA juridique. »"
-    reponse: "Gardez-les. Le premier date, tamponne et dresse le bordereau. La seconde répond quand vous l'interrogez. Reste à tout ouvrir avant de savoir quoi chercher : neuf documents mélangés dans un scan, une phrase au bas d'une feuille photographiée. Si les vôtres le font déjà, nous vous le disons pendant le diagnostic."
+    reponse: "Votre outil range vos pièces. Demandez-lui laquelle vous dessert, et si l'adversaire l'a déjà. Le test prend deux minutes, sur un dossier que vous connaissez bien. S'il répond juste, avec la pièce et la page, il vous suffit. Sinon, gardez-le : la liste de travail se reprend dans votre logiciel."
   plus:
     - titre: Et si le système se trompe ?
       points:
         - Oui, il se trompe. Sur le grand dossier, plus haut, il a gardé une photo gênante sans vous prévenir.
-        - "Vous signez, donc vous relisez. Vous avez la liste de ce qu'il faut relire : les lectures qui coûteraient cher, les documents sans numéro, les regroupements, ce qui manque."
+        - "Vous signez, donc vous relisez. Vous avez la liste de ce qu'il faut relire : les lectures qui coûteraient cher, les regroupements, ce qui manque."
+        - "« Rien ne le montre » n'est pas une certitude : l'adversaire peut tenir la pièce par une autre voie. Votre client, lui, peut le savoir."
         - Une phrase gênante peut lui échapper. Son relevé ne remplace pas votre lecture des pièces importantes, il vous dit par lesquelles commencer.
         - Chaque ligne cite sa pièce et sa page. Vous contrôlez en ouvrant la pièce, pas en le croyant.
     - titre: Ce que le système ne fait pas
@@ -1597,16 +1500,15 @@ retenir:
         - Il ne choisit pas la stratégie, n'écrit pas l'assignation et ne donne aucune chance de succès.
         - Une écriture à la main peut être mal lue. Toute date tirée d'une photo reste à contrôler.
         - Une pièce que le client n'a pas envoyée, et que rien n'annonce, reste invisible.
-    - titre: Le secret professionnel fixe le périmètre
+    - titre: Le secret professionnel, avant le premier dossier
       points:
-        - "Le Conseil national des barreaux a adopté en mars 2026 un guide sur la déontologie et l'intelligence artificielle. Son annonce rappelle le secret professionnel, la compétence, la prudence et l'information du client."
-        - "Son guide pratique de septembre 2024 demande de ne pas joindre à une IA générative un fichier de dossier qui porte le nom du client. Il conseille de remplacer les noms."
-        - Avant de commencer, vous savez par écrit quelles pièces sont lues, où, par quels services et pour combien de temps.
+        - "Le guide du Conseil national des barreaux de septembre 2024 demande de ne jamais confier à une IA générative le nom du client, ni aucune information couverte par le secret professionnel."
+        - "Avant le premier dossier, vous recevez une liste écrite : les pièces lues, les services qui les traitent, les durées. Tant que vous ne l'avez pas validée, rien n'est lu."
     - titre: Les règles suivies ici
       points:
-        - "Lettres entre avocats : règlement intérieur national, articles 3.1 et 3.2, dans leur version de 2026."
-        - "Pièces numérotées, bordereau daté et signé : article 5.5 du même règlement, articles 56 et 768 du Code de procédure civile."
+        - "Succéder à un confrère : le prévenir par écrit avant toute diligence, et s'enquérir des sommes qui lui restent dues. Règlement intérieur national, article 9.1."
+        - "Lettres entre avocats : articles 3.1 et 3.2 du même règlement, dans leur version de 2026."
+        - "Pièces numérotées, au cachet de l'avocat, bordereau daté et signé : article 5.5 du même règlement, articles 56 et 768 du Code de procédure civile."
         - "Attestation d'un témoin : article 202 du Code de procédure civile. Une attestation incomplète n'est pas nulle d'office, le juge apprécie."
-        - "Envois au greffe : 10 Mo de pièces jointes par message e-Barreau. Vérifiez cette limite avant un envoi, elle peut changer."
 
 appel: Quel dossier auriez-vous aimé lire en entier dès le premier jour ?
