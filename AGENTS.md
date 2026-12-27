@@ -63,5 +63,6 @@ Une ligne de dossiers qui avance toute seule. Dans le hall sombre, les dossiers 
 - Un bug corrigé laisse un test qui échouait avant (`tests/bugs-*.spec.ts`). L'envoi du formulaire y est toujours intercepté. Un test qui échoue une fois sur vingt cache souvent un vrai défaut : le reproduire en boucle avant de toucher au test.
 - Un texte recouvert par une feuille est aussi masqué (`visibility`), sinon le lecteur d'écran et le test des textes illisibles le trouvent.
 - Le compilateur d'Astro échoue sur une division placée juste après `]!` dans l'en-tête d'un composant : passer par une variable.
-- Avant de livrer : `npm run verifier`, puis regarder les pages en 1440 px, 390 px et 360 px. `?forcer3d&photo` fige la scène pour une capture.
+- Avant de livrer : `npm run verifier`, puis regarder les pages en 1440 px, 390 px et 360 px. `?forcer3d&photo` fige la scène du premier écran pour une capture. Plus bas dans la page, prendre `?forcer3d` seul : avec `photo`, la scène montrée n'est pas la bonne.
+- Deux copies du projet ne partagent pas `node_modules` par un lien : le cache des textes d'Astro (`node_modules/.astro`) remettrait l'ancien texte de l'une dans la page de l'autre, sans erreur.
 - Sans carte graphique, lancer Chromium avec `--use-angle=swiftshader --enable-unsafe-swiftshader`.

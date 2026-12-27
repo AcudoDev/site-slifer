@@ -240,4 +240,20 @@ test.describe("sans script", () => {
     expect(titre.y).toBeGreaterThanOrEqual(logo.y + logo.height);
     expect(titre.y).toBeLessThan(page.viewportSize()!.height / 2);
   });
+
+  /* Une feuille qui défile de côté cache sa dernière colonne sans le dire. */
+  test("aucun tableau ni nom de fichier ne sort de sa feuille", async ({ page }) => {
+    const dehors: string[] = [];
+    for (const adresse of cas) {
+      await page.goto(adresse);
+      dehors.push(
+        ...(await page.evaluate(() =>
+          [...document.querySelectorAll<HTMLElement>(".feuillet .document")]
+            .filter((d) => d.scrollWidth > d.clientWidth + 1)
+            .map((d) => `${location.pathname} ${d.closest(".feuillet")!.id} : ${d.scrollWidth} px dans ${d.clientWidth}`),
+        )),
+      );
+    }
+    expect(dehors).toEqual([]);
+  });
 });

@@ -61,7 +61,7 @@ const groupes: { titre: string; lignes: Ligne[]; total?: string[] }[] = doc.etat
             <dt>{typo(intitule!)}</dt>
             <dd>
               {montant && <span class="montant">{typo(montant)}</span>}
-              <span class="petit">{typo(detail!)}</span>
+              <span class="petit" set:html={enLigne(detail!)} />
             </dd>
           </div>
         ))}
@@ -71,7 +71,7 @@ const groupes: { titre: string; lignes: Ligne[]; total?: string[] }[] = doc.etat
   {doc.telecharger && <p><a class="fichier" href={doc.telecharger} download>{typo(mots.telecharger)}</a></p>}
   {
     doc.tableau && (
-      <table role="table" class:list={{ codes: doc.tableau.lignes.every((l) => l[0]!.length < 12) }}>
+      <table role="table" class:list={{ codes: doc.tableau.lignes.every((l) => l[0]!.length < 12), dense: doc.tableau.colonnes.length > 7 }}>
         <thead role="rowgroup">
           <tr role="row">
             {doc.tableau.colonnes.map((c) => (
@@ -244,6 +244,15 @@ const groupes: { titre: string; lignes: Ligne[]; total?: string[] }[] = doc.etat
   .codes td:first-child {
     white-space: nowrap;
   }
+  /* Huit colonnes et plus tiennent dans la feuille en caractères plus petits. */
+  @container (min-width: 34.01rem) {
+    .dense {
+      font-size: 0.8125rem;
+    }
+    .dense :is(th, td):not(:last-child) {
+      padding-right: 0.45rem;
+    }
+  }
   /* Sur une feuille étroite, chaque ligne devient un bloc : le nom, puis chaque colonne avec son titre. */
   @container (max-width: 34rem) {
     table,
@@ -264,6 +273,7 @@ const groupes: { titre: string; lignes: Ligne[]; total?: string[] }[] = doc.etat
       gap: 0.75rem;
       padding: 0.15rem 0;
       border: 0;
+      overflow-wrap: anywhere;
     }
     td:first-child {
       display: block;

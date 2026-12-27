@@ -16,6 +16,7 @@ async function ouvrirScene(page: Page, chemin: string) {
 /* Une série d'objets a un nombre de places fixe. Au-delà, l'objet en trop n'est pas écrit et la puce lit n'importe quoi à sa place. */
 for (const chemin of [
   "/organismes-de-formation/audit/",
+  "/organismes-de-formation/qui-paie-quoi/",
   "/courtiers-assurance/devis-incomplet/",
   "/courtiers-assurance/deux-contrats/",
   "/avocats/pieces-numerotees/",
@@ -78,9 +79,9 @@ test("audit : la date de 2026 s'éclaire sur la grille, pas au-dessus", async ({
     const dehors: string[] = [];
     const etat = etats.get("cas_rang")!;
     let temps = 1000;
-    scene.placer(0, etat, temps, { ...donnees, etape: "3" }, true);
-    for (let k = 1; k <= 16; k++) {
-      scene.placer(0, etat, (temps += 0.1), { ...donnees, etape: "4" }, false);
+    scene.placer(0, etat, temps, { ...donnees, etape: "4" }, true);
+    for (let k = 1; k <= 30; k++) {
+      scene.placer(0, etat, (temps += 0.1), { ...donnees, etape: "5" }, false);
       for (let i = 0; i < traits.count; i++) {
         lignes++;
         traits.getMatrixAt(i, M);
