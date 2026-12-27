@@ -1,8 +1,8 @@
 ---
 /*
-  La pièce qui dessert. Trente-huit chemises debout, d'abord dans le désordre de l'envoi, puis sur une ligne de temps : l'écart entre deux
-  chemises suit les jours qui les séparent. La ligne se plie en deux rangées sur ordinateur, en quatre sur téléphone. Toutes les places sont
-  calculées ici ; le script ne change que des classes (data-classes), et les chemises glissent.
+  La pièce qui dessert. Trente fichiers debout, dans le désordre de l'envoi. L'un d'eux, le « dossier complet », en cache neuf : il s'ouvre.
+  Puis une ligne de temps, où l'écart entre deux chemises suit les jours qui les séparent. Deux rangées sur ordinateur, quatre sur téléphone.
+  Toutes les places sont calculées ici ; le script ne change que des classes (data-classes), et les chemises glissent.
 */
 import type { CollectionEntry } from "astro:content";
 import { classesA } from "../../scripts/postes";
@@ -13,8 +13,11 @@ interface Props {
 }
 interface Donnees {
   jours: string[];
-  lettre: string;
+  suites: number[];
+  ecartes: string[];
   a_part: string;
+  bloc: string;
+  bloc_detail: string;
   gene: number;
   gene_mot: string;
   doute: number;
@@ -23,119 +26,152 @@ interface Donnees {
   original_mot: string;
   liste: string;
   numero: string;
+  suite: string;
 }
 const { cas, arrive = false } = Astro.props;
 const d = cas.poste as Donnees;
 const fin = cas.etapes.length - 1;
 
 type Piece = { p: (typeof cas.pieces)[number]; i: number; jour: string };
-const toutes: Piece[] = cas.pieces.map((p, i) => ({ p, i, jour: p.case?.place ? d.jours[p.case.place - 1]! : d.lettre }));
+const pieces = cas.pieces.map((p, i) => ({ p, i }));
+/** Les documents mis à part, au jour qu'ils portent. */
+const ecartes: Piece[] = pieces.filter((x) => x.p.case!.apart).map((x, k) => ({ ...x, jour: d.ecartes[k]! }));
 /** Un document sans jour précis : il se range en dernier. */
 const vague = (x: Piece) => x.jour.length === 7;
-const est = (x: Piece, place: number) => !x.p.case!.apart && x.p.case!.place === place;
-const copie = toutes.find((x) => x.p.case!.apart === 1)!;
-const lettre = toutes.find((x) => x.p.case!.apart === 2)!;
+const est = (x: Piece, place: number) => x.p.case!.place === place;
+const suite = (x: Piece) => d.suites.includes(x.p.case!.place ?? 0);
 /** Les pièces du dossier, dans l'ordre. Une fois l'original lu, le procès-verbal passe à sa vraie date. */
-const file = toutes
-  .filter((x) => !x.p.case!.apart)
+const file: Piece[] = pieces
+  .filter((x) => x.p.case!.place)
   .sort((a, b) => a.p.case!.place! - b.p.case!.place!)
-  .map((x) => (arrive && est(x, d.doute) ? { ...x, jour: d.original } : x));
+  .map((x) => ({ ...x, jour: arrive && x.p.case!.place === d.doute ? d.original : d.jours[x.p.case!.place! - 1]! }));
 const pv = file.find((x) => est(x, d.doute))!;
 if (arrive) {
   file.splice(d.doute - 1, 1);
   file.splice(file.findIndex((x) => x.jour > pv.jour || vague(x)), 0, pv);
 }
-
-/* Un document sans jour se place à une semaine du précédent. */
-const JOUR = 86_400_000;
-const SANS_JOUR = 8;
-const ecart = (a: string, b: string) => (b.length === 7 ? SANS_JOUR : Math.max(0, (Date.parse(b) - Date.parse(a)) / JOUR));
-interface Place {
-  /** Rangée, rang dans la rangée, nombre de places de la rangée, part du temps écoulé. */
-  l: number;
-  n: number;
-  c: number;
-  t: number;
+/** Tout ce qui a été lu, à sa date, avant la mise à part. */
+const tous = [...file];
+for (const x of ecartes) {
+  const k = tous.findIndex((y) => vague(y) || (x.jour && y.jour > x.jour));
+  tous.splice(x.jour ? k : tous.length, 0, x);
 }
-/** `debuts` : la première pièce de chaque rangée. La dernière garde une place de plus, pour la lettre mise à part. */
-function plier(debuts: number[]) {
+
+/* Un document sans jour se place à une semaine du précédent, le groupe mis à part à vingt jours. */
+const JOUR = 86_400_000;
+const ecart = (a: string, b: string) => (b.length < 10 ? 8 : Math.max(0, (Date.parse(b) - Date.parse(a)) / JOUR));
+/** Largeur d'une chemise, en part du bac : sur ordinateur, puis sur téléphone. */
+const LARGE = 4;
+const ETROIT = 8.2;
+interface Place {
+  /** Rangée, puis distance du bord gauche, en part du bac. */
+  l: number;
+  x: number;
+}
+/** `debuts` : la première pièce de chaque rangée. `cote` : la rangée qui reçoit les documents mis à part, à son bout. */
+function plier(quoi: Piece[], debuts: number[], w: number, cote = -1) {
   const places = new Map<number, Place>();
-  const vagues = file.filter(vague).length;
-  let echange: Place[] = [];
-  debuts.forEach((de, l) => {
-    const rangee = file.slice(de - 1, (debuts[l + 1] ?? file.length + 1) - 1);
+  const tetes = debuts.map((n) => quoi.indexOf(file[n - 1]!));
+  tetes.forEach((de, l) => {
+    const rangee = quoi.slice(de, tetes[l + 1]);
+    const apart = l === cote ? ecartes : [];
     const temps = rangee.map(() => 0);
     rangee.forEach((x, k) => k && (temps[k] = temps[k - 1]! + ecart(rangee[k - 1]!.jour, x.jour)));
-    const derniere = l === debuts.length - 1;
-    const c = rangee.length + (derniere ? 1 : 0);
-    const attente = ecart(file.at(-1 - vagues)!.jour, d.lettre);
-    const total = temps.at(-1)! + (derniere ? attente : 0);
-    rangee.forEach((x, n) => places.set(x.i, { l, n, c, t: (temps[n] ?? 0) / total }));
-    if (derniere) {
-      places.set(lettre.i, { l, n: c - 1, c, t: 1 });
-      /* Tant que la lettre est dans le rang, elle précède les documents sans jour. */
-      echange = Array.from({ length: vagues + 1 }, (_, k) => ({ l, n: c - 1 - vagues + k, c, t: (temps.at(-1 - vagues)! + attente + k * SANS_JOUR) / total }));
-    }
+    const total = temps.at(-1)! + (apart.length ? 20 : 0);
+    const libre = 100 - (rangee.length + apart.length) * w;
+    const parts = temps.map((j) => (j * libre) / total);
+    rangee.forEach((x, n) => places.set(x.i, { l, x: n * w + parts[n]! }));
+    apart.forEach((x, k) => places.set(x.i, { l, x: 100 - (apart.length - k) * w }));
   });
-  const original = file.find((x) => x.p.case!.place === copie.p.case!.place)!;
-  places.set(copie.i, places.get(original.i)!);
-  return { places, echange };
+  return places;
 }
-const large = plier([1, d.gene]);
-const etroit = plier([1, 10, d.gene, 27]);
-const arrondi = (v: number) => Math.round(v * 1000) / 1000;
-const variables = (p: Place, suffixe = "") => `--l${suffixe}:${p.l};--n${suffixe}:${p.n};--c${suffixe}:${p.c};--t${suffixe}:${arrondi(p.t)}`;
-const poser = (i: number) => `${variables(large.places.get(i)!)};${variables(etroit.places.get(i)!, "e")}`;
-const echanger = (rang: number) => `;--n2:${large.echange[rang]!.n};--t2:${arrondi(large.echange[rang]!.t)};--n2e:${etroit.echange[rang]!.n};--t2e:${arrondi(etroit.echange[rang]!.t)}`;
+const COUPES = { large: [1, d.gene], etroit: [1, 9, d.gene, 24] };
+const large = { apart: plier(file, COUPES.large, LARGE, 0), tous: plier(tous, COUPES.large, LARGE) };
+const etroit = { apart: plier(file, COUPES.etroit, ETROIT, 1), tous: plier(tous, COUPES.etroit, ETROIT) };
+const pour = (v: number) => `${Math.round(v * 100) / 100}%`;
+/** Deux courriers d'un même échange se rejoignent quand ils prennent leur numéro : la seconde chemise se colle à la première. */
+const precede = (x: Piece) => file[file.indexOf(x) - 1]!;
+const poser = (x: Piece) =>
+  ([["", large, LARGE], ["e", etroit, ETROIT]] as const)
+    .flatMap(([s, { apart, tous }, w]) => [
+      `--l${s}:${apart.get(x.i)!.l}`,
+      `--x${s}:${pour(apart.get(x.i)!.x)}`,
+      `--lt${s}:${tous.get(x.i)!.l}`,
+      `--xt${s}:${pour(tous.get(x.i)!.x)}`,
+      ...(suite(x) ? [`--xs${s}:${pour(apart.get(precede(x).i)!.x + w)}`] : []),
+    ])
+    .join(";");
 
-const nomMois = (jour: string, forme: "long" | "short") => new Intl.DateTimeFormat("fr-FR", { month: forme, timeZone: "UTC" }).format(new Date(`${jour.slice(0, 7)}-01`));
+const nomMois = (jour: string, forme: "long" | "short") => (jour ? new Intl.DateTimeFormat("fr-FR", { month: forme, timeZone: "UTC" }).format(new Date(`${jour.slice(0, 7)}-01`)) : "");
 const premiers = file.filter((x, k) => k === 0 || x.jour.slice(0, 7) !== file[k - 1]!.jour.slice(0, 7));
 const tete = file.find((x) => est(x, d.gene))!;
 
-const liste = file.flatMap((x) => (x.p.case!.place === copie.p.case!.place ? [copie, x] : [x])).concat(lettre);
-const regles = (x: Piece) =>
-  x === copie ? "copie:0 derriere:3 gris:3" : x === lettre ? "sorti:3 gris:3 echange:2-2" : vague(x) ? "echange:2-2" : x === tete && !arrive ? `gene:${fin}` : "";
-/** Le rang du procès-verbal, et le numéro d'une pièce tant que l'original n'est pas là : il était en dernier, les suivantes un cran plus tôt. */
-const rangPv = file.indexOf(pv) + 1;
-const ancien = (n: number) => (!arrive ? n : n === rangPv ? d.doute : n > rangPv ? n - 1 : n);
-const sansGene = (n: number) => (n > d.gene ? n - 1 : n);
+/** Le numéro d'une chemise : la seconde d'un échange garde celui de la première, et la pièce qui gêne n'en a pas toujours. */
+const numeros = (ordre: Piece[], avec: boolean) => {
+  let n = 0;
+  return new Map(ordre.map((x) => [x.i, suite(x) || (x === tete && !avec) ? n : ++n]));
+};
+/** L'ordre avant que l'original n'arrive : le procès-verbal était en dernier. */
+const avant = [...file.filter((x) => x !== pv), pv];
+const regles = (x: Piece) => (x.p.case!.apart ? "gris:3" : x === tete && !arrive ? `gene:${fin}` : "");
 /** Tout ce que montre une chemise. `avant` : son numéro tant que l'original n'est pas là, s'il change. */
-const chemises = liste.map((x) => {
+const chemises = [...file, ...ecartes].map((x) => {
   const { nom, apart } = x.p.case!;
-  const n = file.indexOf(x) + 1;
-  const nu = x.p.fichier.slice(0, x.p.fichier.lastIndexOf("."));
-  const jour = x.jour.split("-")[2];
-  const echange = x === lettre ? echanger(0) : vague(x) ? echanger(1 + file.filter(vague).indexOf(x)) : "";
   const { i } = x;
+  const bloc = x.p.fichier.startsWith(`${d.bloc},`);
+  const nu = bloc ? x.p.fichier : x.p.fichier.slice(0, x.p.fichier.lastIndexOf("."));
+  const jour = x.jour.split("-")[2];
+  const sansNumero = apart || (x === tete && !arrive);
   return {
     i,
     nu,
     nom,
     ext: x.p.fichier.slice(nu.length),
-    jour: jour ? String(Number(jour)) : x === pv ? d.doute_jour : "",
+    jour: jour ? String(Number(jour)) : x === pv ? d.doute_jour : x.jour ? "" : "?",
     mois: nomMois(x.jour, "short"),
     lien: arrive && x === pv ? "#piece-arrivee" : `#piece-${i + 1}`,
     regles: regles(x),
-    fixes: { vague: vague(x), apres: !apart && n > d.gene, tenue: arrive && x === tete, recue: arrive && x === pv },
+    fixes: {
+      bloc,
+      dos: bloc && !cas.pieces[i + 1]!.fichier.startsWith(`${d.bloc},`),
+      apart: !!apart,
+      vague: vague(x),
+      suite: suite(x),
+      joint: !apart && !!file[file.indexOf(x) + 1] && suite(file[file.indexOf(x) + 1]!),
+      apres: !apart && file.indexOf(x) > file.indexOf(tete),
+      tenue: arrive && x === tete,
+      recue: arrive && x === pv,
+    },
+    couverture: bloc && i === 0,
     /* Place sur la ligne de temps, puis place dans l'envoi : dix-neuf par rangée, ou dix sur téléphone. */
-    style: [poser(i) + echange, `--v:${i % 19}`, `--vl:${Math.floor(i / 19)}`, `--ve:${i % 10}`, `--vle:${Math.floor(i / 10)}`, `--i:${i}`, `--p:${n}`].join(";"),
+    style: [poser(x), `--v:${i % 19}`, `--vl:${Math.floor(i / 19)}`, `--ve:${i % 10}`, `--vle:${Math.floor(i / 10)}`, `--i:${i}`, `--p:${file.indexOf(x)}`].join(";"),
+    tampon: !sansNumero,
     /* La pièce produite prend un numéro, et chaque numéro qui suit monte d'un rang. Avant la décision, elle n'en a pas. */
     numeros:
-      apart || (x === tete && !arrive)
+      sansNumero || suite(x)
         ? []
-        : (arrive ? [(v: number) => v, sansGene] : [sansGene]).map((f, k) => ({ v: f(n), avant: ancien(n) === n ? 0 : f(ancien(n)), classe: arrive ? ["avec", "sans"][k] : undefined })),
+        : (arrive ? [true, false] : [false]).map((avec) => {
+            const v = numeros(file, avec).get(i)!;
+            const ancien = numeros(avant, avec).get(i)!;
+            return { v, avant: arrive && ancien !== v ? ancien : 0, classe: arrive ? (avec ? "avec" : "sans") : undefined };
+          }),
   };
 });
-const bouge = "vrac:0-1 lus:1 lecture:1-1 seuls:3 numerote:4 arret:5";
+const bouge = "vrac:0-1 lus:1 lecture:1-1 tous:2-2 seuls:3 numerote:4 arret:5";
 const mois = premiers.map((x) => ({
   nom: nomMois(x.jour, vague(x) ? "short" : "long"),
-  style: poser(est(x, copie.p.case!.place!) ? copie.i : x.i),
-  classes: { tete: x === tete, sansjour: vague(x) },
+  style: poser(x),
+  classes: { tete: x === tete, sansjour: vague(x), suite: suite(x) },
   signal: x === tete && !arrive ? d.gene_mot : "",
 }));
 ---
 
-<div class:list={["temps", arrive ? "arrive lus seuls numerote arret" : classesA(bouge, fin)]} data-poste data-classes={arrive ? undefined : bouge}>
+<div
+  class:list={["temps", arrive ? "arrive lus seuls numerote arret" : classesA(bouge, fin)]}
+  style={`--large:${LARGE}%;--etroit:${ETROIT}%`}
+  data-poste
+  data-classes={arrive ? undefined : bouge}
+>
   <ol class="mois" aria-hidden="true">
     {
       mois.map((m) => (
@@ -147,18 +183,24 @@ const mois = premiers.map((x) => ({
     }
     {
       arrive && (
-        <li class="original" style={poser(pv.i)}>
+        <li class="original" style={poser(pv)}>
           <span class="avant">{cas.arrivee.absent}</span>
           <span class="ensuite">{d.original_mot}</span>
         </li>
       )
     }
-    <li class="cote" style={poser(lettre.i)}>{d.a_part}</li>
+    <li class="cote" style={poser(ecartes[0]!)}>{d.a_part}</li>
   </ol>
   <ul aria-label={d.liste} data-ordre={arrive ? undefined : 2}>
     {
       chemises.map((c) => (
         <li class:list={[classesA(c.regles, fin), c.fixes]} style={c.style} data-rang={c.i} data-classes={arrive ? undefined : c.regles} data-bouge={!arrive}>
+          {c.couverture && !arrive && (
+            <span class="couverture" aria-hidden="true">
+              <b>{d.bloc}</b>
+              {d.bloc_detail}
+            </span>
+          )}
           <a class="piece" href={c.lien} data-ouvrir data-arrivant={c.fixes.recue}>
             <span class="visuellement-cache">Ouvrir </span>
             <span class="brut">{c.nu}<span class="ext">{c.ext}</span></span>
@@ -167,9 +209,9 @@ const mois = premiers.map((x) => ({
               <span class="court">{c.mois}</span>
             </span>
             <span class="nom">{c.nom}</span>
-            {c.numeros.length > 0 && (
+            {c.tampon && (
               <span class="num">
-                <span class="visuellement-cache">{d.numero} </span>
+                <span class="visuellement-cache">{c.fixes.suite ? d.suite : d.numero} </span>
                 {c.numeros.map((n) => (
                   <span class={n.classe}>
                     {n.avant ? <span class="avant">{n.avant}</span> : null}
@@ -199,26 +241,27 @@ const mois = premiers.map((x) => ({
   .temps > * {
     --R: 2;
     --m: 1.5rem;
-    --w: 4%;
+    --w: var(--large);
     --h: calc(var(--H) / var(--R) - var(--m));
   }
   li {
     --L: var(--l);
-    --N: var(--n);
-    --C: var(--c);
-    --T: var(--t);
+    --X: var(--x);
     --V: var(--v);
     --VL: var(--vl);
-    --x: calc(var(--N) * var(--w) + var(--T) * (100% - var(--C) * var(--w)));
     position: absolute;
     top: calc(var(--L) * (var(--h) + var(--m)) + var(--m));
-    left: var(--x);
+    left: var(--X);
     width: var(--w);
     height: var(--h);
   }
-  .echange {
-    --N: var(--n2);
-    --T: var(--t2);
+  /* Tout est d'abord rangé à sa date. Puis des documents sortent du rang, et les courriers d'un même échange se rejoignent. */
+  .tous li {
+    --L: var(--lt);
+    --X: var(--xt);
+  }
+  .numerote .suite {
+    --X: var(--xs);
   }
   .vrac li {
     --w: calc(100% / 19);
@@ -305,7 +348,7 @@ const mois = premiers.map((x) => ({
     right: 0;
     left: auto;
   }
-  .temps:not(.seuls) :is(.cote, .sansjour) {
+  .temps:not(.seuls) .cote {
     visibility: hidden;
   }
   .vrac .mois,
@@ -337,7 +380,7 @@ const mois = premiers.map((x) => ({
   .mois .sansjour {
     display: none;
   }
-  .temps:not(.vrac) .vague .court {
+  .temps:not(.vrac) :is(.vague, .apart) .court {
     display: inline;
   }
   .vrac li:nth-child(3n) .piece {
@@ -358,20 +401,49 @@ const mois = premiers.map((x) => ({
     background: var(--cyan);
     transition-delay: calc(var(--i) * 22ms);
   }
-  /* La copie passe derrière son original, la lettre sort du rang. */
-  .derriere {
-    left: calc(var(--x) - 1.6rem);
+  /* Le « dossier complet » : une seule chemise, large, jusqu'à ce qu'il soit lu. Elle s'ouvre alors sur neuf documents. */
+  .couverture {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: 0;
+    display: none;
+    height: 100%;
+    padding: 1.1rem 0.9rem;
+    color: var(--nuit);
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    white-space: nowrap;
+    pointer-events: none;
   }
-  .temps:not(.vrac) .copie:not(.derriere) {
-    left: calc(var(--x) - var(--w));
+  .couverture b {
+    display: block;
+    font-weight: 600;
   }
-  .derriere .piece {
-    rotate: -3deg;
-    translate: 0 0.15rem;
+  .temps:not(.lus) .couverture {
+    display: block;
   }
-  .sorti .piece {
-    translate: 0 0.5rem;
+  .temps:not(.lus) li:has(.couverture) {
+    z-index: 1;
   }
+  .temps:not(.lus) .bloc:not(.dos) .piece {
+    border-width: 0;
+  }
+  .temps:not(.lus) .bloc .piece {
+    rotate: none;
+    translate: none;
+  }
+  .temps:not(.lus) .bloc:not(:has(.couverture)) .piece::before {
+    visibility: hidden;
+  }
+  .temps:not(.lus) .bloc .brut {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  /* Mis à part : au bout du rang, en gris, sans numéro. */
   .gris .piece {
     background-color: #39454d;
     color: var(--nuit-texte);
@@ -396,6 +468,13 @@ const mois = premiers.map((x) => ({
       translate: 0 -0.6rem;
     }
   }
+  /* Deux courriers d'un même échange : deux chemises, un seul numéro. */
+  .numerote .joint .piece {
+    border-right-width: 0;
+  }
+  .suite .num {
+    min-height: 1.4em;
+  }
   /* À l'arrêt, les numéros qui suivent la pièce en suspens peuvent encore bouger : ils sont écrits, pas tamponnés. */
   .arret .apres .num {
     background: none;
@@ -411,7 +490,7 @@ const mois = premiers.map((x) => ({
     background: var(--nuit);
   }
   .arret:not(.arrive) .tete {
-    left: calc(var(--x) + var(--w) + 0.4rem);
+    left: calc(var(--X) + var(--w) + 0.4rem);
     color: var(--accent);
     font-weight: 560;
   }
@@ -459,7 +538,7 @@ const mois = premiers.map((x) => ({
   .mois .original {
     left: 0;
     justify-content: end;
-    width: calc(var(--x) + var(--w));
+    width: calc(var(--X) + var(--w));
     color: var(--texte);
     font-weight: 560;
   }
@@ -522,26 +601,27 @@ const mois = premiers.map((x) => ({
     .temps > * {
       --R: 4;
       --m: 1.1rem;
-      --w: 8.3%;
+      --w: var(--etroit);
     }
     li {
       --L: var(--le);
-      --N: var(--ne);
-      --C: var(--ce);
-      --T: var(--te);
+      --X: var(--xe);
       --V: var(--ve);
       --VL: var(--vle);
     }
-    .echange {
-      --N: var(--n2e);
-      --T: var(--t2e);
+    .tous li {
+      --L: var(--lte);
+      --X: var(--xte);
+    }
+    .numerote .suite {
+      --X: var(--xse);
     }
     .vrac li {
       --w: 10%;
       top: calc(var(--VL) * var(--H) / 4);
       height: calc(var(--H) / 4 - 0.3rem);
     }
-    /* L'envoi : trente-huit noms de fichiers, à la suite. */
+    /* L'envoi : trente noms de fichiers, à la suite. Le « dossier complet » prend toute la première ligne. */
     .temps:not(.lus) ul {
       display: flex;
       flex-wrap: wrap;
@@ -553,6 +633,25 @@ const mois = premiers.map((x) => ({
       flex: 1 1 auto;
       width: auto;
       height: auto;
+    }
+    .temps:not(.lus) .bloc {
+      position: relative;
+      inset: auto;
+      flex: 1 1 9%;
+      min-width: 0;
+    }
+    .temps:not(.lus) .bloc:not(.dos) .piece {
+      border-bottom-width: 2px;
+    }
+    .couverture {
+      align-content: center;
+      padding: 0 0.7rem;
+      font-size: 0.8125rem;
+      font-stretch: 88%;
+    }
+    .couverture b {
+      display: inline;
+      margin-right: 0.4rem;
     }
     .piece {
       padding-top: 0.35rem;
@@ -597,12 +696,8 @@ const mois = premiers.map((x) => ({
     .mois .sansjour {
       display: flex;
     }
-    .temps:not(.vrac) .vague .court {
+    .temps:not(.vrac) :is(.vague, .apart) .court {
       display: none;
-    }
-    .derriere .piece {
-      rotate: -2deg;
-      translate: none;
     }
     :global(#dossier[data-choix="1"] ~ #suite) .tenue .piece {
       translate: none;
@@ -613,6 +708,9 @@ const mois = premiers.map((x) => ({
     .mois li {
       padding-bottom: 0.15rem;
       font-stretch: 84%;
+    }
+    .mois li:not(.cote, .original, .sansjour) {
+      left: min(var(--X), 100% - 2.8rem);
     }
   }
   /* Sur un très petit téléphone, l'extension laisse sa place au nom. */
