@@ -71,7 +71,7 @@ const fichiers = cas.pieces.map((p, i) => {
 const lien = (l: Ligne) => (l.par === "mail" ? "#messages" : l.par === "vocal" ? `#piece-${d.cote[1]}` : typeof l.par === "number" ? `#piece-${l.par}` : "#piece-1");
 const reglesLigne = (l: Ligne) =>
   [
-    l.piece || l.ouverte ? "" : `dite:${l.des}`,
+    l.piece ? `couverte:${l.des}` : l.ouverte ? "" : `dite:${l.des}`,
     l.perso ? `perso:${l.des} vu:${l.des}-${l.des}` : "",
     typeof l.par === "number" ? `vu:${l.des}-${l.des}` : "",
     l.ouverte && !l.piece ? `nommee:${l.des} reste:${fin}` : "",
@@ -251,6 +251,11 @@ const premiere = d.lignes.find((l) => l.ouverte)!.n;
   .dite .nom,
   .nommee .nom {
     display: inline;
+  }
+  /* La pièce est posée dessus : le libellé de la banque s'efface une fois recouvert. */
+  .couverte .ligne {
+    visibility: hidden;
+    transition: visibility 0s 0.75s;
   }
   /* Dit par le client, sans pièce : une feuille plus grise. Dit personnel : elle quitte le blanc de l'entreprise. */
   .dite .ligne {
@@ -432,6 +437,17 @@ const premiere = d.lignes.find((l) => l.ouverte)!.n;
     .passerelle:not(.lus) .brut {
       font-stretch: 76%;
       line-height: 1.1;
+    }
+  }
+  @media (max-width: 21rem) {
+    .piece,
+    .ligne {
+      padding-left: 0.3rem;
+      font-size: 0.75rem;
+      font-stretch: 75%;
+    }
+    .n {
+      min-width: 0.8rem;
     }
   }
 </style>

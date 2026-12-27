@@ -372,10 +372,12 @@ test.describe("formulaire", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/avocats/");
     const liens = page.locator("[data-tache]");
-    await liens.nth(0).click();
-    await expect(page.locator("#tache")).toHaveValue(/Dater, nommer/);
-    await liens.nth(1).click();
-    await expect(page.locator("#tache")).toHaveValue(/chronologie/);
+    /* Les tâches se réécrivent souvent : le contrôle lit celles de la page. */
+    for (const n of [0, 1]) {
+      const tache = (await liens.nth(n).getAttribute("data-tache"))!;
+      await liens.nth(n).click();
+      expect(await page.locator("#tache").inputValue()).toContain(tache);
+    }
     await page.locator("#tache").fill("Ma propre tâche");
     await liens.nth(2).click();
     await expect(page.locator("#tache")).toHaveValue("Ma propre tâche");
@@ -391,7 +393,7 @@ test("passer d'une page à l'autre garde la scène", async ({ page, viewport }) 
   await page.evaluate(() => ((document.querySelector(".toile") as any).marque = true));
   await page.evaluate(() => document.querySelector<HTMLAnchorElement>("[data-choix] a")!.click());
   await expect(page).toHaveURL(/experts-comptables/);
-  await expect(page.locator("h1")).toContainText("pièces");
+  await expect(page.locator("h1")).toContainText("période fiscale");
   expect(await page.evaluate(() => (document.querySelector(".toile") as any).marque)).toBe(true);
   await expect(page.locator("html")).toHaveClass(/univers/);
   /* La scène s'arrête pendant l'échange et sur les pages qui n'en ont pas : elle doit repartir ensuite. */

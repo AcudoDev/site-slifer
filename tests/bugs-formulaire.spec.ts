@@ -202,7 +202,7 @@ test("après un envoi, « Commencer par là » rouvre le formulaire", async ({ p
   await expect(reponse(page)).toContainText("camille@example.com");
   await page.locator("#gains [data-tache]").first().click();
   await expect(page.locator("#tache")).toBeVisible();
-  await expect(page.locator("#tache")).toHaveValue(/Dater, nommer/);
+  await expect(page.locator("#tache")).toHaveValue(/dater et nommer/);
   await expect(page.locator("[data-invite] .titre")).not.toContainText("bien partie");
   await expect(page.locator("[data-invite] .chapo")).toBeVisible();
   await expect(reponse(page)).toBeEmpty();
