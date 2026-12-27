@@ -5,8 +5,9 @@ import type { Etat } from "../vues";
 
 /*
   La pièce qui dessert : trente fichiers debout, qui fuient vers la porte. L'un d'eux, épais, s'ouvre sur neuf documents. L'écart entre
-  deux dossiers suit alors le temps qui sépare les deux pièces. Sept documents partent à part. Puis un seul sort du rang, celui qui gêne.
-  S'il y rentre, tous les numéros qui suivent avancent d'un cran, en vague.
+  deux dossiers suit alors le temps qui sépare les deux pièces. Cinq documents partent à part. Des onglets se retournent : ce que l'adversaire
+  a déjà. Puis un seul dossier sort du rang, celui qui gêne. Les numéros ne viennent qu'une fois l'assignation écrite, sur les seules pièces
+  qu'elle invoque, et ne bougent plus.
 */
 
 interface Dossier extends Donnees {
@@ -17,14 +18,21 @@ interface Dossier extends Donnees {
   jours: string[];
   /** Les places qui ne font qu'une pièce avec la précédente. */
   suites: number[];
+  /** Les places que l'assignation invoque, et celles qui n'y sont plus quand la pièce qui gêne reste au dossier. */
+  acte: number[];
+  gardees: number[];
+  /** Les places que l'adversaire n'a pas. Toutes les autres, il les a déjà. */
+  absents: number[];
+  vu: string;
   /** Le jour des documents mis à part, dans leur ordre d'arrivée. Vide : illisible. */
   ecartes: string[];
   /** Combien de documents, les premiers, arrivent dans un seul fichier. */
   bloc: number;
   jour_illisible: string;
-  original: string;
   titre: string;
   phrase: string[];
+  /** La pièce arrivée après l'assignation, et ce qui s'y lit. */
+  tardive: { titre: string; phrase: string[] };
 }
 
 /** Un dossier, en mètres, et son onglet. */
@@ -38,24 +46,29 @@ const VOIES = 5;
 /** Le rang, de la première pièce à la dernière : début, écart entre deux dossiers, longueur d'un jour. */
 const DEBUT = 56.2;
 const CRAN = 0.062;
-const JOUR = 0.0135;
+const JOUR = 0.011;
 const SANS_JOUR = 8;
+/** La longueur de l'envoi, avant que rien ne soit lu. */
+const ENVOI = 5.88;
 /** Le même rang, l'après-midi, dans le hall clair. */
 const DEBUT_JOUR = 61.1;
 const SERRE = 0.93;
 /** L'épaisseur d'un dossier serré contre un autre. */
 const COLLE = 0.018;
 
-/** Fin de chaque étape du film, en secondes : arrivée, lecture, rangement, mise à part, numéros, la pièce qui gêne. */
+/** Fin de chaque étape du film, en secondes : arrivée, lecture, rangement, mise à part, ce que l'adversaire a déjà, la pièce qui gêne. */
 const FIN = [0, 1.9, 4.5, 5.9, 7.9, 9.4];
 
-/* La planche : six pages sur sept rangées, celle qui gêne en prend quatre, puis les onglets. */
+/* La planche : six pages sur sept rangées, celle qui gêne et la pièce tardive en prennent quatre chacune, puis les onglets. */
 const PLANCHE = 2048;
 const PL = 340;
 const PH = 243;
 const TL = 113;
 const TH = 57;
 const HAUT_ONGLETS = PH * 7 + 3;
+const HAUT_TARDIVE = PH * 5;
+/** Les pages sans mot se partagent quelques dessins. */
+const MUETTES = 6;
 
 const parite = (n: number) => Math.sin(n * 12.9898) * 0.5 + Math.sin(n * 4.1414) * 0.5;
 
@@ -105,23 +118,29 @@ export default function creer(leger: boolean): Scene {
     return g;
   };
   const N = 38;
-  const corps = instances(piece(new BoxGeometry(L, H, E).translate(0, H / 2, 0), 0), carton, N);
+  /** Les documents reçus, plus la pièce tardive. */
+  const TOUS = N + 1;
+  const corps = instances(piece(new BoxGeometry(L, H, E).translate(0, H / 2, 0), 0), carton, TOUS);
   const pages = instances(face(L - 0.02, H - 0.02, PL, PH, 0).translate(0, H / 2, E / 2 + 0.002), imprime, N);
   const grande = instances(face(L - 0.02, H - 0.02, PL * 2, PH * 2, 0).translate(0, H / 2, E / 2 + 0.002), imprimer(surligne), 1);
-  /* L'onglet tourne sur lui-même : la date d'un côté, puis le numéro. */
-  const onglets = instances(piece(new BoxGeometry(OL, OH, E), 0), carton, N);
-  const mots = instances(face(OL, OH, TL, TH, HAUT_ONGLETS).translate(0, 0, E / 2 + 0.0015), imprime, N);
+  /** La phrase de la pièce tardive s'allume une fois la feuille posée. */
+  const contredit = { value: 0 };
+  const tardive = instances(face(L - 0.02, H - 0.02, PL * 2, PH * 2, HAUT_TARDIVE).translate(0, H / 2, E / 2 + 0.002), imprimer(contredit), 1);
+  /* L'onglet tourne sur lui-même : la date d'un côté, puis « vu » ou le numéro. */
+  const onglets = instances(piece(new BoxGeometry(OL, OH, E), 0), carton, TOUS);
+  const mots = instances(face(OL, OH, TL, TH, HAUT_ONGLETS).translate(0, 0, E / 2 + 0.0015), imprime, TOUS);
   const lues = instances(piece(new BoxGeometry(L, 0.012, E + 0.006).translate(0, H, 0), 0), allume(), N);
   const force = { value: 0 };
-  const cadre = instances(piece(new BoxGeometry(L, 0.014, E + 0.006).translate(0, H, 0), 0), allume(force), 1);
+  const cadre = instances(piece(new BoxGeometry(L, 0.014, E + 0.006).translate(0, H, 0), 0), allume(force), 2);
   cadre.castShadow = lues.castShadow = false;
   const casesPages = new InstancedBufferAttribute(new Float32Array(N * 3), 3).setUsage(DynamicDrawUsage);
-  const casesMots = new InstancedBufferAttribute(new Float32Array(N * 3), 3).setUsage(DynamicDrawUsage);
+  const casesMots = new InstancedBufferAttribute(new Float32Array(TOUS * 3), 3).setUsage(DynamicDrawUsage);
   const caseGrande = new InstancedBufferAttribute(new Float32Array(3), 3);
   pages.geometry.setAttribute("iCase", casesPages);
   mots.geometry.setAttribute("iCase", casesMots);
   grande.geometry.setAttribute("iCase", caseGrande);
-  const maillages = [corps, pages, grande, onglets, mots, lues, cadre];
+  tardive.geometry.setAttribute("iCase", caseGrande);
+  const maillages = [corps, pages, grande, tardive, onglets, mots, lues, cadre];
   groupe.add(...maillages);
   groupe.traverse((m) => (m.frustumCulled = false));
 
@@ -139,25 +158,35 @@ export default function creer(leger: boolean): Scene {
   /** Le rang d'un document mis à part, parmi eux. Les autres : -1. */
   let cote: number[] = [];
   let page0: number[] = [];
-  let jourOriginal = 0;
-  let rangOriginal = 0;
 
   /** Cases des pages : la pièce qui gêne occupe les quatre premières (deux colonnes, deux rangées). */
   const casePage = (k: number) => (k < 8 ? { c: 2 + (k % 4), l: Math.floor(k / 4) } : { c: (k - 8) % 6, l: 2 + Math.floor((k - 8) / 6) });
   /*
-    Cases des onglets : 0, vide ; puis une par place, sa date ; une par document mis à part ; le jour lu sur l'original ; la pièce qui
-    gêne ; puis les numéros. Les places et les documents mis à part font 38 en tout.
+    Cases des onglets : 0, vide ; puis une par place, sa date ; une par document mis à part ; « vu » ; la pièce qui gêne ; puis les numéros,
+    et ceux que prend la pièce tardive. Les places et les documents mis à part font 38 en tout.
   */
-  const ORIGINAL = N + 1;
+  const VU = N + 1;
   const GENE = N + 2;
   const NUMEROS = N + 2;
+  /** La pièce tardive, dans la liste des pages. */
+  const TARDIVE = N;
 
-  /** Le numéro d'une place : la seconde d'un échange garde celui de la première, et la pièce qui gêne n'en a pas toujours. */
-  const numero = (n: number, produite: boolean) => n - d!.suites.filter((k) => k <= n).length - (!produite && n >= d!.gene ? 1 : 0);
   const suivie = (n: number) => d!.suites.includes(n);
+  /** Le numéro d'une place, selon que la pièce qui gêne est gardée (0) ou produite (1). La seconde d'un échange garde celui de la première. Hors de l'acte : 0. */
+  let numeros: number[][] = [];
+  const numeroter = (produite: boolean) => {
+    let dernier = 0;
+    return d!.jours.map((_, k) => {
+      const n = k + 1;
+      if (!d!.acte.includes(n) || (!produite && d!.gardees.includes(n))) return 0;
+      return suivie(n) ? dernier : ++dernier;
+    });
+  };
+  const numero = (n: number, produite: boolean) => numeros[Number(produite)]![n - 1]!;
+  const dernier = (produite: boolean) => Math.max(...numeros[Number(produite)]!);
 
-  /** Une page reste visible quand elle est la première, quand un long temps la sépare de la précédente, ou en bout de rang. */
-  const seule = (n: number) => n === 1 || n >= d!.jours.length - 1 || Date.parse(d!.jours[n - 1]!) - Date.parse(d!.jours[n - 2]!) > 12 * 86_400_000;
+  /** Une page reste visible quand elle est la première, quand un long temps la sépare de la précédente, en bout de rang, ou quand elle se lève. */
+  const seule = (n: number) => n === 1 || n === d!.doute || n >= d!.jours.length - 1 || Date.parse(d!.jours[n - 1]!) - Date.parse(d!.jours[n - 2]!) > 12 * 86_400_000;
 
   function ecrire(d: Dossier) {
     const { c, texture } = planche;
@@ -185,28 +214,32 @@ export default function creer(leger: boolean): Scene {
         c.fillRect(x + PL - 70, y + 104 + j * 25, 46, 6);
       }
     };
-    d.pieces.forEach((p, i) => i !== d.pieces.findIndex((q) => q.place === d.gene) && page(page0[i]!, p.apart || !seule(p.place) ? "" : p.mot));
-    /* Celle qui gêne : sa phrase, surlignée, assez grande pour se lire dans la scène. */
-    c.fillStyle = "#12181d";
-    texte(d.titre, 40, 74, 50, 640, PL * 2 - 80);
-    c.fillRect(40, 96, PL * 2 - 80, 5);
+    for (let k = 0; k < MUETTES; k++) page(k, "");
+    d.pieces.forEach((p, i) => page0[i]! >= MUETTES && page(page0[i]!, p.mot));
+    /* Celle qui gêne, et la pièce tardive : leur phrase, surlignée, assez grande pour se lire dans la scène. */
     const cyan = getComputedStyle(document.documentElement).getPropertyValue("--cyan").trim() || "#45c4d8";
-    d.phrase.forEach((mot, j) => {
-      const y = 182 + j * 88;
-      c.font = `600 78px ${f}`;
-      c.fillStyle = cyan;
-      c.fillRect(28, y - 66, c.measureText(mot).width + 28, 84);
+    const citer = ({ titre, phrase }: { titre: string; phrase: string[] }, haut: number) => {
       c.fillStyle = "#12181d";
-      texte(mot, 40, y, 78, 600, PL * 2 - 80);
-    });
+      texte(titre, 40, haut + 74, 50, 640, PL * 2 - 80);
+      c.fillRect(40, haut + 96, PL * 2 - 80, 5);
+      phrase.forEach((mot, j) => {
+        const y = haut + 182 + j * 88;
+        c.font = `600 78px ${f}`;
+        c.fillStyle = cyan;
+        c.fillRect(28, y - 66, Math.min(c.measureText(mot).width, PL * 2 - 80) + 28, 84);
+        c.fillStyle = "#12181d";
+        texte(mot, 40, y, 78, 600, PL * 2 - 80);
+      });
+    };
+    citer(d, 0);
+    citer(d.tardive, HAUT_TARDIVE);
     const onglet = (k: number, mot: string, fond: string, encre: string) => {
       const x = (k % 18) * TL;
       const y = HAUT_ONGLETS + Math.floor(k / 18) * TH;
       c.fillStyle = fond;
       c.fillRect(x, y, TL, TH);
       c.fillStyle = encre;
-      const nombre = k >= NUMEROS;
-      if (nombre) return texte(mot, x + TL / 2, y + 46, 50, 660, TL - 12, "center");
+      if (k >= VU) return texte(mot, x + TL / 2, y + 46, 50, 660, TL - 12, "center");
       /* Une date : le jour en grand, le mois plus petit. */
       const [jour, nomMois] = mot.includes(" ") ? mot.split(" ") : ["", mot];
       if (!nomMois) return;
@@ -231,14 +264,12 @@ export default function creer(leger: boolean): Scene {
     onglet(0, "", "#cdd6db", "#12181d");
     d.jours.forEach((j, k) => onglet(k + 1, k + 1 === d.doute ? d.jour_illisible : date(j), "#cdd6db", "#12181d"));
     d.ecartes.forEach((j, k) => onglet(d.jours.length + 1 + k, j && date(j), "#cdd6db", "#12181d"));
-    onglet(ORIGINAL, date(d.original), cyan, "#12181d");
+    onglet(VU, d.vu, "#0d1216", "#ffffff");
     onglet(GENE, date(d.jours[d.gene - 1]!), cyan, "#12181d");
-    const dernier = numero(d.jours.length, true);
-    for (let n = 1; n <= dernier; n++) onglet(NUMEROS + n, String(n), "#0d1216", "#ffffff");
-    /* Le numéro que prend l'original, selon la décision. */
-    for (const k of [0, 1]) onglet(NUMEROS + dernier + 1 + k, String(numero(rangOriginal - 1, k === 0) + 1), cyan, "#12181d");
-    /* Les numéros acquis quoi qu'il arrive : ceux d'avant la pièce qui gêne. */
-    for (let n = 1; n <= numero(d.gene - 1, true); n++) onglet(NUMEROS + dernier + 2 + n, String(n), "#ffffff", "#0d1216");
+    const total = dernier(true);
+    for (let n = 1; n <= total; n++) onglet(NUMEROS + n, String(n), "#0d1216", "#ffffff");
+    /* Le numéro que prend la pièce tardive : il suit le dernier, donc il dépend de la décision. */
+    for (const k of [0, 1]) onglet(NUMEROS + total + 1 + k, String(dernier(k === 1) + 1), cyan, "#12181d");
     texture.needsUpdate = true;
   }
 
@@ -246,19 +277,18 @@ export default function creer(leger: boolean): Scene {
     if (texte === source) return;
     source = texte;
     d = JSON.parse(texte) as Dossier;
+    numeros = [numeroter(false), numeroter(true)];
     pellicule.recommencer();
     arrivee = 0;
     const depuis = (j: string) => (Date.parse(j) - Date.parse(d!.jours[0]!)) / 86_400_000;
     const dates = d.jours.filter((j) => j.length === 10);
     /* Un document sans jour se place à une semaine du précédent. */
     const agePlace = (n: number, dernier: number) => (n > dates.length ? dernier + (n - dates.length) * SANS_JOUR : depuis(d!.jours[n - 1]!));
-    jourOriginal = depuis(d.original);
-    rangOriginal = dates.filter((j) => j <= d!.original).length + 1;
-    let libre = 0;
+    let libre = MUETTES;
     let k = 0;
     cote = d.pieces.map((p) => (p.apart ? k++ : -1));
     place = d.pieces.map((p) => p.place);
-    page0 = d.pieces.map((p) => (p.place === d!.gene ? -1 : libre++));
+    page0 = d.pieces.map((p, i) => (p.place === d!.gene ? -1 : p.apart || !seule(p.place) ? i % MUETTES : libre++));
     jours = d.pieces.map((p) => (p.apart ? 0 : agePlace(p.place, depuis(dates.at(-1)!))));
     /* Tout le dossier à sa date, documents à écarter compris. */
     const ecartes = d.ecartes.filter(Boolean).map(depuis);
@@ -277,11 +307,12 @@ export default function creer(leger: boolean): Scene {
   const O = new Matrix4();
   const R = new Matrix4();
   /** Pose un dossier. `s` : avancée. `mot` : la case de son onglet. `bascule` : l'onglet en train de tourner, de -90 à 90 degrés. */
-  function poser(i: number, x: number, y: number, s: number, lacet: number, angle: number, voie: number, mot: number, bascule: number, lue: boolean, pale: number, eteint: number) {
+  function poser(i: number, x: number, y: number, s: number, lacet: number, angle: number, voie: number, mot: number, bascule: number, lue: boolean, pale: number) {
     M.makeRotationX(-angle * RAD).premultiply(R.makeRotationY(lacet * RAD));
     M.setPosition(x, y, -s);
     corps.setMatrixAt(corps.count++, M);
-    if (page0[i]! < 0) grande.setMatrixAt(grande.count++, M);
+    if (i === TARDIVE) tardive.setMatrixAt(tardive.count++, M);
+    else if (page0[i]! < 0) grande.setMatrixAt(grande.count++, M);
     else {
       const { c, l } = casePage(page0[i]!);
       casesPages.setXYZ(pages.count, (c * PL) / PLANCHE, (-l * PH) / PLANCHE, pale);
@@ -291,9 +322,12 @@ export default function creer(leger: boolean): Scene {
     O.makeRotationX(bascule * RAD).setPosition((voie - (VOIES - 1) / 2) * (L / VOIES), H + OH / 2 - 0.004, 0);
     O.premultiply(M);
     onglets.setMatrixAt(onglets.count++, O);
-    casesMots.setXYZ(mots.count, ((mot % 18) * TL) / PLANCHE, (-Math.floor(mot / 18) * TH) / PLANCHE, Math.max(pale * 0.8, eteint));
+    casesMots.setXYZ(mots.count, ((mot % 18) * TL) / PLANCHE, (-Math.floor(mot / 18) * TH) / PLANCHE, pale * 0.8);
     mots.setMatrixAt(mots.count++, O);
   }
+
+  /** Un onglet qui se retourne. `t` : de 0 à 1. Rend la case montrée et l'angle. */
+  const retourner = (t: number, avant: number, apres: number): [number, number] => (t < 0.5 ? [avant, t * 180] : [apres, t * 180 - 180]);
 
   /** L'axe du rang : il arrive de la droite et entre dans la porte. */
   const axe = (s: number) => 0.44 + 0.36 * Math.pow(borne((60.4 - s) / 4.2), 1.7);
@@ -309,15 +343,17 @@ export default function creer(leger: boolean): Scene {
     else if (retourne && etat.voile < 0.25) arrivee = Math.min(1, arrivee + dt / 3);
     for (const m of maillages) m.count = 0;
     const g = borne(etat.lettre - 1);
+    /* 0 : elle attend le rendez-vous. 1 : elle est produite. 2 : elle reste au dossier. */
     const choix = Number(page.choix ?? 0) % 3;
+    const produite = choix === 1;
     const { gene, doute } = d!;
     const apres = (t0: number, duree: number) => doux(borne((film - t0) / duree));
 
-    /* 3. Sept documents quittent le rang. 5. La pièce qui gêne sort à son tour, le rang se referme. */
+    /* 3. Cinq documents quittent le rang. 5. La pièce qui gêne sort à son tour, le rang se referme. */
     const ecarte = apres(4.6, 1.1);
     const sort = apres(8, 1.2);
     force.value = 0;
-    surligne.value = retourne ? 1 : sort;
+    surligne.value = retourne ? 0 : sort;
 
     for (let i = 0; i < place.length; i++) {
       const n = place[i]!;
@@ -328,7 +364,7 @@ export default function creer(leger: boolean): Scene {
       let voie = part ? rang0[i]! % VOIES : n % VOIES;
       if (!retourne) {
         /* Dans l'envoi : à intervalles égaux, dans l'ordre d'arrivée, de travers. */
-        const pas = (CRAN * (N - 1) + JOUR * 266) / (N - 1);
+        const pas = ENVOI / (N - 1);
         /* 1. Un seul fichier en tient neuf, serrés comme un seul dossier. Il s'ouvre à la lecture. */
         const serre = i < d!.bloc ? 1 - doux(borne((film - 0.1) / 0.9)) : 0;
         const milieu = (d!.bloc - 1) / 2;
@@ -338,12 +374,13 @@ export default function creer(leger: boolean): Scene {
         const t = borne((film - 2 - rang0[i]! * 0.023) / 1.35);
         const tri = doux(t);
         const suivante = n > gene;
-        /* Le rang se referme sur la place laissée vide. Produite, la pièce la reprend : l'écart se rouvre en vague. */
-        const vague = choix === 0 && n > gene ? doux(borne((g - 0.36 - (n - gene) * 0.019) / 0.2)) : 0;
+        /* Une fois l'assignation écrite, les numéros tombent dans l'ordre. Produite, la pièce reprend sa place : l'écart se rouvre en vague. */
+        const compte = choix && !part ? borne((g - 0.3 - n * 0.015) / 0.2) : 0;
+        const vague = produite && suivante ? doux(compte) : 0;
         const ferme = suivante ? doux(borne((film - 8.3 - (n - gene) * 0.02) / 0.6)) * (1 - vague) : 0;
-        /* 3. Les écartés partis, le rang se resserre. 4. Deux courriers d'un même échange se collent l'un à l'autre. */
+        /* 3. Les écartés partis, le rang se resserre. Au bordereau, deux courriers d'un même échange se collent l'un à l'autre. */
         const avant = rang0[i]! * CRAN + jours0[i]! * JOUR;
-        const joint = suite ? apres(6, 0.6) : 0;
+        const joint = suite ? doux(compte) : 0;
         const age = suite ? va(jours[i]!, jours[place.indexOf(n - 1)]!, joint) : jours[i]!;
         const apresTri = part ? avant : (n - 1 - joint) * CRAN + joint * COLLE + age * JOUR;
         const file = va(avant, apresTri, ecarte) - ferme * CRAN;
@@ -358,7 +395,6 @@ export default function creer(leger: boolean): Scene {
         let mot = lit > 0.2 ? (part ? d!.jours.length + 1 + c0 : n) : 0;
         let bascule = 0;
         let pale = 0;
-        let eteint = 0;
         if (part) {
           /* Tranche vers le visiteur : on voit qu'ils sont là, rien n'y est lisible. */
           s = va(s, 59.15 + parite(c0 * 5.3) * 0.05, ecarte);
@@ -367,43 +403,37 @@ export default function creer(leger: boolean): Scene {
           lacet = va(lacet, 90, ecarte);
           pale = 0.45 * ecarte;
         } else if (!estGene) {
-          /* 4. Les numéros, l'un après l'autre : l'onglet tourne et montre l'autre face. */
-          const tour = borne((film - 6 - numero(n, false) * 0.036) / 0.42);
-          if (tour >= 0.5) mot = suite ? 0 : NUMEROS + numero(n, false);
-          bascule = tour < 0.5 ? tour * 180 : tour * 180 - 180;
-          if (vague > 0) {
-            y += Math.sin(Math.PI * vague) * 0.17;
-            bascule = vague < 0.5 ? vague * 180 : vague * 180 - 180;
-            if (vague >= 0.5) mot = suite ? 0 : NUMEROS + numero(n, true);
-          }
-          if (choix === 2 && g > 0) {
-            const acquis = doux(borne((g - 0.36 - n * 0.02) / 0.2));
-            if (n < gene) {
-              /* Les numéros acquis passent au blanc, l'un après l'autre. */
-              bascule = acquis < 0.5 ? acquis * 180 : acquis * 180 - 180;
-              if (acquis >= 0.5) mot = suite ? 0 : NUMEROS + numero(d!.jours.length, true) + 2 + numero(n, true);
-            }
-            else eteint = 0.6 * doux(borne((g - 0.3) / 0.3));
+          /* 4. Ce que l'adversaire a déjà : l'onglet se retourne et passe au noir. Puis le numéro, après la décision. */
+          if (!d!.absents.includes(n)) [mot, bascule] = retourner(borne((film - 6 - n * 0.036) / 0.42), mot, VU);
+          if (compte > 0) {
+            /* Hors de l'acte, l'onglet montre de nouveau sa date. */
+            const k = numero(n, produite);
+            if (k || !d!.absents.includes(n)) [mot, bascule] = retourner(compte, mot, k ? (suite ? 0 : NUMEROS + k) : n);
+            if (k) y += Math.sin(Math.PI * compte) * 0.12;
           }
         }
         if (estGene) {
           let hors = sort;
           let leve = sort;
           if (sort > 0.35) mot = GENE;
-          if (choix === 0 && g > 0) {
+          if (produite && g > 0) {
             /* Elle rentre dans le rang et prend son numéro. */
             hors = 1 - doux(borne((g - 0.4) / 0.4));
             leve = 1 - doux(borne((g - 0.46) / 0.42));
-            const tour = borne((g - 0.8) / 0.18);
-            if (tour >= 0.5) mot = NUMEROS + numero(n, true);
-            bascule = tour < 0.5 ? tour * 180 : tour * 180 - 180;
+            [mot, bascule] = retourner(borne((g - 0.8) / 0.18), mot, NUMEROS + numero(n, true));
           }
           px -= 0.5 * hors;
           s -= 0.45 * hors;
           y += 0.6 * leve;
           lacet = va(lacet, 14, hors);
           force.value = borne((film - 8) / 0.4) * hors;
-          if (choix === 1 && g > 0) {
+          if (choix === 0 && g > 0) {
+            /* Elle passe la porte la première : le client est interrogé sur elle. */
+            const c = doux(borne((g - 0.15) / 0.8));
+            s = va(s, 60.7, c);
+            px = va(px, x + 0.62, c);
+            y = va(y, 0.42, c);
+          } else if (choix === 2 && g > 0) {
             /* Elle se couche à plat, à côté du rang. */
             const c = doux(borne((g - 0.38) / 0.55));
             angle = 90 * c;
@@ -416,58 +446,45 @@ export default function creer(leger: boolean): Scene {
           }
         }
         if (s0 > PORTE_1 + 0.3 && s < s0 - 1) continue;
-        poser(i, px, y, s, lacet, angle, voie, mot, bascule, lue, pale, eteint);
+        poser(i, px, y, s, lacet, angle, voie, mot, bascule, lue, pale);
         if (estGene && force.value > 0.01) cadre.setMatrixAt(cadre.count++, M);
       } else {
-        /* L'après-midi, de l'autre bout du rang. Le procès-verbal attend en dernier, puis prend sa vraie place : chacun de ceux qu'il double recule d'un cran. */
-        const estPv = n === doute;
-        const p = doux(borne((arrivee - 0.2) / 0.55));
-        const produite = choix === 0;
-        const total = d!.jours.length;
-        const vol = va(total, rangOriginal, p);
-        const double = !part && !estPv && n >= rangOriginal ? doux(borne((n + 1.2 - vol) / 1.6)) : 0;
-        const rang = estPv ? vol : n + double - (suite ? 1 : 0);
-        const age = estPv ? va(jours[i]!, jourOriginal, p) : jours[suite ? place.indexOf(n - 1) : i]!;
-        const creux = !produite && rang > gene ? 1 : 0;
-        const s = DEBUT_JOUR + ((rang - 1 - creux) * CRAN + (suite ? COLLE : 0) + age * JOUR) * SERRE;
+        /* Après l'assignation, de l'autre bout du rang : chaque pièce de l'acte a son numéro, et aucun ne bouge plus. */
+        const leve = n === doute ? doux(borne((arrivee - 0.72) / 0.2)) : 0;
+        const creux = !produite && n > gene ? 1 : 0;
+        const age = jours[suite ? place.indexOf(n - 1) : i]!;
+        let s = DEBUT_JOUR + ((n - (suite ? 2 : 1) - creux) * CRAN + (suite ? COLLE : 0) + age * JOUR) * SERRE;
         let px = x + 0.1;
-        let y = 0;
         let lacet = 180 - 24;
         let angle = 0;
-        let mot = part ? d!.jours.length + 1 + c0 : suite ? 0 : NUMEROS + numero(n, produite) + (double >= 0.5 ? 1 : 0);
-        let bascule = double > 0 && double < 1 ? (double < 0.5 ? double * 180 : double * 180 - 180) : 0;
-        let pale = part ? 0.2 : 0;
-        let eteint = 0;
-        if (double > 0) y = Math.sin(Math.PI * double) * 0.12;
-        let ou = s;
+        let mot = suite ? 0 : numero(n, produite) ? NUMEROS + numero(n, produite) : n;
         if (part) {
           px = x + 0.94 + c0 * 0.052;
-          ou = DEBUT_JOUR + 1.2;
+          s = DEBUT_JOUR + 1.2;
           lacet = 90;
-        }
-        if (estPv) {
-          const lu = borne(arrivee / 0.14);
-          const rendu = borne((arrivee - 0.82) / 0.14);
-          /* Il reste un doigt au-dessus des autres : son nouveau numéro se voit. */
-          y = va(0.92 * doux(borne((arrivee - 0.1) / 0.16)), 0.07, (arrivee - 0.68) / 0.18);
-          mot = rendu >= 0.5 ? NUMEROS + numero(total, true) + (produite ? 1 : 2) : lu >= 0.5 ? ORIGINAL : NUMEROS + numero(n, produite);
-          bascule = lu < 1 ? (lu < 0.5 ? lu * 180 : lu * 180 - 180) : rendu < 0.5 ? rendu * 180 : rendu * 180 - 180;
-          force.value = Math.max(force.value, borne(arrivee / 0.14) * (1 - borne((arrivee - 0.86) / 0.14)));
-        }
-        if (estGene && choix === 1) {
+          mot = d!.jours.length + 1 + c0;
+        } else if (estGene && !produite) {
+          /* Restée au dossier, elle est couchée, sans numéro. */
           px = x + 1.0;
-          y = 0.02;
           angle = 90;
-          ou = s + 0.6;
-          mot = GENE;
-          pale = 0.12;
-        } else if (estGene && choix === 2) {
-          y = 0.36;
-          mot = GENE;
-        } else if (choix === 2 && n > gene && !estPv) eteint = 0.5;
-        poser(i, px, y, ou, lacet, angle, voie, mot, bascule, false, pale, eteint);
-        if (estPv && force.value > 0.01) cadre.setMatrixAt(cadre.count++, M);
+          s += 0.6;
+          mot = n;
+        }
+        poser(i, px, angle ? 0.02 : 0.3 * leve, s, lacet, angle, voie, mot, 0, false, part ? 0.2 : angle ? 0.12 : 0);
+        /* Le procès-verbal, signé le même jour que la pièce tardive, se lève avec elle. */
+        if (leve > 0.01) cadre.setMatrixAt(cadre.count++, M);
       }
+    }
+    if (retourne && arrivee > 0.01) {
+      /* La pièce tardive se pose au bout du rang, puis prend le numéro qui suit le dernier. */
+      const total = d!.jours.length;
+      const pose = doux(borne(arrivee / 0.5));
+      const s = DEBUT_JOUR + ((total - (produite ? 0 : 1)) * CRAN + (jours[place.indexOf(total)]! + SANS_JOUR) * JOUR) * SERRE;
+      const [mot, bascule] = retourner(borne((arrivee - 0.54) / 0.14), 0, NUMEROS + dernier(true) + (produite ? 2 : 1));
+      contredit.value = doux(borne((arrivee - 0.4) / 0.2));
+      force.value = 1;
+      poser(TARDIVE, x + va(1.9, 0.1, pose), va(0.75, 0, pose), s, 180 - 24, 0, (total + 1) % VOIES, mot, bascule, false, 0);
+      cadre.setMatrixAt(cadre.count++, M);
     }
     for (const m of maillages) m.instanceMatrix.needsUpdate = true;
     casesPages.needsUpdate = casesMots.needsUpdate = true;
