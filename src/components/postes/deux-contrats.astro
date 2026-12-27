@@ -1,7 +1,7 @@
 ---
 /*
   Les deux contrats. Treize garanties face à face, Brumaire à gauche, Sarcelle à droite. Elles se rejoignent ligne après ligne comme une
-  fermeture éclair, puis chaque barre prend la longueur de son montant. Page 31, une barre se retire et laisse un vide.
+  fermeture éclair, puis chaque barre prend la longueur de son montant. Page 32, une barre se retire et laisse un vide.
 */
 import type { CollectionEntry } from "astro:content";
 import { classesA } from "../../scripts/postes";
@@ -71,6 +71,8 @@ const COTES = ["gauche", "droite"] as const;
     !arrive && (
       <ul class:list={["recus", classesA("range:1", fin)]} aria-label={recus} data-classes="vrac:0-0 range:1">
         {cas.pieces.map((p, i) => {
+          /* Une pièce sans case arrive après la lecture : elle s'ouvre depuis les messages, pas depuis le poste. */
+          if (!p.case) return null;
           const { groupe, colonne, large } = place(i + 1);
           return (
             <li
@@ -83,8 +85,8 @@ const COTES = ["gauche", "droite"] as const;
                 <span class="visuellement-cache">Ouvrir </span>
                 <span class="brut">{p.fichier}</span>
                 <span class="propre">
-                  <b>{p.case!.nom}</b>
-                  <small>{p.case!.detail}</small>
+                  <b>{p.case.nom}</b>
+                  <small>{p.case.detail}</small>
                 </span>
               </a>
             </li>
@@ -448,7 +450,7 @@ const COTES = ["gauche", "droite"] as const;
     visibility: inherit;
   }
 
-  /* Page 31 : la barre se retire, le jour reste. */
+  /* Page 32 : la barre se retire, le jour reste. */
   .vide {
     box-shadow: inset 0 0 0 2px var(--accent);
     color: var(--accent);

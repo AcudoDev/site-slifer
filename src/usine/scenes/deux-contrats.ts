@@ -6,7 +6,7 @@ import type { Etat } from "../vues";
 
 /*
   Les deux contrats : deux piles de planches blanches dans la porte du hall clair, une planche par garantie. Elles se ferment ligne à ligne
-  comme une fermeture éclair, puis chaque planche prend la longueur de son montant. Page 31, une planche se retire : le jour passe.
+  comme une fermeture éclair, puis chaque planche prend la longueur de son montant. Page 32, une planche se retire : le jour passe.
 */
 
 interface Planche {
@@ -45,7 +45,7 @@ const JOINT = 0.006;
 /** Désordre des planches avant le tri : écart en largeur. */
 const VRAC = [0.12, -0.2, 0.3, 0.02, -0.13, 0.24, -0.05, 0.16, -0.24, 0.08, 0.28, -0.1, 0.05];
 
-/** Fin de chaque étape du film, en secondes : arrivée, tri, fermeture, franchises, montants, capital, page 31. */
+/** Fin de chaque étape du film, en secondes : arrivée, tri, fermeture, franchises, montants, capital, page 32. */
 const FIN = [0, 1.1, 3.1, 4.7, 6.3, 7.5, 8.9];
 
 /** Le dessin : quatre colonnes de treize mots, puis ce que chaque choix apporte et la réponse. */
@@ -109,7 +109,7 @@ export default function creer(leger: boolean): Scene {
   const cases = new InstancedBufferAttribute(new Float32Array(MOTS * 3), 3).setUsage(DynamicDrawUsage);
   formeMot.setAttribute("iCase", cases);
 
-  /* Un cadre de lumière aux mesures d'une place : le trou de la page 31, et le bout qui manque au capital. */
+  /* Un cadre de lumière aux mesures d'une place : le trou de la page 32, et le bout qui manque au capital. */
   const cadre = (l: number, force: { value: number }) => {
     const e = 0.011;
     const h = PAS_Y;
@@ -272,15 +272,15 @@ export default function creer(leger: boolean): Scene {
         const place = k ? a + 0.012 : b - 0.012;
         ecrit(k, i, k ? -1 : 1, place, y, encreNom, b - a - 0.04);
         /* Un montant rapetisse avec sa planche, et disparaît quand elle est trop courte. */
-        if (b - a > 0.24) ecrit(2 + k, i, k ? -1 : 1, place, y, encreMontant * (p.exclue && k ? 1 - retrait : 1) * (k === 0 && p.besoin && choix === 0 ? 1 - borne(g * 5 - 3.6) : 1), Math.min(b - a, egaux) - 0.04);
+        if (b - a > (p.jumelle ? 0.24 : 0.19)) ecrit(2 + k, i, k ? -1 : 1, place, y, encreMontant * (p.exclue && k ? 1 - retrait : 1) * (k === 0 && p.besoin && choix === 0 ? 1 - borne(g * 5 - 3.6) : 1), Math.min(b - a, egaux) - 0.04);
         /* Le forfait de fermeture est trop court pour son montant : il s'écrit à côté, sur le jour. */
         else if (p.jumelle && !retourne) ecrit(2 + k, i, -1, b + 0.03, y, encreMontant, 0.44);
         jourPasse += (1 - borne((b - a) / L)) / (2 * N);
       });
       jourPasse += Math.min(1, ecart) / N;
-      /* La lecture s'allume à la couture : le prix, la garantie aux deux noms, les quatre franchises, puis ses deux durées. */
+      /* La lecture s'allume à la couture : les deux prix, la garantie aux deux noms, les quatre franchises, puis ses deux durées. */
       const lue =
-        (i === 0 && bref(depuis(0) - 0.4, 0.7)) ||
+        (i < 2 && bref(depuis(0) - 0.4 - i * 0.2, 0.7)) ||
         (p.jumelle && (bref(depuis(1) - 1, 0.8) || bref(depuis(3) - 0.5, 0.9))) ||
         (p.franchise && bref(depuis(2) - 0.1 - lus++ * 0.28, 0.42));
       if (lue && !retourne) {
@@ -305,7 +305,7 @@ export default function creer(leger: boolean): Scene {
       }
       if (!p.exclue) return;
 
-      /* Le trou de la page 31. */
+      /* Le trou de la page 32. */
       forceTrou.value = Math.max(0, retrait * 1.6 - 0.6);
       trou.visible = forceTrou.value > 0.02;
       const milieu = couture + ecart + (L - couture) / 2;
