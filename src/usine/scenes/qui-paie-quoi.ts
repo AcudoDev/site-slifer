@@ -6,7 +6,7 @@ import type { Etat } from "../vues";
 
 /*
   Qui paie quoi : devant la porte, la ligne se sépare en deux voies, une par payeur. Le logiciel envoie les six dossiers à gauche.
-  Les accords lus, deux dossiers changent de voie, un se coupe en deux, un manque de tomber. Le dernier reste à la fourche, devant la porte
+  Les accords lus, deux dossiers changent de voie, trois se coupent en deux, un manque de tomber. Le dernier reste à la fourche, devant la porte
   du milieu, avec la part que personne ne paie encore. Elle s'ouvre une fois la décision prise.
 */
 
@@ -75,22 +75,35 @@ const VRAC_X = [0.3, -0.52, 0.5, -0.3, 0.16, -0.24];
 const VRAC_S = [55, 54.75, 54.2, 53.9, 53.45, 53];
 const VRAC_T = [-9, 13, -15, 8, 12, -10];
 const FILE = [58.85, 58.05, 57.25, 56.45, 55.65, 54.85];
-const SERRE = [58.55, 58.55, 57.45, 57.45, 56.35, 54.85];
-const PRET = [58.85, 58.85, 57.8, 57.8, 56.7, 55.1];
-const LENDEMAIN = [60.2, 60.2, 58.9, 58.9, 57.85, 55.1];
+/** Les rangs, par payeur : à gauche ce que doit le financeur, à droite ce que doit l'entreprise. */
+const SERRE = [
+  [58.55, 0, 0, 57.45, 56.35, 54.85],
+  [58.65, 59.05, 57.95, 57.35, 56.4, 54.85],
+] as const;
+const PRET = [
+  [58.7, 0, 0, 57.75, 56.7, 55.1],
+  [58.75, 59.15, 58.05, 57.45, 56.55, 55.1],
+] as const;
+const LENDEMAIN = [
+  [60.2, 0, 0, 59, 57.6, 55.1],
+  [59.15, 60.2, 58.5, 57.9, 57, 55.1],
+] as const;
 /** Le rang de la dernière facture quand elle rejoint les autres. */
-const REJOINT = 56.85;
-/** Sur la voie de l'entreprise, la petite part se range à côté du dossier déjà là : chacun s'écarte. */
-const PLACE = [0, 0, -0.04, 0.53, 0, 0];
+const REJOINT = 56.4;
+/** Sur sa voie, chaque part s'écarte de l'axe pour laisser lire celles de derrière. */
+const PLACE = [
+  [0.32, 0, 0, 0.05, -0.38, 0],
+  [0.47, -0.04, -0.09, 0.31, 0.4, 0],
+] as const;
 /** Écart entre les deux parts d'un dossier coupé, avant que l'une s'en aille. */
 const COUPE = 0.12;
 
-/** Fin de chaque étape du film, en secondes : le vrac, tous à gauche, deux changent de voie, un partagé, un sauvé, la fourche, cinq prêts. */
-const FIN = [0, 3.2, 6, 8.1, 10.6, 12.7, 13.9];
+/** Fin de chaque étape du film, en secondes : le vrac, tous à gauche, deux changent de voie, trois partagés, un sauvé, la fourche, cinq prêts. */
+const FIN = [0, 3.2, 6, 8.8, 11.3, 13.4, 14.6];
 
 /** Ce que `situer` dit de chaque part : place, avancée, rotation, bascule, et si elle a passé la porte. */
 const CHAMPS = 5;
-const NP = 8;
+const NP = 10;
 
 const m2 = (v: number) => v.toFixed(3);
 
@@ -263,9 +276,12 @@ export default function creer(leger: boolean): Scene {
         outgoingLight = min(dessin * mix(vec3(0.95, 0.985, 1.0) * nuit, vec3(clair), jour), vec3(0.985)) * (1.0 - uEtat.y);
         if (sorte == 2) outgoingLight = mix(outgoingLight, mix(uCyan * 1.5, uCyanJour * 1.1, jour), uEtat.z);`,
     });
-  /** Le bord d'un papier : quatre baguettes à peine plus épaisses que lui. */
-  const cadre = (l: number, h: number, x: number, e: number, prof: number) => [
-    ...[-1, 1].map((c) => piece(new BoxGeometry(e, h, prof).translate(x + (c * (l - e)) / 2, h / 2, 0), 2)),
+  /** Le bord d'un papier : quatre baguettes à peine plus épaisses que lui. `coupe` : le côté où un nom passe d'une part à l'autre, presque sans bord. */
+  const cadre = (l: number, h: number, x: number, e: number, prof: number, coupe = 0) => [
+    ...[-1, 1].map((c) => {
+      const f = c === coupe ? 0.004 : e;
+      return piece(new BoxGeometry(f, h, prof).translate(x + (c * (l - f)) / 2, h / 2, 0), 2);
+    }),
     ...[e / 2, h - e / 2].map((y) => piece(new BoxGeometry(l, e, prof).translate(x, y, 0), 2)),
   ];
   /** Une feuille seule. Origine : le milieu de son bord bas. */
@@ -312,6 +328,12 @@ export default function creer(leger: boolean): Scene {
   let source = "";
   let arrivee = 0;
 
+  /** Où la date limite est écrite sur la page d'un dossier, en points : en bas, ou debout le long d'une part étroite. */
+  const dateDe = (q: Dossier) => {
+    const l = (q.parts[0] / 100) * TL;
+    return l < TL / 2 ? [l * 0.62, 40, l * 0.96, TH - 40] : [26, 318, 290, 388];
+  };
+
   /** Une part par payeur : la largeur du papier suit la somme. */
   function batir(d: Voies) {
     d.dossiers.forEach((q, i) => {
@@ -325,11 +347,12 @@ export default function creer(leger: boolean): Scene {
         const etat = new Vector4(0, 0, 0, 0);
         const [cx, cy] = [((LU + i) % 4) * TL, Math.floor((LU + i) / 4) * TH];
         const vers = new Vector2((cx - (i % 4) * TL) / PLANCHE, (Math.floor(i / 4) * TH - cy) / PLANCHE);
-        const marque = new Vector4((cx + 26) / PLANCHE, 1 - (cy + 388) / PLANCHE, (cx + 290) / PLANCHE, 1 - (cy + 318) / PLANCHE);
+        const [mx0, my0, mx1, my1] = dateDe(q);
+        const marque = new Vector4((cx + mx0) / PLANCHE, 1 - (cy + my1) / PLANCHE, (cx + mx1) / PLANCHE, 1 - (cy + my0) / PLANCHE);
         const g = mergeGeometries([
           uni(piece(new BoxGeometry(large, H, E).translate(ecart, H / 2, 0), 0), i),
           viser(piece(new PlaneGeometry(large, H).translate(ecart, H / 2, E / 2 + 0.002), 0), i, debut * TL, (debut + part) * TL),
-          ...cadre(large, H, ecart, cote && !seule ? 0.017 : 0.014, E + 0.008).map((c) => uni(c, i)),
+          ...cadre(large, H, ecart, cote && !seule ? 0.017 : 0.014, E + 0.008, q.parts[0] && q.parts[0] < q.parts[1] ? (cote ? -1 : 1) : 0).map((c) => uni(c, i)),
           /* L'onglet reste sur la part du financeur. */
           ...(cote && !seule ? [] : [uni(piece(new BoxGeometry(0.18, 0.036, 0.012).translate(ecart + large / 2 - 0.14, H + 0.018, -0.004), 1), i)]),
         ])!;
@@ -371,31 +394,34 @@ export default function creer(leger: boolean): Scene {
     };
     d.dossiers.forEach((q, i) => {
       const partage = q.parts[0] > 0 && q.parts[1] > 0;
-      const large = partage ? (q.parts[0] / 100) * TL : TL;
-      const cote = q.parts[0] > 0 ? 0 : 1;
-      const tete = () => {
+      /* La part la plus large porte le nom. L'autre n'a la place que de sa somme, écrite de bas en haut. */
+      const forte = q.parts[0] >= q.parts[1] ? 0 : 1;
+      const large = (q.parts[forte] / 100) * TL;
+      const x = partage && forte ? TL - large : 0;
+      const tete = (x: number, large: number) => {
         c.fillStyle = ENCRE;
-        texte(q.nom, 34, 94, 88, 640, large - 64);
-        c.fillRect(36, 122, large - 72, 5);
+        texte(q.nom, x + 34, 94, 88, 640, large - 64);
+        c.fillRect(x + 36, 122, large - 72, 5);
       };
       dansCase(i, () => {
-        tete();
+        tete(0, forte ? TL : large);
         lignes(166, TL - 30, 6);
       });
       dansCase(LU + i, () => {
-        tete();
+        tete(x, large);
         c.fillStyle = "#34424a";
-        texte(q.payeurs[cote], 36, 184, 46, 560, large - 66);
+        texte(q.payeurs[forte], x + 36, 184, 46, 560, large - 66);
         c.fillStyle = ENCRE;
-        texte(q.montants[cote], 34, 290, 92, 660, large - 62);
-        if (q.limite) texte(q.limite, 40, 372, 54, 640, 240);
+        texte(q.montants[forte], x + 34, 290, 92, 660, large - 62);
+        if (q.limite && !forte) texte(q.limite, 40, 372, 54, 640, 240);
         if (!partage) return;
-        /* La part étroite n'a la place que de sa somme, écrite de bas en haut. */
         const reste = TL - large;
-        const corps = Math.min(reste * 0.72, 88);
-        c.translate(large + reste / 2, TH / 2);
+        const date = q.limite && forte ? 0.79 : 0;
+        const corps = Math.min(reste * (date ? 0.46 : 0.72), 88);
+        c.translate((forte ? 0 : large) + reste * (date ? 0.36 : 0.5), TH / 2);
         c.rotate(-Math.PI / 2);
-        texte(q.montants[1], 0, corps * 0.35, corps, 660, TH - 56, "center");
+        texte(q.montants[forte ? 0 : 1], 0, corps * 0.35, corps, 660, TH - 56, "center");
+        if (date) texte(q.limite!, 0, reste * (date - 0.36) + 17, 54, 640, TH - 100, "center");
       });
     });
     dansCase(MOTS, () => {
@@ -449,9 +475,11 @@ export default function creer(leger: boolean): Scene {
   function situer(t: Float32Array, film: number, g: number, a: number, choix: number, lendemain: boolean, parti: boolean) {
     const m = d!.moments_cles;
     let changes = 0;
+    let coupes = 0;
     for (let k = 0; k < parts.length; k++) {
       const p = parts[k]!;
       const i = p.dossier;
+      const place = PLACE[p.cote][i]!;
       const q = d!.dossiers[i]!;
       const coupee = !p.seule && p.cote === 1;
       const file = entre(film, 0.15 + i * 0.3, 1.5);
@@ -465,36 +493,38 @@ export default function creer(leger: boolean): Scene {
       if (q.change) {
         const passe = entre(film, debut(m.change) + 0.95 + 0.5 * changes++, 1.25);
         c = 2 * passe - 1;
-        dx = PLACE[i]! * passe;
+        dx = place * passe;
         lacet -= Math.sin(Math.PI * passe) * 14;
         seule = passe;
       }
       if (q.fourche) {
         const vient = entre(film, debut(m.fourche) + 0.05, 1);
         c = vient - 1;
-        s += (PRET[i]! - FILE[i]!) * vient;
+        s += (PRET[0][i]! - FILE[i]!) * vient;
       } else {
-        /* Les rangs se resserrent quand deux dossiers quittent la file. À la fin, les cinq avancent d'un pas vers leur porte. */
-        s += (SERRE[i]! - FILE[i]!) * (q.change ? seule : entre(film, debut(m.change) + 1.35 + 0.12 * i, 1.1));
-        s += (PRET[i]! - SERRE[i]!) * entre(film, FIN[5]! + 0.05 + (i % 3) * 0.08, 0.95);
+        /* Les rangs se resserrent quand deux dossiers quittent la file. Une part coupée prend ses aises, les autres avancent d'un pas à la fin. */
+        s += (SERRE[coupee ? 0 : p.cote][i]! - FILE[i]!) * (q.change ? seule : entre(film, debut(m.change) + 1.35 + 0.12 * i, 1.1));
+        const avance = p.seule || p.cote ? entre(film, FIN[5]! + 0.05 + (i % 3) * 0.08, 0.95) : entre(film, debut(m.partage) + 1.1 + 0.35 * coupes, 0.8);
+        s += (PRET[p.cote][i]! - SERRE[p.cote][i]!) * avance;
       }
       if (coupee) {
-        const t0 = debut(q.fourche ? m.fourche : m.partage) + (q.fourche ? 1.15 : 0.55);
+        const t0 = q.fourche ? debut(m.fourche) + 1.15 : debut(m.partage) + 0.55 + 0.35 * coupes++;
         dx = COUPE * entre(film, t0, 0.55);
         if (!q.fourche) {
           const passe = entre(film, t0 + 0.4, 1.15);
           c = 2 * passe - 1;
-          dx += (PLACE[i]! - p.ecart - dx) * passe;
+          s += (SERRE[1][i]! - SERRE[0][i]!) * passe;
+          dx += (place - p.ecart - dx) * passe;
           lacet -= Math.sin(Math.PI * passe) * 12;
         }
-      }
-      if (q.limite) bascule = 21 * entre(film, debut(m.limite) + 0.15, 0.7) * (1 - entre(film, debut(m.limite) + 1.45, 0.6));
+      } else if (!p.seule && !q.fourche) dx = (place - p.ecart) * entre(film, debut(m.partage) + 1.1 + 0.35 * coupes, 0.8);
+      /* Seul l'accord du financeur peut tomber : la part de l'entreprise ne bouge pas. */
+      if (q.limite && !p.cote) bascule = 21 * entre(film, debut(m.limite) + 0.15, 0.7) * (1 - entre(film, debut(m.limite) + 1.45, 0.6));
 
       /* La décision prise, les cinq partent, chacun par sa porte. */
       if (!q.fourche) {
-        const part = (g - 0.24 - 0.07 * (PRET[0]! - s) - (coupee ? 0.09 : 0)) / 0.6;
-        const seul = p.seule ? 0 : -p.ecart * p.cote;
-        dx = va(dx, seul, part * 1.8);
+        const part = (g - 0.24 - 0.07 * (PRET[1][1]! - s)) / 0.6;
+        dx = va(dx, -p.ecart, part * 1.8);
         s = va(s, 63, part);
       } else if (choix === 0) {
         /* Demander : rien ne part. Le dossier se referme et se range de côté, sa question avec lui. */
@@ -510,9 +540,9 @@ export default function creer(leger: boolean): Scene {
       }
       const dehors = s > PORTE_1 - 0.2 || (!!q.fourche && parti) || lendemain;
       if (dehors) {
-        s = LENDEMAIN[i]!;
+        s = LENDEMAIN[p.cote][i]!;
         c = p.cote ? 1 : -1;
-        dx = (p.cote ? PLACE[i]! : 0) - (p.seule ? 0 : p.ecart);
+        dx = place - p.ecart;
         lacet = bascule = 0;
         if (q.fourche && !coupee) {
           /* La facture part rejoindre les autres, si ce n'est déjà fait. */
@@ -557,6 +587,7 @@ export default function creer(leger: boolean): Scene {
     const parti = s0 > PORTE_1 - 1.6;
     const ouvert = entre(g, 0.55, 0.45);
     const m = d!.moments_cles;
+    let coupes = 0;
     groupe.position.x = x;
     for (const i of series) i.count = 0;
 
@@ -580,14 +611,15 @@ export default function creer(leger: boolean): Scene {
       maille.visible = !dehors || ouvert > 0;
 
       /* Lu : le bord s'allume un instant, le payeur et la somme apparaissent. */
-      const quand = q.fourche ? debut(m.fourche) + 0.6 : p.seule ? debut(m.change) + 0.1 + i * 0.16 : debut(m.partage) + 0.1;
+      const rang = p.seule || q.fourche ? 0 : 0.35 * (p.cote ? coupes++ : coupes);
+      const quand = q.fourche ? debut(m.fourche) + 0.6 : p.seule ? debut(m.change) + 0.1 + i * 0.16 : debut(m.partage) + 0.1 + rang;
       const pouls = Math.sin(Math.PI * borne((film - quand) / 0.75));
       e.x = lisse(quand + 0.2, quand + 0.45, film);
       e.y = 0;
       e.z = dehors ? 0 : pouls;
-      /* La petite part traverse derrière les autres : son bord allumé la fait suivre des yeux. */
-      if (!p.seule && p.cote && !q.fourche && !dehors) e.z = Math.max(pouls, entre(film, debut(m.partage) + 0.4, 0.3) * (1 - entre(film, debut(m.partage) + 1.75, 0.35)));
-      e.w = q.limite ? entre(film, debut(m.limite) + 0.1, 0.35) * (1 - entre(film, debut(m.limite + 1), 0.6)) : 0;
+      /* La part de l'entreprise traverse devant les autres : son bord allumé la fait suivre des yeux. */
+      if (!p.seule && p.cote && !q.fourche && !dehors) e.z = Math.max(pouls, entre(film, quand + 0.3, 0.3) * (1 - entre(film, quand + 1.65, 0.35)));
+      e.w = q.limite && !p.cote ? entre(film, debut(m.limite) + 0.1, 0.35) * (1 - entre(film, debut(m.limite + 1), 0.6)) : 0;
       if (q.fourche && p.cote) {
         /* La part sans payeur garde son bord allumé tant que la question reste. */
         if (dehors) {
@@ -613,12 +645,12 @@ export default function creer(leger: boolean): Scene {
         sillages.setMatrixAt(sillages.count++, M);
       }
 
-      if (q.limite) {
+      if (q.limite && !p.cote) {
         /* La pièce réclamée sort de son dossier, et l'accord se redresse. */
         const sort = entre(film, debut(m.limite) + 0.85, 0.75) * (1 - entre(film, debut(m.limite + 1), 0.7));
         const y = 0.16 + 0.36 * sort;
         reclamee.m.visible = sort > 0.001 && !dehors;
-        reclamee.m.position.set(px + 0.02, PLATEAU + y * Math.cos(bascule), -ps - y * Math.sin(bascule) - 0.03);
+        reclamee.m.position.set(px + p.ecart + 0.06, PLATEAU + y * Math.cos(bascule), -ps - y * Math.sin(bascule) - 0.03);
         reclamee.m.rotation.set(-bascule, lacet, 0, "YXZ");
         reclamee.etat.z = Math.sin(Math.PI * borne((film - debut(m.limite) - 0.9) / 1.5));
       }
