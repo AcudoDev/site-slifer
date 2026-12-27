@@ -11,11 +11,11 @@ import type { Etat } from "../vues";
 
 interface Assemblee extends Donnees {
   lames: { n: string; mot: string; pieces: number[] }[];
-  /** Rangs comptés de 1 : la lame qui se rouvre, celle qui attend une décision, celle de l'envoi, et le devis incomplet. */
+  /** Rangs comptés de 1 : la lame qui se rouvre et attend la décision, celle de l'envoi, le devis incomplet, puis les pièces des trois demandes. */
   rouvre: number;
-  attend: number;
   envoi: number;
   expire: number;
+  demandes: number[];
   recu: string;
 }
 
@@ -28,6 +28,7 @@ const E = 0.009;
 const HAUT = 2.37;
 const yDe = (i: number) => HAUT - (i + 0.5) * PAS;
 const BAS = HAUT - N * PAS - 0.02;
+const yApart = yDe(N - 1) - 0.06;
 /** Points d'écriture par mètre. */
 const FIN_TRAIT = 940;
 
@@ -35,10 +36,11 @@ const NUIT = PORTE_1 - 0.42;
 const JOUR = PORTE_1 + 0.46;
 const BAC = 56.9;
 const VRAC = [14, 22, 27, 12, 28, 15, 24, 10, 19];
-/** Une lame ouverte est à plat. Celle qui se rouvre et celle qui attend restent inclinées : on lit encore leur nom. */
+/** Une lame ouverte est à plat. Celle qui se rouvre reste inclinée : on lit encore son nom. */
 const OUVERTE = 90;
 const ROUVERTE = 50;
-const ATTENTE = 60;
+/** Votre choix : fermée, retenue par le devis attendu, ou pendue à part sous le store. */
+const CHOISIE = [0, 44, 38];
 
 /** Fin de chaque étape du film, en secondes : les demandes, les lames, l'envoi, le devis incomplet, les travaux égaux, la décision. */
 const FIN = [0, 1.4, 5.4, 6.9, 8.7, 9.7, 10.6];
@@ -151,14 +153,11 @@ export default function creer(leger: boolean): Scene {
     destins = d.pieces.map(() => ({ lame: -1, part: Infinity }));
     let tourDe = 0;
     fermetures = d.lames.map((l, i) => {
-      if (i === d!.attend - 1) return Infinity;
       const part = i === d!.envoi - 1 ? FIN[2]! + 0.1 : FIN[1]! + tourDe++ * 0.44;
       l.pieces.forEach((p, k) => (destins[p - 1] = { lame: i, part: part + k * 0.16 }));
       return part + (l.pieces.length ? 0.62 + 0.16 * (l.pieces.length - 1) : 0.3);
     });
-    d.lames[d.attend - 1]!.pieces.forEach((p) => (destins[p - 1] = { lame: d!.attend - 1, part: Infinity }));
-    /* Les trois demandes de copropriétaires : celle qui attend, celle qui est sans vote, et la question du contrat de nettoyage. */
-    demandes = new Set([d.attend - 1, d.attend, d.attend - 2].flatMap((i) => d!.lames[i]!.pieces.map((p) => p - 1)));
+    demandes = new Set(d.demandes.map((p) => p - 1));
   }
 
   function placer(x: number, etat: Etat, temps: number, page: DOMStringMap, fige: boolean): number | null {
@@ -184,19 +183,22 @@ export default function creer(leger: boolean): Scene {
     const deja = (i: number) => doux(borne(range * 1.9 - 0.1 - (i % 9) * 0.08));
     const choix = Number(page.choix ?? 0) % 3;
     const g = jour ? 1 : borne((etat.lettre - 1.05) / 0.85);
-    const [rouvre, attend] = [d!.rouvre - 1, d!.attend - 1];
+    const rouvre = d!.rouvre - 1;
+    const toit = { y: yDe(rouvre), angle: 0 };
     /* Le store se lève devant le visiteur : les lames s'ouvrent toutes, puis montent dans le coffre. */
     const leve = jour ? 0 : lisse(56.2, 58.7, s0);
     const releve = va(0, 1, (leve - 0.25) / 0.75);
     const yBarre = va(BAS, HAUT - N * 0.012 - 0.04, releve);
-    /* Reportée : la lame sort du store, celles du dessous remontent d'un cran. */
-    const sortie = choix === 2 ? doux(borne(g / 0.6)) : 0;
-    const remonte = choix === 2 ? doux(borne((g - 0.45) / 0.5)) : 0;
+    /* En septembre : la toiture sort du store, celles du dessous remontent d'un cran, puis elle revient, pendue à part sous la barre. */
+    const part = choix === 2 ? g : 0;
+    const remonte = doux(borne((part - 0.3) / 0.35));
+    const aPart = part > 0.5;
+    const sortie = aPart ? 1 - doux(borne((part - 0.55) / 0.45)) : doux(borne(part / 0.4));
 
     let passe = 0;
     if (la)
       for (let i = 0; i < N; i++) {
-        if (i === attend && sortie === 1) continue;
+        if (i === rouvre && sortie === 1) continue;
         const t0 = fermetures[i]!;
         const t = jour ? 1 : Math.max(borne((film - t0) / 0.62), 0);
         let angle = OUVERTE * (1 - Math.max(doux(t), deja(i)));
@@ -205,30 +207,29 @@ export default function creer(leger: boolean): Scene {
           const r = film - FIN[3]!;
           const rend = jour ? ROUVERTE : r < 1.25 ? va(0, OUVERTE, r / 0.5) : va(OUVERTE, ROUVERTE, (r - 1.25) / 0.5);
           angle = Math.max(angle, ROUVERTE * deja(i), r > 0 || jour ? rend : 0);
-          if (jour) angle = arrivee < 0.5 ? va(ROUVERTE, OUVERTE, (arrivee - 0.12) / 0.2) : va(OUVERTE, 0, (arrivee - 0.62) / 0.3);
+          angle = va(angle, CHOISIE[choix]!, (g - 0.25) / 0.6);
+          if (jour) angle = arrivee < 0.5 ? va(CHOISIE[choix]!, OUVERTE, (arrivee - 0.12) / 0.2) : va(OUVERTE, 0, (arrivee - 0.62) / 0.3);
         }
-        if (i === attend) {
-          angle = jour ? ATTENTE : Math.min(range ? va(OUVERTE, ATTENTE, deja(i)) : OUVERTE, va(OUVERTE, ATTENTE, (film - FIN[5]!) / 0.6));
-          if (choix === 0) angle = va(angle, 0, (g - 0.3) / 0.65);
-          if (choix === 1) angle = va(angle, 45, g / 0.7);
-        }
-        const monte = i > attend ? remonte * PAS : 0;
-        const y = Math.max(yDe(i) + monte, yBarre + (N - i) * 0.012);
+        const monte = i > rouvre ? remonte * PAS : 0;
+        const pose = i === rouvre && aPart ? yApart : yDe(i) + monte;
+        const y = Math.max(pose, yBarre + (N - i) * 0.012);
         angle = va(angle, OUVERTE, leve / 0.4);
-        const xl = i === attend ? 2.7 * sortie : 0;
+        const xl = i === rouvre ? 2.7 * sortie : 0;
         M.makeRotationX(-angle * RAD).premultiply(R.makeRotationY(jour ? Math.PI : 0));
         M.setPosition(x + xl * sens, y, -place);
-        cases.setXYZ(lames.count, 0, -i / N, i === attend ? sortie : 0);
+        cases.setXYZ(lames.count, 0, -i / N, i === rouvre ? sortie : 0);
         lames.setMatrixAt(lames.count++, M);
         if (!jour && !range && bref(film - t0 + 0.1, 0.8)) lues.setMatrixAt(lues.count++, M);
-        if (i === attend) tour.matrix.copy(M);
-        if (i === rouvre) trait.matrix.copy(M);
+        if (i === rouvre) {
+          [toit.y, toit.angle] = [y, angle];
+          for (const m of [tour, trait]) m.matrix.copy(M);
+        }
         passe += (1 - Math.cos(angle * RAD)) / N;
       }
     tour.matrixAutoUpdate = trait.matrixAutoUpdate = false;
     tour.matrixWorldNeedsUpdate = trait.matrixWorldNeedsUpdate = true;
-    const demande = jour ? 0 : Math.max(deja(attend), borne((film - FIN[5]! - 0.2) / 0.5));
-    force.value = demande * (1 - borne((g - (choix ? 0 : 0.6)) * 3)) * (1 - leve);
+    const demande = jour ? 0 : Math.max(deja(rouvre), borne((film - FIN[5]! - 0.2) / 0.5));
+    force.value = demande * (1 - borne(g * 3)) * (1 - leve);
     tour.visible &&= force.value > 0.02;
     /* À travaux égaux : un trait passe sur la toiture, où restent deux devis à comparer. */
     const compare = (film - FIN[4]!) / 0.9;
@@ -257,8 +258,11 @@ export default function creer(leger: boolean): Scene {
         let t = borne((film - part) / 1.05);
         const rendu = i === d!.expire - 1 ? borne((film - FIN[3]! - 0.35) / 1.1) : 0;
         if (rendu > 0) t = 1 - rendu;
-        /* Votre choix : au vote, sa demande rejoint les autres. */
-        if (i === d!.lames[attend]!.pieces[0]! - 1) t = range || choix ? 0 : borne((g - 0.05) / 0.5);
+        /* Les deux devis : celui qui manque revient se présenter. Il se pose sur la lame de la toiture, à moitié engagé dans la fente. */
+        const revient = rendu === 1 && choix === 1 ? g : 0;
+        if (revient) t = 0.64 * borne((g - 0.05) / 0.6);
+        const pose = doux(borne((revient - 0.4) / 0.45));
+        const [sin, cos] = [Math.sin(toit.angle * RAD), Math.cos(toit.angle * RAD)];
         if (t >= 1 || (t <= 0 && sBac === null)) return;
         const v = doux(t);
         const q = 1 - v;
@@ -268,18 +272,18 @@ export default function creer(leger: boolean): Scene {
         chemises.poser({
           image: i,
           x: x + Math.sin(i * 4.3) * 0.12 * q * (0.4 + 0.6 * desordre),
-          y: courbe(0.066 + saut, 0.55, y, y),
-          s: courbe(bs, bs, place - 1, place + 1.5),
-          angle: va(va(18, VRAC[i % VRAC.length]!, desordre), 90, v / 0.6),
+          y: va(courbe(0.066 + saut, 0.55, y, y), toit.y - 0.06 * cos + 0.014 * sin, pose),
+          s: va(courbe(bs, bs, place - 1, place + 1.5), place - 0.06 * sin - 0.014 * cos, pose),
+          angle: va(va(va(18, VRAC[i % VRAC.length]!, desordre), 90, v / 0.6), toit.angle, pose),
           lacet: Math.sin(i * 7.1) * 9 * desordre * q,
-          lue: lue || (t > 0 && t < 0.6),
+          lue: lue || (t > 0 && t < 0.6) || revient > 0,
           pale: rendu > 0 ? 0.45 * rendu : 0,
         });
       });
     /* Le lundi, la réponse du couvreur vient du visiteur et passe par la lame de la toiture. */
     if (retourne && arrivee > 0 && arrivee < 0.7) {
       const v = doux(borne(arrivee / 0.66));
-      chemises.poser({ image: d!.pieces.length, x, y: va(0.95, yDe(rouvre) + 0.05, v / 0.8), s: va(s0 - 1.5, JOUR - 0.35, v), angle: va(4, 90, (v - 0.2) / 0.6), lacet: 180, lue: true });
+      chemises.poser({ image: d!.pieces.length, x, y: va(0.95, (choix === 2 ? yApart : yDe(rouvre)) + 0.05, v / 0.8), s: va(s0 - 1.5, JOUR - 0.35, v), angle: va(4, 90, (v - 0.2) / 0.6), lacet: 180, lue: true });
     }
     chemises.finir();
     for (const m of [lames, lues]) m.instanceMatrix.needsUpdate = true;

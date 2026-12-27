@@ -11,9 +11,9 @@ partage:
   description: "6 868 € d'écart entre deux devis de toiture. À travaux égaux, 235 €. Ouvrez les neuf fichiers, puis arrêtez l'ordre du jour. Exemple fictif."
 
 hero:
-  titre: Le devis le moins cher oubliait l'échafaudage. Vous le voyez avant l'assemblée.
-  texte: Lundi 3 mai 2027. Le Clos Martelin vote son toit le mercredi 9 juin. Entre les deux devis, 6 868 € d'écart. À travaux égaux, il en reste 235. Neuf fichiers attendent dans un dossier partagé.
-  texte_court: Le Clos Martelin vote son toit le 9 juin. Entre les deux devis, 6 868 € d'écart. À travaux égaux, 235 €.
+  titre: Trois assemblées sur douze hors délai. Vous le savez le 3 mai.
+  texte: "Un seul jour de retard sur les 21 jours suffit pour demander l'annulation. Commencez par le Clos Martelin : neuf fichiers, un toit à voter le 9 juin, et le devis le moins cher qui oubliait l'échafaudage."
+  texte_court: "Un seul jour de retard suffit pour demander l'annulation. Commencez par le Clos Martelin : neuf fichiers, un toit à voter le 9 juin."
   bouton: Ouvrir le dossier
   mention: Exemple fictif, inventé pour la démonstration
 
@@ -22,7 +22,7 @@ temps: 5 minutes 45
 
 envoi:
   dossier: Clos Martelin, fictif
-  decor: Un ordre du jour, comme les lames d'un store. Chaque point contrôlé se ferme. La toiture s'est rouverte, le point 13 attend.
+  decor: Un ordre du jour, comme les lames d'un store. Chaque point contrôlé se ferme. La toiture s'est rouverte, elle attend votre décision.
   lien_messages: Le dossier
   titre_messages: Le dossier « AG 2027 »
   client: "Résidence du Clos Martelin, 12 allée du Prototype, Valbrume (adresse fictive). 28 copropriétaires, 10 000 tantièmes. Assemblée le mercredi 9 juin 2027 à 18 h 30. Syndic : Cabinet Bordelune."
@@ -36,7 +36,7 @@ envoi:
     - quand: Dimanche 2 mai 2027, 21 h 47
       texte: "Florian Castelnoy. Objet : « pour l'AG »"
 
-# La première étape est le dossier tel qu'il dort. À la dernière, une ligne reste ouverte : la demande d'hier soir.
+# La première étape est le dossier tel qu'il dort. À la dernière, une ligne reste ouverte : la toiture.
 etapes:
   - phrase: Neuf fichiers attendent. L'assemblée est le 9 juin.
     preuve: "« Devis toiture : 2 reçus, OK », dit la feuille de route. Ouvrez-les."
@@ -44,9 +44,9 @@ etapes:
   - phrase: Trois copropriétaires avaient écrit. Aucun n'est oublié.
     preuve: "« Scan_recommande_22-02.pdf » devient « Nettoyage, demande du 22 février »"
     etat: 3 demandes
-  - phrase: Douze points sur treize prêts. Une cotisation était trop basse.
+  - phrase: L'ordre du jour se remplit. Une cotisation était trop basse.
     preuve: "Fonds de travaux : 3 900 € au moins depuis le plan voté, et non 3 180 €."
-    etat: 12 points sur 13
+    etat: "Fonds : 3 900 €"
   - phrase: Mme Harnois voulait sa convocation par la poste.
     preuve: C'était écrit sous un message sur les vélos. Six recommandés, pas cinq.
     etat: Envoi le 12 mai
@@ -56,12 +56,12 @@ etapes:
   - phrase: À travaux égaux, l'écart passe de 6 868 € à 235 €.
     preuve: Le conseil syndical préférait Maronsart pour ces « près de 7 000 € ».
     etat: Écart réel, 235 €
-  - phrase: Reste une demande arrivée hier soir.
-    preuve: Deux fenêtres de toit, à poser pendant les travaux. Dossier incomplet.
+  - phrase: L'assurance dommages-ouvrage manque au dossier.
+    preuve: Elle entre au vote, son prix est demandé. Reste à choisir l'entreprise.
     etat: 1 décision
 bouton_lancer: Préparer l'assemblée
 bouton_decider: Passer à la décision
-annonce_fin: Lecture terminée. L'ordre du jour est prêt, sauf deux points. Un devis de toiture est à refaire. Une demande arrivée hier soir attend votre décision.
+annonce_fin: Lecture terminée. L'ordre du jour est prêt, sauf la toiture. Un devis est à refaire, l'assurance dommages-ouvrage manque au dossier, et le choix vous revient.
 
 # L'ordre du jour, comme les lames d'un store. Une lame se ferme quand son point est contrôlé. « mot » : la preuve, en deux mots.
 # « faux » : ce que disait la feuille de route, barré au moment du contrôle.
@@ -76,15 +76,17 @@ poste:
     - { n: "5", nom: Contrat de syndic, preuve: "8 700,00 €" }
     - { n: "6", nom: Budget 2028, preuve: "63 600,00 €" }
     - { n: "7", nom: Fonds de travaux, pieces: [{ fichier: PV_AG_10-06-2026_extrait.pdf, faux: "3 180 €", mot: "3 900 €" }] }
-    - n: 8 à 11
+    - n: 8 à 12
       nom: Toiture
       precision: à travaux égaux, TTC
+      manque: assurance absente
+      tranche: votre décision
       rouvre: true
       pieces:
         - { fichier: devis couverture.pdf, mot: Maronsart, etat: incomplet, egal: "26 961 €", perime: true }
         - { fichier: D-2027-061_Corvelle.pdf, mot: Corvelle, etat: complet, egal: "27 196 €" }
-    - { n: "12", nom: Nettoyage, pieces: [{ fichier: Scan_recommande_22-02.pdf, mot: reçue le 22 février, demande: true }] }
-    - { n: "13", nom: Fenêtres de toit, attend: true, tranche: votre décision, pieces: [{ fichier: pour l'AG.eml, mot: "hier, 21 h 47", demande: true }] }
+    - { n: "13", nom: Nettoyage, pieces: [{ fichier: Scan_recommande_22-02.pdf, mot: reçue le 22 février, demande: true }] }
+    - { nom: Fenêtres de toit, sans_vote: true, pieces: [{ fichier: pour l'AG.eml, mot: réponse prête, demande: true }] }
     - { nom: Échanges sans vote, sans_vote: true, pieces: [{ fichier: "Re_ Re_ Fwd_ velos.eml", mot: vélos du hall, demande: true }] }
     - { nom: Envoi, envoi: true, pieces: [{ fichier: Feuille_de_route_AG_2027.xlsx, faux: "5", mot: "6", unite: recommandés }] }
 
@@ -93,7 +95,7 @@ arrivee:
   absent: incomplet
   arrive: mi-juin
   fichier: Reçu le lundi 10 mai à 11 h 20, exemple fictif
-  annonce: Maronsart a répondu. La toiture se referme. Le conseil syndical choisira l'entreprise, dans la limite d'un montant voté.
+  annonce: Maronsart a répondu. Son devis complet attendra la mi-juin. La toiture se referme, et la convocation part le 12 mai.
   papier:
     de: Couvertures Maronsart (société fictive)
     nature: "Objet : RE: Clos Martelin, votre devis 26-418"
@@ -104,23 +106,24 @@ arrivee:
       - "Attestation d'assurance en pièce jointe. Pour les travaux, pas avant octobre."
       - Cordialement, B. Maronsart
     pied: "Reçu le lundi 10 mai 2027 à 11 h 20. Pièce jointe : attestation d'assurance décennale 2027, activité couverture et zinguerie."
-  lu: "Les prix tiennent, l'échafaudage manque toujours. La seconde version de la convocation part donc le 12 mai : elle était déjà écrite."
+  lu: "Les prix tiennent, l'échafaudage manque toujours. La convocation que vous avez choisie part le 12 mai : elle était déjà écrite."
 
-# Pour la scène 3D : ce qui est découpé dans chaque lame, puis le rang des pièces qui la ferment. Ensuite, le rang de trois lames.
+# Pour la scène 3D : ce qui est découpé dans chaque lame, puis le rang des pièces qui la ferment. Ensuite, le rang de la lame qui se rouvre
+# et attend la décision, celui de l'envoi, et les pièces des trois copropriétaires qui avaient écrit.
 scene:
   lames:
     - { n: 1 à 4, mot: Comptes, pieces: [1, 2] }
     - { n: "5", mot: Syndic, pieces: [] }
     - { n: "6", mot: Budget, pieces: [] }
     - { n: "7", mot: Fonds de travaux, pieces: [7] }
-    - { n: 8 à 11, mot: Toiture, pieces: [3, 4] }
-    - { n: "12", mot: Nettoyage, pieces: [9] }
-    - { n: "13", mot: Fenêtres, pieces: [6] }
+    - { n: 8 à 12, mot: Toiture, pieces: [3, 4] }
+    - { n: "13", mot: Nettoyage, pieces: [9] }
+    - { n: Réponse, mot: Fenêtres, pieces: [6] }
     - { n: Sans vote, mot: Vélos, pieces: [8] }
     - { n: Envoi, mot: 12 mai, pieces: [5] }
   rouvre: 5
-  attend: 7
   envoi: 9
+  demandes: [6, 8, 9]
   # Le devis incomplet, puis ce que répond son entreprise.
   expire: 4
   recu: Maronsart
@@ -257,7 +260,7 @@ pieces:
     propre: Deux fenêtres de toit, lot 24
     date: Dimanche 2 mai 2027, 21 h 47
     etat: question
-    note: Demande incomplète, à trancher
+    note: Demande incomplète, réponse prête
     lu: "Il croit le toit décidé : il sera voté le même soir. Aucun projet de résolution, aucun document sur les travaux, un simple courriel."
     papier:
       de: Florian Castelnoy
@@ -325,60 +328,60 @@ pieces:
       pied: Reçue le lundi 22 février 2027.
 
 decision:
-  titre: Une demande est arrivée hier soir. Elle attend votre décision.
-  texte: "M. Castelnoy veut poser deux fenêtres de toit pendant que la couverture sera ouverte. Les convocations partent mercredi 12 mai : sa demande peut encore être votée. Il manque un projet de résolution, un document sur les travaux et un envoi dans les formes."
-  avant: "Quel que soit votre choix, six messages peuvent partir aujourd'hui : sa réponse, le comparatif pour le conseil syndical, une demande à chaque couvreur et une réponse aux deux autres copropriétaires."
+  titre: Maronsart répondra peut-être trop tard. Le toit attend votre décision.
+  texte: "Les convocations partent mercredi 12 mai. Le devis Corvelle peut être signé après l'assemblée, celui de Maronsart est à refaire. L'entreprise a une semaine, dont deux jours fériés."
+  avant: "Quel que soit votre choix, sept messages peuvent partir aujourd'hui : aux deux couvreurs, à l'assureur, au conseil syndical et aux trois copropriétaires qui avaient écrit."
   doutes:
-    - texte: Sa demande
-      montant: "hier, 21 h 47"
-      fichier: pour l'AG.eml
-    - texte: "Maronsart, sans échafaudage"
-      montant: "26 961,00 €"
-      fichier: devis couverture.pdf
     - texte: "Corvelle, tout compris"
       montant: "33 829,40 €"
       fichier: D-2027-061_Corvelle.pdf
-  question: Que faites-vous de sa demande pour l'assemblée du 9 juin ?
+    - texte: "Maronsart, sans échafaudage"
+      montant: "26 961,00 €"
+      fichier: devis couverture.pdf
+    - texte: Ce que l'assemblée de 2026 voulait
+      montant: deux devis comparables
+      fichier: PV_AG_10-06-2026_extrait.pdf
+  question: Que mettez-vous au vote pour le toit ?
   refus:
-    choix: Et l'inscrire telle quelle ?
-    raison: "Elle n'a ni texte à voter, ni document sur les travaux. Une autorisation donnée sur un simple courriel pourrait être contestée."
-  note: Les documents des trois réponses sont déjà écrits.
+    choix: Et joindre les deux devis tels quels ?
+    raison: "La salle comparerait deux prix qui ne couvrent pas les mêmes travaux. Et celui de Maronsart ne peut plus être signé depuis le 12 janvier."
+  note: Les trois convocations sont déjà écrites.
   voir: Voir ce qui est prêt
   revenir: Revenir à la décision
   choix:
-    - onglet: Au vote
-      choix: Au vote, s'il complète son dossier à temps
-      effet: Un vote avant les travaux. Il a une semaine, dont deux jours fériés.
-      si: Si vous la portez au vote
-      joint: porter la demande au vote si le dossier est complet
-      titre: Il sait quoi fournir, et jusqu'à quelle heure.
-      texte: Une trame de résolution lui est proposée. Il la reprend dans ses mots et la dépose dans les formes. L'assemblée vote le toit et les fenêtres le même soir.
-      risque_titre: S'il manque une pièce lundi à 17 h
-      risque: Sa question passe à l'assemblée suivante, et la réponse qui le lui explique est déjà écrite. Un dossier accepté incomplet exposerait le vote à une contestation.
-      principal: castelnoy-vote
-      autres: [relecture, convocation-vote, conseil, rapport, couvreurs, reponses, bordereau-vote, calendrier, castelnoy-report]
-    - onglet: En parler
-      choix: En parler en séance, sans vote
-      effet: La salle donne son avis. Il pourrait le prendre pour un accord.
-      si: Si vous l'inscrivez aux échanges
-      joint: en parler en séance, sans vote
-      titre: La salle en parle, et personne ne croit que c'est voté.
-      texte: "La réponse le dit noir sur blanc : l'échange ne vaut pas autorisation. Elle le prévient aussi que le toit peut être refait avant un vote sur ses fenêtres."
-      risque_titre: Ce que cela coûte
-      risque: "Si le toit est refait à l'automne, il faudra rouvrir une couverture neuve, à ses frais. Combien ? Aucun fichier ne le dit."
-      principal: castelnoy-echange
-      autres: [relecture, convocation-echange, conseil, rapport, couvreurs, reponses, bordereau, calendrier]
-    - onglet: Reporter
-      choix: Reporter à l'assemblée suivante
-      effet: Une convocation simple. Le toit sera peut-être refait avant son vote.
-      si: Si vous la reportez
-      joint: reporter la demande à l'assemblée suivante
-      titre: Il sait pourquoi, et ce qu'il doit envoyer pour la suite.
-      texte: "Ce n'est pas un refus, et la réponse l'écrit : ce qui manque, comment l'envoyer, et le risque que le toit soit refait entre-temps."
-      risque_titre: Ce que cela coûte
-      risque: "Il peut le vivre comme un refus. Et s'il dépose un dossier complet avant l'envoi du 12 mai, sa question devra être inscrite."
-      principal: castelnoy-report
-      autres: [relecture, convocation-report, conseil, rapport, couvreurs, reponses, bordereau, calendrier]
+    - onglet: Corvelle
+      choix: "Corvelle seul, le 9 juin"
+      effet: "Un prix complet au vote. L'assemblée en avait demandé deux."
+      si: Si vous mettez Corvelle seul au vote
+      joint: mettre au vote le seul devis complet
+      titre: Un seul prix au vote, et votre note dit pourquoi.
+      texte: "La résolution n° 9 confie les travaux à Corvelle pour 33 829,40 € TTC. La note explicative dit ce que l'autre devis oubliait, et quand vous l'avez redemandé."
+      risque_titre: Ce que vous risquez
+      risque: "L'assemblée de 2026 demandait au moins deux devis comparables. Un copropriétaire qui vote contre peut s'en servir pour contester."
+      principal: convocation-corvelle
+      autres: [note-corvelle, relecture, messages, castelnoy, reponses, conseil, envoi]
+    - onglet: Les deux
+      choix: "Les deux, ou pouvoir au conseil syndical"
+      effet: "La convocation part à temps. Maximum : 33 829,40 € TTC."
+      si: Si vous gardez les deux
+      joint: mettre les deux devis au vote, ou donner pouvoir au conseil syndical
+      titre: La convocation part le 12 mai, que Maronsart réponde ou non.
+      texte: "La résolution n° 9 existe en deux versions. Son devis complet arrive à temps : la salle choisit. Sinon, elle donne pouvoir au conseil syndical de choisir d'ici au 31 juillet, sans dépasser 33 829,40 € TTC."
+      risque_titre: Ce que vous risquez
+      risque: "Ce pouvoir demande la majorité des voix de tous les copropriétaires. Et trois bénévoles portent le choix : leur responsabilité civile doit être assurée. Aucun fichier ne dit qu'elle l'est."
+      principal: convocation-deux
+      autres: [note-deux, relecture, messages, castelnoy, reponses, conseil, envoi]
+    - onglet: Septembre
+      choix: Une assemblée supplémentaire en septembre
+      effet: "Deux prix complets à comparer. Le chantier recule."
+      si: Si vous attendez septembre
+      joint: voter le toit à une assemblée supplémentaire en septembre
+      titre: La salle votera sur deux prix complets, après l'été.
+      texte: "Le 9 juin, le toit est présenté sans vote. Le reste de l'ordre du jour ne bouge pas. La seconde convocation est écrite, sa date reste à fixer."
+      risque_titre: Ce que vous risquez
+      risque: "L'offre de Corvelle s'arrête le 31 juillet : il faut la faire prolonger, et le chantier ne commencera plus le 6 septembre. Cette réunion a aussi un prix, que le dossier ne donne pas."
+      principal: convocation-septembre
+      autres: [convocation-juin, note-septembre, relecture, messages, castelnoy, reponses, conseil, envoi]
 
 # Une ligne vide sépare deux paragraphes. « - » ou « 1. » : une liste. Quatre traits bas : un blanc à remplir.
 documents:
@@ -387,120 +390,58 @@ documents:
     detail: Une page, avec le fichier à ouvrir pour chaque chiffre
     titre: Ce qu'il faut contrôler avant l'envoi du mercredi 12 mai
     lignes:
-      - ["Le toit : les deux prix", "", "Corvelle : 33 829,40 € TTC, échafaudage et évacuation compris (D-2027-061_Corvelle.pdf). Maronsart : 26 961,00 € TTC sans ces deux postes, périmé depuis le 12 janvier 2027 (devis couverture.pdf, dernière ligne). Le prix qui manque n'est pas estimé"]
-      - ["Le toit : l'assurance de Corvelle", "", "Son devis annonce une attestation décennale « jointe ». Elle n'est pas au dossier, elle lui est demandée. Contrôlez l'année et l'activité, couverture et zinguerie"]
-      - ["Le toit : l'isolation", "", "Aucun des deux devis n'en parle. Refaire au moins la moitié d'une couverture oblige en principe à isoler. Si c'est le cas ici, les deux prix changent, et le montant maximum du point 9 aussi"]
-      - ["Le fonds de travaux", "", "3 900,00 € au moins, soit 2,5 % des 156 000,00 € du plan adopté (PV du 10 juin 2026, résolution 11). La feuille de route proposait 5 % du budget, 3 180,00 € : le plus élevé des deux s'applique. Celle de 2027 n'est écrite nulle part, à vérifier"]
+      - ["L'assurance dommages-ouvrage", absente, "Ni prix, ni question au vote dans le dossier. Le syndic la souscrit avant l'ouverture du chantier. Elle est demandée à l'assureur et ajoutée à l'ordre du jour, résolution n° 10. Le reste à appeler augmentera d'autant"]
+      - ["L'assurance des membres du conseil syndical", absente, "Aucun fichier n'en parle. Le syndicat doit assurer la responsabilité civile de chacun d'eux. La question est posée à l'assureur. Elle est indispensable si la salle leur confie le choix de l'entreprise"]
+      - ["Le toit : les deux prix", "", "Corvelle : 33 829,40 € TTC, échafaudage et évacuation compris (D-2027-061_Corvelle.pdf). Maronsart : 26 961,00 € TTC sans ces deux postes, expiré depuis le 12 janvier 2027 (devis couverture.pdf, dernière ligne). Le prix qui manque n'est pas estimé"]
+      - ["Si les deux devis sont joints", "", "Les deux sont mis aux voix. Si le devis complet de Maronsart arrive avant l'envoi et que vous le joignez, il ne peut pas rester à titre d'information"]
+      - ["L'attestation décennale de Corvelle", absente, "Son devis l'annonce « jointe ». Elle lui est demandée. Contrôlez l'année et l'activité, couverture et zinguerie"]
+      - ["L'isolation", "", "Aucun des deux devis n'en parle. Refaire au moins la moitié d'une couverture oblige en principe à isoler. Si c'est le cas ici, les deux prix changent, et le montant maximum aussi"]
+      - ["Le fonds de travaux", "", "3 900,00 € au moins, soit 2,5 % des 156 000,00 € du plan adopté (PV du 10 juin 2026, résolution 11). La feuille de route proposait 5 % du budget, 3 180,00 € : le plus élevé des deux s'applique"]
       - ["Les 12 000,00 € pris sur ce fonds", "", "Il contenait 18 640,00 € au 31 décembre 2026 (Compta_2026_synthese.xlsx). Le solde d'aujourd'hui n'est écrit nulle part, ni les dates des appels de fonds : à compléter"]
+      - ["Les adresses électroniques", "", "La feuille de route compte des envois « par voie électronique », sans dire d'où viennent les adresses. Une convocation part en recommandé électronique, à l'adresse que chacun a donnée pour cela. Un simple courriel ne vaut pas convocation"]
       - ["Qui reçoit par la poste", "", "Six copropriétaires et non cinq. Mme Harnois, lot 3, l'a demandé le 4 novembre 2026 (Re_ Re_ Fwd_ velos.eml, post-scriptum)"]
       - ["Le dernier jour pour notifier", "", "Mardi 18 mai. Il faut vingt et un jours entiers, du 19 mai au 8 juin, et votre règlement n'en demande pas plus (feuille de route)"]
-      - ["L'avis du conseil syndical", "", "Donné le 26 avril sur deux devis qui ne couvrent pas les mêmes travaux (CR conseil syndical 26 avril.docx). À reprendre dans ses mots, sans le corriger"]
       - ["Votre contrat", "", "8 700,00 € TTC, du 1er juillet 2027 au 30 juin 2028 (feuille de route). Le contrat et sa fiche d'information ne sont pas au dossier. Le budget 2028 compte 8 800,00 € pour ce poste : l'écart n'est expliqué nulle part"]
-      - ["Les majorités", "", "Article 25 pour les points 5 et 7, pour le point 9 en version B, et pour les fenêtres de toit si elles sont au vote. Article 24 pour le reste. Vos règles ne disaient rien des points 10 et 11 : ils suivent celle des travaux"]
-      - ["Les réponses déjà données", "", "Aucune trace d'une réponse à Mme Harnois depuis novembre, ni à Mme et M. Ancelot depuis février. À vérifier dans votre boîte"]
-      - ["Ce qui est ajouté sans qu'un fichier le demande", "", "Le bureau de séance, le pouvoir, la date du 5 juin pour les votes à distance, le maximum de 33 829,40 € et la limite du 31 juillet au point 9"]
+      - ["Les majorités", "", "Article 25 pour les résolutions n° 5 et 7, et pour le pouvoir donné au conseil syndical. Article 24 pour le reste. Vos règles ne disent rien de l'assurance, du suivi et du financement des travaux : ils suivent celle des travaux"]
+      - ["Ce qui est ajouté sans qu'un fichier le demande", "", "Le bureau de séance, l'assurance dommages-ouvrage, la date du 5 juin pour les votes à distance, le montant maximum de 33 829,40 € et la limite du 31 juillet"]
       - ["Ce qui est laissé de côté", "", "Le quitus au syndic : aucun fichier ne le demande, à vous de l'ajouter. La dispense de mise en concurrence des syndics, votée en 2026 pour cette assemblée seulement"]
-  - id: castelnoy-vote
-    nom: La réponse à M. Castelnoy
-    detail: Ce qu'il doit fournir avant le lundi 10 mai à 17 h
-    a: Florian Castelnoy
-    objet: Vos fenêtres de toit, ce qu'il nous faut avant le lundi 10 mai à 17 h
-    texte: |
-      Bonjour Monsieur,
-
-      Nous avons bien reçu votre courriel du 2 mai. Votre demande peut être votée le 9 juin, si votre dossier est complet au plus tard le lundi 10 mai à 17 h.
-
-      Un courriel ne suffit pas. Il nous faut, par remise au cabinet contre récépissé ou par recommandé électronique :
-
-      1. votre projet de résolution ;
-      2. un document qui montre l'emplacement des deux fenêtres, avec le versant concerné ;
-      3. leur nature : dimensions, modèle et travaux prévus sur la couverture. Le devis détaillé de votre artisan peut convenir.
-
-      L'attestation d'assurance décennale de votre artisan serait utile aux copropriétaires.
-
-      Voici une trame, à reprendre dans vos mots : « L'assemblée générale autorise M. Florian Castelnoy, lot 24, à faire poser à ses frais deux fenêtres de toit dans sa chambre, selon le document joint, qui précise leur emplacement et leur nature. »
-
-      La réfection du toit côté cour n'est pas encore décidée. Elle sera votée le même soir. Votre autorisation demande la majorité de l'article 25.
-
-      Évitez le recommandé papier : le jeudi 6 et le samedi 8 mai sont fériés, il pourrait arriver trop tard. Sans dossier complet le 10 mai à 17 h, la question ne pourra pas être votée à cette assemblée.
-
-      Cabinet Bordelune
-  - id: castelnoy-echange
-    nom: La réponse à M. Castelnoy
-    detail: Un échange le 9 juin, sans vote
-    a: Florian Castelnoy
-    objet: Vos fenêtres de toit à l'assemblée du 9 juin
-    texte: |
-      Bonjour Monsieur,
-
-      Nous avons bien reçu votre courriel du 2 mai. Votre projet sera évoqué à l'assemblée du mercredi 9 juin 2027 à 18 h 30. **Il n'y aura pas de vote ce soir-là, et l'échange ne vaudra pas autorisation.**
-
-      Pour être votée, une demande doit nous parvenir par recommandé ou contre récépissé, avec un projet de résolution. Il faut aussi un document qui précise l'emplacement et la nature des travaux. Vous pourrez la présenter à l'assemblée suivante.
-
-      La réfection du toit côté cour n'est pas encore décidée. Elle sera votée le 9 juin. Si elle l'est, les travaux pourraient commencer dès le 6 septembre, donc avant un vote sur vos fenêtres. Nous préférons vous le dire dès maintenant.
-
-      Si vous avez un plan ou un devis d'ici là, apportez-le : l'échange sera plus utile.
-
-      Cabinet Bordelune
-  - id: castelnoy-report
-    nom: Le report, expliqué à M. Castelnoy
-    detail: Ce qu'il doit envoyer pour l'assemblée suivante
-    a: Florian Castelnoy
-    objet: Vos fenêtres de toit, un vote à l'assemblée suivante
-    texte: |
-      Bonjour Monsieur,
-
-      Nous avons bien reçu votre courriel du 2 mai. Votre demande ne figurera pas à l'ordre du jour du 9 juin. Ce n'est pas un refus : il manque de quoi permettre aux copropriétaires de voter.
-
-      Pour l'assemblée suivante, il nous faut, par recommandé ou contre récépissé :
-
-      1. votre projet de résolution ;
-      2. un document qui montre l'emplacement des deux fenêtres et le versant concerné ;
-      3. leur nature : dimensions, modèle et travaux prévus sur la couverture.
-
-      Vous pouvez nous les envoyer dès qu'ils sont prêts. Nous vous confirmerons l'inscription.
-
-      La réfection du toit côté cour n'est pas encore décidée. Elle sera votée le 9 juin. Si elle l'est, les travaux pourraient commencer dès le 6 septembre, donc avant un vote sur vos fenêtres. Nous préférons vous le dire dès maintenant.
-
-      Cabinet Bordelune
-  - id: convocation-vote
+  - id: convocation-corvelle
     nom: La convocation et l'ordre du jour
-    detail: &relire En deux versions, avec ou sans le devis de Maronsart
+    detail: &trezeres Treize résolutions, prêtes à reprendre dans votre logiciel
     titre: &convocation Convocation à l'assemblée générale annuelle
     sous_titre: &syndicat Résidence du Clos Martelin, 12 allée du Prototype, Valbrume. Le mercredi 12 mai 2027
     texte: &lettre |
-      Bonjour Madame, Bonjour Monsieur,
+      Madame, Monsieur,
 
-      Nous vous convoquons à l'assemblée générale des copropriétaires, le **mercredi 9 juin 2027 à 18 h 30**, salle des fêtes, 3 place du Prototype, Valbrume. L'ordre du jour, les projets de résolution et les pièces utiles à votre vote sont joints.
+      Nous vous convoquons à l'assemblée générale des copropriétaires, le **mercredi 9 juin 2027 à 18 h 30**, salle des fêtes, 3 place du Prototype, Valbrume. L'ordre du jour, les projets de résolution, la note explicative et les pièces utiles à votre vote sont joints.
 
       **Consulter les justificatifs des charges :** mercredi 2 juin 2027, de 9 h à 12 h et de 14 h à 17 h, au cabinet, ____
 
       **Si vous ne pouvez pas venir :** donnez pouvoir à la personne de votre choix, ou votez par correspondance avec le formulaire joint. Il doit nous parvenir au plus tard le samedi 5 juin 2027.
 
-      **Recevoir vos documents par la poste :** vous pouvez demander à tout moment à recevoir les notifications et les mises en demeure par voie postale.
+      **Recevoir vos documents par la poste :** vous pouvez demander à tout moment que les notifications et les mises en demeure vous soient adressées par lettre recommandée postale avec avis de réception. Tout moyen qui établit avec certitude la date de réception de votre demande convient.
 
       Cabinet Bordelune, syndic
 
       **ORDRE DU JOUR**
     lignes:
-      - &p1 ["1. Président de séance", "Article 24", "L'assemblée générale désigne ____ comme président de séance."]
-      - &p2 ["2. Scrutateur", "Article 24", "L'assemblée générale désigne ____ comme scrutateur."]
-      - &p3 ["3. Secrétaire de séance", "Article 24", "L'assemblée générale désigne le Cabinet Bordelune comme secrétaire de séance."]
-      - &p4 ["4. Comptes de l'exercice 2026", "Article 24", "L'assemblée générale approuve les comptes de l'exercice du 1er janvier au 31 décembre 2026, pour un total de dépenses de 59 690,70 €. Le budget voté était de 60 400,00 €. Le solde de 709,30 € est en faveur des copropriétaires. Avis du conseil syndical : « Contrôle des factures fait le 26 avril. Pas de remarque. »"]
-      - &p5 ["5. Désignation du syndic et contrat", "Article 25", "Second vote possible selon l'article 25-1. L'assemblée générale désigne le Cabinet Bordelune comme syndic, du 1er juillet 2027 au 30 juin 2028. Elle approuve le contrat joint, au forfait annuel de 8 700,00 € TTC, et donne mandat au président de séance pour le signer."]
-      - &p6 ["6. Budget prévisionnel 2028", "Article 24", "L'assemblée générale adopte le budget prévisionnel de l'exercice du 1er janvier au 31 décembre 2028, pour un total de 63 600,00 €."]
-      - &p7 ["7. Cotisation 2028 au fonds de travaux", "Article 25", "Second vote possible selon l'article 25-1. L'assemblée générale fixe la cotisation annuelle au fonds de travaux à 3 900,00 € pour l'exercice 2028. Ce montant est le minimum : 2,5 % du plan de 156 000,00 € adopté le 10 juin 2026."]
-      - &p8 ["8. Réfection du versant sur cour", "Article 24", "L'assemblée générale décide la réfection du versant sur cour, 148 m², échafaudage et évacuation des gravats compris. Si cette résolution est rejetée, les points 9, 10 et 11 ne sont pas mis aux voix."]
-      - &p9a ["9. Version A, si le devis complet de Maronsart est arrivé : choix de l'entreprise", "Article 24", "9-1. L'assemblée générale confie les travaux à Toitures Corvelle, devis D-2027-061 du 19 avril 2027, pour 33 829,40 € TTC. 9-2. L'assemblée générale confie les travaux à Couvertures Maronsart, devis ____, pour ____ € TTC. Les deux projets sont mis aux voix. Si les deux sont adoptés, celui qui a recueilli le plus de voix est retenu."]
-      - &p9b ["9. Version B, s'il n'est pas arrivé : pouvoir au conseil syndical", "Article 25", "Second vote possible selon l'article 25-1. L'assemblée générale donne pouvoir au conseil syndical de choisir l'entreprise chargée de la réfection du versant sur cour, 148 m², échafaudage et évacuation compris, dans la limite de 33 829,40 € TTC. Il compare au moins deux devis portant sur les mêmes travaux, choisit au plus tard le 31 juillet 2027 et rend compte à la prochaine assemblée."]
-      - &p10 ["10. Honoraires de suivi des travaux", "Article 24", "L'assemblée générale fixe les honoraires du syndic pour ce suivi à 3,00 % du montant HT des travaux jusqu'à 50 000 € HT et 2,00 % au-delà, TVA 20 % en sus. Pour 33 829,40 € TTC de travaux : 922,62 € HT, soit 1 107,14 € TTC."]
-      - &p11 ["11. Financement des travaux", "Article 24", "L'assemblée générale décide de prendre 12 000,00 € sur le fonds de travaux et d'appeler le reste, en ____ appels, aux dates suivantes : ____. Avec le devis Corvelle et le suivi, il reste 22 936,54 € à appeler. En version B, ce montant est un maximum. Avis du conseil syndical : « Avis favorable pour prendre 12 000 € sur le fonds de travaux. »"]
-      - &p12 ["12. Consultation pour le contrat de nettoyage", "Article 24", "À la demande de Mme et M. Ancelot, lot 9. « L'assemblée générale demande au syndic de consulter au moins trois entreprises pour le contrat de nettoyage des parties communes et de présenter leurs offres à la prochaine assemblée générale ordinaire. »"]
-      - ["13. Deux fenêtres de toit, lot 24", "Article 25", "Second vote possible selon l'article 25-1. À la demande de M. Castelnoy, à ses frais. Texte : celui qu'il aura notifié, repris mot pour mot."]
+      - &p1 ["Résolution n° 1. Président de séance", "Article 24", "L'assemblée générale désigne ____ comme président de séance."]
+      - &p2 ["Résolution n° 2. Scrutateur", "Article 24", "L'assemblée générale désigne ____ comme scrutateur."]
+      - &p3 ["Résolution n° 3. Secrétaire de séance", "Article 24", "L'assemblée générale désigne le Cabinet Bordelune comme secrétaire de séance."]
+      - &p4 ["Résolution n° 4. Comptes de l'exercice 2026", "Article 24", "L'assemblée générale approuve les comptes de l'exercice du 1er janvier au 31 décembre 2026, pour un total de dépenses de 59 690,70 €. Le budget voté était de 60 400,00 €. Le solde de 709,30 € est en faveur des copropriétaires. Avis du conseil syndical : « Contrôle des factures fait le 26 avril. Pas de remarque. »"]
+      - &p5 ["Résolution n° 5. Désignation du syndic et contrat", "Article 25", "Second vote possible selon l'article 25-1. L'assemblée générale désigne le Cabinet Bordelune comme syndic, du 1er juillet 2027 au 30 juin 2028. Elle approuve le contrat joint, au forfait annuel de 8 700,00 € TTC, et donne mandat au président de séance pour le signer."]
+      - &p6 ["Résolution n° 6. Budget prévisionnel 2028", "Article 24", "L'assemblée générale adopte le budget prévisionnel de l'exercice du 1er janvier au 31 décembre 2028, pour un total de 63 600,00 €."]
+      - &p7 ["Résolution n° 7. Cotisation 2028 au fonds de travaux", "Article 25", "Second vote possible selon l'article 25-1. L'assemblée générale fixe la cotisation annuelle au fonds de travaux à 3 900,00 € pour l'exercice 2028. Ce montant est le minimum : 2,5 % du plan de 156 000,00 € adopté le 10 juin 2026."]
+      - &p8 ["Résolution n° 8. Réfection du versant sur cour", "Article 24", "L'assemblée générale décide la réfection du versant sur cour, 148 m², échafaudage et évacuation des gravats compris. Si cette résolution est rejetée, les résolutions n° 9 à 12 ne sont pas mises aux voix."]
+      - ["Résolution n° 9. Choix de l'entreprise", "Article 24", "L'assemblée générale confie les travaux à Toitures Corvelle, devis D-2027-061 du 19 avril 2027, pour 33 829,40 € TTC."]
+      - &p10 ["Résolution n° 10. Assurance dommages-ouvrage", "Article 24", "L'assemblée générale donne mandat au syndic de souscrire l'assurance dommages-ouvrage de ces travaux avant l'ouverture du chantier, dans la limite de ____ € TTC."]
+      - &p11 ["Résolution n° 11. Honoraires de suivi des travaux", "Article 24", "L'assemblée générale fixe les honoraires du syndic pour ce suivi à 3,00 % du montant HT des travaux jusqu'à 50 000 € HT et 2,00 % au-delà, TVA 20 % en sus. Pour 33 829,40 € TTC de travaux : 922,62 € HT, soit 1 107,14 € TTC."]
+      - &p12 ["Résolution n° 12. Financement des travaux", "Article 24", "L'assemblée générale décide de prendre 12 000,00 € sur le fonds de travaux et d'appeler le reste, en ____ appels, aux dates suivantes : ____. Avec le devis Corvelle et le suivi, il reste 22 936,54 € à appeler, plus l'assurance dommages-ouvrage, soit ____ €. Avis du conseil syndical : « Avis favorable pour prendre 12 000 € sur le fonds de travaux. »"]
+      - &p13 ["Résolution n° 13. Consultation pour le contrat de nettoyage", "Article 24", "À la demande de Mme et M. Ancelot, lot 9. « L'assemblée générale demande au syndic de consulter au moins trois entreprises pour le contrat de nettoyage des parties communes et de présenter leurs offres à la prochaine assemblée générale ordinaire. »"]
       - &velos ["Sans vote. Les vélos dans le hall", "", "Mme Harnois, lot 3, écrit : « il faudrait vraiment faire quelque chose pour les vélos dans le hall ». Échange en séance. Aucune décision n'est soumise au vote."]
-  - id: convocation-echange
+  - id: convocation-deux
     nom: La convocation et l'ordre du jour
-    detail: *relire
+    detail: *trezeres
     titre: *convocation
     sous_titre: *syndicat
     texte: *lettre
@@ -513,116 +454,120 @@ documents:
       - *p6
       - *p7
       - *p8
-      - *p9a
-      - *p9b
+      - ["Résolution n° 9, si le devis complet de Maronsart est arrivé. Choix de l'entreprise", "Article 24", "9-1. L'assemblée générale confie les travaux à Toitures Corvelle, devis D-2027-061 du 19 avril 2027, pour 33 829,40 € TTC. 9-2. L'assemblée générale confie les travaux à Couvertures Maronsart, devis ____, pour ____ € TTC. Les deux projets sont mis aux voix. Si les deux sont adoptés, celui qui a recueilli le plus de voix est retenu."]
+      - ["Résolution n° 9, s'il n'est pas arrivé. Pouvoir au conseil syndical", "Article 25", "Second vote possible selon l'article 25-1. L'assemblée générale donne pouvoir au conseil syndical de choisir l'entreprise chargée de la réfection du versant sur cour, 148 m², échafaudage et évacuation compris, dans la limite de 33 829,40 € TTC. Il compare au moins deux devis portant sur les mêmes travaux, choisit au plus tard le 31 juillet 2027 et rend compte à la prochaine assemblée. Le syndic s'assure avant ce choix que l'assurance du syndicat couvre la responsabilité civile de chacun de ses membres."]
       - *p10
       - *p11
       - *p12
+      - *p13
       - *velos
-      - ["Sans vote. Deux fenêtres de toit, lot 24", "", "M. Castelnoy souhaite « poser deux fenêtres de toit dans ma chambre, à mes frais bien sûr ». Échange en séance. Aucune décision n'est soumise au vote et l'échange ne vaut pas autorisation."]
-  - id: convocation-report
-    nom: La convocation et l'ordre du jour
-    detail: *relire
-    titre: *convocation
-    sous_titre: *syndicat
-    texte: *lettre
-    lignes:
-      - *p1
-      - *p2
-      - *p3
-      - *p4
-      - *p5
-      - *p6
-      - *p7
-      - *p8
-      - *p9a
-      - *p9b
-      - *p10
-      - *p11
-      - *p12
-      - *velos
-  - id: bordereau-vote
-    nom: Le bordereau des pièces jointes
-    detail: &manques Ce qui est prêt, ce qui manque encore
-    titre: &bordereau Pièces jointes à la convocation
-    sous_titre: &au3mai État au lundi 3 mai 2027
-    tableau:
-      colonnes: &tetes [Pièce, Point, État au 3 mai]
-      lignes:
-        - &b1 [Comptes 2026 et projet de budget 2028, "4 et 6", "Synthèse prête. **Annexes complètes** à éditer depuis la comptabilité"]
-        - &b2 [Contrat de syndic et sa fiche d'information, "5", "**Absents du dossier**, à joindre par le cabinet"]
-        - &b3 [Devis Toitures Corvelle D-2027-061, "8 et 9", "Prêt, valable jusqu'au 31 juillet 2027"]
-        - &b4 [Attestation décennale 2027 de Corvelle, "8 et 9", "**Absente du dossier**, demandée"]
-        - &b5 [Rapport du syndic sur les travaux, "8 à 11", "Écrit, à compléter le lundi 10 mai"]
-        - &b6 [Avis du conseil syndical, "4, 5, 9 et 11", "Au dossier. **Mise à jour demandée** pour la toiture"]
-        - &b7 [Devis complet de Maronsart et attestation décennale, "9, version A", "**Demandés.** Le devis du 12 octobre 2026 n'est pas joint, il ne peut plus être signé"]
-        - [Document de M. Castelnoy sur ses fenêtres de toit, "13", "**Attendu** avant le lundi 10 mai à 17 h"]
-        - &b8 [Formulaire de vote par correspondance, Tous, "À refaire le 11 mai, une fois l'ordre du jour arrêté"]
-        - &b9 [Pouvoir, Tous, À joindre par le cabinet]
-  - id: bordereau
-    nom: Le bordereau des pièces jointes
-    detail: *manques
-    titre: *bordereau
-    sous_titre: *au3mai
-    tableau:
-      colonnes: *tetes
-      lignes: [*b1, *b2, *b3, *b4, *b5, *b6, *b7, *b8, *b9]
-  - id: conseil
-    nom: Le comparatif, pour le conseil syndical
-    detail: Il part aujourd'hui, huit jours avant l'avis demandé
-    a: Agathe Rouvignac, présidente du conseil syndical
-    objet: Toiture, votre avis avant l'envoi des convocations
+  - id: convocation-septembre
+    nom: La convocation de septembre
+    detail: Le toit seul, avec deux devis complets
+    titre: Projet de convocation à une assemblée générale supplémentaire
+    sous_titre: Résidence du Clos Martelin, 12 allée du Prototype, Valbrume. À envoyer quand les deux devis complets sont reçus
     texte: |
-      Bonjour Madame,
+      Madame, Monsieur,
 
-      Merci pour le compte rendu du 26 avril. Vos avis sur les comptes, le contrat de syndic et le financement seront repris tels quels.
+      Nous vous convoquons à une assemblée générale des copropriétaires, le **____ septembre 2027 à ____ h**, à ____. Elle porte sur un seul sujet, la réfection du versant sur cour. L'assemblée du 9 juin en a été informée, sans vote. La note explicative et les deux devis sont joints.
 
-      Sur la toiture, un point change la comparaison. Le devis Maronsart ne comprend ni l'échafaudage ni l'évacuation des gravats. Le devis Corvelle les compte. Sur les mêmes travaux, l'écart n'est pas de près de 7 000 €, il est de 235,40 € TTC. Le devis Maronsart n'est en outre plus valable depuis le 12 janvier 2027.
+      **Si vous ne pouvez pas venir :** donnez pouvoir à la personne de votre choix, ou votez par correspondance avec le formulaire joint, reçu au plus tard le ____.
 
-      L'assemblée de 2026 avait demandé deux devis comparables, échafaudage et évacuation compris. Nous demandons donc à Maronsart un devis à jour, que nous vous transmettrons dès sa réception.
+      **Recevoir vos documents par la poste :** vous pouvez demander à tout moment que les notifications et les mises en demeure vous soient adressées par lettre recommandée postale avec avis de réception. Tout moyen qui établit avec certitude la date de réception de votre demande convient.
 
-      Le conseil syndical souhaite-t-il confirmer son avis ou le revoir ? Merci de nous envoyer son texte au plus tard le mardi 11 mai à 12 h. Nous le joindrons dans vos mots. Sans nouveau texte, nous reprendrons celui du 26 avril, avec une note sur ce que chaque devis comprend.
+      Cabinet Bordelune, syndic
 
-      Si le devis n'arrive pas à temps, l'assemblée pourra donner pouvoir au conseil syndical de choisir l'entreprise ensuite, dans la limite d'un montant. Ce rôle vous conviendrait-il ?
+      **ORDRE DU JOUR**
+    lignes:
+      - *p1
+      - *p2
+      - *p3
+      - ["Résolution n° 4. Réfection du versant sur cour", "Article 24", "L'assemblée générale décide la réfection du versant sur cour, 148 m², échafaudage et évacuation des gravats compris. Si cette résolution est rejetée, les suivantes ne sont pas mises aux voix."]
+      - ["Résolution n° 5. Choix de l'entreprise", "Article 24", "5-1. L'assemblée générale confie les travaux à Toitures Corvelle, devis ____, pour ____ € TTC. 5-2. L'assemblée générale confie les travaux à Couvertures Maronsart, devis ____, pour ____ € TTC. Les deux projets sont mis aux voix. Si les deux sont adoptés, celui qui a recueilli le plus de voix est retenu."]
+      - ["Résolution n° 6. Assurance dommages-ouvrage", "Article 24", "L'assemblée générale donne mandat au syndic de souscrire l'assurance dommages-ouvrage de ces travaux avant l'ouverture du chantier, dans la limite de ____ € TTC."]
+      - ["Résolution n° 7. Honoraires de suivi des travaux", "Article 24", "L'assemblée générale fixe les honoraires du syndic pour ce suivi à 3,00 % du montant HT des travaux jusqu'à 50 000 € HT et 2,00 % au-delà, TVA 20 % en sus."]
+      - ["Résolution n° 8. Financement des travaux", "Article 24", "L'assemblée générale décide de prendre 12 000,00 € sur le fonds de travaux et d'appeler le reste, soit ____ €, en ____ appels, aux dates suivantes : ____."]
+  - id: convocation-juin
+    nom: La convocation du 9 juin, sans le toit
+    detail: Huit résolutions, et le toit présenté sans vote
+    titre: *convocation
+    sous_titre: *syndicat
+    texte: *lettre
+    lignes:
+      - *p1
+      - *p2
+      - *p3
+      - *p4
+      - *p5
+      - *p6
+      - *p7
+      - ["Résolution n° 8. Consultation pour le contrat de nettoyage", "Article 24", "À la demande de Mme et M. Ancelot, lot 9. « L'assemblée générale demande au syndic de consulter au moins trois entreprises pour le contrat de nettoyage des parties communes et de présenter leurs offres à la prochaine assemblée générale ordinaire. »"]
+      - ["Sans vote. La réfection du versant sur cour", "", "L'assemblée de 2026 a demandé au moins deux devis comparables. Un seul est complet à ce jour. Les deux seront soumis à une assemblée supplémentaire en septembre 2027. Échange en séance. Aucune décision n'est soumise au vote."]
+      - *velos
+  - id: note-corvelle
+    nom: La note explicative sur la toiture
+    detail: Ce que la salle lira avant de voter sur un seul devis
+    titre: &note Réfection du versant sur cour, 148 m²
+    sous_titre: &projet Projet au lundi 3 mai 2027, à joindre à la convocation après votre relecture
+    texte: |
+      **Pourquoi cette question revient.** Ces travaux sont prévus en 2027 dans le plan pluriannuel. L'assemblée du 10 juin 2026 les a reportés. Elle a demandé au moins deux devis comparables, échafaudage et évacuation compris.
+
+      **Pourquoi un seul devis vous est soumis.** Deux entreprises ont répondu. Le devis de Couvertures Maronsart, 26 961,00 € TTC, ne compte ni l'échafaudage ni l'évacuation des gravats, et il a expiré le 12 janvier 2027. Nous lui avons demandé un devis complet le 3 mai. Sa réponse : ____
+
+      **Ce que comprend le devis Corvelle.** 33 829,40 € TTC, dont 6 633,00 € pour l'échafaudage et l'évacuation. Sur les mêmes travaux que Maronsart, 27 196,40 € TTC, soit 235,40 € d'écart.
+
+      **L'assurance dommages-ouvrage.** Le syndic la souscrit avant l'ouverture du chantier. Son prix a été demandé : ____ € TTC.
+
+      **L'isolation.** Refaire au moins la moitié d'une couverture oblige en principe à isoler le toit. Nous avons posé la question à l'entreprise. Sa réponse : ____
+
+      **Le financement.** Travaux : 33 829,40 €. Suivi par le syndic : 1 107,14 €. Pris sur le fonds de travaux : 12 000,00 €. **Reste à appeler : 22 936,54 € TTC, plus l'assurance dommages-ouvrage.** Le fonds contenait 18 640,00 € au 31 décembre 2026. Sur cette base, il en resterait 6 640,00 €.
+
+      L'avis du conseil syndical est joint, dans ses propres mots.
 
       Cabinet Bordelune
-    tableau:
-      colonnes: [Comparatif, Maronsart, Corvelle, Écart]
-      lignes:
-        - ["Total TTC du devis", "26 961,00 €", "33 829,40 €", "6 868,40 €"]
-        - ["Échafaudage et évacuation, HT", "non compris, prix non donné", "6 030,00 €", ""]
-        - ["Mêmes travaux, HT", "24 510,00 €", "24 724,00 €", "214,00 €"]
-        - ["Mêmes travaux, TTC", "26 961,00 €", "27 196,40 €", "**235,40 €**"]
-        - ["Validité", "terminée le 12 janvier 2027", "jusqu'au 31 juillet 2027", ""]
-        - ["Début des travaux", non indiqué, "à partir du 6 septembre 2027", ""]
-        - ["Assurance décennale", non indiquée, "annoncée, attestation à recevoir", ""]
-        - ["Isolation du toit", non mentionnée, non mentionnée, question posée aux deux]
-  - id: rapport
-    nom: Le rapport du syndic sur la toiture
-    detail: Ce que la salle lira, avec ou sans Maronsart
-    titre: Réfection du versant sur cour, 148 m²
-    sous_titre: Projet au lundi 3 mai 2027, à joindre à la convocation après votre relecture
+  - id: note-deux
+    nom: La note explicative sur la toiture
+    detail: Ce que la salle lira, avec ou sans le devis de Maronsart
+    titre: *note
+    sous_titre: *projet
     texte: |
       **Pourquoi cette question revient.** Ces travaux sont prévus en 2027 dans le plan pluriannuel. L'assemblée du 10 juin 2026 les a reportés. Elle a demandé au moins deux devis comparables, échafaudage et évacuation compris.
 
       **Comment lire les deux prix.** Toitures Corvelle demande 33 829,40 € TTC, Couvertures Maronsart 26 961,00 € TTC. Sur les 6 868,40 € d'écart, 6 633,00 € viennent de l'échafaudage et de l'évacuation, que Maronsart ne compte pas. Sur les mêmes travaux, l'écart est de 235,40 € TTC.
 
-      **Où nous en sommes.** Le devis Corvelle peut être signé après l'assemblée. Le devis Maronsart ne le peut plus. Nous avons demandé à cette entreprise un devis à jour et complet.
+      **Ce qui vous est proposé.** Le devis Corvelle peut être signé après l'assemblée. Celui de Maronsart ne le peut plus, un devis complet lui a été demandé le 3 mai.
 
-      - **Version A, devis reçu :** les deux offres sont jointes et mises aux voix.
-      - **Version B, devis non reçu à la date d'envoi :** il vous est proposé de donner pouvoir au conseil syndical.
+      - **S'il est arrivé avant l'envoi :** les deux offres sont jointes et mises aux voix.
+      - **S'il n'est pas arrivé :** vous pouvez donner pouvoir au conseil syndical de choisir d'ici au 31 juillet 2027, dans la limite de 33 829,40 € TTC.
+
+      **L'assurance dommages-ouvrage.** Le syndic la souscrit avant l'ouverture du chantier. Son prix a été demandé : ____ € TTC.
 
       **L'isolation.** Refaire au moins la moitié d'une couverture oblige en principe à isoler le toit. Nous avons posé la question aux deux entreprises. Leur réponse : ____
 
-      **Le financement, sur la base du devis Corvelle.** Travaux : 33 829,40 €. Suivi par le syndic : 1 107,14 €. Pris sur le fonds de travaux : 12 000,00 €. **Reste à appeler : 22 936,54 € TTC.** Le fonds contenait 18 640,00 € au 31 décembre 2026. Sur cette base, il en resterait 6 640,00 €.
+      **Le financement, sur la base du devis Corvelle.** Travaux : 33 829,40 €. Suivi par le syndic : 1 107,14 €. Pris sur le fonds de travaux : 12 000,00 €. **Reste à appeler : 22 936,54 € TTC, plus l'assurance dommages-ouvrage.** Le fonds contenait 18 640,00 € au 31 décembre 2026. Sur cette base, il en resterait 6 640,00 €.
 
       L'avis du conseil syndical est joint, dans ses propres mots.
 
       Cabinet Bordelune
-  - id: couvreurs
-    nom: Les messages aux deux couvreurs
-    detail: Échafaudage, assurance, délai, isolation
-    titre: Deux messages prêts à partir
+  - id: note-septembre
+    nom: La note explicative sur la toiture
+    detail: "Ce que la salle lira le 9 juin, sans voter"
+    titre: *note
+    sous_titre: *projet
+    texte: |
+      **Pourquoi vous ne votez pas ces travaux le 9 juin.** L'assemblée du 10 juin 2026 a demandé au moins deux devis comparables, échafaudage et évacuation compris. Un seul est complet à ce jour, celui de Toitures Corvelle : 33 829,40 € TTC.
+
+      **Ce qui manque à l'autre.** Couvertures Maronsart a proposé 26 961,00 € TTC, sans l'échafaudage ni l'évacuation des gravats. Son devis a expiré le 12 janvier 2027. Un devis complet lui a été demandé le 3 mai.
+
+      **La suite.** Les deux devis vous seront soumis à une assemblée supplémentaire en septembre 2027, avec le prix de l'assurance dommages-ouvrage et la réponse des entreprises sur l'isolation du toit. Le chantier ne commencera donc pas le 6 septembre, date que proposait Corvelle.
+
+      **Ce que cela coûte.** Une convocation et une réunion de plus : ____ € TTC.
+
+      Cabinet Bordelune
+  - id: messages
+    nom: Les messages aux couvreurs et à l'assureur
+    detail: Un devis à refaire, deux assurances à chiffrer
+    titre: Trois messages prêts à partir
     texte: |
       **À : Couvertures Maronsart**
       **Objet : votre devis 26-418, résidence du Clos Martelin, réponse avant le lundi 10 mai à 12 h**
@@ -634,28 +579,65 @@ documents:
       1. l'échafaudage, sa durée de location et sa dépose ;
       2. l'évacuation des gravats ;
       3. les mêmes quantités : 148 m² de couverture et 22 ml de gouttière ;
-      4. une validité jusqu'au 31 juillet 2027 au moins ;
+      4. une validité jusqu'au 31 juillet 2027 au moins, et si possible jusqu'au 31 octobre ;
       5. votre date de début possible ;
       6. ce que votre prix ne comprend pas ;
       7. votre attestation d'assurance décennale 2027, avec les activités couvertes.
 
       Une question aussi : ces travaux obligent-ils à isoler le toit ? Si oui, merci de chiffrer l'isolation sur une ligne séparée. Si non, merci de nous dire pourquoi.
 
-      Votre réponse nous aiderait dès le vendredi 7 mai. Il nous la faut au plus tard le lundi 10 mai à 12 h.
-
       Cabinet Bordelune
 
       **À : Toitures Corvelle**
-      **Objet : votre devis D-2027-061, deux points avant le lundi 10 mai à 12 h**
+      **Objet : votre devis D-2027-061, trois points avant le lundi 10 mai à 12 h**
 
       Bonjour Madame, Bonjour Monsieur,
 
-      Votre devis du 19 avril 2027 sera présenté à l'assemblée du mercredi 9 juin 2027. Il nous manque deux choses :
+      Votre devis du 19 avril 2027 sera présenté à l'assemblée du mercredi 9 juin 2027. Il nous manque trois choses :
 
       1. votre attestation d'assurance décennale 2027. Le devis l'annonce, mais nous ne la retrouvons pas ;
-      2. votre réponse sur l'isolation. Ces travaux obligent-ils à isoler le toit ? Si oui, merci de nous envoyer un devis complété, avec l'isolation sur une ligne séparée. Si non, merci de nous dire pourquoi.
+      2. votre réponse sur l'isolation. Ces travaux obligent-ils à isoler le toit ? Si oui, merci de la chiffrer sur une ligne séparée. Si non, merci de nous dire pourquoi ;
+      3. la durée de votre prix. Peut-il tenir jusqu'au 31 octobre 2027, si le vote avait lieu en septembre ?
 
       Merci aussi de nous préciser ce que votre prix ne comprend pas.
+
+      Cabinet Bordelune
+
+      **À : l'assureur de l'immeuble, ____**
+      **Objet : résidence du Clos Martelin, deux demandes avant le lundi 10 mai à 12 h**
+
+      Bonjour Madame, Bonjour Monsieur,
+
+      Le syndicat des copropriétaires votera le 9 juin 2027 la réfection d'un versant de toiture, 148 m², pour 33 829,40 € TTC au plus. Merci de nous adresser :
+
+      1. le prix d'une assurance dommages-ouvrage pour ce chantier, valable au moins jusqu'au 31 juillet 2027, et la liste des documents à fournir ;
+      2. la page de notre contrat qui couvre la responsabilité civile de chacun des membres du conseil syndical, ou le prix de cette extension.
+
+      Cabinet Bordelune
+  - id: castelnoy
+    nom: La réponse à M. Castelnoy
+    detail: Ses fenêtres de toit, ce qui manque et les réserves
+    recu:
+      de: "Florian Castelnoy, lot 24, dimanche 2 mai 2027 à 21 h 47"
+      texte: "Je voudrais en profiter pour poser deux fenêtres de toit dans ma chambre, à mes frais bien sûr. Autant le faire pendant que tout est ouvert. Pouvez-vous mettre ça à l'assemblée du 9 juin ? Je vous envoie le devis de mon artisan dès que je l'ai."
+    a: Florian Castelnoy
+    objet: Vos fenêtres de toit, ce qu'il nous faut avant le lundi 10 mai à 17 h
+    texte: |
+      Bonjour Monsieur,
+
+      Votre demande peut être votée le 9 juin, si votre dossier est complet au plus tard le lundi 10 mai à 17 h. Après cette date, elle ira à l'assemblée suivante.
+
+      Un courriel ne suffit pas. Il nous faut, par remise au cabinet contre récépissé ou par recommandé électronique :
+
+      1. votre projet de résolution ;
+      2. un document qui montre l'emplacement des deux fenêtres, avec le versant concerné ;
+      3. leurs dimensions, leur modèle et les travaux prévus sur la couverture. Le devis détaillé de votre artisan peut convenir.
+
+      Voici une trame, à reprendre dans vos mots : « L'assemblée générale autorise M. Florian Castelnoy, lot 24, à faire poser à ses frais deux fenêtres de toit dans sa chambre, selon le document joint, sous trois réserves : obtenir les autorisations d'urbanisme, accorder la pose avec l'entreprise chargée de la toiture, et garder à sa charge l'entretien des fenêtres et de leur raccord avec la couverture. »
+
+      La réfection du toit côté cour n'est pas encore décidée. Si elle l'est, elle pourrait commencer avant un vote sur vos fenêtres. Nous préférons vous le dire dès maintenant. Votre autorisation demande la majorité de l'article 25.
+
+      Évitez le recommandé papier : le jeudi 6 et le samedi 8 mai sont fériés, il pourrait arriver trop tard.
 
       Cabinet Bordelune
   - id: reponses
@@ -668,7 +650,7 @@ documents:
 
       Bonjour Madame, Bonjour Monsieur,
 
-      Nous avons reçu votre lettre recommandée le lundi 22 février 2027. Votre question sur le contrat de nettoyage est inscrite à l'assemblée du mercredi 9 juin 2027 à 18 h 30. Elle porte le numéro 12.
+      Nous avons reçu votre lettre recommandée le lundi 22 février 2027. Votre question sur le contrat de nettoyage est inscrite à l'assemblée du mercredi 9 juin 2027 à 18 h 30.
 
       Votre projet de résolution est repris mot pour mot. Il sera voté à la majorité de l'article 24. Vous recevrez la convocation avec tous les documents.
 
@@ -688,28 +670,163 @@ documents:
       Si vous souhaitez un vote, il nous faut une proposition écrite de résolution, remise au cabinet contre récépissé au plus tard le lundi 10 mai à 17 h. Vous pouvez aussi venir en parler en séance et préparer un vote pour l'assemblée suivante.
 
       Cabinet Bordelune
-  - id: calendrier
-    nom: Qui reçoit par la poste, et quand
-    detail: Six recommandés, vingt-deux envois électroniques
+  - id: conseil
+    nom: Le comparatif, pour le conseil syndical
+    detail: Il part aujourd'hui, huit jours avant l'avis demandé
+    a: Agathe Rouvignac, présidente du conseil syndical
+    objet: Toiture, votre avis avant l'envoi des convocations
+    texte: |
+      Bonjour Madame,
+
+      Merci pour le compte rendu du 26 avril. Vos avis sur les comptes, le contrat de syndic et le financement seront repris tels quels.
+
+      Sur la toiture, un point change la comparaison. Le devis Maronsart ne comprend ni l'échafaudage ni l'évacuation des gravats. Le devis Corvelle les compte. Sur les mêmes travaux, l'écart n'est pas de près de 7 000 €, il est de 235,40 € TTC. Le devis Maronsart n'est en outre plus valable depuis le 12 janvier 2027. Nous lui demandons un devis complet, que nous vous transmettrons dès sa réception.
+
+      Aucun des deux ne parle de l'assurance dommages-ouvrage du chantier. Nous la faisons chiffrer : elle s'ajoutera au prix.
+
+      Le conseil syndical souhaite-t-il confirmer son avis ou le revoir ? Merci de nous envoyer son texte au plus tard le mardi 11 mai à 12 h. Nous le joindrons dans vos mots. Sans nouveau texte, nous reprendrons celui du 26 avril, avec une note sur ce que chaque devis comprend.
+
+      Si l'assemblée vous donnait pouvoir de choisir l'entreprise ensuite, dans la limite d'un montant, ce rôle vous conviendrait-il ? Nous vérifions que votre responsabilité civile est assurée.
+
+      Cabinet Bordelune
+    tableau:
+      colonnes: [Comparatif, Maronsart, Corvelle, Écart]
+      lignes:
+        - ["Total TTC du devis", "26 961,00 €", "33 829,40 €", "6 868,40 €"]
+        - ["Échafaudage et évacuation, HT", "non compris, prix non donné", "6 030,00 €", ""]
+        - ["Mêmes travaux, HT", "24 510,00 €", "24 724,00 €", "214,00 €"]
+        - ["Mêmes travaux, TTC", "26 961,00 €", "27 196,40 €", "**235,40 €**"]
+        - ["Validité", "terminée le 12 janvier 2027", "jusqu'au 31 juillet 2027", ""]
+        - ["Début des travaux", non indiqué, "à partir du 6 septembre 2027", ""]
+        - ["Assurance décennale", non indiquée, "annoncée, attestation à recevoir", ""]
+        - ["Assurance dommages-ouvrage", "à souscrire par le syndic", "à souscrire par le syndic", prix demandé]
+        - ["Isolation du toit", non mentionnée, non mentionnée, question posée aux deux]
+    telecharger: comparatif-toiture.csv
+  - id: envoi
+    nom: "Les pièces, les recommandés et les dates"
+    detail: "Six par la poste, vingt-deux par recommandé électronique"
     titre: L'envoi du mercredi 12 mai, et ce qui l'entoure
     texte: |
-      - **Par la poste, déjà sur votre liste :** lots 2, 7, 11, 19 et 26.
-      - **Par la poste, à ajouter :** lot 3, Mme Harnois. « Pour les papiers de l'assemblée, la poste s'il vous plaît. »
-      - **Par voie électronique :** les 22 autres.
+      - **Par recommandé postal, déjà sur votre liste :** lots 2, 7, 11, 19 et 26.
+      - **Par recommandé postal, à ajouter :** lot 3, Mme Harnois. « Pour les papiers de l'assemblée, la poste s'il vous plaît. »
+      - **Par recommandé électronique :** les 22 autres, à l'adresse que chacun a donnée pour ses convocations. Sans cette adresse, le pli part par la poste.
+
+      **Les pièces à joindre, au lundi 3 mai**
+    lignes:
+      - [Comptes 2026 et projet de budget 2028, "", "Synthèse prête. Annexes complètes à éditer depuis la comptabilité"]
+      - [Contrat de syndic et sa fiche d'information, absents, "À joindre par le cabinet"]
+      - [Devis Toitures Corvelle D-2027-061, prêt, "Valable jusqu'au 31 juillet 2027"]
+      - [Attestation décennale 2027 de Corvelle, absente, "Demandée à l'entreprise"]
+      - ["Devis complet de Maronsart, avec son attestation", demandés, "Le devis du 12 octobre 2026 n'est pas joint, il ne peut plus être signé"]
+      - [Prix de l'assurance dommages-ouvrage, absent, "Demandé à l'assureur"]
+      - [Assurance de responsabilité civile du conseil syndical, absente, "Demandée à l'assureur"]
+      - [Note explicative et avis du conseil syndical, écrite, "À compléter le lundi 10 mai. Mise à jour de l'avis demandée pour la toiture"]
+      - [Formulaire de vote par correspondance et pouvoir, "", "À éditer le 11 mai, une fois l'ordre du jour arrêté"]
     tableau:
       colonnes: [Date, Étape]
       lignes:
-        - [Lundi 3 mai, "Messages relus et envoyés, réponse à M. Castelnoy choisie"]
-        - [Mercredi 5 mai, "Relance des deux couvreurs par téléphone. Le jeudi 6 est férié"]
-        - ["Lundi 10 mai, 12 h", "Dernière limite pour les couvreurs. Choix entre version A et version B"]
+        - [Lundi 3 mai, "Messages relus et envoyés, choix fait pour le toit"]
+        - [Mercredi 5 mai, "Relance des deux couvreurs et de l'assureur par téléphone. Le jeudi 6 est férié"]
+        - ["Lundi 10 mai, 12 h", "Dernière limite pour les couvreurs et l'assureur"]
         - ["Lundi 10 mai, 17 h", "Dernière limite pour une question à voter, dossier complet"]
         - ["Mardi 11 mai, 12 h", "Avis du conseil syndical, puis ordre du jour arrêté"]
-        - ["**Mercredi 12 mai**", "Envoi : 22 par voie électronique, 6 en recommandé, déposés le matin"]
-        - ["14, 15 et 18 mai", "Suivi de la présentation des six recommandés. Le lundi 17 est férié"]
+        - ["**Mercredi 12 mai**", "Envoi : 22 recommandés électroniques, 6 recommandés postaux déposés le matin"]
+        - ["14, 15 et 18 mai", "Suivi de la présentation des six plis. Le lundi 17 est férié"]
         - ["**Mardi 18 mai**", Dernier jour pour que chaque convocation soit notifiée]
         - [Mercredi 2 juin, Consultation des justificatifs au cabinet]
         - [Samedi 5 juin, Dernier jour de réception des votes par correspondance]
         - ["Mercredi 9 juin, 18 h 30", Assemblée]
+        - [Samedi 31 juillet, "Fin de l'offre Corvelle"]
+  # Les messages du lot, ceux qui passent en premier.
+  - id: lot-tisserey
+    nom: "Les Aubrières, la lettre à Mme Tisserey"
+    detail: Remise avec la convocation, contre signature, le 3 mai
+    recu:
+      de: "Yvonne Tisserey, lot 9. Lettre écrite à la main, reçue le 26 février 2027"
+      texte: "Je n'ai pas d'ordinateur et mon petit-fils ne vient plus que le dimanche. Je vous demande de m'envoyer les papiers de l'immeuble par la poste comme avant, et la convocation aussi."
+    a: "Yvonne Tisserey, Les Aubrières, lot 9"
+    texte: |
+      Bonjour Madame,
+
+      Vous nous avez demandé de recevoir les papiers de l'immeuble par la poste. Votre convocation du 28 avril est pourtant partie par voie électronique, et nous vous prions de nous en excuser. Nous vous la remettons aujourd'hui en main propre.
+
+      L'assemblée a lieu le mardi 25 mai 2027 à 18 h 30, dans la salle du cabinet. Merci de dater et signer le reçu. Les prochains envois vous arriveront par la poste.
+
+      Cabinet Bordelune
+
+      **Reçu à signer :** « Reçu en main propre la convocation à l'assemblée générale du 25 mai 2027. Date et signature. »
+  - id: lot-drevaux
+    nom: "Clos des Vanneaux, le message à Portes Drevaux"
+    detail: Un devis à prolonger avant l'envoi du 4 mai
+    a: Portes Drevaux
+    objet: "Votre devis DEV-0202, porte du parking du Clos des Vanneaux"
+    texte: |
+      Bonjour Madame, Bonjour Monsieur,
+
+      Votre devis DEV-0202 du 2 février 2027, de 3 138,30 € TTC, était valable trois mois. Il a donc expiré le 2 mai. L'assemblée votera le jeudi 27 mai.
+
+      Pouvez-vous nous confirmer par écrit que votre prix est maintenu au moins jusqu'à cette date ? Il nous faut votre réponse mardi 4 mai, avant l'envoi des convocations.
+
+      Cabinet Bordelune
+  - id: lot-vanneaux
+    nom: "Clos des Vanneaux, la lettre aux lots 1, 6 et 15"
+    detail: Remise avec la convocation, contre signature, avant le 5 mai au soir
+    a: "Les propriétaires des lots 1, 6 et 15, Clos des Vanneaux"
+    texte: |
+      Madame, Monsieur,
+
+      Nous vous remettons en main propre la convocation à l'assemblée du jeudi 27 mai 2027, à 19 h, salle des Associations. Avec le jour férié du 6 mai, la poste vous l'aurait présentée trop tard. Merci de dater et signer le reçu.
+
+      Cabinet Bordelune
+  - id: lot-pluvinage
+    nom: "Square Montrevel, les messages au conseil syndical et au peintre"
+    detail: Son avis compare deux cages à trois
+    recu:
+      de: "J. Pluvinage, compte rendu du conseil syndical du 21 avril 2027"
+      texte: "Peinture des cages : nous avons reçu deux devis. Lamblières est moins cher de plus de 3 000 €, nous donnons un avis favorable à Lamblières et souhaitons que cela figure dans la convocation."
+    titre: Deux messages prêts à partir
+    texte: |
+      **À : Mme Pluvinage, conseil syndical**
+
+      Bonjour Madame,
+
+      Votre avis du 21 avril retient Lamblières, moins cher de plus de 3 000 €. En relisant les devis, nous voyons que Lamblières ne chiffre que les cages A et B. Gouvernel chiffre les trois, pour 9 702,00 € TTC. Nous demandons à Lamblières un devis pour les trois cages et vous l'enverrons dès réception.
+
+      Le conseil syndical souhaite-t-il garder son avis ou le modifier ? Nous joindrons votre texte tel quel. Il nous le faut au plus tard lundi 24 mai.
+
+      Cabinet Bordelune
+
+      **À : Décors Lamblières**
+      **Objet : votre devis 2704, Square Montrevel**
+
+      Bonjour Madame, Bonjour Monsieur,
+
+      L'assemblée a demandé la peinture de trois cages d'escalier : A, B et C. Votre devis du 12 avril, de 6 578,00 € TTC, ne chiffre que les cages A et B.
+
+      Pouvez-vous nous envoyer un devis pour les trois cages, au plus tard vendredi 14 mai ?
+
+      Cabinet Bordelune
+  - id: lot-echeances
+    nom: Les douze échéances
+    detail: Un tableau à garder ouvert jusqu'au 29 juin
+    titre: Les douze assemblées, par date
+    sous_titre: Au lundi 3 mai 2027. Le dernier jour se compte avec les délais du règlement et les jours entiers
+    tableau:
+      colonnes: [Immeuble, Assemblée, Dernier jour pour notifier, Envoi prévu, À régler avant]
+      lignes:
+        - [Les Aubrières, mardi 25 mai, "**lundi 3 mai**", envoyé le 28 avril, "Convocation du lot 9 à remettre aujourd'hui"]
+        - [Clos des Vanneaux, jeudi 27 mai, "**mercredi 5 mai**", mardi 4 mai, "Trois plis à remettre en main propre, devis Drevaux expiré"]
+        - [14 rue du Gabarit, mardi 1er juin, lundi 10 mai, mercredi 5 mai, "Garde-corps hors du total chez Morvenne, demande du lot 3 à notifier"]
+        - [Beau Pignon, jeudi 3 juin, mercredi 12 mai, vendredi 7 mai, "Fonds de travaux trop bas, offre Virelay à prolonger, lot 27 par la poste"]
+        - [Moulin-Neuf, lundi 7 juin, dimanche 16 mai, mardi 11 mai, "Total du devis Sormiac faux, demande du lot 40 à notifier"]
+        - [Villa Corentine, mardi 8 juin, lundi 17 mai, mercredi 12 mai, "Adresse fausse sur le devis Bauvallon"]
+        - [Le Grand Cèdre, jeudi 10 juin, mercredi 19 mai, jeudi 13 mai, "Évacuation du bois à faire chiffrer par Ternelle"]
+        - [3 quai des Essais, lundi 14 juin, dimanche 23 mai, mardi 18 mai, "Second devis pour la porte d'entrée"]
+        - [Les Quatre-Vents, mercredi 16 juin, mardi 25 mai, jeudi 20 mai, "Offre Colvert à prolonger"]
+        - [Square Montrevel, lundi 21 juin, dimanche 30 mai, mardi 25 mai, "Troisième cage chez Lamblières, avis du conseil syndical, fenêtres du lot 14"]
+        - [Jardins d'Orsel, jeudi 24 juin, "**lundi 24 mai**", "**vendredi 28 mai, trop tard**", "Envoi à avancer, trente jours au règlement. Prix d'un râtelier à vélos"]
+        - [Le Belvédère, mardi 29 juin, lundi 7 juin, mardi 1er juin, "Total du budget faux, demande du lot 17 à notifier"]
+    telecharger: douze-assemblees.csv
 
 apres_resultat:
   question: Et avec vos assemblées ?
@@ -717,17 +834,39 @@ apres_resultat:
 
 suite:
   titre: Lundi 10 mai. Un devis manque. La convocation part quand même.
-  texte: "Maronsart garde ses prix d'octobre, mais ne chiffrera l'échafaudage que mi-juin, après l'assemblée. Une seconde version de la convocation était prête : la salle peut confier le choix au conseil syndical, d'ici au 31 juillet et sans dépasser 33 829,40 € TTC."
-  fin: Personne ne vote sur deux prix qui ne couvrent pas les mêmes travaux. Votre rapport dit pourquoi.
+  texte: "Maronsart garde ses prix d'octobre, mais ne chiffrera l'échafaudage que mi-juin, après l'assemblée. Corvelle seul, pouvoir au conseil syndical ou vote en septembre : les trois convocations étaient écrites. La vôtre part mercredi, avec sa note explicative."
+  fin: Personne ne vote sur deux prix qui ne couvrent pas les mêmes travaux.
   lien: Ouvrir sa réponse
 
 volume:
-  titre: Sur douze assemblées, trois allaient convoquer quelqu'un hors délai. Vous le savez le 3 mai.
-  texte: "Demandes, devis, budgets, avis du conseil syndical : tout ce qui s'est accumulé pour douze autres assemblées, du 25 mai au 29 juin. Chaque fichier est rapproché de la fiche de l'immeuble et de son dernier procès-verbal, et les messages à envoyer sont écrits. Un copropriétaire convoqué trop tard, même d'un jour, peut demander l'annulation de l'assemblée."
-  annonce: "Pour douze autres assemblées, {n} fichiers : {pret} prêts à partir, {question} à régler avant l'envoi."
+  titre: Douze assemblées à préparer. Voici ce que vous réglez en premier.
+  texte: "Demandes, devis, budgets, avis du conseil syndical : ce qui s'est accumulé pour douze autres assemblées, du 25 mai au 29 juin. Chaque pièce est rapprochée de la fiche de l'immeuble et de son dernier procès-verbal."
+  annonce: "Pour douze autres assemblées, {n} fichiers lus. {question} points à régler avant l'envoi, le plus urgent en tête, les messages écrits."
   unite: fichiers
   temps: 5 minutes 50
   etats: { pret: Prêts à partir, question: "À régler avant l'envoi", ecarte: "Rien à voter cette fois" }
+  # Ce qui passe en premier, par date limite. Les messages soulignés sont ceux du passage.
+  tete:
+    titre: Ce qui passe en premier
+    texte: Par date limite, avec le premier geste. Les lignes soulignées s'ouvrent.
+    lignes:
+      - nom: "Les Aubrières, avant ce soir"
+        texte: "Mme Tisserey demandait la poste depuis février. Sa convocation est partie par voie électronique. À lui remettre contre signature, aujourd'hui."
+        doc: lot-tisserey
+      - nom: "Clos des Vanneaux, avant l'envoi de demain"
+        texte: "Le devis Drevaux pour la porte du parking a expiré hier. À faire prolonger."
+        doc: lot-drevaux
+      - nom: "Clos des Vanneaux, mercredi 5 mai"
+        texte: "Avec le jour férié, trois recommandés seraient présentés deux jours trop tard. À remettre contre signature."
+        doc: lot-vanneaux
+      - nom: "Square Montrevel, vendredi 14 mai"
+        texte: "Le conseil syndical préfère le moins cher des deux peintres. Il ne chiffre que deux cages d'escalier sur trois."
+        doc: lot-pluvinage
+      - nom: "Jardins d'Orsel, lundi 24 mai"
+        texte: "Le règlement demande trente jours, pas vingt et un. L'envoi prévu le 28 mai est trop tardif."
+      - nom: "Les douze échéances"
+        texte: "Pour chaque immeuble : l'assemblée, le dernier jour pour notifier et ce qui reste à régler avant l'envoi."
+        doc: lot-echeances
   lot:
     - { nom: "Les Aubrières, courrier de Mme Tisserey", etat: question, motif: "Elle demandait la poste depuis février, sa convocation est partie par voie électronique. À lui remettre contre signature aujourd'hui, dernier jour." }
     - { nom: "Les Aubrières, climatisation du lot 7", etat: ecarte, motif: "Dossier complet, mais reçu le 30 avril, deux jours après l'envoi. Pour l'assemblée suivante." }
@@ -772,7 +911,7 @@ volume:
     - { nom: "3 quai des Essais, un autre syndic proposé, lot 5", etat: pret, motif: "Demande en règle, contrat annoncé. Elle vise votre mandat et s'inscrit comme les autres." }
     - { nom: "3 quai des Essais, repérage amiante", etat: pret, motif: "Sous 3 000 €, un seul devis suffit. Valable jusqu'au 30 juin." }
     - { nom: "3 quai des Essais, budget 2028", etat: pret, motif: "Total juste. Fonds de travaux à 5 % du budget, 1 050 €." }
-    - { nom: "3 quai des Essais, code de la porte", etat: ecarte, motif: "De la gestion courante, à faire sans vote." }
+    - { nom: "3 quai des Essais, code de la porte", etat: ecarte, motif: "De la gestion courante, à faire sans vote.", erreur: "Le message préparé promet à votre place : « Nous le faisons changer »." }
     - { nom: "Les Quatre-Vents, bornes, Colvert", etat: question, motif: "L'offre expire le 10 juin, six jours avant l'assemblée. À faire prolonger." }
     - { nom: "Les Quatre-Vents, bornes, Moussarel", etat: pret, motif: "Les vingt places y sont, valable jusqu'au 30 septembre." }
     - { nom: "Les Quatre-Vents, bornes, Armandin", etat: pret, motif: "Les vingt places y sont, valable jusqu'au 5 octobre." }
@@ -797,26 +936,25 @@ volume:
     - { nom: "Le Belvédère, diagnostic global, Ancelet", etat: pret, motif: "Même mission, valable jusqu'au 31 octobre." }
     - { nom: "Le Belvédère, assurance de l'immeuble", etat: pret, motif: "Sous 6 000 €, une seule offre suffit. Valable jusqu'au 30 novembre." }
     - { nom: "Le Belvédère, trémie des lots 61 et 62", etat: pret, motif: "Texte, plan et note de calcul annoncés, reçue dans les formes. Inscrite dans ses mots." }
-  relecture: "Une seconde IA a comparé chaque réponse au corrigé écrit avant le traitement, puis a rouvert les soixante-huit fichiers. Aucun syndic n'a relu ce lot. Nous l'avons inventé, pièges compris, et tout s'y lit sans peine. Avec vos pièces, il y aura des erreurs. Relisez surtout les messages préparés : certains promettent à votre place, comme « Nous le faisons changer » pour le code d'une porte."
+  relecture: "Nous avons inventé ce lot, pièges compris, et aucun syndic ne l'a relu. Une seconde IA a comparé chaque réponse au corrigé écrit avant le traitement, puis a rouvert les soixante-huit fichiers. Avec vos pièces, il y aura d'autres erreurs. Relisez surtout les messages."
 
 retenir:
   titre: Personne ne vote 26 961 € pour découvrir l'échafaudage ensuite.
   logiciel:
     question: "« Mon logiciel prépare déjà l'ordre du jour. »"
-    reponse: "Il compte les 21 jours, édite la convocation, les pouvoirs et les votes. Gardez-le. Il n'ouvre pas les devis et ne lit pas le post-scriptum d'un message sur les vélos : c'est là que nous commençons. Si le vôtre le fait déjà, nous vous le disons au diagnostic."
+    reponse: "Il compte les 21 jours, édite la convocation, les pouvoirs et les votes. Certains lisent aussi un devis. Reprenez votre dernière assemblée et demandez-lui deux choses : ce devis couvre-t-il ce que l'assemblée avait demandé l'an dernier, et que manque-t-il au dossier ? S'il répond juste, il vous suffit."
   points:
     - "Le devis incomplet date du 12 octobre. Lu ce jour-là, il laissait sept mois à Maronsart pour chiffrer son échafaudage. Lu en mai, il lui laisse une semaine."
-    - Trois copropriétaires avaient écrit. Tous les trois ont une réponse avant la séance.
-    - Vous signez, donc vous relisez. Ce qu'il faut contrôler tient sur une page, avec le fichier à ouvrir pour chaque chiffre.
+    - Vous signez, donc vous relisez. Vous avez une page de points à contrôler, avec le fichier à ouvrir pour chaque chiffre, et non un dossier à reconstituer.
+    - "« J'en ai besoin de mars à juin. » Pour les convocations, oui. Le reste de l'année, le même contrôle range chaque devis et chaque demande sous la prochaine assemblée, le jour où ils arrivent. Si vous tenez quelques assemblées simples par an, cela n'en vaut pas la peine."
   plus:
     - titre: Et s'il se trompe ?
       points:
         - C'est vous qui répondez de la convocation. Chaque chiffre cite donc son fichier, et vous vérifiez en l'ouvrant.
         - Ce qui n'est écrit nulle part est signalé comme inconnu. Un prix qui manque n'est jamais estimé.
-        - Le même travail sur douze autres assemblées est publié juste au-dessus, avec ce que la relecture a trouvé et ses limites.
     - titre: Ce que le système ne fait pas
       points:
-        - Il ne remplace pas votre logiciel. Il prépare ce que lui ne sait pas lire, les devis, les courriers et les procès-verbaux.
+        - Il ne remplace pas votre logiciel. Rien ne part et rien ne s'y écrit sans votre validation. L'ordre du jour est prêt à y être repris.
         - Il ne juge ni les prix ni la qualité d'une entreprise.
         - Ce cas s'arrête à la convocation. Le procès-verbal et le suivi des décisions sont un autre travail, dont on peut parler au diagnostic.
     - titre: Ce qui reste entre vos mains
@@ -824,6 +962,5 @@ retenir:
         - Le syndic arrête l'ordre du jour avec le conseil syndical. Un cas atypique, comme une clause du règlement, revient au gestionnaire ou à son conseil.
         - Il lit les boîtes et les dossiers que vous lui ouvrez. Un message resté dans une boîte personnelle ou une demande faite dans un hall lui échappe.
         - Les règles sont écrites avec vous à l'installation, puis relues quand un texte change.
-        - Pour une seule assemblée par an, il ne vaut pas la peine. Pour un printemps entier, faites le calcul sur la page des syndics.
 
 appel: Combien d'assemblées préparez-vous ce printemps ?
