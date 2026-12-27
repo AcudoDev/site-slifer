@@ -17,8 +17,8 @@ hero:
   bouton: Ouvrir les dossiers
   mention: Exemple fictif, inventé pour la démonstration
 
-# Durée réelle du traitement, une fois mesurée. Vide : rien ne s'affiche.
-temps: ""
+# Durée réelle du traitement, mesurée du premier fichier ouvert au résultat relu.
+temps: 4 minutes 33
 
 envoi:
   dossier: Corvenne, dossier fictif
@@ -77,7 +77,7 @@ poste:
   dossiers:
     - qui: Brémandin
       pieces: [1, 2]
-      gauche: { montant: "1 176,00 €", payeur: OPCO Orvane, delai: avant le 11 mai }
+      gauche: { montant: "1 176,00 €", payeur: OPCO Orvane, delai: d'ici le 11 mai }
     - qui: Courbelin
       vue: 2-2
       pieces: [3, 4, 5]
@@ -89,16 +89,16 @@ poste:
     - qui: Oudelval
       vue: 3-3
       pieces: [9, 10]
-      gauche: { montant: "1 008,00 €", payeur: OPCO Cordane, delai: avant le 12 avril }
+      gauche: { montant: "1 008,00 €", payeur: OPCO Cordane, delai: d'ici le 12 avril }
       droite: { montant: "168,00 €", payeur: Imprimerie Dastrel, mini: Impr. Dastrel, delai: au 14 avril, de: 3 }
     - qui: Pertuval
       vue: 4-4
       pieces: [11, 12, 13]
-      gauche: { montant: "1 176,00 €", payeur: OPCO Lauzeral, delai: avant mercredi }
+      gauche: { montant: "1 176,00 €", payeur: OPCO Lauzeral, delai: d'ici mercredi }
     - qui: Tirvande
       vue: "5"
       pieces: [14, 15, 16, 17]
-      gauche: { montant: "882,00 €", avant: "1 176,00 €", payeur: OPCO Vernéole, delai: avant le 12 avril, retenu: 5 }
+      gauche: { montant: "882,00 €", avant: "1 176,00 €", payeur: OPCO Vernéole, delai: d'ici le 12 avril, retenu: 5 }
       droite: { montant: "294,00 €", payeur: "Qui les paie ?", de: 5, fourche: true }
   # Ce qui s'allume, pièce par pièce. « devant » : la seule pièce montrée sur téléphone.
   lues:
@@ -155,19 +155,19 @@ scene:
   report: "294,00 €"
 
 arrivee:
-  nom: Réponse de Mme Tirvande
+  nom: Message de Mme Tirvande
   absent: Attendue
   arrive: Reçue mardi
   fichier: Reçu le mardi 16 mars à 9 h 05, exemple fictif
-  annonce: "La réponse de Mme Tirvande est arrivée. Les 3 h 30 n'ont pas été suivies : la dernière facture est de 882,00 € TTC."
+  annonce: "Le message de Mme Tirvande est arrivé. Les 3 h 30 n'ont pas été suivies : la dernière facture est de 882,00 € TTC."
   papier:
     de: Message reçu à l'accueil
     nature: Mardi 16 mars 2027, 9 h 05
     infos:
       - "De : Maëlle Tirvande, Menuiserie Talvaret"
-      - "Objet : Mon après-midi du jeudi 11 mars"
+      - "Objet : Ma formation des 11 et 12 mars"
       - Bonjour,
-      - "J'étais là à la reprise de 13 h 30. J'ai reçu un appel de l'atelier presque tout de suite. **Je suis repartie et je ne suis pas revenue de l'après-midi.** C'est pour cela que je n'ai pas signé."
+      - "J'ai suivi le jeudi matin et toute la journée du vendredi. Jeudi après-midi, j'étais là à la reprise de 13 h 30. J'ai reçu un appel de l'atelier presque tout de suite. **Je suis repartie et je ne suis pas revenue de l'après-midi.** C'est pour cela que je n'ai pas signé."
       - J'aurais dû prévenir M. Valcourbe, je m'en excuse.
       - Maëlle Tirvande
   lu: "Les 3 h 30 du jeudi après-midi n'ont pas été suivies. D'après la convention, elles ne sont pas facturées."
@@ -522,7 +522,7 @@ pieces:
 
 decision:
   titre: "Cinq dossiers partent. Le sixième attend votre décision."
-  texte: "Mme Tirvande n'a pas signé le jeudi après-midi. Ces 3 h 30 valent 294,00 € TTC. Si elle était là, son OPCO ou son entreprise les paie. Si elle était absente, personne. Et son OPCO n'accepte qu'une facture, avant le 12 avril."
+  texte: "Mme Tirvande n'a pas signé le jeudi après-midi. Ces 3 h 30 valent 294,00 € TTC. Si elle était là, son OPCO ou son entreprise les paie. Si elle était absente, personne. Et son OPCO n'accepte qu'une facture, au plus tard le 12 avril."
   avant: "Les cinq autres dossiers ne dépendent pas de ce choix. 5 880,00 € TTC partent dès que vous les avez relus, avec la réponse à l'OPCO Lauzeral."
   doutes:
     - texte: Jeudi après-midi, aucune signature
@@ -543,37 +543,37 @@ decision:
   choix:
     - onglet: Demander
       choix: "Je retiens la facture et je demande"
-      effet: "1 176,00 € TTC attendent une réponse, jusqu'au 12 avril au plus."
+      effet: "1 176,00 € TTC attendent une réponse, jusqu'au 30 mars au plus."
       si: Si vous demandez avant de facturer
       joint: demander avant de facturer
       titre: Elle vous répond pendant qu'elle s'en souvient encore.
       texte: "Un message pour elle, un autre pour le formateur, sans leur souffler la réponse. Si elle était là, leurs deux écrits permettent de facturer les 14 heures à son OPCO."
       risque_titre: Si personne ne répond
-      risque: "Le dossier vous revient le lundi 5 avril. Il reste alors une semaine pour facturer les 10 h 30 signées, avant que l'accord soit annulé."
+      risque: "Le dossier vous revient le mardi 30 mars. Il reste treize jours pour facturer les 10 h 30 signées. Passé le 12 avril, l'accord entier est annulé."
       principal: stagiaire
       autres: [formateur, dossiers, lauzeral, ormezan, vilmorel, dastrel, factures, traitement]
     - onglet: Facturer
       choix: "Je facture ce matin les 10 h 30 signées"
-      effet: "882,00 € TTC partent et soldent l'accord. 294,00 € sont abandonnés."
+      effet: "882,00 € TTC partent et soldent l'accord avec l'OPCO."
       si: Si vous facturez les heures signées
       joint: facturer les heures signées
       titre: Le dossier est clos ce matin, une signature par demi-journée.
-      texte: "La facture part à l'OPCO Vernéole avec un certificat de 10 h 30. L'entreprise est prévenue. Elle n'a rien à payer."
+      texte: "La facture part à l'OPCO Vernéole avec un certificat de 10 h 30 et la copie de la feuille. L'entreprise n'a rien à payer."
       risque_titre: Si elle était là
-      risque: "Son OPCO ne réglera plus ces 3 h 30, puisque son accord n'admet qu'une facture. Vous aurez formé une demi-journée sans être payé."
+      risque: "Son OPCO ne réglera plus ces 3 h 30 : il n'admet qu'une facture. Il faudrait demander les 294,00 € TTC à la Menuiserie Talvaret, qui comptait sur lui."
       principal: facture
-      autres: [certificat, entreprise_b, dossiers, lauzeral, ormezan, vilmorel, dastrel, factures, traitement]
+      autres: [certificat, opco, dossiers, lauzeral, ormezan, vilmorel, dastrel, factures, traitement]
     - onglet: Partager
       choix: "10 h 30 à l'OPCO, 3 h 30 à l'entreprise"
-      effet: "882,00 € TTC partent. 294,00 € suivent si l'entreprise confirme."
+      effet: "882,00 € TTC partent à l'OPCO, 294,00 € TTC à l'entreprise."
       si: Si vous partagez entre l'OPCO et l'entreprise
       joint: partager entre l'OPCO et l'entreprise
-      titre: Les heures signées sont payées sans attendre le reste.
-      texte: "Votre convention le prévoit : les heures suivies que l'OPCO ne règle pas reviennent à l'entreprise. Vous lui demandez si Mme Tirvande était là, avant de lui envoyer les 294,00 € TTC."
-      risque_titre: Ce que votre client peut en penser
-      risque: "Son OPCO avait accepté les 14 heures. La Menuiserie Talvaret, 9 salariés, paierait 294,00 € TTC à cause d'une case restée vide chez vous."
-      principal: entreprise_c
-      autres: [factures_c, certificat, dossiers, lauzeral, ormezan, vilmorel, dastrel, factures, traitement]
+      titre: Les 1 176,00 € TTC partent ce matin, chez deux payeurs.
+      texte: "Votre convention met à la charge de l'entreprise les heures suivies que l'OPCO ne règle pas. Le message le précise : si Mme Tirvande n'était pas là, vous annulez cette facture."
+      risque_titre: Si l'entreprise conteste
+      risque: "Vous avez facturé une demi-journée que rien n'établit. Il faudra un avoir. Et la Menuiserie Talvaret apprend par une facture qu'une signature de sa salariée manque."
+      principal: entreprise
+      autres: [factures_c, certificat, opco, dossiers, lauzeral, ormezan, vilmorel, dastrel, factures, traitement]
 
 # Une ligne vide sépare deux paragraphes. « - » ou « 1. » : une liste. Quatre traits bas : un blanc à remplir.
 documents:
@@ -581,43 +581,31 @@ documents:
     nom: Le message à la stagiaire
     detail: À valider avant envoi
     a: Mme Maëlle Tirvande
-    objet: Votre après-midi du jeudi 11 mars
+    objet: Votre formation des 11 et 12 mars
     texte: |
       Bonjour Madame,
 
-      Merci d'avoir participé à la formation « Animer une réunion d'équipe ».
+      Vous étiez inscrite à la session « Animer une réunion d'équipe » des jeudi 11 et vendredi 12 mars 2027.
 
-      La feuille de présence ne porte pas votre signature pour le jeudi 11 mars, de 13 h 30 à 17 h 00. Nous avons besoin de savoir ce qu'il en est avant d'établir votre certificat et la facture.
+      Pour établir votre dossier, pouvez-vous nous décrire votre présence à chacune des quatre demi-journées : jeudi matin, jeudi après-midi, vendredi matin, vendredi après-midi ? Indiquez pour chacune l'heure de votre arrivée et celle de votre départ, telles que vous vous en souvenez.
 
-      Pouvez-vous nous répondre avec vos mots ?
+      Merci de répondre avec vos mots, de dater et de signer votre réponse, si possible d'ici au lundi 22 mars. Elle pourra être jointe à la facture adressée à l'OPCO Vernéole.
 
-      1. Étiez-vous en salle cet après-midi-là, en entier, en partie ou pas du tout ?
-      2. Si vous êtes sortie, à quelle heure environ ? Êtes-vous revenue ?
-      3. S'il y a un point dont vous n'êtes pas sûre, dites-le simplement.
-
-      Il n'y a pas de bonne ou de mauvaise réponse. Votre message sera gardé avec sa date. S'il établit votre présence, il pourra être transmis à votre OPCO. La feuille ne sera pas modifiée.
-
-      Bien cordialement,
       Corvenne Formation
   - id: formateur
     nom: Le message au formateur
     detail: À valider avant envoi
     a: Étienne Valcourbe
-    objet: Jeudi 11 mars après-midi, une présence à préciser
+    objet: "Session S2027-014 : déroulé des quatre demi-journées"
     texte: |
       Bonjour Étienne,
 
-      Merci pour la feuille. Il y manque une signature, celle de Mme Tirvande, jeudi après-midi.
+      Merci pour votre message et pour la photo.
 
-      Pouvez-vous nous écrire ce que vous avez vu vous-même ?
+      Pour établir les certificats, pouvez-vous nous décrire par écrit chacune des quatre demi-journées, du jeudi matin au vendredi après-midi ? Pour chacune : qui était présent, de quelle heure à quelle heure, et quand la feuille a été signée. Dites aussi ce que vous ne savez pas.
 
-      1. Vers quelle heure est-elle sortie ?
-      2. A-t-elle pris part à un exercice après cette heure ?
-      3. Était-elle en salle quand vous avez fait signer ?
+      Merci de dater et de signer cet écrit, si possible d'ici au lundi 22 mars. Apportez-nous jeudi l'original de la feuille, tel qu'il est.
 
-      Si vous ne savez pas, écrivez-le aussi. Apportez l'original jeudi, comme prévu, et n'y ajoutez rien.
-
-      Bien cordialement,
       Corvenne Formation
   - id: facture
     nom: "La facture à l'OPCO"
@@ -627,81 +615,74 @@ documents:
     texte: |
       Adressée à : OPCO Vernéole, pour le compte de Menuiserie Talvaret
 
-      Dossier VE-0731, accord du 24 février 2027. Convention 2027-031 du 15 février 2027. Subrogation de paiement.
+      Accord de financement VE-0731. Convention 2027-031. Session S2027-014, jeudi 11 et vendredi 12 mars 2027.
 
-      Action de formation « Animer une réunion d'équipe », Mme Maëlle Tirvande, 11 et 12 mars 2027. 10 h 30 réalisées sur 14 h 00 prévues. La demi-journée du jeudi 11 mars après-midi n'est pas facturée.
+      « Animer une réunion d'équipe », Mme Maëlle Tirvande, 10 heures 30.
     lignes:
-      - ["Trois demi-journées à 245,00 € HT", "735,00 €", "Jeudi matin, vendredi matin, vendredi après-midi"]
+      - ["Trois demi-journées à 245,00 € HT", "735,00 €", "Signées : jeudi matin, vendredi matin, vendredi après-midi"]
       - ["TVA 20 %", "147,00 €", ""]
-    total: ["Total TTC", "882,00 €", "Pièce jointe : certificat de réalisation de 10 h 30"]
+    total: ["Total TTC", "882,00 €", "À joindre : certificat de 10 h 30, copie de la feuille de présence"]
   - id: factures_c
     nom: Les deux factures
-    detail: "882,00 € à l'OPCO, 294,00 € retenus"
-    titre: "Mme Maëlle Tirvande, deux factures"
-    sous_titre: "Corvenne Formation, lundi 15 mars 2027. Montants toutes taxes comprises."
+    detail: "882,00 € à l'OPCO, 294,00 € à l'entreprise"
+    titre: "Mme Maëlle Tirvande, deux factures en projet"
+    sous_titre: "Corvenne Formation, lundi 15 mars 2027. Numéros fictifs, montants toutes taxes comprises."
     texte: |
-      **Part ce matin :** facture F-2027-0119 (numéro fictif), à l'OPCO Vernéole, dossier VE-0731. « Animer une réunion d'équipe », 11 et 12 mars 2027, 10 h 30 réalisées sur 14 h 00 prévues. Certificat de réalisation joint.
+      **F-2027-0119, à l'OPCO Vernéole**, accord VE-0731. 10 heures 30, avec le certificat et la copie de la feuille de présence.
 
-      **Retenue :** facture à la Menuiserie Talvaret, convention 2027-031, article 3. Elle prend son numéro le jour de l'envoi, une fois la présence confirmée par écrit. Elle est payable à 30 jours.
+      **F-2027-0120, à la Menuiserie Talvaret**, convention 2027-031, articles 2 et 3. Payable au plus tard le mercredi 14 avril 2027. Aucun certificat n'est joint : rien ne permet de certifier cette demi-journée.
     lignes:
       - ["OPCO Vernéole, trois demi-journées signées", "882,00 €", "735,00 € HT, TVA 20 % 147,00 €"]
-      - ["Menuiserie Talvaret, jeudi 11 mars après-midi, 3 h 30", "294,00 €", "245,00 € HT, TVA 20 % 49,00 €. Retenue jusqu'à la réponse"]
-    total: ["Total si la présence est confirmée", "1 176,00 €", "980,00 € HT, le prix de la convention"]
+      - ["Menuiserie Talvaret, jeudi 11 mars après-midi, 3 h 30", "294,00 €", "245,00 € HT, TVA 20 % 49,00 €"]
+    total: ["Total des deux factures", "1 176,00 €", "980,00 € HT, le prix de la convention"]
   - id: certificat
     nom: Le certificat de réalisation
     detail: 10 h 30, à signer par vous
     titre: Certificat de réalisation
-    sous_titre: "À établir sur papier à en-tête de Corvenne Formation. D'après le modèle diffusé par les DREETS, les services de l'État."
+    sous_titre: "À signer par la direction. À comparer à votre modèle : celui des DREETS, les services de l'État, n'était pas dans le dossier."
     texte: |
-      Je soussigné(e) ____, représentant légal de Corvenne Formation, dispensateur de l'action concourant au développement des compétences,
+      Je soussigné(e) ____, représentant(e) de Corvenne Formation, atteste que Mme Maëlle Tirvande, de l'entreprise Menuiserie Talvaret, a suivi l'action « Animer une réunion d'équipe ».
 
-      atteste que Mme Maëlle Tirvande, salariée de l'entreprise Menuiserie Talvaret, a suivi l'action « Animer une réunion d'équipe »,
+      Nature de l'action : action de formation.
 
-      Nature de l'action, case cochée : **action de formation**. Cases laissées vides : bilan de compétences, action de VAE, action de formation par apprentissage.
+      Dates : jeudi 11 mars 2027 matin, vendredi 12 mars 2027 matin et après-midi.
 
-      qui s'est déroulée du 11 mars 2027 au 12 mars 2027, pour une durée de **10 heures 30 réalisées** (14 heures prévues).
+      Durée réalisée : **10 heures 30**.
 
-      Sans préjudice des délais imposés par les règles fiscales, comptables ou commerciales, je m'engage à conserver l'ensemble des pièces justificatives qui ont permis d'établir le présent certificat pendant une durée de 3 ans à compter de la fin de l'année du dernier paiement. En cas de cofinancement des fonds européens, la durée de conservation est étendue conformément aux obligations conventionnelles spécifiques.
+      Sans préjudice des délais imposés par les règles fiscales, comptables ou commerciales, je m'engage à conserver l'ensemble des pièces justificatives qui ont permis d'établir le présent certificat pendant une durée de trois ans à compter de la fin de l'année du dernier paiement.
 
       Fait à ____, le ____
 
-      Cachet et signature du responsable du dispensateur de formation
-  - id: entreprise_b
-    nom: Le message à l'entreprise
-    detail: À valider avant envoi, copie à Mme Tirvande
-    a: Menuiserie Talvaret, copie à Mme Tirvande
-    objet: "Formation de Mme Tirvande : 10 h 30 certifiées sur 14 h"
+      Cachet et signature de la direction
+  - id: opco
+    nom: "Le message à l'OPCO Vernéole"
+    detail: "Il dit quelle demi-journée n'est pas facturée"
+    a: OPCO Vernéole
+    objet: "Accord VE-0731, facture F-2027-0119"
     texte: |
-      Bonjour,
+      Bonjour Madame,
 
-      Mme Tirvande a suivi la formation « Animer une réunion d'équipe » les 11 et 12 mars.
+      Voici la facture F-2027-0119 de l'accord VE-0731 : Menuiserie Talvaret, Mme Maëlle Tirvande.
 
-      La feuille de présence ne porte pas sa signature pour le jeudi après-midi. Nous n'avons donc certifié et facturé que les trois demi-journées signées : 882,00 € TTC, adressés à votre OPCO Vernéole. Vous n'avez rien à régler.
+      Elle porte sur les trois demi-journées signées sur la feuille de présence, soit 10 heures 30 : 735,00 € HT, 882,00 € TTC. La demi-journée du jeudi 11 mars après-midi n'est pas signée : elle ne vous est pas facturée.
 
-      Mme Tirvande peut-elle nous écrire ce qu'il en est de cet après-midi-là ? Nous garderons sa réponse au dossier, avec sa date.
+      Le certificat de réalisation et la copie de la feuille sont joints.
 
-      Bien cordialement,
       Corvenne Formation
-  - id: entreprise_c
+  - id: entreprise
     nom: Le message à l'entreprise
-    detail: À valider avant envoi, copie à Mme Tirvande
-    a: Menuiserie Talvaret, copie à Mme Tirvande
-    objet: "Formation de Mme Tirvande : une demi-journée à confirmer"
+    detail: À valider avant envoi, facture jointe
+    a: Menuiserie Talvaret
+    objet: "Formation de Mme Tirvande : facture F-2027-0120"
     texte: |
-      Bonjour,
+      Bonjour Madame,
 
-      Mme Tirvande a suivi la formation « Animer une réunion d'équipe » les 11 et 12 mars. Trois demi-journées sont signées. Nous les facturons directement à votre OPCO Vernéole, 882,00 € TTC.
+      Voici la facture F-2027-0120, de 245,00 € HT, soit 294,00 € TTC. Elle concerne la formation des 11 et 12 mars, à laquelle Mme Maëlle Tirvande était inscrite. Elle est à régler au plus tard le mercredi 14 avril 2027.
 
-      La quatrième, jeudi 11 mars de 13 h 30 à 17 h 00, n'est pas signée. Votre OPCO ne règle que les heures justifiées, sur une seule facture. Il ne prendra donc plus cette demi-journée en charge.
+      L'OPCO Vernéole reçoit la facture des trois demi-journées signées sur la feuille de présence. Celle du jeudi 11 mars après-midi n'est pas signée, et l'OPCO ne règle que les heures justifiées. L'article 3 de la convention 2027-031 met à votre charge les heures suivies que l'OPCO ne règle pas.
 
-      Pouvez-vous nous dire, avec Mme Tirvande, si elle était en salle cet après-midi-là ?
+      Si cette demi-journée n'a pas été suivie, elle n'est pas due : dites-le-nous et nous annulerons cette facture.
 
-      - Si elle l'a suivi, l'article 3 de notre convention prévoit que ces 3 h 30 vous sont facturées : 245,00 € HT, soit 294,00 € TTC, payables à 30 jours.
-      - Si elle ne l'a pas suivi, vous ne devez rien pour ces heures.
-
-      Aucune facture ne vous est adressée avant votre réponse.
-
-      Bien cordialement,
       Corvenne Formation
   - id: dossiers
     nom: La page à relire
@@ -710,92 +691,80 @@ documents:
     sous_titre: "Lundi 15 mars 2027. Montants toutes taxes comprises."
     texte: |
       **Avant de signer, relisez trois choses par ligne :** le payeur et le montant, sur le passage cité, puis les heures du certificat, sur la feuille de présence.
+
+      **À faire en premier :** signer le certificat de M. Pertuval et répondre à l'OPCO Lauzeral, aujourd'hui.
     tableau:
       colonnes: [Dossier, Qui paie et combien, Ce qui le prouve, "À joindre, et jusqu'à quand"]
       lignes:
-        - ["Loïc Brémandin, Garage Solvenne", "OPCO Orvane, **1 176,00 €**", "Accord du 8 février : « Subrogation de paiement : oui, en totalité »", "Certificat de 14 h, dossier OR-0418. Au plus tard le 11 mai"]
-        - ["Inès Courbelin, Cabinet Ormézan", "Cabinet Ormézan, **1 176,00 €**", "Notification du 28 janvier : « Remboursement à l'entreprise ». Convention, article 3 : prix dû par l'entreprise si l'OPCO ne règle pas", "Certificat de 14 h. Payable au 14 avril. L'entreprise demande son remboursement au plus tard le 12 mai"]
-        - ["Yann Kerdaléas, Transports Vilmorel", "Transports Vilmorel, **1 176,00 €**", "Message de l'OPCO Brumelle du 2 février : remboursement « sur présentation de la facture acquittée »", "Certificat de 14 h, intitulé de la demande BR-1190 rappelé. Payable au 14 avril. Remboursement à demander au plus tard le 30 avril"]
+        - ["Loïc Brémandin, Garage Solvenne", "OPCO Orvane, **1 176,00 €**", "Convention, article 3 : « Facture adressée à l'OPCO Orvane ». Accord du 8 février : subrogation en totalité", "Certificat de 14 h, dossier OR-0418. Au plus tard le 11 mai"]
+        - ["Inès Courbelin, Cabinet Ormézan", "Cabinet Ormézan, **1 176,00 €**", "Notification du 28 janvier : « Une facture adressée à Tessole par l'organisme de formation est rejetée. » Convention, article 3 : prix dû par l'entreprise si l'OPCO ne règle pas", "Certificat de 14 h. Payable au 14 avril. L'entreprise demande son remboursement au plus tard le 12 mai"]
+        - ["Yann Kerdaléas, Transports Vilmorel", "Transports Vilmorel, **1 176,00 €**", "Convention, article 3 : « Le paiement ne dépend pas du remboursement par l'OPCO. »", "Certificat de 14 h, les deux intitulés du stage sur la facture. Payable au 14 avril. Remboursement à demander au plus tard le 30 avril, facture acquittée jointe"]
         - ["Samira Oudelval, Imprimerie Dastrel", "OPCO Cordane, **1 008,00 €**. Imprimerie Dastrel, **168,00 €**", "Attestation du 19 février : 12 h financées sur 14, « le solde est à la charge de l'adhérent »", "Certificat de 14 h dans les deux envois, dossier CO-0377. OPCO au plus tard le 12 avril, entreprise payable au 14 avril"]
-        - ["Hugo Pertuval, Négoce Audrevaux", "OPCO Lauzeral, **1 176,00 €**", "Capture du 10 février : paiement à l'organisme. Relance du 25 février : accord annulé sans la convention signée", "Convention signée, certificat de 14 h, dossier LZ-55102. **Au plus tard mercredi 17 mars**"]
-        - ["Maëlle Tirvande, Menuiserie Talvaret", "OPCO Vernéole, 882,00 € signés. 294,00 € à trancher", "Feuille de présence : case vide, jeudi 11 mars après-midi", "Selon votre décision, dossier VE-0731. Au plus tard le 12 avril"]
+        - ["Hugo Pertuval, Négoce Audrevaux", "OPCO Lauzeral, **1 176,00 €**", "Relance du 25 février : « Il manque : la convention de formation signée par les deux parties. » Elle est au dossier, signée le 1er février", "Convention signée, certificat de 14 h, dossier LZ-55102. **Au plus tard mercredi 17 mars**"]
+        - ["Maëlle Tirvande, Menuiserie Talvaret", "OPCO Vernéole, 882,00 € établis. 294,00 € en question", "Feuille de présence : case vide, jeudi 11 mars après-midi. Accord : « Une seule facture par dossier. »", "Pas prêt, vous décidez. Dossier VE-0731, au plus tard le 12 avril."]
   - id: lauzeral
     nom: "La réponse à l'OPCO Lauzeral"
-    detail: "À envoyer avant mercredi 17 mars"
+    detail: "À envoyer aujourd'hui, l'accord tombe mercredi"
     a: pieces@opco-lauzeral.example
-    objet: "Dossier LZ-55102, Négoce Audrevaux : convention signée"
+    objet: "Dossier LZ-55102, réponse à votre relance du 25 février 2027"
     texte: |
-      Bonjour,
+      Bonjour Madame,
 
-      Voici la pièce demandée par votre courrier du 25 février 2027 : la convention de formation 2027-030, signée des deux parties le 1er février 2027.
+      Voici notre réponse à votre relance du 25 février, pour le dossier LZ-55102 : Négoce Audrevaux, M. Hugo Pertuval.
 
-      M. Hugo Pertuval a suivi la formation les 11 et 12 mars. Nous joignons donc aussi :
+      Vous trouverez la convention 2027-030, signée des deux parties le 1er février 2027. C'est la pièce qui manquait.
 
-      - le certificat de réalisation de 14 heures ;
-      - la facture F-2027-0118, de 1 176,00 € TTC.
+      La formation a eu lieu les 11 et 12 mars. Nous joignons donc la facture F-2027-0118, de 1 176,00 € TTC, et le certificat de réalisation.
 
-      Pouvez-vous nous confirmer par écrit que le dossier est complet et que l'accord est maintenu ?
+      Votre délai expire le mercredi 17 mars. Merci de nous confirmer que le dossier est complet et que l'accord est maintenu.
 
-      Bien cordialement,
       Corvenne Formation
   - id: ormezan
     nom: Le message à Cabinet Ormézan
     detail: "Pourquoi la facture lui arrive, et comment se faire rembourser"
     a: Cabinet Ormézan
-    objet: "Formation de Mme Courbelin : facture et remboursement par votre OPCO"
+    objet: "Formation de Mme Courbelin : facture F-2027-0114 et remboursement par Tessole"
     texte: |
-      Bonjour,
+      Bonjour Madame,
 
-      Mme Courbelin a suivi les 14 heures de la formation « Animer une réunion d'équipe ».
+      Voici la facture de la formation suivie par Mme Inès Courbelin les 11 et 12 mars : 980,00 € HT, soit 1 176,00 € TTC. Elle est à régler au plus tard le mercredi 14 avril 2027.
 
-      Votre OPCO Tessole finance cette formation, mais il ne nous paie plus directement. Il rembourse votre entreprise. Sa notification du 28 janvier est arrivée après la signature de notre convention, qui prévoyait l'inverse.
+      Notre convention prévoyait une facture adressée à Tessole. Sa décision du 28 janvier prévoit autre chose : vous réglez la facture, puis Tessole vous rembourse. Une facture envoyée par nos soins à Tessole serait rejetée. C'est pourquoi elle vous est adressée, comme le permet l'article 3 de la convention.
 
-      La facture vous est donc adressée, comme le prévoit l'article 3 : 1 176,00 € TTC, payables au mercredi 14 avril 2027.
+      Pour votre remboursement, déposez dans votre espace Tessole la facture et le certificat de réalisation joints. Le dernier jour est le mercredi 12 mai 2027. Tessole rembourse 980,00 € hors taxes au plus : la TVA, 196,00 €, n'est pas comprise.
 
-      Pour votre remboursement, jusqu'à 980,00 € HT, déposez dans votre espace Tessole, au plus tard le mercredi 12 mai :
-
-      - notre facture F-2027-0114 ;
-      - le certificat de réalisation.
-
-      Les deux sont joints à ce message.
-
-      Bien cordialement,
       Corvenne Formation
   - id: vilmorel
     nom: La réponse à Transports Vilmorel
     detail: "Pourquoi attendre son OPCO bloquerait son dossier"
     a: "Mme Odile Rastignel, Transports Vilmorel"
-    objet: "RE : Facture de Yann"
+    objet: "Votre message du 11 mars : facture de M. Kerdaléas"
     texte: |
       Bonjour Madame,
 
-      Votre OPCO Brumelle ne vous rembourse que sur présentation d'une facture acquittée, c'est-à-dire déjà payée. Si vous attendez son versement, il ne viendra pas.
+      Merci de votre message. Voici la facture F-2027-0115 pour M. Yann Kerdaléas : 980,00 € HT, soit 1 176,00 € TTC. Elle est à régler au plus tard le mercredi 14 avril 2027.
 
-      Voici comment faire :
+      Nous ne pouvons ni attendre le remboursement, ni envoyer la facture à votre OPCO. Son message du 2 février demande une facture acquittée, c'est-à-dire déjà payée : votre règlement vient donc en premier. La convention 2027-028 prévoit aussi que le paiement ne dépend pas du remboursement.
 
-      1. vous réglez la facture jointe, 1 176,00 € TTC, au plus tard le mercredi 14 avril 2027 ;
-      2. dès que nous recevons votre paiement, nous vous renvoyons la facture acquittée ;
-      3. vous l'envoyez à Brumelle au plus tard le vendredi 30 avril, avec le certificat joint et son message du 2 février.
+      Dès votre règlement reçu, nous vous renvoyons la facture acquittée. Vous l'adressez à l'OPCO Brumelle avec le certificat joint et son message d'acceptation, au plus tard le vendredi 30 avril 2027.
 
-      La facture rappelle l'intitulé de votre demande, « Conduire une réunion d'équipe ». Brumelle l'exige.
+      La facture porte aussi l'ancien intitulé, « Conduire une réunion d'équipe » : c'est celui de votre demande, et l'OPCO l'exige.
 
-      Bien cordialement,
       Corvenne Formation
   - id: dastrel
     nom: Le message à Imprimerie Dastrel
     detail: "Les 2 heures que son OPCO ne finance pas"
     a: Imprimerie Dastrel
-    objet: "Formation de Mme Oudelval : 12 heures financées sur 14"
+    objet: "Formation de Mme Oudelval : solde de 2 heures, facture F-2027-0117"
     texte: |
-      Bonjour,
+      Bonjour Madame,
 
-      Mme Oudelval a suivi les 14 heures de la formation « Animer une réunion d'équipe ». Son certificat est joint.
+      Mme Samira Oudelval a suivi les 14 heures de la formation des 11 et 12 mars.
 
-      Votre OPCO Cordane en finance 12, car votre plafond annuel est atteint. Nous lui facturons directement 1 008,00 € TTC.
+      L'OPCO Cordane en finance 12 : votre plafond annuel est atteint. Nous lui adressons directement sa facture.
 
-      Les 2 heures restantes sont à votre charge, comme le prévoit l'article 3 de notre convention : 140,00 € HT, soit 168,00 € TTC. La facture F-2027-0117 est jointe, payable au mercredi 14 avril 2027.
+      Il reste 2 heures à votre charge, comme le prévoit l'article 3 de la convention 2027-029 : 140,00 € HT, soit 168,00 € TTC. La facture F-2027-0117 est jointe. Elle est à régler au plus tard le mercredi 14 avril 2027.
 
-      Bien cordialement,
       Corvenne Formation
   - id: factures
     nom: Les six factures prêtes
@@ -803,7 +772,9 @@ documents:
     titre: "Session S2027-014, six factures en projet"
     sous_titre: "Corvenne Formation, lundi 15 mars 2027. Numéros fictifs."
     texte: |
-      Chaque facture porte l'intitulé « Animer une réunion d'équipe », le nom du stagiaire, les dates des 11 et 12 mars 2027, les heures facturées et le numéro de la convention. Celles des entreprises sont payables au 14 avril 2027. Les pénalités de retard et les autres mentions obligatoires sont celles de vos factures habituelles.
+      Celles des entreprises sont payables au 14 avril 2027.
+
+      **À compléter avant l'envoi :** les adresses, les numéros SIRET, le délai de règlement des OPCO et les mentions obligatoires. Aucune pièce du dossier ne les donne.
     tableau:
       colonnes: [Facture, Adressée à, HT, TVA 20 %, TTC]
       lignes:
@@ -819,14 +790,14 @@ documents:
     detail: "Sept contrôles, et ce qui n'a pas été fait"
     titre: "Ce qui a été fait, avec les preuves"
     lignes:
-      - ["Dix-sept fichiers rangés dans six dossiers", "", "Par le nom du stagiaire et le numéro de convention. Celle de l'Imprimerie Dastrel était un scan sans nom"]
-      - ["Le payeur lu dans chaque accord", "", "Quatre OPCO paient l'organisme. Tessole et Brumelle remboursent l'entreprise"]
-      - ["La facture de juin 2026 laissée de côté", "", "Son accord date du 4 mai 2026. Le payeur a changé depuis, et le prix aussi : 940,00 € HT à l'époque, 980,00 € HT dans les conventions de 2027"]
-      - ["Chaque accord comparé à sa convention", "", "Un écart de payeur : Cabinet Ormézan. Un écart d'intitulé : Transports Vilmorel, ancien nom du stage. Un écart d'heures : Imprimerie Dastrel"]
-      - ["Les dates limites relevées", "", "17 mars pour Lauzeral, 12 avril pour Cordane et Vernéole, 30 avril pour Brumelle, 11 mai pour Orvane, 12 mai pour Tessole"]
-      - ["La pièce réclamée par l'OPCO Lauzeral retrouvée", "", "Elle était dans le dossier : conv 2027-030 SIGNEE (2).pdf"]
-      - ["Vingt-quatre signatures attendues, vingt-trois trouvées", "", "Cinq certificats de 14 heures sont prêts à votre signature. La lecture est faite sur une photo : à comparer à l'original, que le formateur apporte jeudi"]
-      - ["Ce qui n'a pas été fait", "", "Rien n'est envoyé ni signé. La case vide n'est pas remplie, ni par une signature, ni par « absente »"]
+      - ["Dix-sept fichiers lus en entier et rangés par stagiaire", "", "La convention de l'Imprimerie Dastrel était un scan sans nom. Deux numéros se ressemblent : OR-0418 est à M. Brémandin, T-0418 à Mme Courbelin"]
+      - ["Chaque accord rapproché de sa convention", "", "Entreprise, stagiaire, dates, montant. Un écart de payeur : Cabinet Ormézan. Un écart d'heures : Imprimerie Dastrel. Un ancien intitulé : Transports Vilmorel"]
+      - ["La facture de juin 2026 écartée", "", "Adressée à Tessole, accord du 4 mai 2026, ancien intitulé, 940,00 € HT au lieu de 980,00 €"]
+      - ["Les vingt-huit cases de la feuille lues une à une", "", "Vingt-trois signatures de stagiaires sur vingt-quatre, quatre du formateur. Aucun modèle de signature au dossier : l'identité des signataires n'est pas vérifiée"]
+      - ["Les montants recalculés", "", "980,00 € divisés par 14 heures : 70,00 € de l'heure, comme sur l'attestation Cordane. 245,00 € la demi-journée, comme dans la convention Talvaret"]
+      - ["Les dates limites vérifiées, jour de la semaine compris", "", "17 mars pour Lauzeral, 12 avril pour Cordane et Vernéole, 30 avril pour Brumelle, 11 mai pour Orvane, 12 mai pour Tessole"]
+      - ["Les citations comparées aux fichiers", "", "Automatiquement pour les textes, à la relecture pour la photo, le scan et la capture d'écran"]
+      - ["Ce qui n'a pas été fait", "", "Rien n'est envoyé ni signé, la case vide reste vide. Seule la photo de la feuille a été lue : l'original arrive jeudi, un jour après le délai de Lauzeral. Comparez-la avant de signer les autres certificats"]
 
 apres_resultat:
   question: Et avec vos sessions ?
@@ -834,78 +805,82 @@ apres_resultat:
 
 suite:
   titre: "Mardi 16 mars, 9 h 05. La dernière facture est fixée."
-  texte: "Mme Tirvande est repartie dès le début de l'après-midi. Ces 3 h 30 n'ont pas été suivies, personne ne les doit. Si elle avait écrit l'inverse, il aurait fallu aussi l'écrit du formateur pour les facturer à son OPCO."
+  texte: "Mme Tirvande est repartie dès le début de l'après-midi. Ces 3 h 30 n'ont pas été suivies : personne ne les doit. Si vous les aviez facturées à l'entreprise, un avoir les annule."
   fin: "882,00 € TTC, à l'OPCO Vernéole. La facture part ce matin, ou elle est déjà partie. Les six dossiers sont facturés."
-  lien: Ouvrir sa réponse
+  lien: Ouvrir son message
 
+# Le lot de mars, traité une fois. États et motifs : ce que le système a rendu. Une erreur trouvée à la relecture reste écrite.
 volume:
-  titre: "Fin mars, trente-six dossiers. Vous savez à qui va chaque facture."
-  texte: "Huit sessions du même mois, six OPCO, soixante fichiers inventés : accords, conventions, relances, feuilles signées, relevé de connexion d'une session à distance. Chaque accord est lu, puis comparé à la convention et aux heures suivies. Vous répondez aux dossiers où une pièce manque ou se contredit."
+  titre: "Fin mars, trente-six dossiers. Il vous reste cinq questions."
+  texte: "Huit sessions du même mois, six OPCO, soixante fichiers inventés : accords, conventions, relances, feuilles signées, relevé de connexion d'une session à distance. Trente et une factures sont préparées, 30 100,80 € TTC : dix-sept pour les OPCO, quatorze pour les entreprises."
   unite: dossiers
-  temps: à mesurer
+  temps: 3 minutes 04
   etats:
-    pret: "prêts, avec le payeur, le montant et la date limite"
-    question: "à trancher avec vous, la question est écrite"
-    ecarte: "sans rien à facturer"
-  relecture: "Chaque réponse est comparée à un corrigé écrit avant le traitement. Les dossiers sont inventés, et plus propres que les vrais. Ce que donneraient les vôtres se vérifie sur vos dossiers."
-  # Provisoire : tiré du corrigé, à remplacer par ce que le système a vraiment rendu.
+    pret: "Prêts à relire, avec le payeur, le montant et la date limite"
+    question: "À trancher avec vous, la question est écrite"
+    ecarte: "Sans rien à facturer"
+  relecture: "Une seconde IA a comparé chaque dossier, payeur, montant et date, à un corrigé écrit avant le traitement. Une règle est ajoutée depuis : un accord annulé vous revient avant toute facture. Le lot n'a pas été refait avec elle. Ces dossiers sont inventés, et leurs fichiers plus nets que les vôtres : ce que donneraient vos accords reste à vérifier sur vos accords."
   lot:
-    - { nom: "Delvauchet, Garage Solvenne", etat: pret }
+    - { nom: "Delvauchet, Garage Solvenne", etat: pret, motif: "L'OPCO paie directement les 7 heures, toutes signées." }
     - { nom: "Frémicourt, Cabinet Ormézan", etat: pret, motif: "La convention disait l'OPCO, l'accord dit l'entreprise." }
-    - { nom: "Rouvrelle, Pharmacie Belcastre", etat: pret }
+    - { nom: "Rouvrelle, Pharmacie Belcastre", etat: pret, motif: "Aucun OPCO : l'entreprise paie, comme prévu." }
     - { nom: "Perrigault, Serrurerie Montclavel", etat: pret, motif: "Date limite reportée une seule fois, au 7 avril." }
     - { nom: "Jaspard, Fleurs Hautecour", etat: ecarte, motif: "Absente toute la journée : aucune heure à facturer." }
-    - { nom: "Lorrimet, Transports Vilmorel", etat: pret }
+    - { nom: "Lorrimet, Transports Vilmorel", etat: pret, motif: "L'OPCO rembourse l'entreprise, sur facture déjà payée." }
     - { nom: "Abrivaux, Miroiterie Escoublan", etat: pret, motif: "10 heures à l'OPCO, 4 heures à l'entreprise." }
-    - { nom: "Quintrec, Négoce Audrevaux", etat: pret }
-    - { nom: "Garrouste, Menuiserie Talvaret", etat: question, motif: "Une demi-journée n'est pas signée. Rien ne dit s'il était là." }
-    - { nom: "Malestroit, Boulangerie Rocheline", etat: question, motif: "Les dates de l'accord ne sont pas celles de la session." }
+    - { nom: "Quintrec, Négoce Audrevaux", etat: pret, motif: "Accord définitif, l'OPCO paie directement les 14 heures." }
+    - { nom: "Garrouste, Menuiserie Talvaret", etat: question, motif: "Une demi-journée n'est pas signée, et rien ne dit s'il était là. Son OPCO n'accepte qu'une facture, au plus tard le 5 avril." }
+    - { nom: "Malestroit, Boulangerie Rocheline", etat: question, motif: "L'accord porte les 11 et 12 mars. La session a eu lieu les 4 et 5." }
     - { nom: "Thibourg, Clinique vétérinaire Arbanel", etat: pret, motif: "L'OPCO rembourse 400,00 € HT à la clinique. La facture reste entière." }
     - { nom: "Brévannes, Cabinet Ferlandier", etat: pret, motif: "Accord d'avant octobre 2026 : l'OPCO paie encore l'organisme." }
     - { nom: "Castagnol, Ambulances Verdelot", etat: ecarte, motif: "Déjà facturé le 12 mars." }
-    - { nom: "Ollivrain, Quincaillerie Pontarel", etat: question, motif: "Un collègue est venu à sa place. L'accord ne vaut que pour lui." }
-    - { nom: "Magnanville, Hôtel des Trois Fontaines", etat: pret }
-    - { nom: "Carpentin, Garage Solvenne", etat: pret, motif: "Un accord rectificatif a remplacé le premier : 882,00 € et 294,00 € TTC." }
-    - { nom: "Valmorin, Cabinet Ormézan", etat: pret }
-    - { nom: "Escaudry, Scierie du Val Orbec", etat: pret, motif: "Prix réduit dans la convention. L'accord est calculé au prix fort." }
+    - { nom: "Ollivrain, Quincaillerie Pontarel", etat: question, motif: "Un collègue est venu à sa place. L'accord est au nom de l'absent." }
+    - { nom: "Magnanville, Hôtel des Trois Fontaines", etat: pret, motif: "L'OPCO paie directement les 7 heures, facture à recevoir au plus tard le 9 avril." }
+    - { nom: "Carpentin, Garage Solvenne", etat: pret, motif: "Un accord rectificatif a remplacé le premier : 882,00 € TTC à l'OPCO, 294,00 € à l'entreprise." }
+    - { nom: "Valmorin, Cabinet Ormézan", etat: pret, motif: "L'OPCO rembourse l'entreprise, malgré la convention." }
+    - { nom: "Escaudry, Scierie du Val Orbec", etat: pret, motif: "Prix réduit dans la convention : 1 008,00 € TTC, et non les 1 176,00 € de l'accord." }
     - { nom: "Moncelier, Crèche Les Petits Auvents", etat: pret, motif: "Une demi-journée d'absence confirmée : 10 h 30 facturées." }
-    - { nom: "Solbiac, Transports Vilmorel", etat: pret }
-    - { nom: "Hervoche, Librairie Passerose", etat: question, motif: "L'accord est promis au téléphone. Il n'est pas au dossier." }
-    - { nom: "Destrade, Agence Lormeuil", etat: pret, motif: "Cette fois, l'OPCO paie directement l'organisme." }
-    - { nom: "Lancereau, Négoce Audrevaux", etat: question, motif: "Accord annulé le 19 mars, pièces non reçues." }
-    - { nom: "Faugeras, Studio Karavel", etat: pret, motif: "Coupure de trois minutes, reprise sous un autre nom." }
-    - { nom: "Royannez, Optique Delmarque", etat: question, motif: "L'entreprise demande une facture au nom d'une autre société." }
+    - { nom: "Solbiac, Transports Vilmorel", etat: pret, motif: "L'OPCO a refusé. La convention prévoyait une facture à l'entreprise." }
+    - { nom: "Hervoche, Librairie Passerose", etat: question, motif: "L'accord est promis au téléphone. Aucun écrit n'est au dossier." }
+    - { nom: "Destrade, Agence Lormeuil", etat: pret, motif: "Cette fois, l'OPCO Tessole paie directement l'organisme." }
+    - nom: "Lancereau, Négoce Audrevaux"
+      etat: pret
+      motif: "L'OPCO a annulé son accord, pièces non reçues : facture à l'entreprise."
+      erreur: "Classé prêt, avec une facture à l'entreprise. L'OPCO avait annulé son accord : il fallait d'abord vous demander si l'on pouvait le rouvrir. Le doute était écrit dans les points à relire, mais la facture était déjà dans la pile. Envoyée telle quelle, elle réclamait 1 176,00 € TTC à un client qui comptait sur son OPCO."
+    - { nom: "Faugeras, Studio Karavel", etat: pret, motif: "Coupure de trois minutes, puis reprise sous le nom de son téléphone. Sa présence est comptée." }
+    - { nom: "Royannez, Optique Delmarque", etat: pret, motif: "Le client veut une facture au nom de sa holding. Elle reste au nom du signataire de la convention, la réponse est écrite." }
     - { nom: "Montreuillon, Domaine de Pierrelune", etat: pret, motif: "Malade le second jour : 7 heures facturées." }
-    - { nom: "Bréhaudin, Menuiserie Talvaret", etat: pret }
-    - { nom: "Dauzanges, Ateliers Courtemanche", etat: pret, motif: "L'acompte de 30 % est déduit." }
-    - { nom: "Varambon, Imprimerie Dastrel", etat: pret }
+    - { nom: "Bréhaudin, Menuiserie Talvaret", etat: pret, motif: "L'OPCO paie directement les 21 heures, toutes signées." }
+    - { nom: "Dauzanges, Ateliers Courtemanche", etat: pret, motif: "L'acompte de 30 %, déjà réglé, est déduit." }
+    - { nom: "Varambon, Imprimerie Dastrel", etat: pret, motif: "L'OPCO ne finance aucune heure : facture à l'entreprise." }
     - { nom: "Oumellal, Pharmacie Belcastre", etat: question, motif: "Le montant accordé ne se lit pas sur le scan." }
-    - { nom: "Kerbastian, Hôtel des Trois Fontaines", etat: pret }
+    - { nom: "Kerbastian, Hôtel des Trois Fontaines", etat: pret, motif: "Même hôtel, autre accord : l'OPCO paie directement, facture à recevoir au plus tard le 26 avril." }
     - { nom: "Résidence Clairvaudon, 8 personnes", etat: pret, motif: "Prix au forfait : une personne absente ne change rien." }
-    - { nom: "Danglemont, Boulangerie Rocheline", etat: pret }
-    - { nom: "Vigneresse, Serrurerie Montclavel", etat: pret }
-    - { nom: "Marécaux, Cave Dorlisset", etat: pret }
-    - { nom: "Trémoulet, Négoce Audrevaux", etat: pret }
+    - { nom: "Danglemont, Boulangerie Rocheline", etat: pret, motif: "L'OPCO paie directement les 7 heures, toutes signées." }
+    - { nom: "Vigneresse, Serrurerie Montclavel", etat: pret, motif: "L'OPCO finance les 21 heures et paie directement." }
+    - { nom: "Marécaux, Cave Dorlisset", etat: pret, motif: "Aucun OPCO : l'entreprise paie, comme prévu." }
+    - { nom: "Trémoulet, Négoce Audrevaux", etat: pret, motif: "Accord définitif, l'OPCO paie directement les 7 heures." }
 
 retenir:
   titre: Vous n'attendez plus l'argent d'un OPCO qui ne vous doit rien.
   logiciel:
-    question: "Mon logiciel édite déjà mes factures. Que lui manque-t-il ?"
-    reponse: "Il numérote et édite très bien ce qu'on lui a saisi. Reste à lire l'accord arrivé en PDF, en message ou en capture d'écran, à voir qu'il contredit la convention, et à retrouver la relance restée dans une boîte. Si le vôtre le fait déjà, nous vous le disons au diagnostic."
+    question: "« Mon logiciel édite déjà mes factures. »"
+    reponse: "Il numérote et édite très bien ce qu'on lui a saisi. Votre tablette d'émargement, elle, voit la case vide. Gardez-les. Reste à lire l'accord arrivé en PDF, en message ou en capture d'écran, à voir qu'il contredit la convention, et à retrouver la relance oubliée dans une boîte. Si votre logiciel le fait déjà, nous vous le disons au diagnostic."
   points:
-    - "Deux factures partaient chez un OPCO qui rembourse l'entreprise. Ces 2 352,00 € TTC sont demandés aux deux entreprises qui les doivent."
+    - "Deux factures allaient partir chez un OPCO qui rembourse l'entreprise. Ces 2 352,00 € TTC sont demandés aux deux entreprises qui les doivent."
     - "Un accord de 1 176,00 € TTC tombait mercredi. La pièce réclamée était déjà chez vous."
-    - "Vous relisez une page : six lignes, et pour chacune le passage de l'accord qui la prouve."
+    - "Vous relisez une page : six lignes, et pour chacune le passage qui la prouve."
   plus:
     - titre: "Qui répond si une facture est fausse ?"
       points:
         - "Vous, comme aujourd'hui : vous signez les certificats et vous envoyez les factures. La relecture tient en une page. Pour chaque dossier, vérifiez le payeur, le montant et les heures, à côté du passage qui les prouve."
-        - "Le système peut mal lire une ligne. Quand un accord est illisible ou ne dit pas qui paie, il doit vous poser la question. Comparez aussi la photo de la feuille à l'original."
-        - "Il lit ce qui est arrivé chez vous. Un accord changé par téléphone, il ne le voit pas."
+        - "Le système peut se tromper, le lot de mars le montre. Relisez d'abord les points qu'il vous signale lui-même : l'erreur s'y trouvait."
+        - "Il lit ce qui est arrivé chez vous. Un accord donné par téléphone, il ne le voit pas : il demande l'écrit."
     - titre: "Ce qui a changé avec les OPCO"
       points:
-        - "Depuis le 1er octobre 2026, beaucoup d'OPCO remboursent l'entreprise hors taxes au lieu de payer l'organisme. Des exceptions demeurent, surtout pour les entreprises de moins de 50 salariés (page d'information d'AKTO sur la réforme)."
-        - "C'est l'accord de chaque dossier qui fixe le montant et la façon de payer. Seules les heures justifiées sont financées (Opco EP, conditions générales du 19 novembre 2026, articles 4.3 et 4.4)."
+        - "Depuis le 1er octobre 2026, beaucoup d'OPCO remboursent l'entreprise hors taxes au lieu de payer l'organisme. Des exceptions demeurent, surtout pour les entreprises de moins de 50 salariés. Un accord donné avant cette date peut garder l'ancienne règle (page d'information d'AKTO sur la réforme)."
+        - "C'est l'accord de chaque dossier qui fixe le montant et la façon de payer. Chez Opco EP, seules les heures justifiées sont financées, et l'accord est annulé vingt jours après une dernière relance sans réponse (conditions générales du 19 novembre 2026, article 4.4)."
+        - "L'organisme de l'exemple facture la TVA. Si vous en êtes exonéré, l'entreprise n'a pas de taxe à sa charge, et le reste ne change pas."
         - "Les six OPCO de cet exemple sont inventés, leurs délais aussi. Ceux de vos financeurs se vérifient avec vous, un par un."
 
 appel: Combien de vos factures attendent chez un OPCO qui ne vous paiera pas ?
