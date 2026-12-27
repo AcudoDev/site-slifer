@@ -117,6 +117,8 @@ export const collections = {
           aucune: z.string(),
           une: z.string(),
           plusieurs: z.string(),
+          autre_erreur: z.string(),
+          autres_erreurs: z.string(),
           liste: z.string(),
           essai: z.string(),
           essai_lien: z.string(),
