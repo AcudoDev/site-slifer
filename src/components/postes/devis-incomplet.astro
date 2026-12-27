@@ -22,8 +22,10 @@ interface Point {
   des?: number;
   /** « preciser » : une valeur est là, le client doit la confirmer ou la compléter. */
   etat?: "vide" | "suspens" | "preciser";
-  /** La valeur sur laquelle le tarif est établi. */
+  /** La valeur sur laquelle le tarif est établi, son format court, et sa source quand le client l'a donnée entre-temps. */
   fin_valeur?: string;
+  fin_courte?: string;
+  fin_source?: string;
   /** Ce que dit encore la case le jeudi, quand le point reste ouvert. */
   reserve?: string;
 }
@@ -105,7 +107,9 @@ const regle = (p: Point) =>
     {
       points.map((p, i) => {
         const valeur = arrive && p.reserve ? undefined : (arrive && p.fin_valeur) || p.valeur;
-        const lien = p.piece ? `#piece-${p.piece}` : undefined;
+        const source = (arrive && p.fin_source) || p.source;
+        /* Une réponse du client, le mercredi, n'est dans aucune des pièces à ouvrir. */
+        const lien = p.piece && source === p.source ? `#piece-${p.piece}` : undefined;
         const Balise = lien ? "a" : "span";
         return (
           <li
@@ -129,9 +133,9 @@ const regle = (p: Point) =>
                 </b>
                 <span class="valeur">
                   <span class="long">{typo(valeur)}</span>
-                  <span class="mini">{typo(p.courte ?? valeur)}</span>
+                  <span class="mini">{typo((arrive && p.fin_courte) || p.courte || valeur)}</span>
                 </span>
-                {p.source && <small class="source">{p.source}</small>}
+                {source && <small class="source">{source}</small>}
               </Balise>
             )}
           </li>
