@@ -185,14 +185,14 @@ export default function creer(leger: boolean): Scene {
   const lus = instances(filet(), allume(), 4);
   const forces = Array.from({ length: ATTENTES }, () => ({ value: 0 }));
   const attentes = forces.map((f) => new Mesh(filet(), allume(f)));
-  /* L'occupation : un trait en travers du passage, au ras du sol, tant que le bail n'est pas entier. */
-  const trait = new Mesh(piece(new BoxGeometry(JOUR_L, 0.012, 0.036), 0), allume({ value: 0.55 }));
+  /* La surface et l'occupation : un trait en travers du passage, au ras du sol, tant que le client n'a pas précisé. */
+  const traits = Array.from({ length: 2 }, () => new Mesh(piece(new BoxGeometry(JOUR_L, 0.012, 0.036), 0), allume({ value: 0.55 })));
 
   /* Le tarif indicatif, qui arrive le jeudi. */
   const papier = toile(CASE, HAUT * 1.4, leger ? 0.75 : 1);
   const tarif = new Mesh(piece(new PlaneGeometry(0.62, (0.62 * HAUT * 1.4) / CASE).translate(0, (0.31 * HAUT * 1.4) / CASE, 0), 0), papierClair(papier.texture));
   tarif.castShadow = true;
-  groupe.add(cadres, panneaux, nappe, voiles, bouchon, lus, ...attentes, trait, tarif);
+  groupe.add(cadres, panneaux, nappe, voiles, bouchon, lus, ...attentes, ...traits, tarif);
   groupe.traverse((m) => (m.frustumCulled = false));
 
   const M = new Matrix4();
@@ -267,7 +267,7 @@ export default function creer(leger: boolean): Scene {
     const aligne = fait(0, 0, 0.7);
     d!.cadres.forEach((q, i) => {
       /* Ouvrir : les sept avancent d'un pas dans la porte, les cinq restent en arrière. */
-      const s = apres ? jeudi(rangs[i]!) : PLACE[i]! + (choix === 1 && i < FAITS ? effet * 1.7 : 0);
+      const s = apres ? jeudi(rangs[i]!) : PLACE[i]! + (choix > 0 && i < FAITS ? effet * 1.7 : 0);
       place[i] = s;
       /* La course : les panneaux fermés s'effacent sur le côté, sans s'ouvrir. */
       const ecart = apres || i < FAITS ? 0 : doux(borne((s0 - 46.9) / 2.4)) * (2.5 + (i - FAITS) * 0.12);
@@ -315,8 +315,8 @@ export default function creer(leger: boolean): Scene {
       const suspens = q.etat === "suspens";
       let force = suspens ? doute : fait((q.des ?? 4) - 1, 0.1 + 0.25 * (k % 2), 0.5) * 0.5;
       if (choix === 0) force = va(force, 1, effet);
-      else if (choix === 1) force = va(force, 0.3, effet);
-      else force = va(force, suspens ? 0 : 1, effet);
+      /* La demande part. Si le client n'a pas pu être joint, la question des sinistres reste allumée. */
+      else force = va(force, choix === 2 && suspens ? 1 : 0.3, effet);
       /* Le jeudi, les deux réserves restent allumées. */
       if (apres) force = suspens || !q.reserve ? 0 : 0.55 + 0.25 * marche(i);
       forces[k]!.value = force;
@@ -325,9 +325,12 @@ export default function creer(leger: boolean): Scene {
       m.matrixAutoUpdate = false;
       m.matrixWorldNeedsUpdate = true;
     });
-    const incomplet = d!.cadres.findIndex((q) => q.completer);
-    trait.visible = !apres && incomplet >= 0 && ouvert[incomplet]! > 0.8;
-    if (trait.visible) trait.position.set(x, JOUR_H * (1 - ouvert[incomplet]! * 1.01) + 0.006, -place[incomplet]!);
+    const incomplets = d!.cadres.flatMap((q, i) => (q.completer ? [i] : []));
+    traits.forEach((trait, k) => {
+      const i = incomplets[k];
+      trait.visible = !apres && i !== undefined && ouvert[i]! > 0.8;
+      if (trait.visible) trait.position.set(x, JOUR_H * (1 - ouvert[i!]! * 1.01) + 0.006, -place[i!]!);
+    });
 
     nappe.visible = voiles.visible = bouchon.visible = !apres;
     nappe.position.set(x, 0.008, -(PORTE_1 - 0.1 - longueur / 2));
