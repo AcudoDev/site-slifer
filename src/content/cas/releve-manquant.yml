@@ -23,7 +23,7 @@ poste:
   message: { doc: debits, titre: Trois paiements sans facture, texte: "Le message est prêt : une question par ligne" }
 
 # Durée réelle du traitement, une fois mesurée. Vide : rien ne s'affiche.
-temps: 3 minutes
+temps: 2 minutes 29
 
 envoi:
   dossier: Tramontel, dossier fictif
@@ -357,7 +357,7 @@ pieces:
     date: jour illisible
     etat: question
     montants: ["", "", "86,40"]
-    note: À redemander après le 21
+    note: À redemander après la TVA
     lu: "Le jour finit par un 4 : le 4, le 14 ou le 24. Aucun montant de TVA n'est proposé. Rien ne presse : à redemander une fois la TVA partie."
     description: Ticket de restaurant pâli. Total 86,40 €. Le jour est en partie effacé, la TVA ne se lit pas. La ligne Client est vide.
     papier:
@@ -480,22 +480,22 @@ decision:
       si: Si vous avancez sans le relevé
       joint: avancer avec l'accord du client
       titre: La TVA peut partir vendredi, même sans le relevé.
-      texte: Votre client confirme le montant par écrit et répond sur ses six factures. Sans sa réponse, rien n'est déposé.
-      risque_titre: "Ce qu'il risque :"
-      risque: Si l'acompte de la 041 n'est arrivé qu'en mai, il avance 3 542 €. L'écart se régularise sur la déclaration de mai.
+      texte: Votre client confirme le montant par écrit. Sans sa réponse, rien n'est déposé. Si l'acompte de la 041 n'est arrivé qu'en mai, il avance 3 180 € de TVA, et l'écart se régularise.
+      risque_titre: "À ajouter avant l'envoi :"
+      risque: Les six factures absentes de son tableau. Le système vous les signale, mais la lettre à votre client n'en parle pas. Si l'une a été payée en avril, le montant est trop bas.
       principal: accord
-      autres: [declaration, note, regle, etat, traitement]
+      autres: [declaration, note, etat, traitement]
     - onglet: Appeler
       choix: J'appelle le client
       effet: Le plus direct, s'il décroche. Quelqu'un lâche un bilan pour l'appeler.
       si: Si vous appelez
       joint: appeler le client
       titre: Vous appelez en sachant quoi demander.
-      texte: La fiche dit d'où vient le malentendu. Le message qui confirme l'appel est prêt.
+      texte: La fiche commence par le malentendu à lever. La relance écrite part juste après l'appel, pour garder une trace.
       risque_titre: Et s'il ne décroche pas ?
-      risque: La relance écrite part à la place. La déclaration établie sur ses indications est prête pour jeudi.
+      risque: La relance écrite part quand même. La déclaration établie sur ses indications est prête pour jeudi. Il faudra son accord par écrit.
       principal: fiche
-      autres: [apres, relance, etat, traitement]
+      autres: [relance, accord, etat, traitement]
 
 # Une ligne vide sépare deux paragraphes. « - » ou « 1. » : une liste. Quatre traits bas : un blanc à remplir.
 documents:
@@ -503,91 +503,86 @@ documents:
     nom: La relance
     detail: Un e-mail, prêt à partir
     a: Damien Tramontel
-    objet: Votre relevé bancaire d'avril, avant jeudi midi
+    objet: Il nous manque votre relevé d'avril, avant jeudi midi
     texte: |
       Bonjour Monsieur Tramontel,
 
-      Nous avons bien reçu vos quatorze fichiers d'avril. Merci.
+      Merci pour vos envois, nous avons tout ouvert.
 
-      Il manque une pièce : le relevé bancaire du 1er au 30 avril 2027. Le fichier nommé « releve avril.pdf » est celui de mars, que nous avions déjà.
+      Le relevé de compte que vous avez joint va du 1er au 31 mars. Il nous manque celui d'avril.
 
-      Votre TVA d'avril se déclare vendredi 21 mai. Elle se calcule sur ce que vos clients ont réellement payé en avril, et c'est le relevé qui nous le dit. Pourriez-vous nous l'envoyer en réponse à ce message, avant jeudi 20 mai à 12 h ?
+      Pouvez-vous nous envoyer le relevé de votre compte Banque Courvoisel, du 1er au 30 avril 2027, avant jeudi 20 mai à 12 h ?
 
-      Nous n'avons besoin de rien d'autre pour l'instant.
+      C'est la seule pièce qui nous manque pour votre TVA d'avril, à déclarer au plus tard vendredi 21 mai. Vous pouvez la télécharger depuis le site de votre banque et répondre à ce message.
 
-      Ce relevé nous arrivait tout seul jusqu'au 2 avril. La liaison avec votre banque s'est coupée ce jour-là, faute d'accord renouvelé. Une fois la TVA partie, nous vous renverrons la demande, et le relevé nous arrivera de nouveau tout seul.
-
-      Bonne soirée,
       Cabinet Aubrelin
   - id: capture
     nom: S'il répond à côté
     detail: "Exemple : mercredi, il envoie une capture d'écran de sa banque"
-    a: Damien Tramontel
-    objet: "Votre capture d'écran : il nous manque le début du mois"
+    titre: "Mercredi, 12 h 52 : « Je vous envoie une photo de l'appli de la banque, ça suffit ? »"
+    sous_titre: Non. L'écran montre cinq opérations, du 22 au 30 avril.
     texte: |
+      **Ce qu'elle prouve :** la facture 036 a été payée le 30 avril, 19 440,00 €. L'entretien des bureaux aussi, 288,00 €.
+
+      **Ce qu'elle révèle :** un virement de 1 140,00 € à Cadrelane Dessin, sans facture au dossier.
+
+      **Ce qui manque :** le début du mois. L'acompte de la 041 ne se voit pas, mais il a pu arriver avant le 22.
+
+      **La réponse, prête à partir :**
+
       Bonjour Monsieur Tramontel,
 
-      Merci pour la capture de votre application bancaire. Elle répond déjà à une question : la facture 036 a bien été payée le 30 avril.
+      Merci. Cela nous aide, mais ne suffit pas : l'écran ne montre que les opérations du 22 au 30 avril.
 
-      Elle ne montre que les cinq dernières opérations, à partir du 22 avril. Votre TVA porte sur tout le mois.
+      Pouvez-vous nous envoyer le relevé complet du 1er au 30 avril, à télécharger depuis votre banque, avant demain jeudi à 12 h ?
 
-      Il nous faut le document lui-même : dans votre espace bancaire, cherchez « Relevés » ou « Documents », puis avril 2027. C'est un PDF. Il commence par un solde de 33 742,45 € au 31 mars.
+      C'est tout ce qu'il nous faut pour déclarer votre TVA à temps.
 
-      Pouvez-vous nous l'envoyer avant jeudi 20 mai à 12 h ?
-
-      Bonne journée,
       Cabinet Aubrelin
   - id: debits
     nom: Le message de jeudi
-    detail: "Dès que le relevé arrive : une question par ligne"
+    detail: "À envoyer une fois la TVA déclarée : une question par ligne"
     a: Damien Tramontel
-    objet: "Avril : cinq questions, une réponse par ligne"
+    objet: "Votre TVA d'avril est déclarée : sept questions pour finir le mois"
     texte: |
       Bonjour Monsieur Tramontel,
 
-      Merci, votre relevé d'avril est bien arrivé. Votre TVA part demain, avec le montant exact : 14 928 €.
+      Merci, c'était le bon relevé. Votre TVA d'avril est déclarée : 14 928 € à payer.
 
-      Cinq points restent à éclaircir. Ils ne retardent rien, mais sans facture nous ne pouvons pas déduire la TVA de ces achats. Répondez simplement sous chaque ligne.
+      Il nous reste quelques points à éclaircir. Vous pouvez répondre sous chaque ligne.
 
-      1. 9 avril, Station des Trois Ormes, 71,30 € : avez-vous gardé le ticket ?
-      2. 13 avril, Videlin, achat en ligne, 64,90 € : pouvez-vous télécharger la facture sur leur site ?
-      3. 22 avril, Cadrelane Dessin, 1 140,00 € : pouvez-vous nous transférer leur facture ?
-      4. 14 avril, La Table d'Ambrelle, 86,40 € : l'original se lit-il mieux que la photo ?
-      5. Vos factures 032, 033, 035, 037, 039 et 040 : sont-elles annulées ?
+      1. Station des Trois Ormes, 71,30 €, le 9 avril : avez-vous le ticket ou la facture ?
+      2. Videlin, achat en ligne, 64,90 €, le 13 avril : pouvez-vous nous envoyer la facture ?
+      3. Cadrelane Dessin, 1 140,00 €, le 22 avril : pouvez-vous nous envoyer la facture ?
+      4. La Table d'Ambrelle, 86,40 €, le 14 avril : le ticket est effacé. Pouvez-vous demander au restaurant une note lisible, au nom de votre société ?
+      5. Promotion Hauterelle, facture 041 : l'acompte n'est pas arrivé en avril. L'avez-vous reçu depuis, et quel jour ?
+      6. Vos factures 032, 033, 035, 037, 039 et 040 ne sont pas dans votre tableau : existent-elles ?
+      7. Votre banque attend que vous confirmiez l'accès à votre compte. Pouvez-vous le faire, pour ne plus avoir à nous envoyer vos relevés ?
 
-      Bonne journée,
       Cabinet Aubrelin
   - id: accord
     nom: La demande d'accord
-    detail: Un e-mail, prêt à partir
+    detail: Un e-mail à relire, puis à envoyer
     a: Damien Tramontel
-    objet: "Votre TVA d'avril : votre accord avant jeudi 17 h"
+    objet: "Votre accord pour la TVA d'avril, avant jeudi 17 h"
     texte: |
       Bonjour Monsieur Tramontel,
 
-      Votre TVA d'avril se déclare vendredi 21 mai. Il nous manque votre relevé bancaire d'avril : le fichier reçu est celui de mars.
+      Votre TVA d'avril est à déclarer au plus tard vendredi 21 mai. Le relevé de compte que vous avez joint est celui de mars. Nous n'avons donc pas la preuve des paiements reçus en avril.
 
-      Pour ne pas être en retard, nous vous proposons de déclarer **18 470 €**, d'après votre tableau de suivi. Nous avons compté comme encaissés en avril :
+      Nous pouvons déclarer à partir de votre tableau. Voici ce que nous retiendrions comme reçu en avril :
 
-      - la facture 031, Commune de Valmorin, 26 880,00 € ;
-      - la facture 034, Promotion Hauterelle, 46 200,00 € ;
-      - la facture 036, Architectes Brissonval, 19 440,00 €, que vous notez réglée sans date ;
-      - la moitié de la facture 041, Promotion Hauterelle, 19 080,00 €, que vous notez avec un point d'interrogation.
+      - Commune de Valmorin, 26 880,00 €, le 8 avril ;
+      - Promotion Hauterelle, 46 200,00 €, le 15 avril ;
+      - Architectes Brissonval, 19 440,00 €, que vous notez réglé, sans date ;
+      - Promotion Hauterelle, 19 080,00 €, l'acompte de 50 % que vous notez avec un point d'interrogation.
 
-      Si l'un de ces règlements n'est arrivé qu'en mai, vous aurez payé sa TVA avec un mois d'avance. Elle ne vous sera pas redemandée sur la déclaration de mai.
+      **TVA à payer : 18 470 €.** La TVA du loyer, du ménage et du géomètre, soit 832,00 €, n'est pas encore déduite. Elle le sera quand leur paiement sera confirmé.
 
-      **Une question avant de déposer.** Votre tableau saute les factures 032, 033, 035, 037, 039 et 040. Sont-elles annulées, ou déjà payées ? Si l'une a été payée en avril, sa TVA s'ajoute au montant.
+      Si un montant est inexact, l'écart sera corrigé sur la déclaration suivante.
 
-      Dans l'autre sens, nous ne déduisons pas encore 832,00 € de TVA sur votre loyer, l'entretien des bureaux et le géomètre. Nous le ferons dès que le relevé montrera leur paiement.
+      Êtes-vous d'accord pour que nous déclarions 18 470 € ? Répondez « d'accord » à ce message, ou indiquez ce qui est à changer, avant jeudi 20 mai à 17 h. Sans votre accord écrit, nous ne déposons rien.
 
-      Deux possibilités :
-
-      - vous nous répondez « d'accord » avant jeudi 20 mai à 17 h, avec un mot sur ces six factures, et nous déposons ;
-      - vous nous envoyez le relevé d'avril d'ici là, et nous déposons le montant exact.
-
-      Rien ne sera déposé ni prélevé sans votre réponse.
-
-      Bonne soirée,
       Cabinet Aubrelin
   - id: declaration
     nom: La déclaration d'avril
@@ -603,70 +598,42 @@ documents:
   - id: note
     nom: La note au dossier
     detail: Ce qui reste à revoir, et pourquoi
-    titre: Note au dossier Tramontel, avril 2027
+    titre: Note au dossier Tramontel, TVA d'avril 2027
     texte: |
-      Déclaration établie sans le relevé d'avril, sur les règlements indiqués par le client. Tout règlement noté dans son tableau est compté en avril, même sans date.
+      Déclaration établie sur les indications du client, faute de relevé d'avril. Le relevé reçu le 17 mai couvre mars, et la liaison bancaire est arrêtée depuis le 2 avril.
 
-      À revoir à réception du relevé : factures 036 et 041.
+      **Compté comme encaissé :** factures 031, 034, 036 (sans date) et la moitié de la 041 (notée avec un point d'interrogation). TVA à payer : 18 470 €.
 
-      Factures 032, 033, 035, 037, 039 et 040 absentes du tableau. Si l'une a été payée en avril, la TVA déclarée est trop basse. Réponse du client : ____
+      **Non déduit, faute de preuve de paiement :** Topaval 470,00, Bellombre 314,00, Net'Orval 48,00, soit 832,00 €. Restaurant, 86,40 € : TVA illisible.
 
-      TVA non déduite, en attente du paiement : 832,00 € (Bellombre 314,00, Net'Orval 48,00, Topaval 470,00).
+      **À la réception du relevé :** pointer les encaissements, vérifier les six numéros de facture absents du tableau, régulariser l'écart sur la déclaration suivante.
 
-      Ticket La Table d'Ambrelle exclu.
+      Accord écrit du client reçu le : ____ à : ____
 
-      Validé par : ____ le : ____
-  - id: regle
-    nom: La règle, en clair
-    detail: Régularisation, demande d'acompte, ce que risque le cabinet
-    titre: Déposer la TVA sans le relevé
-    texte: |
-      **Ce que vous déposez.** La déclaration d'avril, à sa date, sur les règlements que votre client confirme par écrit. Les textes ne prévoient pas de déclaration « provisoire » : vous en déposez une, puis vous régularisez l'écart.
-
-      - Un règlement compté trop tôt : sa TVA est déjà payée, elle n'est pas due une seconde fois en mai.
-      - Un règlement oublié : il s'ajoute au mois où vous le découvrez, avec une mention dans le cadre réservé à la correspondance. L'intérêt de retard est de 0,20 % par mois.
-      - Une TVA d'achat laissée de côté : elle se reprend à part, ligne 21, jusqu'à la fin de 2029.
-
-      **La demande d'acompte.** Une entreprise peut être autorisée à verser au moins 80 % de la somme à la date normale, puis à déclarer un mois plus tard. C'est le service des impôts qui l'autorise, à l'avance, sur demande motivée. Il faut que l'activité ou l'organisation de l'entreprise l'empêche de tenir le délai. Un client qui oublie ses relevés ne suffit pas.
-
-      **Ce que risque le cabinet.** Vous devez information et conseil à votre client. S'il ne savait pas que le montant reposait sur ses indications, il peut vous reprocher l'écart. Son accord écrit et la note au dossier montrent qu'il le savait.
-
-      Textes : Bulletin officiel des finances publiques, BOI-TVA-DECLA-20-20-10-10 et BOI-TVA-DECLA-20-20-20-10.
+      Décision de la responsable : ____
   - id: fiche
     nom: La fiche d'appel
     detail: Ce qu'il faut demander, dans l'ordre
-    titre: Fiche d'appel, Damien Tramontel
-    sous_titre: "Bureau d'études Tramontel. Numéro : fictif."
+    titre: Fiche d'appel, Damien Tramontel, gérant
+    sous_titre: "Bureau d'études Tramontel. Numéro : absent du dossier, à compléter."
     texte: |
-      **Pourquoi j'appelle :** le relevé d'avril manque, la TVA part vendredi 21 mai.
+      **À dire :** « Merci pour vos pièces, nous avons tout ouvert. Le relevé que vous avez envoyé est celui de mars. Pour votre TVA, à déclarer avant vendredi soir, il nous faut celui d'avril. »
 
-      **Le malentendu à lever :** il pense l'avoir envoyé. Le fichier s'appelle « releve avril.pdf », mais il va du 1er au 31 mars. Il a sans doute été téléchargé le 1er avril.
+      **À demander :**
 
-      **Ce que je demande :** le relevé du 1er au 30 avril, depuis son espace bancaire. Le solde de départ doit être 33 742,45 €.
+      - Pouvez-vous télécharger maintenant le relevé du 1er au 30 avril et nous l'envoyer ? ____
+      - Sinon, quand, avant jeudi 12 h ? ____
 
-      **S'il ne peut pas l'envoyer tout de suite, trois questions :**
+      **Seulement s'il ne peut pas l'avoir à temps :**
 
-      1. La facture 036 (Architectes Brissonval, 19 440,00 €), quel jour l'argent est-il arrivé ?
-      2. L'acompte de la facture 041 (Promotion Hauterelle, 19 080,00 €), est-il arrivé, et quel jour ?
-      3. Les factures 032, 033, 035, 037, 039 et 040 ne sont pas dans son tableau. Annulées, ou déjà payées ?
+      - Architectes Brissonval, 19 440,00 € : payé à quelle date ? ____
+      - Promotion Hauterelle, acompte sur la facture de 38 160,00 € : reçu ou non, combien, quel jour ? ____
+      - Avez-vous reçu d'autres paiements de clients en avril ? ____
+      - Lui annoncer que nous pouvons déclarer sur ses indications, avec son accord écrit avant jeudi 17 h. À ce jour, cela donne 18 470 € à payer.
 
-      **Avant de raccrocher :** sa liaison bancaire est coupée depuis le 2 avril. Lui dire que la demande d'accord va lui être renvoyée : une fois l'accord donné, le relevé arrivera de nouveau tout seul.
+      **Après la TVA seulement :** la confirmation de l'accès au compte auprès de sa banque, et le ticket de restaurant illisible.
 
-      **À noter :** réponse 036 : ____ réponse 041 : ____ six factures : ____ relevé promis pour : ____
-  - id: apres
-    nom: L'e-mail après l'appel
-    detail: Il confirme par écrit ce qui a été dit
-    a: Damien Tramontel
-    objet: "Suite à notre appel : le relevé d'avril"
-    texte: |
-      Bonjour Monsieur Tramontel,
-
-      Merci pour votre temps au téléphone. Comme convenu, voici la pièce qu'il nous faut : le relevé bancaire du 1er au 30 avril 2027. Il commence par un solde de 33 742,45 € au 31 mars.
-
-      Votre réponse à ce message suffit, avec le relevé en pièce jointe. Pour déclarer votre TVA d'avril à temps, vendredi 21 mai, il nous le faut avant jeudi 20 mai à 12 h.
-
-      Bonne soirée,
-      Cabinet Aubrelin
+      **Après l'appel :** envoyer la relance ou la demande d'accord. Un accord donné au téléphone ne suffit pas.
   - id: etat
     nom: L'état du dossier
     detail: Pièce par pièce, avec ce qui reste à régler
@@ -674,6 +641,8 @@ documents:
     sous_titre: État au 18 mai 2027
     texte: |
       130,10 € de TVA se déduisent dès maintenant. 832,00 € attendent la preuve du paiement.
+
+      **Un point de règle à valider :** les 62,50 € de la papeterie sont déduits parce que la marchandise a été remise en avril. Son paiement n'est que noté au stylo.
 
       **À relire avant de signer :** la rubrique « À régler », puis les trois pièces mises à part.
     etat: true
@@ -688,7 +657,7 @@ documents:
       - ["Le contrat du copieur rangé au dossier permanent", "", "Il prend effet le 1er juin. Aucune écriture en avril"]
       - ["Le ticket de restaurant mis de côté", "", "86,40 € au total. Ni la TVA ni le jour exact ne se lisent"]
       - ["Le relevé de mars reconnu, celui d'avril réclamé", "", "Période du 01/03/2027 au 31/03/2027, sous le titre du document"]
-      - ["Les fournisseurs de mars cherchés en avril", "", "Arcadane, Bellombre, Voltabrise, Topaval, Nimbrel et Net'Orval : chacun a sa facture d'avril"]
+      - ["Les règlements annoncés cherchés sur le relevé de mars", "", "Aucun n'y figure. Rien ne prouve encore qu'ils sont arrivés en avril"]
       - ["Les numéros des factures clients suivis un à un", "", "De la 031 à la 041, il en manque six : 032, 033, 035, 037, 039 et 040"]
       - ["La TVA des achats triée", "", "130,10 € se déduisent dès maintenant. 832,00 € attendent la preuve du paiement"]
       - ["Deux cas particuliers signalés", "", "37,80 € à autoliquider sur la facture irlandaise. 108,00 € de taxe d'assurance, qui ne se déduisent pas"]
@@ -705,58 +674,58 @@ suite:
 
 volume:
   titre: Vous savez où en est chacun de vos dossiers de TVA.
-  texte: "Tramontel n'est pas seul. Le même mardi, quarante-deux autres clients ont envoyé leurs pièces d'avril : une liaison coupée, un relevé de l'an dernier, un client en crédit de TVA, un atelier fermé, et beaucoup de « tout y est ». Vous commencez par ceux qui attendent votre avis."
+  texte: "Tramontel n'est pas seul. Ce mardi-là, quarante-deux autres clients attendent leur déclaration d'avril : une liaison coupée, un relevé de l'an dernier, un client en crédit de TVA, un atelier fermé, et beaucoup de « tout y est ». Vous commencez par ceux qui attendent votre avis."
   unite: dossiers de TVA
-  temps: à mesurer
+  temps: 3 minutes 50
   etats:
     pret: complets, à relire avant le dépôt
     ecarte: à relancer, message déjà écrit
     question: attendent votre avis
-  # Provisoire : tiré du corrigé, à remplacer par ce que le système a vraiment rendu.
+  # États et motifs rendus par le système. La relecture compte aussi comme erreur une question mal posée.
   lot:
-    - { nom: "Boulangerie Quenivel", etat: pret, motif: "Caisse, farine, téléphone et électricité reçus, banque couverte du 1er au 30 avril." }
+    - { nom: "Boulangerie Quenivel", etat: pret, motif: "Caisse, banque et achats reçus. Les cartes de la caisse, 22 840,50 €, se retrouvent en banque." }
     - { nom: "Garage Pellorin", etat: pret, motif: "Le fichier s'appelle « releve mars », mais il couvre bien du 1er au 30 avril." }
-    - { nom: "Toitures Ambrevelle", etat: question, motif: "La facture du sous-traitant Dorivel porte 630,00 € de TVA. D'habitude, elle est sans TVA : c'est Ambrevelle qui la déclare. Faut-il refuser de déduire ces 630,00 € et demander à Dorivel une facture rectifiée ?" }
-    - { nom: "Coiffure Isoline Tarvet", etat: pret, motif: "Caisse, produits et téléphone reçus, banque couverte tout le mois." }
-    - { nom: "Menuiserie Loscaret", etat: ecarte, motif: "Le flux s'arrête le 8 avril : l'accord a expiré. Le client croit que tout remonte." }
-    - { nom: "Paysages Vernoulet", etat: pret, motif: "Pas de facture Brévalle : le client explique qu'il n'a pas pris de gravier, et la banque ne montre aucun paiement." }
+    - { nom: "Toitures Ambrevelle", etat: question, motif: "Le sous-traitant Dorivel a facturé 630,00 € de TVA, alors que sa facture devrait être sans TVA. Les écarter, et lui demander une facture rectifiée ?" }
+    - { nom: "Coiffure Isoline Tarvet", etat: pret, motif: "Cartes et espèces de la caisse retrouvées en banque. À déposer avant mercredi soir." }
+    - { nom: "Menuiserie Loscaret", etat: ecarte, motif: "La liaison bancaire s'est arrêtée le 9 avril : l'accord a expiré. Le client croit que tout remonte." }
+    - { nom: "Paysages Vernoulet", etat: pret, motif: "Pas de facture Brévalle : le client n'a pas pris de gravier, et la banque ne montre aucun paiement." }
     - { nom: "Transports Gadrillon", etat: ecarte, motif: "Le relevé joint est celui d'avril 2026. Celui d'avril 2027 manque." }
-    - { nom: "Restaurant Le Grand Sorbier", etat: question, motif: "La banque a reçu 24 950,00 € de cartes, la caisse en annonce 21 480,00 €. Écart : 3 470,00 €. D'où viennent ces 3 470,00 € encaissés par carte et absents de la caisse ?" }
-    - { nom: "Électricité Fauverteil", etat: pret, motif: "Ventes, matériel et téléphone reçus, banque couverte tout le mois." }
-    - { nom: "Imprimerie Castellune", etat: pret, motif: "Tout est là. L'achat de la presse le met en crédit de TVA : la déclaration se dépose quand même." }
-    - { nom: "Camping Les Trois Aulnes", etat: question, motif: "La cliente écrit « néant ». La banque montre sept virements pour des séjours d'été, 2 310,00 € en tout. Ces 2 310,00 € sont-ils des acomptes à déclarer en avril ?" }
-    - { nom: "Céramique Noëlande", etat: pret, motif: "Atelier fermé tout avril. La banque le confirme : un loyer sans TVA et des frais. Une déclaration « néant » reste à déposer." }
-    - { nom: "Plomberie Hastrel", etat: ecarte, motif: "Le fichier « covalor avril » est un bon de livraison, sans prix ni TVA. La facture manque, 3 214,80 € payés le 27 avril." }
-    - { nom: "Auto-école Belvionne", etat: pret, motif: "Encaissements, carburant et téléphone reçus, banque couverte tout le mois." }
-    - { nom: "Fleurs Omérine", etat: ecarte, motif: "Le relevé a trois pages. La page 2, du 13 au 21 avril, manque." }
-    - { nom: "Atelier Sigoulès", etat: question, motif: "Le client demande de reporter en mai 14 400,00 € encaissés le 29 avril, soit 2 400,00 € de TVA. Lui refuser le report, puisque la TVA suit la date du paiement ?" }
-    - { nom: "Dépannage Brévignon", etat: pret, motif: "Deux relevés de quinzaine qui se suivent, solde compris : le mois est couvert." }
-    - { nom: "Charpente Orgelin", etat: pret, motif: "Ventes, bois, électricité et téléphone reçus, banque couverte tout le mois." }
-    - { nom: "Épicerie Valtourne", etat: ecarte, motif: "Sur la photo de la caisse, le détail par taux de TVA est illisible." }
+    - { nom: "Restaurant Le Grand Sorbier", etat: question, motif: "La banque a reçu 24 950,00 € de cartes, la caisse en annonce 21 480,00 €. Quel montant retenir ?", erreur: "Question mal posée. L'écart de 3 470,00 € est bien relevé, mais il fallait d'abord demander au client d'où il vient. Choisir l'un des deux montants sans le savoir pouvait fausser sa TVA d'avril." }
+    - { nom: "Électricité Fauverteil", etat: pret, motif: "Ventes, banque et achats reçus. Les deux factures réglées se retrouvent en banque." }
+    - { nom: "Imprimerie Castellune", etat: question, motif: "La presse porte 17 200,00 € de TVA : le mois finit en crédit. Le reporter, ou demander son remboursement ?" }
+    - { nom: "Camping Les Trois Aulnes", etat: question, motif: "La cliente écrit « néant ». La banque montre sept virements pour des séjours d'été, 2 310,00 € en tout. À déclarer en avril, et à quel taux ?" }
+    - { nom: "Céramique Noëlande", etat: pret, motif: "Atelier fermé tout avril, la banque le confirme. Une déclaration sans montant reste à déposer." }
+    - { nom: "Plomberie Hastrel", etat: ecarte, motif: "Le fichier Covalor est un bon de livraison, sans prix. La facture manque : 3 214,80 € prélevés le 27 avril." }
+    - { nom: "Auto-école Belvionne", etat: pret, motif: "Encaissements, banque et achats reçus. Cartes, chèques et espèces retrouvés en banque." }
+    - { nom: "Fleurs Omérine", etat: ecarte, motif: "Le relevé a trois pages. La page 2 manque, avec les opérations entre le 12 et le 22 avril." }
+    - { nom: "Atelier Sigoulès", etat: question, motif: "Le client demande de passer en mai 14 400,00 € encaissés le 29 avril. Les garder en avril ? À voir en premier : sa date limite est mercredi." }
+    - { nom: "Dépannage Brévignon", etat: pret, motif: "Deux relevés de quinzaine qui se suivent : le mois est couvert." }
+    - { nom: "Charpente Orgelin", etat: pret, motif: "Ventes, banque et achats reçus. Un virement règle une facture absente du journal d'avril : son taux de TVA est à reprendre." }
+    - { nom: "Épicerie Valtourne", etat: ecarte, motif: "La photo de la caisse est floue : ni les montants ni les taux de TVA ne se lisent." }
     - { nom: "Pizzeria Da Tornello", etat: ecarte, motif: "La caisse s'arrête au 25 avril. Il manque les cinq derniers jours." }
     - { nom: "Nettoyage Clairvoisin", etat: pret, motif: "La facture de produits est bien là : Distrilav s'appelle Hygiéna Services depuis le 1er avril." }
-    - { nom: "Taxi Roumaric", etat: pret, motif: "Courses, carburant et garage reçus. Les cartes et les espèces du message tombent juste avec la banque." }
-    - { nom: "Clinique vétérinaire du Pont-Rouget", etat: pret, motif: "Encaissements, médicaments, électricité et téléphone reçus, banque couverte tout le mois." }
-    - { nom: "Maçonnerie Estrabel", etat: question, motif: "Le client a vendu un camion 9 600,00 €. Le papier ne parle pas de TVA, et la vente n'est pas dans son journal. La vente du camion est-elle soumise à la TVA, et faut-il une facture à l'acheteur ?" }
-    - { nom: "Traiteur Bérangeon", etat: ecarte, motif: "Le client a deux comptes. Seul le premier remonte : le relevé du compte des acomptes manque." }
-    - { nom: "Cycles Harquenet", etat: pret, motif: "Caisse, vélos et électricité reçus. La facture du logiciel de caisse n'est attendue qu'en juin." }
-    - { nom: "Studio Mirandelle", etat: ecarte, motif: "À la place du relevé, une capture d'écran : cinq lignes, du 22 au 30 avril. Le début du mois manque." }
-    - { nom: "Ferronnerie Gonthevin", etat: pret, motif: "Ventes, acier et électricité reçus, banque couverte. Sa question sur un apprenti attend une réponse, sans lien avec la TVA." }
-    - { nom: "Librairie Pâquerin", etat: pret, motif: "Une facture et un avoir Carlevent, comme la cliente l'explique. Banque couverte tout le mois." }
-    - { nom: "Location Brossandre", etat: question, motif: "48 000,00 € reçus le 14 avril de la gérante. Elle écrit « rien de particulier ». Ces 48 000,00 € sont-ils un apport de la gérante, et sur quel compte ?" }
+    - { nom: "Taxi Roumaric", etat: pret, motif: "Les 5 412,00 € de courses annoncés par SMS se retrouvent en banque, cartes et espèces." }
+    - { nom: "Clinique vétérinaire du Pont-Rouget", etat: pret, motif: "Encaissements, banque et achats reçus. Un achat de 31,90 € sans facture est noté." }
+    - { nom: "Maçonnerie Estrabel", etat: question, motif: "Le client a vendu un camion 9 600,00 €, et la vente n'est pas dans son journal. Est-elle soumise à la TVA, et ce prix la comprend-il ?" }
+    - { nom: "Traiteur Bérangeon", etat: ecarte, motif: "Le client a deux comptes, un seul remonte. Le relevé du compte des acomptes manque." }
+    - { nom: "Cycles Harquenet", etat: pret, motif: "Caisse, banque et achats reçus. La facture Tillora est trimestrielle : elle n'est attendue qu'en juin." }
+    - { nom: "Studio Mirandelle", etat: ecarte, motif: "À la place du relevé, une capture d'écran, du 22 au 30 avril. Le début du mois manque." }
+    - { nom: "Ferronnerie Gonthevin", etat: pret, motif: "Ventes, banque et achats reçus. Sa question sur un apprenti attend une réponse, sans lien avec la TVA." }
+    - { nom: "Librairie Pâquerin", etat: pret, motif: "Une facture et un avoir Carlevent, au lieu de deux factures : la cliente l'explique, l'avoir le confirme." }
+    - { nom: "Location Brossandre", etat: question, motif: "48 000,00 € reçus le 14 avril au nom de la gérante. Elle écrit « rien de particulier ». Un apport, ou une recette à déclarer ?" }
     - { nom: "Crêperie Malouenn", etat: ecarte, motif: "Le relevé joint est celui du compte personnel du gérant. Celui de la crêperie manque." }
-    - { nom: "Boucherie Santoline", etat: pret, motif: "Caisse, abattoir et électricité reçus, la photo se lit. Banque couverte tout le mois." }
+    - { nom: "Boucherie Santoline", etat: pret, motif: "La photo de la facture de l'abattoir se lit : 11 398,22 €, le montant prélevé le 30 avril." }
     - { nom: "Peinture Coudrelle", etat: ecarte, motif: "Changement de banque le 14 avril : le relevé d'avril de l'ancien compte manque." }
     - { nom: "Domaine viticole Astruvel", etat: pret, motif: "La facture du bouchonnier, annoncée manquante le lundi, est arrivée le mardi." }
-    - { nom: "Agence Filandre", etat: ecarte, motif: "Le fichier « facture 2027-19 Valmorin » est un devis. La commune a pourtant payé 2 880,00 € le 30 avril." }
-    - { nom: "Retouches Solvanie", etat: pret, motif: "Caisse et mercerie reçues, banque couverte tout le mois." }
+    - { nom: "Agence Filandre", etat: ecarte, motif: "Le fichier « facture 2027-19 » est un devis. La commune a pourtant payé 2 880,00 € le 30 avril." }
+    - { nom: "Retouches Solvanie", etat: pret, motif: "Cartes et espèces de la caisse retrouvées en banque. À déposer avant mercredi soir." }
     - { nom: "Carrosserie Intravel", etat: pret, motif: "La liaison est coupée depuis le 12 avril, mais le relevé joint couvre tout le mois." }
-    - { nom: "Pressing Blanchevoie", etat: pret, motif: "Relevé papier en photo, lisible, du 1er au 30 avril. Caisse et électricité reçues." }
-    - { nom: "Serrurerie Ormancey", etat: question, motif: "La facture OR-412 est de 3 960,00 €. Le syndic a viré 9 360,00 €, soit 5 400,00 € de trop. Trop-perçu à rendre au syndic, ou autre facture oubliée dans le journal ?" }
-    - { nom: "Ébénisterie Vauchanel", etat: pret, motif: "Ventes, quincaillerie et téléphone reçus, banque couverte tout le mois." }
-    - { nom: "Institut Ondélia", etat: ecarte, motif: "Le relevé n° 4 va du 21 mars au 20 avril. Il manque la fin du mois." }
-    - { nom: "Café du Vieux Lavoir", etat: pret, motif: "Cahier de recettes lisible, tous les jours d'ouverture y sont. Le total tombe juste avec la banque." }
-  relecture: À écrire après le passage.
+    - { nom: "Pressing Blanchevoie", etat: pret, motif: "Le relevé papier, en photo, se lit en entier. Cartes et espèces correspondent à la caisse." }
+    - { nom: "Serrurerie Ormancey", etat: question, motif: "La facture OR-412 est de 3 960,00 €, le syndic a viré 9 360,00 €. Trop-perçu à rendre, ou facture mal reportée dans le journal ?" }
+    - { nom: "Ébénisterie Vauchanel", etat: pret, motif: "Ventes, banque et achats reçus. À déposer avant mercredi soir." }
+    - { nom: "Institut Ondélia", etat: ecarte, motif: "Le relevé n° 4 s'arrête au 20 avril, et le suivant ne sort que le 21 mai. Le message demande la liste des opérations du 21 au 30 avril." }
+    - { nom: "Café du Vieux Lavoir", etat: pret, motif: "Le cahier de recettes se lit : 3 743 €, retrouvés en banque, cartes et espèces." }
+  relecture: "Une seconde IA a comparé chaque dossier à un corrigé écrit avant le traitement, puis relu les douze messages. Aucune pièce n'est réclamée à tort. L'imprimerie était attendue complète : le système demande que faire de son crédit de TVA, et la question se défend. Les messages saluent l'entreprise, pas la personne : à retoucher. Aucun expert-comptable n'a relu ce lot. Nous l'avons inventé, pièges compris. Avec vos pièces, il y aura d'autres erreurs : les dossiers complets se relisent aussi avant le dépôt."
 
 retenir:
   titre: Vous savez mardi ce que vous auriez découvert vendredi.
@@ -764,7 +733,7 @@ retenir:
     question: "« Mes relevés remontent déjà tout seuls. »"
     reponse: "Gardez ce flux : quand il marche, personne ne fait mieux. Il reste les clients qu'il n'atteint pas : l'accord expiré, le relevé du mauvais mois, la capture d'écran, la réponse en trois lignes. Le système prend le relais quand le flux s'arrête. Si votre logiciel s'en charge déjà, nous vous le disons pendant le diagnostic."
   points:
-    - Votre client n'a qu'un message à lire, avec la pièce à envoyer et la date à tenir.
+    - Votre client reçoit un message court, avec une seule pièce à envoyer et la date à tenir.
     - Vos collaborateurs finissent les liasses. Personne n'a ouvert quatorze fichiers pour trouver le trou.
     - Un silence se voit dès jeudi. Il vous reste le vendredi pour décider.
   plus:
@@ -778,6 +747,12 @@ retenir:
         - Il ne dépose rien et ne paie rien. La révision, le dépôt et la signature restent au cabinet.
         - Il ne remplace pas votre flux bancaire et ne donne pas l'accord à la place du client. Il voit que la liaison est coupée et prépare la demande.
         - Sans le relevé, il repère un fournisseur habituel absent. Il ne voit pas une dépense nouvelle.
+    - titre: Peut-on déclarer sans le relevé ?
+      points:
+        - "Oui, à la date prévue, sur les règlements que votre client confirme par écrit. Un règlement oublié s'ajoute ensuite au mois où vous le découvrez, avec une mention sur la déclaration."
+        - "Verser un acompte d'au moins 80 % et déclarer un mois plus tard demande l'autorisation du service des impôts, sur demande motivée. Un client qui oublie ses relevés ne suffit pas."
+        - "Ce que risque le cabinet : un client qui lui reproche de ne pas l'avoir averti. Son accord écrit et la note au dossier montrent qu'il savait."
+        - "Textes : Bulletin officiel des finances publiques, BOI-TVA-DECLA-20-20-10-10 et BOI-TVA-DECLA-20-20-20-10."
     - titre: Et le secret professionnel ?
       points:
         - Il couvre chaque pièce de ce dossier, et le code pénal punit celui qui le viole. Votre cabinet en reste le gardien.
