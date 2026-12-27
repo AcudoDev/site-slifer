@@ -348,8 +348,11 @@ export const collections = {
           texte: z.string().optional(),
           lignes: z.array(z.array(z.string()).length(3)).optional(),
           total: z.array(z.string()).length(3).optional(),
-          /** Un tableau à colonnes, replié sur téléphone. La première colonne nomme la ligne. */
-          tableau: z.object({ colonnes: z.array(z.string()), lignes: z.array(z.array(z.string())) }).optional(),
+          /** Un tableau à colonnes, replié sur téléphone. La première colonne nomme la ligne. Une virgule sans guillemets couperait une case en deux : la construction s'arrête. */
+          tableau: z
+            .object({ colonnes: z.array(z.string()), lignes: z.array(z.array(z.string())) })
+            .refine((t) => t.lignes.every((l) => l.length === t.colonnes.length), "Une ligne du tableau n'a pas autant de cases que de colonnes")
+            .optional(),
           /** Le même tableau en vrai fichier, à ouvrir dans un tableur ou à importer. */
           telecharger: z.string().regex(/^[a-z0-9-]+\.csv$/, "Un nom de fichier en minuscules, terminé par .csv").optional(),
           /** Le message reçu, tel quel, au-dessus de la réponse préparée. */
