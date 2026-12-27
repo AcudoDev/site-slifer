@@ -63,8 +63,8 @@ logiciel:
   lignes:
     - lui: Il réclame les pièces, relance à date fixe et repère un relevé qui n'est pas le bon.
       nous: Le client qui écrit « tout y est » quand sa banque a reçu plus que ses factures.
-    - lui: Il signale les paiements sans facture.
-      nous: La photo floue et la réponse en trois lignes, rattachées au bon paiement, avec l'écriture prête à importer.
+    - lui: Il range la pièce reçue et arrête la relance.
+      nous: Était-ce la bonne pièce ? Et à quel paiement va chaque phrase de la réponse ?
     - lui: Il lit une facture et propose un compte.
       nous: À qui l'achat a vraiment servi, et la question à poser quand rien ne le dit.
   suffit: "Faites le test : donnez-lui une vraie réponse de client, en vrac, avec ses photos. S'il rattache chaque phrase au bon paiement, il vous suffit."
@@ -72,10 +72,11 @@ crainte:
   titre: Rien n'entre dans vos comptes sans votre équipe
   texte: Les pièces sont contrôlées, les écritures proposées. Votre équipe les relit, puis les importe. La révision et la signature restent chez vous.
 estimateur:
-  titre: Combien d'heures passez-vous à réclamer et à trier, sans jamais les facturer ?
+  titre: Combien d'heures passez-vous à trier les réponses, sans jamais les facturer ?
   frequence: 20
   minutes: 15
   cout: 35
+  curseur: { libelle: Réponses de clients à trier par semaine, max: 150, pas: 1, par_an: 46, dit: "{n} réponses de clients par semaine", minutes_min: 5, minutes_max: 120, minutes_pas: 5 }
 outils: Vos clients écrivent à la même adresse qu'avant. Un texto ou un vocal transféré à cette adresse est lu comme le reste. Votre messagerie, vos dossiers et votre logiciel de production restent en place. Les essais se font sur de vrais dossiers du cabinet.
 appel: Et si la prochaine échéance se passait bien ?
 exemple: "Exemple : chaque printemps, nous trions à la main les réponses de 40 clients aux questions du bilan."
@@ -87,7 +88,7 @@ questions:
   - question: Que change la fin de la CA12 ?
     reponse: "Au 1er janvier 2027, vos clients au régime simplifié passent à la CA3 : tous les trimestres, ou tous les mois au-delà d'un million d'euros de chiffre d'affaires. Les pièces manquantes d'un client se cherchaient une fois par an. Elles se chercheront quatre à douze fois."
   - question: Les écritures entrent-elles dans notre logiciel ?
-    reponse: Elles vous sont remises dans un fichier, prêtes à importer. L'import est essayé dans votre logiciel pendant les essais, avant le solde. Indiquez son nom dans votre demande.
+    reponse: Elles vous sont remises dans un fichier, prêtes à importer. Au départ, il suffit des exports que votre logiciel sait faire, compte d'attente, opérations bancaires, plan de comptes. Les deux sens sont essayés avant le solde. Indiquez son nom dans votre demande.
   - question: Et le secret professionnel ?
     reponse: Avant la première pièce, vous recevez la liste des documents lus, des services qui les traitent et des durées. Tant que vous ne l'avez pas validée, rien n'est lu. Un client que vous excluez ne l'est jamais. Pour le diagnostic, vous n'avez aucune pièce à envoyer.
   - question: Combien de dossiers le système peut-il suivre ?
