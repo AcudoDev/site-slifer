@@ -85,7 +85,7 @@ export default function creer(leger: boolean): Scene {
   });
   const [gauche, droite] = [0, 1].map((k) => instances(piece(new BoxGeometry(1, 1, 1), k as 0 | 1), bois, N + 5)) as [InstancedMesh, InstancedMesh];
   /* Là où l'option n'est pas prise : ni planche, ni jour. */
-  const absents = instances(piece(new BoxGeometry(1, 1, 1), 0), matiere({ teintes: [["#12171b", "#12171b"]], rugosite: 1, reflets: 0, fin: "outgoingLight = vec3(0.012, 0.015, 0.018);" }), 3);
+  const absents = instances(piece(new BoxGeometry(1, 1, 1), 0), matiere({ teintes: [["#12171b", "#12171b"]], rugosite: 1, reflets: 0, fin: "outgoingLight = vec3(0.012, 0.015, 0.018);" }), 2 * N);
   absents.castShadow = false;
 
   /* Les mots : de l'encre seule, posée un cheveu devant sa planche. */
@@ -264,7 +264,7 @@ export default function creer(leger: boolean): Scene {
         const dx = c * (ecart + recul) + vrac * (k ? 1 : -0.7);
         if (!part) {
           /* Rien en face : la place reste sombre. */
-          poser(absents, couture + dx, couture + dx + (L - couture), y, PAS_Y, sP + sens * 0.12, 0.05);
+          poser(absents, (k ? couture : -L) + dx, (k ? L : couture) + dx, y, PAS_Y, sP + sens * 0.12, 0.05);
           return;
         }
         const [a, b] = k ? [couture + JOINT + dx, plein + dx] : [-plein + dx, couture - JOINT + dx];
