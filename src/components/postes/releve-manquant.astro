@@ -2,15 +2,21 @@
 /*
   Le relevé manquant. Le bac du dossier : douze cases et une colonne pour les pièces mises à part. Les deux rangements sont écrits ici,
   celui de l'envoi (vrac) et celui du dossier trié : le script ne change que des classes (data-classes), et les feuilles glissent.
+  Une découverte (cas.poste.decouverte) remplace le détail d'une case à son étape. Le relevé arrivé, un feuillet mène au message prêt.
 */
 import type { CollectionEntry } from "astro:content";
 import { classesA } from "../../scripts/postes";
+import { typo } from "../../scripts/texte";
 interface Props {
   cas: CollectionEntry<"cas">["data"];
   /** Le dossier une fois la pièce manquante arrivée. */
   arrive?: boolean;
 }
 const { cas, arrive = false } = Astro.props;
+const { decouverte, message } = cas.poste as {
+  decouverte: { fichier: string; etape: number; detail: string };
+  message: { doc: string; titre: string; texte: string };
+};
 /** La case vide est au milieu du bac, sur ordinateur (quatre colonnes) comme sur téléphone et dans la scène 3D (trois). */
 const VIDE = 6;
 const enTroisColonnes = (place: number) => (place === VIDE ? 5 : place === 5 ? VIDE : place);
@@ -27,8 +33,9 @@ const pieces = cas.pieces
 const avant = pieces.filter(({ k }) => !k.apart && k.place! < VIDE);
 const apres = pieces.filter(({ k }) => k.apart || k.place! > VIDE);
 /** Ce qui change pour une pièce : elle passe à part, elle est relue, elle pâlit. */
-const regles = ({ k }: (typeof pieces)[number]) =>
+const regles = ({ p, k }: (typeof pieces)[number]) =>
   [
+    p.fichier === decouverte.fichier ? `trouve:${decouverte.etape} vu:${decouverte.etape}-${decouverte.etape}` : "",
     k.apart ? `apart:${k.place ? k.des : 0} gris:${k.des}` : "",
     k.doute ? `doutant:0-${k.des! - 1} vu:${k.des}-${k.des}` : "",
     k.pale ? `doux:${k.pale}` : "",
@@ -52,6 +59,7 @@ const regles = ({ k }: (typeof pieces)[number]) =>
             <b class="nom">{x.k.nom}</b>
             <small class="detail">{x.k.detail}</small>
             {x.k.doute && <small class="doute">{x.k.doute}</small>}
+            {x.p.fichier === decouverte.fichier && <small class="trouvaille">{decouverte.detail}</small>}
           </a>
         </li>
       ) : (
@@ -73,6 +81,16 @@ const regles = ({ k }: (typeof pieces)[number]) =>
     )
   }
 </ul>
+{
+  arrive && (
+    <p class="feuillet">
+      <a href={`#doc-${message.doc}`} data-ouvrir>
+        <b>{typo(message.titre)}</b>
+        <span>{typo(message.texte)}</span>
+      </a>
+    </p>
+  )
+}
 
 <style>
   .casiers {
@@ -133,7 +151,8 @@ const regles = ({ k }: (typeof pieces)[number]) =>
     font-size: 0.875rem;
   }
   .brut,
-  .doute {
+  .doute,
+  .trouvaille {
     display: none;
   }
   /* Avant la lecture, une pièce n'a que son nom d'origine. */
@@ -150,8 +169,14 @@ const regles = ({ k }: (typeof pieces)[number]) =>
   .lus .doutant .doute {
     display: block;
   }
-  .lus .doutant .detail {
+  .lus .doutant .detail,
+  .lus .trouve .detail {
     display: none;
+  }
+  .lus .trouve .trouvaille {
+    display: block;
+    color: var(--nuit);
+    font-weight: 560;
   }
   .vrac .piece {
     justify-content: center;
@@ -250,7 +275,49 @@ const regles = ({ k }: (typeof pieces)[number]) =>
     visibility: hidden;
   }
 
+  /* Le message prêt, posé devant le bac. Opaque : la scène 3D reste derrière. */
+  .feuillet {
+    position: relative;
+    max-width: 27rem;
+    margin: 0.9rem 0 0 auto;
+    background: #fff;
+    border: 1px solid var(--filet);
+  }
+  :global(.anime) .arrive:not(.rempli) + .feuillet {
+    opacity: 0;
+    visibility: hidden;
+  }
+  .feuillet {
+    transition: opacity 0.5s ease 1.1s;
+  }
+  .feuillet a {
+    display: grid;
+    gap: 0.15rem;
+    padding: 0.8rem 1.1rem 0.9rem;
+    line-height: 1.3;
+    text-decoration: none;
+  }
+  .feuillet b {
+    font-weight: 580;
+  }
+  .feuillet span {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+
+  /* Devant le casier de la scène 3D, le feuillet se pose assez bas pour laisser lire les noms des cases. */
+  @media (min-width: 52.01rem) {
+    :global(.univers) .feuillet {
+      margin-top: 12.5rem;
+    }
+  }
+
   @media (max-width: 52rem) {
+    .feuillet {
+      max-width: none;
+      margin: 0.6rem calc(0.4 * var(--marge)) 0;
+    }
     .casiers,
     .casiers.vrac {
       --h: clamp(2.75rem, 7svh, 3.75rem);

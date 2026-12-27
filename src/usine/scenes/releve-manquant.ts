@@ -23,6 +23,8 @@ const yDe = (r: number) => SOCLE + E + H / 2 + r * (H + E);
 /** Colonne et rangée (comptée du bas) d'une place. La place vide est au milieu, à hauteur d'yeux. */
 const lieuDe = (place: number) => [(place - 1) % COLONNES, RANGEES - 1 - Math.floor((place - 1) / COLONNES)] as const;
 const TROU = 5;
+/** Le suivi des factures clients : il saute des numéros. Son bord s'allume quand la page le dit, à la troisième étape. */
+const TABLEAU = 12;
 const [CT, RT] = lieuDe(TROU);
 /** Chemise de casier. */
 const LC = 0.6;
@@ -129,9 +131,9 @@ export default function creer(leger: boolean): Scene {
       M.makeRotationY(jour ? Math.PI : 0).setPosition(x + xDe(c) * sens, yDe(r), -(face + sens * (PROF - 0.02)));
       volets.setMatrixAt(volets.count++, M);
     };
-    const ranger = (i: number, place: number, pale: number) => {
+    const ranger = (i: number, place: number, pale: number, lue = false) => {
       const [c, r] = lieuDe(place);
-      poser(i, xDe(c) * sens, yDe(r) - H / 2 + 0.002, face + sens * 0.05, 5, 0, false, pale);
+      poser(i, xDe(c) * sens, yDe(r) - H / 2 + 0.002, face + sens * 0.05, 5, 0, lue, pale);
       fermer(c, r);
     };
 
@@ -162,7 +164,7 @@ export default function creer(leger: boolean): Scene {
         const parDefilement = trompe ? 0 : borne(range * 1.6 - departs[i]! * 0.05);
         const t = Math.max(parFilm, parDefilement);
         ouvertes -= lisse(0.8, 1, t);
-        if (t >= 1) return ranger(i, p.place, pale);
+        if (t >= 1) return ranger(i, p.place, pale, p.place === TABLEAU && film > FIN[2]! && film <= FIN[3]!);
         if (t === 0 && sBac === null) return;
         /* Départ droit vers le haut, arrivée de face : une pièce ne traverse jamais une tablette. */
         const [c, r] = lieuDe(p.place);
