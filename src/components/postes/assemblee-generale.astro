@@ -1,7 +1,7 @@
 ---
 /*
   L'assemblée générale. L'ordre du jour est un store : une lame par point.
-  Un point contrôlé se ferme, blanc et plein, avec sa preuve. La toiture se rouvre, les fenêtres de toit attendent le visiteur.
+  Un point contrôlé se ferme, blanc et plein, avec sa preuve. La toiture se rouvre, et reste ouverte : c'est elle qui attend le visiteur.
 */
 import type { CollectionEntry } from "astro:content";
 import { classesA } from "../../scripts/postes";
@@ -29,10 +29,11 @@ interface Lame {
   n?: string;
   nom: string;
   precision?: string;
+  /** Ce que le dossier ne contient pas, dit au moment de décider. */
+  manque?: string;
   preuve?: string;
   tranche?: string;
   rouvre?: boolean;
-  attend?: boolean;
   sans_vote?: boolean;
   envoi?: boolean;
   pieces?: Piece[];
@@ -43,12 +44,11 @@ interface Lame {
 */
 const reglesPiece = (l: Lame, p: Piece) => {
   if (l.envoi) return "pale:1-1 vu:3-3 corrige:3";
-  if (l.attend) return `vu:1-1 attendu:${fin}`;
-  if (l.rouvre) return `pale:1-1 vu:2-2 dit:4-4 egal:5-5 redit:6 ${p.perime ? "revu:4-5 perime:4" : "revu:5-5"}`;
+  if (l.rouvre) return `pale:1-1 vu:2-2 dit:4-4 egal:5-5 redit:${fin} ${p.perime ? "revu:4 perime:4" : "revu:5-5"}`;
   if (p.faux) return "pale:1-1 vu:2-2 corrige:2";
   return p.demande ? "vu:1-2" : "pale:1-1 vu:2-2";
 };
-const reglesLame = (l: Lame) => (l.rouvre ? "ferme:2-3 rouvert:4-5 egal:5-5" : l.attend ? `attend:${fin}` : l.envoi ? "ferme:3" : "ferme:2");
+const reglesLame = (l: Lame) => (l.rouvre ? `ferme:2-3 rouvert:4-5 egal:5-5 attend:${fin}` : l.envoi ? "ferme:3" : "ferme:2");
 
 const lames = (poste.lames as Lame[]).map((l, r) => ({
   ...l,
@@ -65,12 +65,13 @@ const lames = (poste.lames as Lame[]).map((l, r) => ({
   <ul class="lames" role="list" aria-label={poste.liste}>
     {
       lames.map((l) => (
-        <li class:list={["lame", { sansvote: l.sans_vote, rouvre: l.rouvre, tranche: l.attend }, ...classesA(l.regles, fin)]} style={`--r:${l.r}`} data-classes={l.regles}>
+        <li class:list={["lame", { sansvote: l.sans_vote, rouvre: l.rouvre }, ...classesA(l.regles, fin)]} style={`--r:${l.r}`} data-classes={l.regles}>
           <span class="point">
             <span class="n">{l.n}</span>
             <span class="sujet">
               {l.nom}
-              {l.precision && <span class="precision">{l.precision}</span>}
+              {l.precision && <span class="precision">{arrive ? l.tranche : l.precision}</span>}
+              {l.manque && !arrive && <span class="manque">{l.manque}</span>}
             </span>
           </span>
           {l.preuve && <span class="preuve">{l.preuve}</span>}
@@ -88,7 +89,7 @@ const lames = (poste.lames as Lame[]).map((l, r) => ({
                   <b class="nom">{p.piece.case!.nom}</b>
                   <span class="detail">{p.piece.case!.detail}</span>
                   {p.faux && <s class="faux">{p.faux}</s>}
-                  <span class:list={["clef", { corrigee: p.faux }]}>{arrive && l.tranche ? l.tranche : p.mot}</span>
+                  <span class:list={["clef", { corrigee: p.faux }]}>{p.mot}</span>
                   {p.unite && <span class="unite">{p.unite}</span>}
                   {p.etat && <span class="controle">{p.etat}</span>}
                   {p.egal && <span class="montant">{p.egal}</span>}
@@ -177,14 +178,23 @@ const lames = (poste.lames as Lame[]).map((l, r) => ({
       font-stretch 0.7s var(--pose),
       font-weight 0.7s var(--pose);
   }
-  .precision {
+  .precision,
+  .manque {
     display: none;
     margin-left: 0.75rem;
     font-size: 0.875rem;
+    font-stretch: 100%;
     font-weight: 400;
   }
-  .egal .precision {
+  .egal .precision,
+  .attend .manque,
+  .arrive .precision {
     display: inline;
+  }
+  /* Ce qui manque au dossier se lit en cyan, comme la pièce attendue. */
+  .manque {
+    color: var(--accent);
+    font-weight: 560;
   }
   :is(.attend, .rouvert) .sujet {
     font-stretch: 116%;
@@ -201,6 +211,12 @@ const lames = (poste.lames as Lame[]).map((l, r) => ({
   }
   .lame:has(.feuillet + .feuillet) .feuillet {
     flex-basis: calc(14rem - 1.5px);
+  }
+  /* De deux pièces, la première est plus courte : ce qui manque au dossier se lit à côté du nom du point. */
+  @media (min-width: 52.0625rem) {
+    .lame:has(.feuillet + .feuillet) .feuillet:has(+ .feuillet) {
+      flex-basis: 12.5rem;
+    }
   }
 
   /* La pièce qui prouve le point : le bout de la lame, que l'on peut ouvrir. */
@@ -287,17 +303,9 @@ const lames = (poste.lames as Lame[]).map((l, r) => ({
     outline: 1px solid var(--discret);
     outline-offset: -1px;
   }
-  .perime.revu .piece,
-  .attendu .piece {
+  .perime.revu .piece {
     outline: 2px solid var(--accent);
     outline-offset: -2px;
-  }
-  .attendu .piece {
-    background: var(--nuit);
-    color: var(--texte);
-  }
-  .attendu .piece::before {
-    background: var(--accent);
   }
 
   /* Le dossier partagé tel qu'il est : neuf fichiers posés devant le store ouvert. */
@@ -372,10 +380,10 @@ const lames = (poste.lames as Lame[]).map((l, r) => ({
   .arrive .piece::before {
     background: #aebbc2;
   }
-  .arrive :is(.rouvre, .tranche) :is(.point)::before {
+  .arrive .rouvre .point::before {
     scale: 1;
   }
-  .arrive :is(.rouvre, .tranche) .piece {
+  .arrive .rouvre .piece {
     background: #fff;
     color: var(--jour-texte);
     outline: 0;
@@ -417,6 +425,25 @@ const lames = (poste.lames as Lame[]).map((l, r) => ({
     }
     .lame:has(.feuillet + .feuillet) .feuillet {
       flex-basis: calc(12rem - 1.5px);
+    }
+    .lame:has(.feuillet + .feuillet) .feuillet:has(+ .feuillet) {
+      flex-basis: 10rem;
+    }
+    .piece,
+    .precision,
+    .manque,
+    :is(.attend, .rouvert) .sujet {
+      font-stretch: 88%;
+    }
+    .piece {
+      gap: 0.4rem;
+    }
+    .unite {
+      margin-left: -0.15rem;
+    }
+    .precision,
+    .manque {
+      margin-left: 0.5rem;
     }
   }
   @media (max-width: 52rem) {
@@ -461,7 +488,9 @@ const lames = (poste.lames as Lame[]).map((l, r) => ({
     .lame:has(.feuillet + .feuillet) .feuillet {
       flex: 0 0 auto;
     }
-    .egal .precision {
+    .egal .precision,
+    .attend .manque,
+    .arrive .precision {
       display: none;
     }
     :is(.attend, .rouvert) .sujet {
