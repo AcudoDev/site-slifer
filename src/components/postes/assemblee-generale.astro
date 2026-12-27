@@ -1,13 +1,13 @@
 ---
 /*
   L'assemblée générale. L'ordre du jour est un store : une lame par point.
-  Un point contrôlé se ferme, blanc et plein, avec sa preuve. Le huitième se rouvre, le dixième attend le visiteur.
+  Un point contrôlé se ferme, blanc et plein, avec sa preuve. La toiture se rouvre, les fenêtres de toit attendent le visiteur.
 */
 import type { CollectionEntry } from "astro:content";
 import { classesA } from "../../scripts/postes";
 interface Props {
   cas: CollectionEntry<"cas">["data"];
-  /** Le dossier une fois le devis à jour arrivé. */
+  /** Le dossier une fois la réponse du couvreur arrivée. */
   arrive?: boolean;
 }
 const { cas, arrive = false } = Astro.props;
@@ -18,6 +18,8 @@ interface Piece {
   fichier: string;
   mot: string;
   faux?: string;
+  /** Ce que compte « mot », écrit après lui. */
+  unite?: string;
   etat?: string;
   egal?: string;
   perime?: boolean;
@@ -43,6 +45,7 @@ const reglesPiece = (l: Lame, p: Piece) => {
   if (l.envoi) return "pale:1-1 vu:3-3 corrige:3";
   if (l.attend) return `vu:1-1 attendu:${fin}`;
   if (l.rouvre) return `pale:1-1 vu:2-2 dit:4-4 egal:5-5 redit:6 ${p.perime ? "revu:4-5 perime:4" : "revu:5-5"}`;
+  if (p.faux) return "pale:1-1 vu:2-2 corrige:2";
   return p.demande ? "vu:1-2" : "pale:1-1 vu:2-2";
 };
 const reglesLame = (l: Lame) => (l.rouvre ? "ferme:2-3 rouvert:4-5 egal:5-5" : l.attend ? `attend:${fin}` : l.envoi ? "ferme:3" : "ferme:2");
@@ -86,6 +89,7 @@ const lames = (poste.lames as Lame[]).map((l, r) => ({
                   <span class="detail">{p.piece.case!.detail}</span>
                   {p.faux && <s class="faux">{p.faux}</s>}
                   <span class:list={["clef", { corrigee: p.faux }]}>{arrive && l.tranche ? l.tranche : p.mot}</span>
+                  {p.unite && <span class="unite">{p.unite}</span>}
                   {p.etat && <span class="controle">{p.etat}</span>}
                   {p.egal && <span class="montant">{p.egal}</span>}
                 </a>
@@ -273,7 +277,10 @@ const lames = (poste.lames as Lame[]).map((l, r) => ({
   .corrige .faux {
     text-decoration: line-through;
   }
-  /* Le devis périmé : le papier s'éteint, il ne prouve plus rien. */
+  .unite {
+    margin-left: -0.35rem;
+  }
+  /* Le devis incomplet : le papier s'éteint, il ne prouve plus rien. */
   .perime .piece {
     background: var(--nuit);
     color: var(--texte);
@@ -316,7 +323,7 @@ const lames = (poste.lames as Lame[]).map((l, r) => ({
   .vrac .feuillet:nth-child(even) .piece {
     rotate: 1.1deg;
   }
-  .vrac :is(.clef, .faux, .controle, .montant) {
+  .vrac :is(.clef, .faux, .unite, .controle, .montant) {
     display: none;
   }
   .vrac :is(.nom, .detail) {
@@ -351,7 +358,7 @@ const lames = (poste.lames as Lame[]).map((l, r) => ({
     outline-offset: 2px;
   }
 
-  /* Lundi 10 mai, dans le hall clair : le devis à jour referme le point 8. */
+  /* Lundi 10 mai, dans le hall clair : la réponse du couvreur referme la toiture, sans lui. */
   .arrive {
     --lame: #fff;
     --bord: #aebbc2;
@@ -439,6 +446,9 @@ const lames = (poste.lames as Lame[]).map((l, r) => ({
     }
     .piece {
       gap: 0.3rem;
+    }
+    .unite {
+      margin-left: 0;
     }
     .piece::before {
       width: 1.2rem;

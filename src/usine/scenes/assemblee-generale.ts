@@ -11,7 +11,7 @@ import type { Etat } from "../vues";
 
 interface Assemblee extends Donnees {
   lames: { n: string; mot: string; pieces: number[] }[];
-  /** Rangs comptés de 1 : la lame qui se rouvre, celle qui attend une décision, celle de l'envoi, et le devis expiré. */
+  /** Rangs comptés de 1 : la lame qui se rouvre, celle qui attend une décision, celle de l'envoi, et le devis incomplet. */
   rouvre: number;
   attend: number;
   envoi: number;
@@ -40,7 +40,7 @@ const OUVERTE = 90;
 const ROUVERTE = 50;
 const ATTENTE = 60;
 
-/** Fin de chaque étape du film, en secondes : les demandes, les lames, l'envoi, le devis expiré, les travaux égaux, la décision. */
+/** Fin de chaque étape du film, en secondes : les demandes, les lames, l'envoi, le devis incomplet, les travaux égaux, la décision. */
 const FIN = [0, 1.4, 5.4, 6.9, 8.7, 9.7, 10.6];
 
 export default function creer(leger: boolean): Scene {
@@ -201,7 +201,7 @@ export default function creer(leger: boolean): Scene {
         const t = jour ? 1 : Math.max(borne((film - t0) / 0.62), 0);
         let angle = OUVERTE * (1 - Math.max(doux(t), deja(i)));
         if (i === rouvre) {
-          /* Elle s'était fermée. Elle s'ouvre en grand pour rendre le devis expiré, puis reste inclinée. */
+          /* Elle s'était fermée. Elle s'ouvre en grand pour rendre le devis incomplet, puis reste inclinée. */
           const r = film - FIN[3]!;
           const rend = jour ? ROUVERTE : r < 1.25 ? va(0, OUVERTE, r / 0.5) : va(OUVERTE, ROUVERTE, (r - 1.25) / 0.5);
           angle = Math.max(angle, ROUVERTE * deja(i), r > 0 || jour ? rend : 0);
@@ -230,7 +230,7 @@ export default function creer(leger: boolean): Scene {
     const demande = jour ? 0 : Math.max(deja(attend), borne((film - FIN[5]! - 0.2) / 0.5));
     force.value = demande * (1 - borne((g - (choix ? 0 : 0.6)) * 3)) * (1 - leve);
     tour.visible &&= force.value > 0.02;
-    /* À travaux égaux : un trait passe sur le point 8, où restent deux devis à comparer. */
+    /* À travaux égaux : un trait passe sur la toiture, où restent deux devis à comparer. */
     const compare = (film - FIN[4]!) / 0.9;
     trait.visible = !jour && !range && compare > 0 && compare < 1;
     if (trait.visible) trait.matrix.multiply(M.makeTranslation((doux(compare) - 0.5) * (L - 0.03), 0, 0));
@@ -276,7 +276,7 @@ export default function creer(leger: boolean): Scene {
           pale: rendu > 0 ? 0.45 * rendu : 0,
         });
       });
-    /* Le lendemain, le devis à jour vient du visiteur et passe par la lame du point 8. */
+    /* Le lundi, la réponse du couvreur vient du visiteur et passe par la lame de la toiture. */
     if (retourne && arrivee > 0 && arrivee < 0.7) {
       const v = doux(borne(arrivee / 0.66));
       chemises.poser({ image: d!.pieces.length, x, y: va(0.95, yDe(rouvre) + 0.05, v / 0.8), s: va(s0 - 1.5, JOUR - 0.35, v), angle: va(4, 90, (v - 0.2) / 0.6), lacet: 180, lue: true });
