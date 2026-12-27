@@ -18,7 +18,7 @@ hero:
   mention: Exemple fictif, inventé pour la démonstration
 
 # Durée réelle du traitement, une fois mesurée. Vide : rien ne s'affiche.
-temps: ""
+temps: 2 minutes 30
 
 envoi:
   dossier: Session de juin, dossier fictif
@@ -30,7 +30,7 @@ envoi:
     - quand: Lundi 20 septembre, 16 h 10
       texte: Le plan d'audit, envoyé par le certificateur.
     - quand: Mardi 21 septembre, 8 h 50
-      texte: "Claire Monestrel, assistante : « Voici l'export des inscrits. Pour juin, il me semble que tout y est, il y a six pages dans le scan. »"
+      texte: "Claire Monestrel, assistante : « Voici l'export des inscrits de juin. Il y a six pages dans le scan des grilles, il me semble que tout y est. »"
     - quand: Dossier de la session
       texte: Le programme, les deux versions de la procédure, le scan des grilles, un message et les questionnaires.
     - quand: Dossier « Préparation audit »
@@ -51,7 +51,7 @@ etapes:
     preuve: "Pages 3 et 4 : la même grille, celle de M. Duransol"
     etat: 5 sur 6
   - phrase: L'une est datée de 2026. Vous pouvez prouver l'erreur.
-    preuve: Ce modèle de grille est de février 2027, le scan du 11 juin 2027.
+    preuve: Ce modèle de grille est de février 2027. En juin 2026, il n'existait pas.
     etat: 5 sur 6
   - phrase: Une sixième grille se présente. Sa date est impossible.
     preuve: Datée du 11 juin, créée le 17 septembre, sur un modèle de septembre
@@ -82,7 +82,7 @@ poste:
     - { fichier: PROC-EVAL_v4.pdf, ligne: 1, nom: Version 4, detail: septembre, des: 2, apart: 2 }
     - { fichier: scan_grilles_0611.pdf, ligne: 2, nom: Grille, detail: 11/06/2027, des: 3, signee: true }
     - { fichier: scan_grilles_0611.pdf, ligne: 3, nom: Grille, detail: 11/06/2027, des: 3, signee: true }
-    - { fichier: scan_grilles_0611.pdf, ligne: 4, nom: Grille, detail: 11/06/2026, des: 3, signee: true, faux: 4, preuve: scan du 11/06/2027 }
+    - { fichier: scan_grilles_0611.pdf, ligne: 4, nom: Grille, detail: 11/06/2026, des: 3, signee: true, faux: 4, preuve: modèle de février 2027 }
     - { fichier: scan_grilles_0611.pdf, ligne: 4, nom: En double, detail: page 4, des: 3, apart: 3 }
     - { fichier: scan_grilles_0611.pdf, ligne: 5, nom: Grille, detail: 11/06/2027, des: 3, signee: true }
     - { fichier: scan_grilles_0611.pdf, ligne: 6, nom: Grille, detail: 11/06/2027, des: 3, signee: true }
@@ -135,7 +135,7 @@ arrivee:
       - Annonce le délai et propose une autre date.
       - "Relais : appelle trop tard. À retravailler."
       - Retour fait à l'oral avant de partir.
-  lu: Des notes du jour même, versées sous leur vrai nom. Elles ne remplacent pas la grille.
+  lu: Des notes du jour même, sans signature ni niveau par objectif. Elles se montrent telles quelles et ne remplacent pas la grille.
 
 # « reçu tel quel » d'abord, « lu » ensuite. Entre deux doubles étoiles : la preuve, surlignée une fois la pièce lue.
 pieces:
@@ -244,16 +244,17 @@ pieces:
     envoi: 3
     genre: feuille
     propre: Les grilles d'évaluation, scannées
-    date: 11 juin 2027, 17 h 32
+    date: 11 juin 2027
     etat: pret
     note: Six pages, cinq grilles
     lu: Six pages, mais les pages 3 et 4 sont la même. Celle de M. Orsival n'y est pas.
     papier:
       forme: grille
       de: Grilles PED-07 version 3
-      nature: Scan du copieur, vendredi 11 juin 2027, 17 h 32. Six pages
+      nature: Scan du copieur, six pages
       infos:
         - "Signées : Judith Lancrevol"
+        - "Imprimé au bas de chaque page : **PED-07, version 3, février 2027**"
       colonnes: [Page, Stagiaire, Date écrite, Objectif 1, Objectif 2, Objectif 3, Observation]
       lignes:
         - ["1", Anselval Romain, "11/06/2027", acquis, acquis, acquis, Très à l'aise.]
@@ -349,8 +350,8 @@ decision:
       effet: Le manque reste entier, et vous l'annoncez avec sa correction.
       si: Si vous notez l'écart et corrigez la cause
       joint: noter l'écart et corriger la cause
-      titre: Votre dossier dit ce qui manque, et ce que vous avez changé.
-      texte: La fiche d'écart est rédigée. Quatre corrections sont proposées. Il reste à nommer un responsable et une échéance.
+      titre: Votre dossier dit ce qui manque, et ce que vous changez.
+      texte: La fiche d'écart est rédigée, avec trois changements pour vos prochaines sessions. Il reste à nommer un responsable et une échéance.
       risque_titre: Ce que vous risquez
       risque: Une correction commencée ne remplace pas l'évaluation de juin. L'auditrice apprécie, le certificateur décide.
       principal: ecart
@@ -372,9 +373,9 @@ decision:
       si: Si vous faites repasser l'évaluation à M. Orsival
       joint: faire repasser l'évaluation à M. Orsival
       titre: M. Orsival repasse son évaluation, à sa vraie date.
-      texte: L'invitation est écrite, avec deux dates avant l'audit. La grille sera celle en vigueur ce jour-là, signée ce jour-là.
+      texte: L'invitation est écrite, avec deux dates avant l'audit. Il reste le lieu à compléter. La grille sera celle en vigueur ce jour-là, signée ce jour-là.
       risque_titre: Ce que cela ne fait pas
-      risque: Plus de trois mois ont passé. Cette grille répare pour M. Orsival, elle ne prouve pas l'évaluation de juin. Il faut son accord et celui de son entreprise.
+      risque: Plus de trois mois ont passé. Cette grille répare pour M. Orsival, elle ne prouve pas l'évaluation de juin. Il faut son accord, et celui de son employeur s'il en a un.
       principal: invitation
       autres: [bordereau, ecart, sessions, dire, traitement]
 
@@ -401,31 +402,37 @@ documents:
       lignes:
         - ["1. Anselval Romain", "Grille, scan p. 1", "11/06/2027", acquis, acquis, acquis, ""]
         - ["2. Belcourtis Nadia", "Grille, scan p. 2", "11/06/2027", acquis, acquis, en cours, ""]
-        - ["3. Duransol Patrice", "Grille, scan p. 3", "écrite 11/06/2026", en cours, acquis, acquis, Erreur d'année sur l'original. Scan du 11/06/2027 à 17 h 32. Modèle en vigueur depuis le 1er février 2027.]
+        - ["3. Duransol Patrice", "Grille, scan p. 3", "écrite 11/06/2026", en cours, acquis, acquis, "Année 2026 écrite sur la grille, un modèle de février 2027. Original non corrigé, date à faire confirmer par la formatrice."]
         - ["4. Guilvèdre Karim", "Grille, scan p. 5", "11/06/2027", acquis, acquis, acquis, ""]
         - ["5. Morvaillan Sonia", "Grille, scan p. 6", "11/06/2027", acquis, acquis, acquis, ""]
         - ["6. Orsival Bastien", "**Grille manquante**", "", "", "", "", Voir fiche d'écart.]
   - id: ecart
     nom: La fiche d'écart
     detail: Ce qui se rattrape, et ce qui ne se rattrape pas
-    titre: Fiche d'écart, ouverte le mardi 21 septembre 2027
+    titre: Fiche d'écart, mardi 21 septembre 2027
     texte: |
-      **Constat :** la grille d'évaluation PED-07 de M. Bastien Orsival n'existe pas au dossier de la session S2027-037. M. Orsival a signé ses quatre demi-journées.
+      **Constat :** session S2027-037, six stagiaires présents, cinq évaluations écrites. Celle de M. Bastien Orsival manque. Il a signé ses quatre demi-journées.
 
       **Règle non suivie :** procédure version 3. « Le formateur remplit et signe une grille PED-07 version 3 le jour même. » « La session est close quand le nombre de grilles est égal au nombre de présents. »
 
-      **Cause connue :** plus de grille vierge en salle, selon la formatrice. Rien au dossier ne montre que les grilles ont été comptées, ni que son message du 14 juin a eu une suite.
+      **Cause connue :** la formatrice n'avait plus de grille vierge quand M. Orsival est passé, en dernier, vers 16 h 40. Elle l'a signalé le 14 juin et comptait s'en occuper dans la semaine.
+
+      **Ce qu'aucune pièce ne dit :** ce qui a été fait après le 14 juin, et qui a clos la session. Six pages scannées pour six présents : le doublon a pu masquer le manque.
 
       **Étendue :** les douze sessions closes depuis le dernier audit sont contrôlées. Le tableau est joint.
 
-      **Ce qui ne se rattrape pas :** la grille du 11 juin. Personne ne la remplit aujourd'hui.
+      **Ce qui ne se rattrape pas :** la grille du 11 juin. Aucune ne sera remplie ou datée après coup.
 
       **Ce qui se rattrape, à valider par vous :**
 
-      1. Demander à la formatrice ce qu'elle a gardé de juin, tel quel.
-      2. Proposer à M. Orsival une nouvelle mise en situation, sur la grille en vigueur, datée du jour où elle a lieu.
-      3. Mettre une réserve de grilles vierges dans chaque salle.
-      4. Le soir de chaque session, comparer les grilles aux présents, et prévenir le formateur le jour même.
+      - Demander à la formatrice si elle a gardé une trace du 11 juin.
+      - Proposer à M. Orsival une nouvelle évaluation, datée du jour où elle a lieu.
+
+      **Ce qui change pour les prochaines sessions, à valider par vous :**
+
+      1. Avant la session, le formateur reçoit une grille au nom de chaque inscrit et deux vierges de réserve.
+      2. À la clôture, le pointage se fait stagiaire par stagiaire. Compter les pages ne suffit pas.
+      3. Une grille signalée manquante bloque la clôture.
 
       **Responsable :** ____ **Échéance :** ____
   # Compté sur les mêmes lignes que « volume », plus bas : les deux se changent ensemble.
@@ -435,71 +442,83 @@ documents:
     titre: Évaluations des acquis, sessions closes depuis le 17 décembre 2026
     texte: |
       Une évaluation attendue par stagiaire présent à l'évaluation. Deux inscriptions annulées et un absent noté par le formateur ne sont pas comptés.
+
+      **Le plus pressé :** M. Soubergne n'a pas encore été évalué. Sa formatrice a prévu une visio le jeudi 23 septembre à 9 h. Sa grille devra porter ce jour-là.
+
+      **Les messages :** quatre sont prêts, un par formateur concerné. Régis Montcornel n'a rien à fournir.
     tableau:
-      colonnes: [Session, Attendues, Reste à régler]
+      colonnes: [Session, Attendues, Trouvées, Reste à régler]
       lignes:
-        - ["Organiser le travail de son équipe, 14 et 15 janvier", "6", "1 à vérifier"]
-        - ["Écrire des courriers clairs, 26 et 27 janvier", "6", "rien"]
-        - ["Conduire un entretien difficile, 16 et 17 février", "6", "2 à vérifier"]
-        - ["Animer une réunion d'équipe, 11 et 12 mars", "6", "1 à vérifier"]
-        - ["Prendre la parole en public, 25 mars", "6", "1 à vérifier"]
-        - ["Animer une réunion d'équipe, 8 et 9 avril", "6", "1 absente, 1 à vérifier"]
-        - ["Devenir tuteur en entreprise, 11 et 12 mai", "7", "2 à vérifier"]
-        - ["Prendre la parole en public, 25 mai", "6", "2 absentes"]
-        - ["Accueillir un public en difficulté, 10 et 11 juin", "6", "1 absente, 1 à vérifier"]
-        - ["Conduire un entretien difficile, 29 et 30 juin", "6", "2 à vérifier"]
-        - ["Devenir tuteur en entreprise, 8 et 9 juillet", "6", "1 à vérifier"]
-        - ["Accueillir un public en difficulté, 14 et 15 septembre", "6", "1 absente, 1 à vérifier"]
-        - ["**Total**", "**73**", "**5 absentes, 13 à vérifier**"]
+        - ["Organiser le travail de son équipe, 14 et 15 janvier", "6", "6", "Crespinoy : année de la date"]
+        - ["Écrire des courriers clairs, 26 et 27 janvier", "6", "6", "rien"]
+        - ["Conduire un entretien difficile, 16 et 17 février", "6", "6", "Garennoux et Pradeline : ancienne grille"]
+        - ["Animer une réunion d'équipe, 11 et 12 mars", "6", "6", "Kerdaléas : signature"]
+        - ["Prendre la parole en public, 25 mars", "6", "6", "Guillomard : deux saisies différentes"]
+        - ["Animer une réunion d'équipe, 8 et 9 avril", "6", "5", "Desrochais : **absente**. Loubressac : objectif 3 vide"]
+        - ["Devenir tuteur en entreprise, 11 et 12 mai", "7", "6", "Escoubain et Morteville : un seul test, sans nom, pour deux"]
+        - ["Prendre la parole en public, 25 mai", "6", "4", "Ferrandois et Lorivel : **absentes**"]
+        - ["Accueillir un public en difficulté, 10 et 11 juin", "6", "5", "Orsival : **absente**. Duransol : année de la date"]
+        - ["Conduire un entretien difficile, 29 et 30 juin", "6", "6", "Berthenay : deux cases cochées. Daubrivel : photo floue"]
+        - ["Devenir tuteur en entreprise, 8 et 9 juillet", "6", "5", "Grésivac : ni grille, ni absence écrite"]
+        - ["Accueillir un public en difficulté, 14 et 15 septembre", "6", "5", "Soubergne : **absente**, visio le 23. Hauterin : ancienne grille"]
+        - ["**Total**", "**73**", "**66**", "**5 absentes, 13 à vérifier**"]
   - id: dire
     nom: Ce que vous pourrez dire le 12 octobre
     detail: Selon ce qui sera arrivé d'ici là
     titre: Si l'auditrice choisit la session de juin
     texte: |
-      **Dans tous les cas :** « Voici la procédure qui s'appliquait en juin et cinq évaluations sur six. La sixième manque. Nous l'avons constaté le 21 septembre, voici la fiche d'écart et ce que nous avons changé. Sur la troisième grille, l'année écrite est fausse : le scan est du 11 juin 2027. »
+      **Dans tous les cas :** « Pour la session des 10 et 11 juin, six stagiaires étaient présents et cinq grilles ont été remplies. Celle de Bastien Orsival ne l'a pas été : la formatrice n'avait plus de grille vierge, et notre règle n'a pas été suivie. Nous l'avons relevé nous-mêmes le 21 septembre. Voici le bordereau et la fiche d'écart. » Ajoutez ce que vous avez changé, si c'est fait.
 
-      **Si une note de juin a été retrouvée :** « Voici ce que la formatrice a gardé de ce jour-là. Ce n'est pas la grille, et nous ne la présentons pas comme telle. »
+      **Si une trace de juin est retrouvée :** « Voici ce que la formatrice avait gardé du 11 juin, avec son message et la date de son envoi. Nous n'y avons rien ajouté. »
 
-      **Si M. Orsival a repassé l'évaluation :** « Voici une nouvelle évaluation. Elle porte le jour où elle a eu lieu. Elle ne remplace pas celle de juin. »
+      **Si M. Orsival a repassé l'évaluation :** « Voici une nouvelle évaluation, sur la grille en vigueur et à sa vraie date. Elle dit ce qu'il sait faire aujourd'hui, elle ne remplace pas la grille de juin. »
+
+      **À ne pas dire :** que le dossier est complet, ni ce que l'auditrice ou le certificateur vont conclure.
 
       C'est vous qui répondez, ou un salarié permanent que vous mandatez. La règle ne permet plus à un consultant extérieur de participer à l'audit.
   - id: message
     nom: Le message à la formatrice
     detail: À valider avant envoi
     a: Judith Lancrevol
-    objet: Session des 10 et 11 juin, évaluation de Bastien Orsival. Réponse attendue le vendredi 24 septembre
+    objet: Session des 10 et 11 juin, évaluation de Bastien Orsival
     texte: |
       Bonjour Judith,
 
-      Nous préparons l'audit du 12 octobre. La grille de Bastien Orsival n'est pas au dossier de votre session des 10 et 11 juin. Votre message du 14 juin dit que vous l'avez évalué à l'oral, sans grille.
+      Nous préparons notre audit du 12 octobre. Pour la session des 10 et 11 juin, il nous manque l'évaluation de Bastien Orsival. Le 14 juin, vous nous aviez écrit que vous n'aviez plus de grille vierge et que vous vous en occupiez dans la semaine.
 
-      Avez-vous gardé une trace de ce jour-là : carnet, notes, feuille de passage, photo ? Si oui, envoyez-la telle quelle, sans la recopier.
+      Avez-vous gardé une trace de son passage du 11 juin : des notes, une photo, votre propre support, une saisie en ligne ? Envoyez-la telle quelle. Merci de ne rien compléter, dater ou signer aujourd'hui. Si vous n'avez rien gardé, dites-le-nous simplement.
 
-      Si vous n'avez rien, dites-le simplement. Ne remplissez pas de grille aujourd'hui.
+      Une autre question. La grille de Patrice Duransol porte la date du 11/06/2026. Quel jour l'avez-vous remplie ? Une réponse par message suffit, nous ne corrigeons pas la grille.
+
+      Pouvez-vous nous répondre d'ici le vendredi 24 septembre ?
 
       Merci,
       Corvenne Formation
   - id: suites
-    nom: Les deux suites
-    detail: Si une trace arrive, si rien n'arrive
-    titre: Vendredi 24 septembre, deux suites prêtes
+    nom: Pour lire sa réponse
+    detail: Ce qui compte comme évaluation, et ce qui n'en est pas une
+    titre: Vendredi 24 septembre, trois réponses possibles
     texte: |
-      **Une trace d'époque est arrivée :** elle entre au bordereau sous son vrai nom, « Notes manuscrites de la formatrice, 11 juin 2027 ». La grille reste notée manquante.
+      **Une trace complète :** elle porte le nom de M. Orsival, la date, un résultat par objectif et la signature de la formatrice. La procédure de juin l'accepte si la formatrice est extérieure à votre organisme. Aucune pièce ne le dit, c'est à vous de le préciser.
 
-      **Rien n'est arrivé :** le bordereau garde sa sixième ligne vide. La fiche d'écart dit que la formatrice a été interrogée, et à quelle date.
+      **Une trace incomplète :** elle se montre telle quelle, sous son vrai nom. La grille reste notée manquante.
+
+      **Rien :** la sixième ligne du bordereau reste vide. Vous gardez votre message et sa réponse avec la fiche d'écart.
   - id: invitation
     nom: L'invitation à M. Orsival
-    detail: À valider avant envoi
-    a: Bastien Orsival, avec copie à son entreprise, Négoce Audrevaux
-    objet: Votre formation des 10 et 11 juin, vingt minutes pour votre évaluation
+    detail: Lieu à compléter, puis à valider avant envoi
+    a: Bastien Orsival
+    objet: Votre formation des 10 et 11 juin, vingt minutes pour refaire le point
     texte: |
       Bonjour Monsieur Orsival,
 
-      Vous avez suivi en juin notre formation « Accueillir un public en difficulté ». Votre formatrice vous a évalué à l'oral, mais le résultat n'a pas été écrit. L'oubli vient de nous.
+      Vous avez suivi chez nous la formation « Accueillir un public en difficulté », les 10 et 11 juin. Nous n'avons pas d'évaluation écrite de votre mise en situation. Cet oubli vient de nous.
 
-      Accepteriez-vous d'en refaire une, avec Judith Lancrevol ? Elle dure dix minutes, suivies d'un retour. Deux dates sont possibles : le jeudi 30 septembre ou le mardi 5 octobre, à 9 h.
+      Nous vous proposons une nouvelle évaluation de vingt minutes : une mise en situation sur les trois objectifs de la formation, puis une courte autoévaluation. Elle portera la date du jour où vous la passerez.
 
-      Votre évaluation portera la date du jour où vous la passez. Vous en recevrez une copie.
+      Deux dates sont possibles, à 9 h : le jeudi 30 septembre ou le mardi 5 octobre. Laquelle vous convient ? Merci de nous répondre au plus tard le vendredi 24 septembre.
+
+      Lieu : ____
 
       Merci,
       Corvenne Formation
@@ -511,7 +530,7 @@ documents:
       - ["Six évaluations attendues, pas sept", "", "Sept inscrits. L'inscription de Mme Ferranville a été annulée le 2 juin 2027"]
       - ["La procédure de juin retrouvée", "", "Version 3, en vigueur du 1er février au 31 août 2027. La version 4 date du 1er septembre"]
       - ["Six pages scannées, cinq grilles", "", "Pages 3 et 4 : la même grille de M. Duransol, scannée deux fois"]
-      - ["Une année fausse, démontrée et laissée telle quelle", "", "11/06/2026 écrit. La grille version 3 date du 1er février 2027, le scan du 11 juin 2027 à 17 h 32"]
+      - ["Une année fausse, démontrée et laissée telle quelle", "", "11/06/2026 écrit sur un modèle imprimé en février 2027. La question est dans le message à la formatrice"]
       - ["Les objectifs comptés", "", "15 évalués, 13 acquis, 2 en cours : Mme Belcourtis, objectif 3 ; M. Duransol, objectif 1"]
       - ["Les questionnaires de satisfaction rangés ailleurs", "", "Ils servent à l'indicateur 30. La réponse de M. Orsival est son avis, pas une évaluation"]
       - ["La grille du 17 septembre écartée et signalée", "", "Datée du 11 juin 2027, créée le 17 septembre 2027 à 17 h 26, sur le modèle version 4, non signée. Qui l'a préparée, et pourquoi, le dossier ne le dit pas"]
@@ -524,7 +543,7 @@ apres_resultat:
 suite:
   titre: Mercredi 22 septembre. La formatrice retrouve son carnet.
   texte: Prévenue la veille, elle envoie une page du 11 juin. M. Orsival y est. Elle aurait pu n'avoir rien gardé, et votre fiche d'écart restait la même.
-  fin: "Mardi 12 octobre, 9 h. L'auditrice choisit ses sessions, dont celle de juin. Tout ce qui existe est au dossier, à sa vraie date. Ce qui manque est déjà écrit."
+  fin: "Mardi 12 octobre, 9 h. L'auditrice choisit ses sessions, dont celle de juin. Tout ce qui existe est au dossier, tel quel. Ce qui manque est déjà écrit."
   lien: Ouvrir la page du carnet
 
 # Les douze sessions depuis le dernier audit, un inscrit par ligne. « question » : évaluation absente, elle revient au visiteur.
@@ -533,18 +552,18 @@ volume:
   titre: L'auditrice peut choisir n'importe quelle session. Vous savez ce que contient chacune.
   texte: "Douze sessions, cinq formateurs, soixante-seize inscrits. Les évaluations sont telles que les formateurs les ont rendues : scannées de travers, photographiées, en tableau, en ligne, sur le modèle du formateur ou sur l'ancien. Le système les compte, puis rapproche les noms, les dates et les versions. Il ne note personne."
   unite: inscrits
-  temps: à mesurer
+  temps: 3 minutes 42
   etats:
     pret: en ordre, rien à reprendre
     ecarte: à vérifier avec le formateur, message déjà écrit
     question: évaluations absentes, à vous de décider
-  # Provisoire : tiré du corrigé, à remplacer par ce que le système a vraiment rendu.
+  # Ce que le système a rendu : les états tels quels, les motifs raccourcis.
   lot:
     - { nom: "Clément Auberval, 14 et 15 janvier", etat: pret }
-    - { nom: "Martine Crespinoy, 14 et 15 janvier", etat: ecarte, motif: "Année écrite 2026 au lieu de 2027." }
+    - { nom: "Martine Crespinoy, 14 et 15 janvier", etat: ecarte, motif: "Grille datée du 15 janvier 2026, un an avant la session." }
     - { nom: "Yacine Delormand, 14 et 15 janvier", etat: pret }
     - { nom: "Sylvie Fauvergne, 14 et 15 janvier", etat: pret }
-    - { nom: "Hervé Lestrangeau, 14 et 15 janvier", etat: pret }
+    - { nom: "Hervé Lestrangeau, 14 et 15 janvier", etat: pret, motif: "Écrit « Lestrangeot ». Le prénom et l'entreprise concordent." }
     - { nom: "Aude Pontarlin, 14 et 15 janvier", etat: pret }
     - { nom: "Flora Bastidon, 26 et 27 janvier", etat: pret }
     - { nom: "Igor Chaumerel, 26 et 27 janvier", etat: pret }
@@ -567,7 +586,7 @@ volume:
     - { nom: "Maëlle Tirvande, 11 et 12 mars", etat: pret }
     - { nom: "Arthur Belloncle, 25 mars", etat: pret }
     - { nom: "Camille Ferrandois, 25 mars", etat: pret }
-    - { nom: "Nathalie Guillomard, 25 mars", etat: ecarte, motif: "Deux saisies à quatorze minutes d'écart, résultats contraires." }
+    - { nom: "Nathalie Guillomard, 25 mars", etat: ecarte, motif: "Deux saisies à quatorze minutes d'écart, deux résultats différents." }
     - { nom: "Kévin Laurizan, 25 mars", etat: pret }
     - { nom: "Sandra Montbrial, 25 mars", etat: pret }
     - { nom: "Didier Rocheval, 25 mars", etat: pret }
@@ -575,14 +594,14 @@ volume:
     - { nom: "Paul Cazerive, 8 et 9 avril", etat: pret }
     - { nom: "Nassim Desrochais, 8 et 9 avril", etat: question, motif: "Seul son questionnaire de satisfaction est dans le scan." }
     - { nom: "Julie Evranchel, 8 et 9 avril", etat: pret, motif: "Inscription annulée le 30 mars. Rien n'est attendu." }
-    - { nom: "Vincent Loubressac, 8 et 9 avril", etat: ecarte, motif: "Aucun résultat pour l'objectif 3." }
+    - { nom: "Vincent Loubressac, 8 et 9 avril", etat: ecarte, motif: "Aucune case cochée pour l'objectif 3." }
     - { nom: "Hélène Quinternel, 8 et 9 avril", etat: pret }
     - { nom: "Tom Savarinel, 8 et 9 avril", etat: pret }
     - { nom: "Nadège Brancolet, 11 et 12 mai", etat: pret }
     - { nom: "Stéphane Corvelin, 11 et 12 mai", etat: pret }
-    - { nom: "Rachid Escoubain, 11 et 12 mai", etat: ecarte, motif: "Aucune copie à son nom. Une copie sans nom peut être la sienne." }
+    - { nom: "Rachid Escoubain, 11 et 12 mai", etat: ecarte, motif: "Aucun test à son nom. Un test sans nom peut être le sien." }
     - { nom: "Véronique Lambresac, 11 et 12 mai", etat: pret }
-    - { nom: "Quentin Morteville, 11 et 12 mai", etat: ecarte, motif: "Aucune copie à son nom. Une copie sans nom peut être la sienne." }
+    - { nom: "Quentin Morteville, 11 et 12 mai", etat: ecarte, motif: "Aucun test à son nom. Un test sans nom peut être le sien." }
     - { nom: "Estelle Noirmand, 11 et 12 mai", etat: pret }
     - { nom: "Bruno Tournelac, 11 et 12 mai", etat: pret }
     - { nom: "Paul Audressein, 25 mai", etat: pret }
@@ -593,7 +612,7 @@ volume:
     - { nom: "Thierry Valmorin, 25 mai", etat: pret }
     - { nom: "Romain Anselval, 10 et 11 juin", etat: pret }
     - { nom: "Nadia Belcourtis, 10 et 11 juin", etat: pret }
-    - { nom: "Patrice Duransol, 10 et 11 juin", etat: ecarte, motif: "Année écrite 2026. Le modèle et le scan montrent 2027." }
+    - { nom: "Patrice Duransol, 10 et 11 juin", etat: ecarte, motif: "Grille datée de 2026, sur un modèle de février 2027." }
     - { nom: "Chloé Ferranville, 10 et 11 juin", etat: pret, motif: "Inscription annulée le 2 juin. Rien n'est attendu." }
     - { nom: "Karim Guilvèdre, 10 et 11 juin", etat: pret }
     - { nom: "Sonia Morvaillan, 10 et 11 juin", etat: pret }
@@ -604,35 +623,35 @@ volume:
     - { nom: "Céline Marchivel, 29 et 30 juin", etat: pret }
     - { nom: "Cyril Marchivel, 29 et 30 juin", etat: pret, motif: "« Marchivel C. », reconnu par son entreprise." }
     - { nom: "Irène Septvaux, 29 et 30 juin", etat: pret }
-    - { nom: "Sophie Amblerac, 8 et 9 juillet", etat: pret }
+    - { nom: "Sophie Amblerac, 8 et 9 juillet", etat: pret, motif: "Date corrigée à la main, avec les initiales du formateur." }
     - { nom: "Julien Chanterel, 8 et 9 juillet", etat: pret }
     - { nom: "Marie-Laure Fontviel, 8 et 9 juillet", etat: pret }
     - { nom: "Omar Grésivac, 8 et 9 juillet", etat: ecarte, motif: "Deux demi-journées signées sur quatre, pas de grille, rien d'écrit." }
     - { nom: "Pascal Ollivergne, 8 et 9 juillet", etat: pret }
-    - { nom: "Chloé Ramberval, 8 et 9 juillet", etat: pret }
+    - { nom: "Chloé Ramberval, 8 et 9 juillet", etat: pret, motif: "Écrit « Cloé ». Le nom et l'entreprise concordent." }
     - { nom: "Kenza Bourdalin, 14 et 15 septembre", etat: pret }
     - { nom: "Robert Chasteneuil, 14 et 15 septembre", etat: pret }
     - { nom: "Laure Delvincey, 14 et 15 septembre", etat: pret }
     - { nom: "Mickaël Hauterin, 14 et 15 septembre", etat: ecarte, motif: "Grille à l'ancienne version, sans autoévaluation." }
     - { nom: "Justine Peyrollin, 14 et 15 septembre", etat: pret }
-    - { nom: "Adrien Soubergne, 14 et 15 septembre", etat: question, motif: "Pas encore évalué : visio prévue le 23 septembre." }
-  relecture: Chaque ligne a été comparée à un corrigé écrit avant le traitement. Ce qui se lit mal n'est pas deviné, il revient en question.
+    - { nom: "Adrien Soubergne, 14 et 15 septembre", etat: question, motif: "Pas encore évalué. Une visio est prévue le jeudi 23 septembre." }
+  relecture: "Une seconde lecture, automatique elle aussi, a comparé chaque ligne à un corrigé écrit avant le traitement, puis rouvert les pièces. Aucun auditeur n'a relu. Quelques lignes se discutent : pour M. Grésivac, « absente » se défendait. Le lot est inventé, et son écriture à la main est imitée, plus régulière que la vraie. Sur vos feuilles, il y aura des erreurs."
 
 retenir:
   titre: Vous avez vu le manque trois semaines avant l'auditrice.
   points:
     - Les douze sessions sont passées en revue, pas seulement les plus belles.
-    - La grille à la date impossible n'arrive pas sur la table de l'auditrice.
-    - L'audit revient deux fois en trois ans, les évaluations à chaque session. Comptées le soir même, elles ne manquent plus. Le 11 juin, il suffisait d'une grille vierge.
+    - La grille du 17 septembre est sortie du dossier avant l'audit.
+    - L'audit revient deux fois en trois ans, les évaluations à chaque session. Comptez-les le soir même. Le 11 juin, il suffisait d'une grille vierge.
   logiciel:
     question: "« Mon logiciel range déjà mes preuves par indicateur. »"
     reponse: "Gardez-le. Il range ce qu'on y a déposé. Ici, trois pièces changent la réponse : un scan avec une page en double, l'e-mail d'une formatrice, un fichier Word créé après coup. Il faut les ouvrir et les rapprocher. Si votre logiciel le fait déjà, nous vous le disons pendant le diagnostic."
   plus:
     - titre: Et si le système se trompe ?
       points:
-        - Il se trompe parfois. La relecture affichée plus haut dit ce qu'il a manqué, sans rien cacher.
-        - Chaque ligne cite le fichier et la page. Vous vérifiez en ouvrant la pièce, pas en le croyant.
-        - Devant l'auditrice, c'est vous qui répondez de votre dossier. Le système le prépare, vous le relisez avant.
+        - Sur ce lot inventé, la relecture n'a rien trouvé de faux. Sur de vraies feuilles, il se trompera parfois.
+        - Devant l'auditrice, c'est vous qui répondez de votre dossier. Relisez donc avant les dix-huit inscrits à régler, les messages, et quelques lignes « en ordre » prises au hasard.
+        - Chaque ligne cite le fichier et la page. Vous vérifiez en ouvrant la pièce.
     - titre: Ce que le système ne fait pas
       points:
         - Il compte des évaluations. Il ne note, ne classe et ne juge aucun stagiaire. Les règles européennes sont strictes pour les systèmes qui évaluent des personnes en formation. Ici, c'est le formateur qui évalue.
