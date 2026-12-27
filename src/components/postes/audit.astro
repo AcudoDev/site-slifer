@@ -1,13 +1,14 @@
 ---
 /*
   L'audit. Un tiroir à dossiers vu de face : un intercalaire par preuve attendue pour la session. Les pièces en sortent, comptées, et une place
-  reste vide. Une grille arrivée trois mois après s'y présente, puis passe en retrait. Chaque rangée cache le bas de la précédente.
+  reste vide. Le lundi, le dossier d'une autre session se présente à la façade, vide. Trois mois après, une grille arrive dans la place, puis passe
+  en retrait. Chaque rangée cache le bas de la précédente.
 */
 import type { CollectionEntry } from "astro:content";
 import { classesA } from "../../scripts/postes";
 interface Props {
   cas: CollectionEntry<"cas">["data"];
-  /** Le dossier une fois les notes de la formatrice arrivées. */
+  /** Le dossier une fois la nouvelle évaluation arrivée. */
   arrive?: boolean;
 }
 interface Mots {
@@ -32,9 +33,11 @@ const poste = cas.poste as {
   fiches: Fiche[];
   signature: string;
   etiquettes: (Mots & { fichier: string })[];
+  /** Ce que la façade reçoit plus tard, à droite des étiquettes. « vide » : rien n'est arrivé, l'étiquette n'a que son contour. */
+  facade: (Mots & { fichier: string; regles: string; vide?: boolean })[];
   /** Les pièces qui n'existaient pas le soir de la session : leur fiche n'entre qu'à son étape. */
   apres: string[];
-  /** Les pièces qui se lisent plus tard, ou d'une autre session : elles ne sont pas dans ce tiroir. */
+  /** Les pièces qui se lisent plus tard : elles ne sont pas dans ce tiroir. */
   ailleurs: string[];
   manque: { ligne: number; nom: string; des: number };
   trace: Mots;
@@ -125,6 +128,19 @@ const bouts = (fichier: string) => fichier.split(/(?<=_)|(?=\.)/);
           </a>
         </li>
       ))
+    }
+    {
+      !arrive &&
+        poste.facade.map((e) => (
+          <li class:list={["etiquette", "tardive", { vide: e.vide }, classesA(e.regles, fin)]} style="--c:3" data-rang={rang(e.fichier)} data-classes={e.regles}>
+            <a class="piece" href={`#piece-${rang(e.fichier) + 1}`} data-ouvrir>
+              <span class="visuellement-cache">Ouvrir </span>
+              <span class="mots">
+                <b>{e.nom}</b> <small>{e.detail}</small>
+              </span>
+            </a>
+          </li>
+        ))
     }
     {
       autres.map(({ p, i }) => (
@@ -390,6 +406,15 @@ const bouts = (fichier: string) => fichier.split(/(?<=_)|(?=\.)/);
   :global(.anime) .retiree .piece {
     animation: retirer 0.8s var(--pose) both;
   }
+  /* Le dossier se range : les preuves trouvées sortent de leur intercalaire, l'une après l'autre. */
+  :global(.anime) .monte .fiches li:not(.basse, .etiquette, .absente) .piece {
+    animation: monter 0.75s var(--pose) calc(0.35s + (var(--k) - 1) * 90ms) backwards;
+  }
+  @keyframes monter {
+    from {
+      transform: translateY(115%);
+    }
+  }
   @keyframes retirer {
     from {
       transform: translateX(-160%);
@@ -451,6 +476,24 @@ const bouts = (fichier: string) => fichier.split(/(?<=_)|(?=\.)/);
     font-size: 0.875rem;
   }
 
+  /* La place de droite, à sa seule étape. Un dossier vide n'a que son contour, comme la place de la grille qui manque. */
+  .tardive:not(.montre) {
+    visibility: hidden;
+    opacity: 0;
+  }
+  .vrac .tardive {
+    display: none;
+  }
+  .vide .piece {
+    background: var(--nuit);
+    color: var(--cyan);
+    outline: 2px solid var(--cyan);
+    outline-offset: -2px;
+  }
+  .vide .piece small {
+    color: var(--nuit-texte);
+  }
+
   /* Le vendredi soir : les fichiers debout dans le tiroir, sous leur nom d'origine. */
   .vrac .fiches {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -500,6 +543,9 @@ const bouts = (fichier: string) => fichier.split(/(?<=_)|(?=\.)/);
     a.piece:hover {
       background: #fff;
     }
+    .vide a.piece:hover {
+      background: #1c262d;
+    }
     .tiroir:not(.vrac) .apart a.piece:hover {
       background: #96a3ab;
     }
@@ -509,7 +555,7 @@ const bouts = (fichier: string) => fichier.split(/(?<=_)|(?=\.)/);
     outline-offset: -5px;
   }
 
-  /* Dans le hall clair : une page de juin entre dans l'intercalaire vide, et le dossier est prêt. */
+  /* Dans le hall clair : la grille du 5 octobre entre à côté de celles de juin, et le dossier est prêt. */
   .arrive {
     --papier: #fff;
     --encre: var(--jour-texte);

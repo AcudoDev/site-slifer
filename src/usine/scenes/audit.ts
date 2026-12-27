@@ -6,8 +6,9 @@ import type { Etat } from "../vues";
 
 /*
   L'audit : un tiroir de classement plus long qu'une pièce sort de la lumière. Un intercalaire par preuve attendue, dans l'ordre
-  de la page : la convention au fond, l'évaluation devant. Les preuves se lèvent une à une, et une place reste vide. Trois mois après, une
-  sixième grille s'y présente, puis se range à l'écart. Le visiteur part avec le tiroir, qui se referme vers le jour.
+  de la page : la convention au fond, l'évaluation devant. Les preuves se lèvent une à une, et une place reste vide. Le lundi, le dossier d'une
+  autre session vient se poser à côté, sans rien dedans. Trois mois après, une sixième grille se présente dans la place, puis se range à l'écart.
+  Il reste une page de carnet. Le visiteur part avec le tiroir, qui se referme vers le jour.
 */
 
 interface Audit extends Donnees {
@@ -21,7 +22,10 @@ interface Audit extends Donnees {
   textes: number[];
   signees: number[];
   signature: string;
+  /** La page du carnet : [titre, détail]. */
   trace: [string, string];
+  /** Le dossier du lundi : son onglet, et ce que dit sa place vide. */
+  lundi: [string, string];
 }
 
 /** Le tiroir, en mètres. Les profondeurs se comptent depuis sa façade. */
@@ -53,15 +57,19 @@ const JOUR = PORTE_1 + 0.3 + LONG - 0.15;
 /** À partir d'ici, le tiroir part avec le visiteur. */
 const PRISE = 55.9;
 
-/** Fin de chaque étape du film, en secondes : les intercalaires, les preuves du soir, la case vide, les grilles et la place vide, puis en septembre le certificat et la sixième grille, son retrait. */
-const FIN = [0, 2.8, 5.8, 7.2, 8.8, 11.4, 12.6];
-/** À la deuxième étape, les autres preuves suivent les conventions. */
+/** Fin de chaque étape du film, en secondes : les intercalaires et les preuves du soir, la case vide, les grilles et la place vide, le dossier du lundi, puis en septembre le certificat et la sixième grille, enfin son retrait et la page du carnet. */
+const FIN = [0, 5.5, 6.9, 8.5, 9.9, 12.5, 13.9];
+/** Le début de chaque geste. Les preuves suivent les intercalaires dans la même étape, les autres gestes ouvrent la leur. */
+const [PREUVES, CASE, COMPTE, LUNDI, SEPTEMBRE, RETRAIT] = [2.5, FIN[1]!, FIN[2]!, FIN[3]!, FIN[4]!, FIN[5]!];
+/** Les autres preuves suivent les conventions. */
 const SUITE = 1;
+/** Le dossier du lundi, à droite du tiroir : son écart, sa taille, et d'où il arrive, dans la lumière. */
+const [X_LUNDI, T_LUNDI, LOIN] = [1.46, 0.85, 9];
 
 /** La planche : quinze pages, puis les onglets et l'étiquette de la façade. */
 const PL = 2048;
 const [CL, CH] = [400, 560];
-const [EL, EH] = [500, 125];
+const [EL, EH] = [500, 110];
 const Y_ETIQUETTE = CH * 3 + 10;
 const [ARRIVEE, LETTRE, TRACE, GRILLES] = [9, 10, 13, 14];
 
@@ -103,7 +111,7 @@ export default function creer(leger: boolean): Scene {
       float dessus = clamp(inverseTransformDirection(normal, viewMatrix).y, 0.0, 1.0);
       outgoingLight = mix(diffuseColor.rgb * (0.05 + 0.1 * min(recu, 3.0) + 0.7 * dessus * min(recu, 2.0)), min(outgoingLight * 1.15, vec3(0.94)), jour);`,
   });
-  const cartons = serie(mergeGeometries([piece(new BoxGeometry(LI, HI, 0.016).translate(0, HI / 2, 0), 0), piece(new BoxGeometry(LO, HO, 0.016).translate(XO, HI + HO / 2, 0), 0)])!, carton, RANGS);
+  const cartons = serie(mergeGeometries([piece(new BoxGeometry(LI, HI, 0.016).translate(0, HI / 2, 0), 0), piece(new BoxGeometry(LO, HO, 0.016).translate(XO, HI + HO / 2, 0), 0)])!, carton, RANGS + 1);
   const feuilles = serie(piece(new BoxGeometry(LF, HF, 0.008).translate(0, HF / 2, 0), 1), carton, 14);
   /* Tout ce qui est imprimé vient d'un seul dessin. */
   const imprime = matiere({
@@ -123,7 +131,7 @@ export default function creer(leger: boolean): Scene {
     return { mailles: serie(g, imprime, n), cases };
   };
   const pages = decalque(LF - 0.012, HF - 0.012, 0, 0, CL, CH, 14);
-  const etiquettes = decalque(LO - 0.03, (LO - 0.03) / 4, 0, Y_ETIQUETTE, EL, EH, RANGS + 1);
+  const etiquettes = decalque(LO - 0.03, ((LO - 0.03) * EH) / EL, 0, Y_ETIQUETTE, EL, EH, RANGS + 3);
   /* Le bord de ce qui est lu. */
   const lues = serie(piece(new BoxGeometry(1, 0.016, 0.024), 0), allume(), 12);
 
@@ -142,9 +150,14 @@ export default function creer(leger: boolean): Scene {
   const noir = new MeshBasicMaterial();
   const vide = new Mesh(new PlaneGeometry(LF - e, HF - e).translate(0, HF / 2, 0), noir);
   cadre.add(vide);
+  /* La même place vide, dans le dossier du lundi. */
+  const forceLundi = { value: 0 };
+  const cadreLundi = new Mesh(cadre.geometry, allume(forceLundi));
+  cadreLundi.matrixAutoUpdate = false;
+  cadreLundi.add(new Mesh(vide.geometry, noir));
   const nuit = new Mesh(new PlaneGeometry(2, 2.45), noir);
   nuit.position.set(0, 1.225, -LONG + 0.12);
-  tiroir.add(meuble, ...mobiles, cadre, nuit);
+  tiroir.add(meuble, ...mobiles, cadre, cadreLundi, nuit);
   groupe.add(tiroir);
   groupe.traverse((m) => (m.frustumCulled = false));
 
@@ -168,6 +181,12 @@ export default function creer(leger: boolean): Scene {
     M.multiply(D.makeTranslation(0, HF / 2, 0.0065));
     pages.cases.setXYZ(pages.mailles.count, ((image % 5) * CL) / PL, (-Math.floor(image / 5) * CH) / PL, pale);
     pages.mailles.setMatrixAt(pages.mailles.count++, M);
+  };
+
+  /** Pose l'étiquette `n` à la place écrite dans M. */
+  const etiqueter = (n: number) => {
+    etiquettes.cases.setXYZ(etiquettes.mailles.count, ((n % 4) * EL) / PL, (-Math.floor(n / 4) * EH) / PL, 0);
+    etiquettes.mailles.setMatrixAt(etiquettes.mailles.count++, M);
   };
 
   const pellicule = creerFilm(FIN);
@@ -227,12 +246,12 @@ export default function creer(leger: boolean): Scene {
     ecrire(GRILLES, a.grilles[0], a.grilles[1], "grille", true);
     ecrire(ARRIVEE, a.arrivee, "", "texte");
     a.lettres.forEach((t, i) => ecrire(LETTRE + i, t, "", "reponse"));
-    ecrire(TRACE, a.trace[0], a.trace[1], "grille");
+    ecrire(TRACE, a.trace[0], a.trace[1], "texte");
     c.fillStyle = "#11171c";
     c.textAlign = "center";
-    [...a.intercalaires, a.facade].forEach((t, i) => {
-      ajuster(t, 640, 84, EL - 50);
-      c.fillText(t, ((i % 4) + 0.5) * EL, Y_ETIQUETTE + Math.floor(i / 4) * EH + 92);
+    [...a.intercalaires, a.facade, ...a.lundi].forEach((t, i) => {
+      ajuster(t, 640, 80, EL - 50);
+      c.fillText(t, ((i % 4) + 0.5) * EL, Y_ETIQUETTE + Math.floor(i / 4) * EH + 82);
     });
     c.textAlign = "left";
     texture.needsUpdate = true;
@@ -261,11 +280,11 @@ export default function creer(leger: boolean): Scene {
 
     /* Le premier écran montre le tiroir ouvert et trié. En descendant, tout redescend et il rentre dans la lumière. */
     const range = jour ? 1 : borne(etat.rangement);
-    const depuis = (n: number, retard = 0) => film - FIN[n]! - retard;
+    const depuis = (debut: number, retard = 0) => film - debut - retard;
     const deja = doux(borne(range * 1.6 - 0.35));
-    const fait = (n: number, retard: number, duree: number) => Math.max(doux(borne(depuis(n, retard) / duree)), deja);
+    const fait = (debut: number, retard: number, duree: number) => Math.max(doux(borne(depuis(debut, retard) / duree)), deja);
     /* Ce qui n'arrive qu'après le vendredi soir ne se voit pas au premier écran. */
-    const apres = (n: number, retard: number, duree: number) => (jour ? 1 : doux(borne(depuis(n, retard) / duree)) * (1 - deja));
+    const apres = (debut: number, retard: number, duree: number) => (jour ? 1 : doux(borne(depuis(debut, retard) / duree)) * (1 - deja));
     const g = borne(etat.lettre - 1);
     const choix = Number(donnees.choix ?? 0) % 3;
 
@@ -295,50 +314,69 @@ export default function creer(leger: boolean): Scene {
         eclairer(LO, HI + HO);
       }
       dresser(prof, angle, XO, HI + HO / 2, 0.0095);
-      etiquettes.cases.setXYZ(k, ((k % 4) * EL) / PL, (-Math.floor(k / 4) * EH) / PL, 0);
-      etiquettes.mailles.setMatrixAt(etiquettes.mailles.count++, M);
+      etiqueter(k);
     }
     /* L'étiquette de la façade : les dates de la session. */
     M.makeScale(1.45, 1.45, 1).setPosition(0, BAS + 0.63, 0.052);
-    etiquettes.cases.setXYZ(RANGS, ((RANGS % 4) * EL) / PL, (-Math.floor(RANGS / 4) * EH) / PL, 0);
-    etiquettes.mailles.setMatrixAt(etiquettes.mailles.count++, M);
+    etiqueter(RANGS);
 
     /* 2. Les conventions sortent. Celle de l'inscription annulée se présente d'abord, puis redescend. */
     const loin = profondeur(0);
-    const signees = fait(1, 0.55, 0.6);
-    const annulee = doux(borne(depuis(1) / 0.5)) * (1 - doux(borne(depuis(1, 0.7) / 0.6)));
-    if (signees > 0) page(0, loin, angles(0), XF, sortie(LEVE, signees), 0.05, bref(depuis(1, 0.6), 0.8));
-    if (annulee > 0) page(1, loin, angles(0), XF - 0.05, sortie(LEVE + 0.03, annulee), 0.028, false, 0.55 * borne(depuis(1, 0.7) / 0.4));
+    const signees = fait(PREUVES, 0.55, 0.6);
+    const annulee = doux(borne(depuis(PREUVES) / 0.5)) * (1 - doux(borne(depuis(PREUVES, 0.7) / 0.6)));
+    if (signees > 0) page(0, loin, angles(0), XF, sortie(LEVE, signees), 0.05, bref(depuis(PREUVES, 0.6), 0.8));
+    if (annulee > 0) page(1, loin, angles(0), XF - 0.05, sortie(LEVE + 0.03, annulee), 0.028, false, 0.55 * borne(depuis(PREUVES, 0.7) / 0.4));
     /* Les quatre preuves suivantes se lèvent. Le positionnement a une réponse en trop, qui redescend. Le certificat, lui, n'existe pas encore ce soir-là. */
     for (let i = 0; i < 5; i++) {
       const k = i + 1;
       const certificat = i === 4;
-      const [quand, retard] = certificat ? [4, 0] : [1, SUITE + i * 0.24];
+      const [quand, retard] = certificat ? [SEPTEMBRE, 0] : [PREUVES, SUITE + i * 0.24];
       const t = (certificat ? apres : fait)(quand, retard, 0.7);
       /* 3. Une case est vide sur l'émargement : la feuille monte d'un cran, la ligne s'éclaire. Le certificat fera de même en arrivant, il dit le contraire. */
-      const vu = certificat ? depuis(4, 0.5) : depuis(2);
+      const vu = certificat ? depuis(SEPTEMBRE, 0.5) : depuis(CASE);
       const releve = i === 2 || certificat ? doux(borne(vu / 0.45)) * (1 - doux(borne((vu - 0.95) / 0.45))) : 0;
       const lue = !jour && (bref(depuis(quand, retard), 0.75) || releve > 0.02);
       if (t > 0) page(i + 2, profondeur(k), angles(k), XF, sortie(LEVE, t) + 0.2 * releve, 0.03, lue);
       if (releve > 0.02) eclairer(LF - 0.08, HF / 2 - 0.225, 0.008);
       if (i === 1) {
-        const enTrop = doux(borne(depuis(1, SUITE + 0.52) / 0.5)) * (1 - doux(borne(depuis(1, SUITE + 1.4) / 0.6)));
-        if (enTrop > 0.01) page(3, profondeur(k), angles(k), XF + 0.1, sortie(LEVE - 0.05, enTrop), 0.055, false, 0.5 * borne(depuis(1, SUITE + 1.2) / 0.4));
+        const enTrop = doux(borne(depuis(PREUVES, SUITE + 0.52) / 0.5)) * (1 - doux(borne(depuis(PREUVES, SUITE + 1.4) / 0.6)));
+        if (enTrop > 0.01) page(3, profondeur(k), angles(k), XF + 0.1, sortie(LEVE - 0.05, enTrop), 0.055, false, 0.5 * borne(depuis(PREUVES, SUITE + 1.2) / 0.4));
       }
     }
     /* 4. Les cinq grilles se lèvent. La place de la sixième s'ouvre devant elles : elles montent d'un cran, on lit encore leur nombre. */
     const pres = profondeur(RANGS - 1);
-    const cinq = fait(3, 0, 0.7);
-    const derriere = 0.26 * fait(3, 0.7, 0.6);
-    if (cinq > 0) page(GRILLES, pres, angles(RANGS - 1), XF, sortie(LEVE, cinq) + derriere, 0.014, !jour && bref(depuis(3), 0.75));
-    force.value = jour && !retourne ? 1 : fait(3, 0.95, 0.5);
+    const cinq = fait(COMPTE, 0, 0.7);
+    const derriere = 0.26 * fait(COMPTE, 0.7, 0.6);
+    if (cinq > 0) page(GRILLES, pres, angles(RANGS - 1), XF, sortie(LEVE, cinq) + derriere, 0.014, !jour && bref(depuis(COMPTE), 0.75));
+    force.value = jour && !retourne ? 1 : fait(COMPTE, 0.95, 0.5);
     cadre.visible = force.value > 0.02;
     cadre.matrix.copy(dresser(pres, angles(RANGS - 1), XF, LEVE, 0.03));
 
-    /* 5. Trois mois après, une sixième grille vient se mettre devant la place, plus haut que les autres. La lecture la traverse, sa vraie date paraît. 6. Elle se range à l'écart, contre la façade : la place est toujours vide. */
-    const seule = apres(4, 0.45, 0.75);
-    const lecture = jour ? 1 : borne(depuis(4, 1.3) / 0.8);
-    const retrait = fait(5, 0, 0.95);
+    /* 5. Le lundi, le dossier d'une autre session arrive de la lumière et se pose à droite du tiroir. Rien dedans : seulement la place de ce qui manque. Trois mois après, il n'est plus là. */
+    const venu = jour ? 0 : doux(borne(depuis(LUNDI) / 1)) * (1 - doux(borne(depuis(SEPTEMBRE) / 0.6))) * (1 - deja);
+    cadreLundi.visible = venu > 0.01;
+    if (cadreLundi.visible) {
+      const prof = va(LOIN, 0.95, venu);
+      const poser = (x: number, haut: number, devant: number) => {
+        M.makeRotationX(-9 * RAD).setPosition(X_LUNDI, 0.02, -prof);
+        return M.multiply(D.makeScale(T_LUNDI, T_LUNDI, T_LUNDI)).multiply(D.makeTranslation(x, haut, devant));
+      };
+      poser(0, 0, 0);
+      cartons.setMatrixAt(cartons.count++, M);
+      poser(XO, HI + HO / 2, 0.0095);
+      etiqueter(RANGS + 1);
+      cadreLundi.matrix.copy(poser(0.24, LEVE, 0.04));
+      forceLundi.value = doux(borne(depuis(LUNDI, 0.7) / 0.5));
+      if (forceLundi.value > 0.02) {
+        poser(0.24, LEVE + HF * 0.72, 0.05).multiply(D.makeScale(1.15, 1.15, 1));
+        etiqueter(RANGS + 2);
+      }
+    }
+
+    /* 6. Trois mois après, une sixième grille vient se mettre devant la place, plus haut que les autres. La lecture la traverse, sa vraie date paraît. 7. Elle se range à l'écart, contre la façade : la place est toujours vide. */
+    const seule = apres(SEPTEMBRE, 0.45, 0.75);
+    const lecture = jour ? 1 : borne(depuis(SEPTEMBRE, 1.3) / 0.8);
+    const retrait = fait(RETRAIT, 0, 0.95);
     if (seule > 0.001) {
       const haut = sortie(LEVE + 0.24, seule) - (LEVE + 0.36) * retrait;
       const [prof, angle] = [va(pres - 0.02, 0.2, retrait), va(angles(RANGS - 1), 10, retrait)];
@@ -346,13 +384,14 @@ export default function creer(leger: boolean): Scene {
       if (lecture > 0 && lecture < 0.99) eclairer(LF + 0.08, HF * (1 - lecture) - HF / 2, 0.012);
     }
 
-    /* Le lendemain : ses notes du 11 juin viennent du visiteur et se glissent dans la place, sous leur vrai nom. Le contour reste : la grille manque toujours. */
+    /* Le 5 octobre : la nouvelle grille vient du visiteur et se glisse dans la place, à sa vraie date. Le contour reste : celle de juin manque toujours. */
     if (retourne && arrivee > 0) page(ARRIVEE, va(-3.4, pres, arrivee / 0.75), va(0, angles(RANGS - 1), arrivee / 0.75), va(-0.2, XF, arrivee / 0.75), va(0.95, LEVE - 0.3, (arrivee - 0.35) / 0.65), 0.045, arrivee < 1);
     /*
       La réponse prête attend contre la façade, puis suit le choix. La fiche va se poser en tête, dans la lumière. La réponse reste contre la
-      façade, à portée de main : elle sort seulement si l'auditrice pose la question. Le tableau du groupe avance avec sa note, un peu
+      façade, à portée de main : elle sort seulement si l'auditrice pose la question. La page du carnet avance avec sa note, un peu
       derrière elle. La place de M. Orsival reste vide dans les trois cas.
     */
+    const carnet = retourne ? 0 : apres(RETRAIT, 0.5, 0.8);
     if (!retourne && etat.lettre > 0.02 && etat.voile < 0.98) {
       const monte = doux(borne(etat.lettre));
       const t = borne(g / 0.85);
@@ -363,6 +402,8 @@ export default function creer(leger: boolean): Scene {
       page(LETTRE + choix, prof, angle, cote, haut, 0.05, false);
       if (choix === 2) page(TRACE, prof, angle, cote + 0.24 * monte, haut + 0.24 * monte, 0.02, false);
     }
+    /* Ce qu'il reste du 11 juin : la page du carnet attend au pied de la place vide, sans la remplir. */
+    if (carnet > 0.001 && !(choix === 2 && etat.lettre > 0.02)) page(TRACE, 0.34, 9, XF - 0.06, sortie(-0.02, carnet), 0.05, !jour && bref(depuis(RETRAIT, 0.6), 0.8));
     for (const m of mobiles) m.instanceMatrix.needsUpdate = true;
     pages.cases.needsUpdate = etiquettes.cases.needsUpdate = true;
     if (!jour) partages.uPasse.value.set(1 - 0.2 * ouvert, 1);
