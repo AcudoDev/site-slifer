@@ -36,6 +36,15 @@ test("tous les liens internes mènent quelque part", async ({ request, baseURL }
         expect(new Set(colonnes).size, `${chemin} → ${lien}`).toBe(1);
         continue;
       }
+      if (url.pathname.endsWith(".zip")) {
+        /* Un lot à télécharger : une vraie archive, assez légère pour un téléphone. */
+        const fichier = await request.get(url.pathname);
+        expect(fichier.ok(), `${chemin} → ${lien}`).toBe(true);
+        const octets = await fichier.body();
+        expect(octets.subarray(0, 2).toString(), `${chemin} → ${lien}`).toBe("PK");
+        expect(octets.length, `${chemin} → ${lien}`).toBeLessThan(3_145_728);
+        continue;
+      }
       const cible = contenus.get(url.pathname);
       expect(cible, `${chemin} → ${lien}`).toBeDefined();
       if (url.hash) expect(cible, `${chemin} → ${lien}`).toContain(`id="${url.hash.slice(1)}"`);
