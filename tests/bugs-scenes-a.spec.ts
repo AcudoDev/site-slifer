@@ -97,8 +97,8 @@ test("assemblée générale : le bac arrive avec tout le dossier, le store ne sa
   }
 });
 
-test("signature absente : la réponse prête se lit sous la lumière de la porte", async ({ page }) => {
-  await ouvrir(page, "/organismes-de-formation/signature-absente/");
+test("qui paie quoi : la réponse prête se lit sous la lumière de la porte", async ({ page }) => {
+  await ouvrir(page, "/organismes-de-formation/qui-paie-quoi/");
   const encres = await page.evaluate(() => {
     const { u, dossier, aller, clartes } = (window as unknown as { outils: Outils }).outils;
     return ["1", "2"].map((choix) => {
