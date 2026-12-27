@@ -5,8 +5,8 @@ import { borne, creerFilm, creerHorloge, doux, instances, lisse, police, RAD, to
 import type { Etat } from "../vues";
 
 /*
-  Qui paie quoi : devant la porte, la ligne se sépare en deux voies, une par payeur. Le logiciel envoie les six dossiers à gauche.
-  Les accords lus, deux dossiers changent de voie, trois se coupent en deux, un manque de tomber. Le dernier reste à la fourche, devant la porte
+  Qui paie quoi : devant la porte, la ligne se sépare en deux voies, une par payeur. Les brouillons rangent déjà les six dossiers, trois à leur place.
+  Les accords lus, un dossier change de voie, un autre se coupe en deux, un manque de tomber. Le dernier reste à la fourche, devant la porte
   du milieu, avec la part que personne ne paie encore. Elle s'ouvre une fois la décision prise.
 */
 
@@ -17,7 +17,9 @@ interface Dossier {
   montants: [string, string];
   /** Ce qui va de chaque côté, en pour cent. */
   parts: [number, number];
-  /** Le logiciel le mettait à gauche, l'accord l'envoie à droite. */
+  /** Le brouillon l'avait déjà bien rangé. */
+  juste?: boolean;
+  /** Le brouillon le mettait à gauche, l'accord l'envoie à droite. */
   change?: boolean;
   limite?: string;
   /** La pièce que le financeur réclame, sortie du dossier. */
@@ -70,11 +72,14 @@ const PLATEAU = 0.052;
 const LF = 0.62;
 const HF = (LF * TH) / TL;
 
-/** Avancée de chaque dossier : en vrac, dans la file de gauche, les rangs resserrés, prêt à partir, puis le lendemain. */
+/** Avancée de chaque dossier : en vrac, rangé comme le brouillon le dit, les rangs resserrés, prêt à partir, puis le lendemain. */
 const VRAC_X = [0.3, -0.52, 0.5, -0.3, 0.16, -0.24];
 const VRAC_S = [55, 54.75, 54.2, 53.9, 53.45, 53];
 const VRAC_T = [-9, 13, -15, 8, 12, -10];
-const FILE = [58.85, 58.05, 57.25, 56.45, 55.65, 54.85];
+const FILE = [
+  [58.95, 58.2, 0, 57.2, 56.1, 54.85],
+  [58.65, 0, 57.95, 0, 56.4, 0],
+] as const;
 /** Les rangs, par payeur : à gauche ce que doit le financeur, à droite ce que doit l'entreprise. */
 const SERRE = [
   [58.55, 0, 0, 57.45, 56.35, 54.85],
@@ -98,8 +103,10 @@ const PLACE = [
 /** Écart entre les deux parts d'un dossier coupé, avant que l'une s'en aille. */
 const COUPE = 0.12;
 
-/** Fin de chaque étape du film, en secondes : le vrac, tous à gauche, deux changent de voie, trois partagés, un sauvé, la fourche, cinq prêts. */
-const FIN = [0, 3.2, 6, 8.8, 11.3, 13.4, 14.6];
+/** Fin de chaque étape du film, en secondes : le vrac, les brouillons, un change de voie, un se partage, un sauvé, la fourche, cinq prêts. */
+const FIN = [0, 3.3, 6, 8.5, 11, 13.1, 14.3];
+/** Au premier moment, chaque dossier part après le précédent, en secondes. */
+const PART = (i: number) => 0.15 + i * 0.3;
 
 /** Ce que `situer` dit de chaque part : place, avancée, rotation, bascule, et si elle a passé la porte. */
 const CHAMPS = 5;
@@ -482,11 +489,13 @@ export default function creer(leger: boolean): Scene {
       const place = PLACE[p.cote][i]!;
       const q = d!.dossiers[i]!;
       const coupee = !p.seule && p.cote === 1;
-      const file = entre(film, 0.15 + i * 0.3, 1.5);
-      let s = va(VRAC_S[i]!, FILE[i]!, (film - 0.15 - i * 0.3) / 1.5);
-      let c = -1;
+      const file = entre(film, PART(i), 1.5);
+      const rang = FILE[q.juste ? p.cote : 0][i]!;
+      let s = va(VRAC_S[i]!, rang, (film - PART(i)) / 1.5);
+      /* Déjà bien rangé, un dossier prend ses voies dès la fourche : s'il a deux payeurs, il s'y sépare. */
+      let c = q.juste && p.cote ? 1 : -1;
       /* Écart entre les deux parts d'un dossier. Seule sur sa voie, une part se recentre. */
-      let dx = 0;
+      let dx = q.juste ? (place - p.ecart) * entre(film, PART(i) + 0.55, 0.95) : 0;
       let lacet = VRAC_T[i]! * (1 - file);
       let bascule = 0;
       let seule = 1;
@@ -500,14 +509,15 @@ export default function creer(leger: boolean): Scene {
       if (q.fourche) {
         const vient = entre(film, debut(m.fourche) + 0.05, 1);
         c = vient - 1;
-        s += (PRET[0][i]! - FILE[i]!) * vient;
+        s += (PRET[0][i]! - rang) * vient;
       } else {
-        /* Les rangs se resserrent quand deux dossiers quittent la file. Une part coupée prend ses aises, les autres avancent d'un pas à la fin. */
-        s += (SERRE[coupee ? 0 : p.cote][i]! - FILE[i]!) * (q.change ? seule : entre(film, debut(m.change) + 1.35 + 0.12 * i, 1.1));
+        /* Les rangs se resserrent quand un dossier quitte la file. Une part coupée prend ses aises, les autres avancent d'un pas à la fin. */
+        s += (SERRE[coupee && !q.juste ? 0 : p.cote][i]! - rang) * (q.change ? seule : entre(film, debut(m.change) + 1.35 + 0.12 * i, 1.1));
         const avance = p.seule || p.cote ? entre(film, FIN[5]! + 0.05 + (i % 3) * 0.08, 0.95) : entre(film, debut(m.partage) + 1.1 + 0.35 * coupes, 0.8);
         s += (PRET[p.cote][i]! - SERRE[p.cote][i]!) * avance;
       }
-      if (coupee) {
+      if (q.juste) lacet += (p.cote ? -6 : 6) * Math.sin(Math.PI * entre(film, PART(i) + 0.4, 1.1));
+      else if (coupee) {
         const t0 = q.fourche ? debut(m.fourche) + 1.15 : debut(m.partage) + 0.55 + 0.35 * coupes++;
         dx = COUPE * entre(film, t0, 0.55);
         if (!q.fourche) {
@@ -611,14 +621,16 @@ export default function creer(leger: boolean): Scene {
       maille.visible = !dehors || ouvert > 0;
 
       /* Lu : le bord s'allume un instant, le payeur et la somme apparaissent. */
-      const rang = p.seule || q.fourche ? 0 : 0.35 * (p.cote ? coupes++ : coupes);
-      const quand = q.fourche ? debut(m.fourche) + 0.6 : p.seule ? debut(m.change) + 0.1 + i * 0.16 : debut(m.partage) + 0.1 + rang;
+      const rang = p.seule || q.fourche || q.juste ? 0 : 0.35 * (p.cote ? coupes++ : coupes);
+      const quand = q.fourche ? debut(m.fourche) + 0.6 : q.change ? debut(m.change) + 0.1 : q.juste ? debut(m.change) + 0.3 + i * 0.12 : debut(m.partage) + 0.1 + rang;
       const pouls = Math.sin(Math.PI * borne((film - quand) / 0.75));
-      e.x = lisse(quand + 0.2, quand + 0.45, film);
+      /* Le payeur et la somme d'un brouillon juste se lisent dès qu'il est rangé. */
+      const ecrit = q.juste ? PART(i) + 0.75 : quand + 0.2;
+      e.x = lisse(ecrit, ecrit + 0.25, film);
       e.y = 0;
       e.z = dehors ? 0 : pouls;
       /* La part de l'entreprise traverse devant les autres : son bord allumé la fait suivre des yeux. */
-      if (!p.seule && p.cote && !q.fourche && !dehors) e.z = Math.max(pouls, entre(film, quand + 0.3, 0.3) * (1 - entre(film, quand + 1.65, 0.35)));
+      if (!p.seule && p.cote && !q.fourche && !q.juste && !dehors) e.z = Math.max(pouls, entre(film, quand + 0.3, 0.3) * (1 - entre(film, quand + 1.65, 0.35)));
       e.w = q.limite && !p.cote ? entre(film, debut(m.limite) + 0.1, 0.35) * (1 - entre(film, debut(m.limite + 1), 0.6)) : 0;
       if (q.fourche && p.cote) {
         /* La part sans payeur garde son bord allumé tant que la question reste. */
