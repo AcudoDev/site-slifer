@@ -7,7 +7,7 @@ import type { CollectionEntry } from "astro:content";
 import { classesA } from "../../scripts/postes";
 interface Props {
   cas: CollectionEntry<"cas">["data"];
-  /** Le relevé une fois la réponse aux quatre lignes arrivée. */
+  /** Le relevé une fois la réponse aux lignes ouvertes arrivée. */
   arrive?: boolean;
 }
 interface Ligne {
@@ -352,7 +352,7 @@ const premiere = d.lignes.find((l) => l.ouverte)!.n;
     outline-offset: 2px;
   }
 
-  /* Le mardi, dans le hall clair : les quatre dernières feuilles se posent. */
+  /* Le mardi, dans le hall clair : les cinq dernières feuilles se posent. */
   .arrive .piece {
     background: #fff;
   }
