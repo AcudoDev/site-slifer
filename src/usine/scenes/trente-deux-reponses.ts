@@ -5,23 +5,26 @@ import { allume, borne, bref, creerChemises, creerFilm, creerHorloge, doux, laqu
 import type { Etat } from "../vues";
 
 /*
-  Le doublon : deux grandes factures suspendues l'une derrière l'autre dans la porte du hall clair. Le jour les traverse.
-  Ce qui est commun ne fait plus qu'une ligne, ce qui diffère reste visible des deux côtés.
+  Les trente-deux réponses, remplissage provisoire. Huit fichiers sur vingt-cinq, puis les deux adresses du robot de tonte, l'une derrière
+  l'autre dans la porte du hall clair : facturé au dépôt, livré chez le gérant. À remplacer par la passerelle de trente-deux feuilles posées
+  à plat : `paiements` donne ses lignes, l'étape où chacune se pose et celles qui restent ouvertes.
 */
 
 interface Feuille {
   numero: string;
   date: string;
 }
-interface Doublon extends Donnees {
-  /** Rangs des pièces, comptés de 1. */
+interface Reponses extends Donnees {
+  /** Rangs des fichiers montrés, comptés de 1. */
+  montre: number[];
+  /** Rangs dans `montre`, comptés de 1. */
   paires: [number, number][];
   bon: number;
   emetteur: string;
   feuilles: [Feuille, Feuille];
   lignes: [string, string][];
   total: string;
-  avoir: Feuille;
+  reponse: Feuille;
 }
 
 /** Grandes feuilles, en mètres, et la barre qui les porte. */
@@ -34,8 +37,11 @@ const JOUR = PORTE_1 + 0.6;
 const BAC = 56.5;
 const VRAC = [14, 22, 27, 12, 28, 15, 24, 10];
 
-/** Fin de chaque étape du film, en secondes : arrivée, lecture, électricité, hotte, cartons, livraison. */
-const FIN = [0, 1.6, 3.8, 6, 8.5, 9.5];
+/** Fin de chaque étape du film, en secondes : arrivée, lecture, rapprochement, la 7 et la 8, les sommes, ses achats, le robot. */
+const FIN = [0, 1.6, 2, 4.2, 6.4, 6.8, 9.8];
+/** Étapes après lesquelles se lèvent les pièces qui vont ensemble, puis les deux feuilles. */
+const PAIRES = 2;
+const ROBOT = 5;
 
 /** Une feuille à contre-jour : elle renvoie un peu de lumière et laisse passer le reste, sauf là où il y a de l'encre. */
 function creerFeuille(leger: boolean) {
@@ -75,7 +81,7 @@ function creerFeuille(leger: boolean) {
 }
 
 /** Rouge : l'encre. Vert : ce qui sera marqué. `droite` : ses mentions propres sont à droite, pour ne jamais recouvrir celles de l'autre. */
-function ecrire({ c, texture }: ReturnType<typeof toile>, d: Doublon, f: Feuille, droite: boolean, signe = "") {
+function ecrire({ c, texture }: ReturnType<typeof toile>, d: Reponses, f: Feuille, droite: boolean) {
   c.globalCompositeOperation = "source-over";
   c.fillStyle = "#000";
   c.fillRect(0, 0, 1000, 1415);
@@ -106,7 +112,7 @@ function ecrire({ c, texture }: ReturnType<typeof toile>, d: Doublon, f: Feuille
     c.fillStyle = "#700";
     c.fillRect(80, 638 + i * 118, 840, 3);
   });
-  texte(signe + d.total, 920, 1210, 118, 660, "right");
+  texte(d.total, 920, 1210, 118, 660, "right");
   c.fillStyle = "#f00";
   c.fillRect(80, 1268, 840, 7);
   texture.needsUpdate = true;
@@ -120,8 +126,8 @@ export default function creer(leger: boolean): Scene {
     laque(),
   );
   barre.castShadow = barre.receiveShadow = true;
-  const [une, deux, avoir] = [creerFeuille(leger), creerFeuille(leger), creerFeuille(leger)];
-  /* La place du bon qui n'existe pas. */
+  const [une, deux, reponse] = [creerFeuille(leger), creerFeuille(leger), creerFeuille(leger)];
+  /* La place de la réponse qui manque. */
   const e = 0.012;
   const force = { value: 0 };
   const vide = new Mesh(
@@ -131,25 +137,26 @@ export default function creer(leger: boolean): Scene {
     ])!,
     allume(force),
   );
-  groupe.add(...chemises.maillages, barre, une.groupe, deux.groupe, avoir.groupe, vide);
+  groupe.add(...chemises.maillages, barre, une.groupe, deux.groupe, reponse.groupe, vide);
   groupe.traverse((m) => (m.frustumCulled = false));
 
   const pellicule = creerFilm(FIN);
   const horloge = creerHorloge();
-  let d: Doublon | null = null;
+  let d: Reponses | null = null;
   let source = "";
   let arrivee = 0;
 
   function charger(texte: string) {
     if (texte === source) return;
     source = texte;
-    d = JSON.parse(texte) as Doublon;
+    d = JSON.parse(texte) as Reponses;
+    d.pieces = d.montre.map((r) => d!.pieces[r - 1]!);
     pellicule.recommencer();
     arrivee = 0;
     chemises.ecrire([...d.pieces.map((p) => p.mot), d.arrivee]);
     ecrire(une.papier, d, d.feuilles[0], false);
     ecrire(deux.papier, d, d.feuilles[1], true);
-    ecrire(avoir.papier, d, d.avoir, true, "- ");
+    ecrire(reponse.papier, d, d.reponse, true);
   }
 
   function placer(x: number, etat: Etat, temps: number, page: DOMStringMap, fige: boolean): number | null {
@@ -178,8 +185,8 @@ export default function creer(leger: boolean): Scene {
     const paire = new Map<number, { k: number; c: number }>(d!.paires.flatMap(([a, b], k) => [[a - 1, { k, c: -1 }], [b - 1, { k, c: 1 }]] as [number, { k: number; c: number }][]));
     const tri = doux(borne((film - 0.8) / 0.8));
     const bon = d!.bon - 1;
-    const pose = fait(4, 0, 0.8);
-    /* Le bon signé et la place vide : sous les feuilles au premier écran, sur les côtés quand le bac est là. */
+    const pose = fait(ROBOT, 2, 0.8);
+    /* La facture et la place vide : sous les feuilles au premier écran, sur les côtés quand le bac est là. */
     const cote = va(0.98, 0.33, range);
     const haut = va(0.52, 0, range);
     if (!jour)
@@ -193,12 +200,12 @@ export default function creer(leger: boolean): Scene {
         const bx = Math.sin(i * 4.3) * 0.05 * desordre;
         const by = 0.066 + Math.max(0, Math.sin(i * 3.7)) * 0.05 * desordre;
         const lue = bref(film - (7 - i) * 0.07, 0.5);
-        /* 5. Le bon signé se place sous la première facture. */
+        /* 5. La facture du robot se place sous la première feuille. */
         if (i === bon && pose > 0) return void chemises.poser({ image: i, x: x + va(bx, -cote, pose), y: va(by, haut, pose), s: va(bs, NUIT - 0.12, pose), angle: angle * (1 - pose), lue: lue || (pose > 0.05 && pose < 0.98) });
         if (sBac === null) return;
-        /* 2 et 3. Deux pièces se lèvent devant le jour et se recouvrent. La copie reste derrière sa jumelle, les deux mois se séparent. */
+        /* 2 et 3. Deux pièces se lèvent devant le jour et se recouvrent. La copie reste derrière sa jumelle, les tickets se séparent. */
         if (p && p.k < 2) {
-          const t = depuis(p.k + 1);
+          const t = depuis(p.k + PAIRES);
           const leve = doux(borne(t / 0.6)) * (1 - doux(borne((t - 1.55) / 0.6)));
           const joint = doux(borne((t - 0.55) / 0.45));
           const fondue = p.k === 0 && p.c === 1;
@@ -218,20 +225,21 @@ export default function creer(leger: boolean): Scene {
       });
     chemises.finir();
 
-    /* 4. Les deux factures sortent de leur chemise, montent à la barre, puis se superposent. */
+    /* 4. Les deux feuilles sortent de leur chemise, montent à la barre, puis se superposent. */
     const g = borne(etat.lettre - 1);
-    const choix = Number(page.choix ?? 0) % 3;
-    /* L'avoir vient du visiteur, recouvre la seconde facture, puis les deux s'en vont ensemble. */
+    /* Demander : la seconde feuille reste sur le seuil. Son compte : elle s'en va. Garder : les deux entrent. */
+    const choix = [2, 0, 1][Number(page.choix ?? 0) % 3]!;
+    /* La réponse vient du visiteur, recouvre la seconde feuille, puis les deux s'en vont ensemble. */
     const recu = doux(borne(arrivee / 0.5));
     const partie = doux(borne((arrivee - 0.62) / 0.38));
-    avoir.groupe.visible = retourne && arrivee > 0 && partie < 1;
-    avoir.groupe.rotation.y = Math.PI;
-    avoir.groupe.position.set(x + va(0.7, 4.2, partie), va(0.6, BARRE, recu), -va(s0 - 1.4, JOUR + 0.09, recu));
-    /* Le rang se pose sur le groupe, comme pour les deux factures : c'est lui qui décide de l'ordre du dessin. */
-    avoir.groupe.renderOrder = 3;
-    const monte = [fait(3, 0, 1.1), fait(3, 0.18, 1.1)];
-    const superpose = fait(3, 1.25, 0.65);
-    const marques = Math.max(borne((depuis(3) - 1.95) / 0.35), borne(range * 3 - 2));
+    reponse.groupe.visible = retourne && arrivee > 0 && partie < 1;
+    reponse.groupe.rotation.y = Math.PI;
+    reponse.groupe.position.set(x + va(0.7, 4.2, partie), va(0.6, BARRE, recu), -va(s0 - 1.4, JOUR + 0.09, recu));
+    /* Le rang se pose sur le groupe, comme pour les deux feuilles : c'est lui qui décide de l'ordre du dessin. */
+    reponse.groupe.renderOrder = 3;
+    const monte = [fait(ROBOT, 0, 1.1), fait(ROBOT, 0.18, 1.1)];
+    const superpose = fait(ROBOT, 1.25, 0.65);
+    const marques = Math.max(borne((depuis(ROBOT) - 1.95) / 0.35), borne(range * 3 - 2));
     [une, deux].forEach((f, i) => {
       const c = i ? 1 : -1;
       const m = monte[i]!;

@@ -97,31 +97,6 @@ test("assemblée générale : le bac arrive avec tout le dossier, le store ne sa
   }
 });
 
-test("doublon : l'avoir recouvre la seconde facture", async ({ page }) => {
-  await ouvrir(page, "/experts-comptables/doublon/");
-  const { avant, apres } = await page.evaluate(() => {
-    const { u, dossier, aller, clartes } = (window as unknown as { outils: Outils }).outils;
-    u.options.fige = false;
-    aller("cas_jour");
-    delete dossier.dataset.arrive;
-    u.rendreA(10);
-    const feuille = (u.cas.scene.groupe.children.filter((o) => (o as Group).isGroup)[1] as Group).children[0] as Mesh;
-    const milieu = () => {
-      const c = clartes(feuille, 1.2, 1.7, -1.77);
-      return c[Math.floor(c.length / 2)]!;
-    };
-    const avant = milieu();
-    /* L'avoir met la moitié du geste à se poser, puis reste un moment avant d'emporter la facture. */
-    dossier.dataset.arrive = "";
-    let t = 10;
-    for (let k = 0; k < 33; k++) u.cas.scene.placer(u.courant.voie * 7, u.courant, (t += 0.05), dossier.dataset, false);
-    u.rendreA(t);
-    return { avant, apres: milieu() };
-  });
-  expect(avant).toBeLessThan(215);
-  expect(apres).toBeGreaterThan(230);
-});
-
 test("signature absente : la réponse prête se lit sous la lumière de la porte", async ({ page }) => {
   await ouvrir(page, "/organismes-de-formation/signature-absente/");
   const encres = await page.evaluate(() => {

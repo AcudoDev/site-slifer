@@ -23,14 +23,14 @@ async function aller(page: Page, chemin: string) {
 
 test("quitter un cas pendant son chargement ne laisse pas de scène fantôme", async ({ page }) => {
   const erreurs = surveiller(page);
-  await page.route(/_astro\/(releve-manquant|doublon)\./, async (r) => {
+  await page.route(/_astro\/(releve-manquant|trente-deux-reponses)\./, async (r) => {
     await new Promise((suite) => setTimeout(suite, r.request().url().includes("releve") ? 800 : 2500));
     await r.continue();
   });
   await page.goto("/?forcer3d");
   await avecScene(page);
   await aller(page, "/experts-comptables/releve-manquant/");
-  await aller(page, "/experts-comptables/doublon/");
+  await aller(page, "/experts-comptables/trente-deux-reponses/");
   const scenes = () =>
     page.evaluate(() => {
       const u = (window as any).__slifer.univers;
@@ -72,12 +72,12 @@ test("contexte 3D perdu pendant la préparation : les images fixes restent, page
     };
   });
   /* La scène du cas arrive après la panne. */
-  await page.route(/_astro\/doublon\./, async (r) => {
+  await page.route(/_astro\/trente-deux-reponses\./, async (r) => {
     await new Promise((suite) => setTimeout(suite, 1500));
     await r.continue();
   });
   const averti = page.waitForEvent("console", { predicate: annonce, timeout: 8000 }).catch(() => null);
-  await page.goto("/experts-comptables/doublon/?forcer3d");
+  await page.goto("/experts-comptables/trente-deux-reponses/?forcer3d");
   await page.waitForFunction(() => (window as any).coupe, null, { timeout: 20_000 });
   await averti;
   await expect(page.locator("html")).not.toHaveClass(/univers/);
@@ -89,9 +89,9 @@ test("contexte 3D perdu pendant la préparation : les images fixes restent, page
 
 test("scène qui ne se télécharge pas : le moteur 3D s'arrête et rend sa mémoire, même après un onglet repris", async ({ page }) => {
   await page.addInitScript(compterDessins);
-  await page.route(/_astro\/doublon\./, (r) => r.abort());
+  await page.route(/_astro\/trente-deux-reponses\./, (r) => r.abort());
   const averti = page.waitForEvent("console", { predicate: annonce, timeout: 30_000 });
-  await page.goto("/experts-comptables/doublon/?forcer3d");
+  await page.goto("/experts-comptables/trente-deux-reponses/?forcer3d");
   await averti;
   await expect(page.locator("html")).not.toHaveClass(/univers/);
   const dessins = () => page.evaluate(() => (window as any).dessins as number);
@@ -179,7 +179,7 @@ test("l'atelier s'ouvre aussi sur un cas atteint par un lien", async ({ page }) 
   await page.goto("/?forcer3d&atelier");
   await avecScene(page);
   await expect(page.locator("#atelier")).toBeVisible();
-  await aller(page, "/experts-comptables/doublon/");
+  await aller(page, "/experts-comptables/trente-deux-reponses/");
   /* Les réglages de la vue affichée, et ceux du cas gardés dans le moteur. */
   await expect(page.locator("#atelier")).toContainText("cas_", { timeout: 20_000 });
   await expect(page.locator("#atelier")).toContainText("Caméra avancée");
