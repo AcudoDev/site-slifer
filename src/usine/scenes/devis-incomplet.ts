@@ -43,8 +43,8 @@ const MARCHES = [0.34, 0.54, 0.74];
 const VRAC = [0, 0.12, -0.16, 0.2, -0.1, 0.17, -0.2, 0.09, -0.15, 0.24, -0.2, 0.16];
 const TOURNE = [0, 4, -5, 3, 6, -4, 5, -6, 4, -7, 6, -5];
 
-/** Fin de chaque étape du film, en secondes : arrivée, cinq points, trois, un, les manques, le point en suspens. */
-const FIN = [0, 3, 4.6, 5.6, 6.4, 7.6];
+/** Fin de chaque étape du film, en secondes : arrivée, quatre points, trois, deux, les manques, le point en suspens. */
+const FIN = [0, 2.6, 4.2, 5.6, 6.4, 7.6];
 
 /** La planche : un panneau par place, quatre par ligne, trois lignes. */
 const DESSIN = 2048;
@@ -182,8 +182,8 @@ export default function creer(leger: boolean): Scene {
   const lus = instances(filet(), allume(), 4);
   const forces = [0, 1, 2].map(() => ({ value: 0 }));
   const attentes = forces.map((f) => new Mesh(filet(), allume(f)));
-  /* La surface et le chiffre d'affaires : un trait en travers du passage, au ras du sol, tant que le client n'a pas répondu. */
-  const traits = [0, 1].map(() => new Mesh(piece(new BoxGeometry(JOUR_L, 0.012, 0.036), 0), allume({ value: 0.55 })));
+  /* La surface, le chiffre d'affaires et la marge : un trait en travers du passage, au ras du sol, tant que le client n'a pas répondu. */
+  const traits = [0, 1, 2].map(() => new Mesh(piece(new BoxGeometry(JOUR_L, 0.012, 0.036), 0), allume({ value: 0.55 })));
 
   /* Le tarif indicatif, qui arrive le jeudi. */
   const papier = toile(CASE, HAUT * 1.4, leger ? 0.75 : 1);

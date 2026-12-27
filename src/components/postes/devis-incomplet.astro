@@ -41,7 +41,8 @@ const { cas, arrive = false } = Astro.props;
 const { points, extraits, recus, liste, vide, suspens, tarif } = cas.poste as Record<"recus" | "liste" | "vide" | "suspens", string> & {
   points: Point[];
   extraits: Extrait[];
-  tarif: Record<"de" | "combien" | "unite" | "note", string>;
+  /** Le prix pour chaque valeur du contenu : le client ne l'a pas encore donnée. */
+  tarif: { de: string; prix: { combien: string; pour: string }[]; unite: string };
 };
 const fin = cas.etapes.length - 1;
 /** L'étape où les points sans réponse se signalent : l'avant-dernière. */
@@ -74,9 +75,12 @@ const regle = (p: Point) =>
     arrive ? (
       <a class="piece tarif" href="#piece-arrivee" data-ouvrir data-arrivant>
         <small>{tarif.de}</small>
-        <b class="combien">{typo(tarif.combien)}</b>
+        {tarif.prix.map((p, i) => (
+          <span class="prix" style={`--n:${i}`}>
+            <b class="combien">{typo(p.combien)}</b> <span>{typo(p.pour)}</span>
+          </span>
+        ))}
         <span class="unite">{typo(tarif.unite)}</span>
-        <span class="note">{typo(tarif.note)}</span>
         <small class="quand">{typo(cas.arrivee.arrive!)}</small>
       </a>
     ) : (
@@ -390,7 +394,8 @@ const regle = (p: Point) =>
     font-weight: 580;
   }
   @media (max-width: 88rem) {
-    .valeur {
+    .valeur,
+    .place .nom {
       font-stretch: 84%;
     }
   }
@@ -410,13 +415,13 @@ const regle = (p: Point) =>
     outline-offset: 2px;
   }
 
-  /* Jeudi, dans le hall clair : le tarif est là, et deux cases restent ouvertes, celles de ses réserves. */
+  /* Jeudi, dans le hall clair : le tarif est là, à deux prix, et les cases de ses réserves restent ouvertes. */
   .tarif {
     container-type: inline-size;
     position: relative;
     display: grid;
     align-content: center;
-    gap: 0.2rem;
+    gap: 0.65rem;
     min-width: 0;
     padding: 0.8rem 1rem 0.8rem 1.2rem;
     background: var(--jour-texte);
@@ -427,15 +432,13 @@ const regle = (p: Point) =>
   .tarif small {
     color: #d6dee2;
   }
-  .tarif .combien {
-    font-size: min(2.75rem, 21cqi);
-    font-stretch: 112%;
+  .prix {
+    display: grid;
+    gap: 0.1rem;
   }
-  .tarif .unite {
-    font-weight: 580;
-  }
-  .tarif .note {
-    margin-top: 0.7rem;
+  .prix .combien {
+    font-size: min(2.25rem, 18cqi);
+    font-stretch: calc(100% + var(--n) * 14%);
   }
   .arrive .feuille {
     background: #fff;
@@ -546,23 +549,23 @@ const regle = (p: Point) =>
       font-size: min(1.5rem, 7cqi);
     }
     .tarif {
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 0.1rem 0.6rem;
+      grid-template-columns: auto auto minmax(0, 1fr);
+      gap: 0.1rem 0.9rem;
       padding: 0.3rem 0.8rem 0.3rem 1rem;
     }
-    .tarif .combien {
-      grid-area: 1 / 1 / span 2;
+    .prix {
+      grid-area: 1 / calc(var(--n) + 1) / span 3;
       align-self: center;
+      font-stretch: 86%;
+    }
+    .prix .combien {
+      grid-area: auto;
       padding: 0;
-      font-size: min(2rem, 9cqi);
+      font-size: min(1.75rem, 7cqi);
     }
-    .tarif .unite {
-      grid-area: 3 / 1;
-    }
-    .tarif small,
-    .tarif .note {
-      grid-column: 2;
-      margin: 0;
+    .tarif > :not(.prix) {
+      grid-column: 3;
+      font-stretch: 86%;
       text-align: right;
     }
   }
