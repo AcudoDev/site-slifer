@@ -28,7 +28,7 @@ interface Renvois extends Donnees {
   lettre: { titre: string; mots: string[] };
   /** Les deux issues qui changent la phrase. La troisième la supprime. */
   issues: Phrase[];
-  /** Les conclusions d'en face : cinq pièces, huit affirmations. Sans `n`, aucune pièce citée ; `ecart`, la pièce citée ne dit pas cela. */
+  /** Les conclusions d'en face : cinq pièces, sept affirmations. Sans `n`, aucune pièce citée ; `ecart`, la pièce citée ne dit pas cela. */
   en_face: { feuille: string; pieces: string[]; fils: { mots: [string, string]; n?: number; ecart?: boolean }[]; reponse: { titre: string; fils: Phrase[] } };
 }
 
