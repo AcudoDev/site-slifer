@@ -5,15 +5,15 @@ nom: Le devis incomplet
 
 seo:
   titre: "Demande de devis incomplète : cas concret de courtier"
-  description: Trente-deux demandes en une semaine. Un client déclare 120 m², son bail en dit 183. Ouvrez ses fichiers, décidez, puis lisez les questions déjà écrites.
+  description: Zéro sinistre déclaré, deux au relevé. 120 m² déclarés, 183 au bail. Ouvrez les fichiers d'une demande de devis, décidez, puis lisez les questions déjà écrites.
 partage:
   titre: Il déclare 120 m². Son bail en dit 183.
   description: Votre client veut un prix pour jeudi, et un concurrent le lui a promis. Ouvrez ses fichiers, puis décidez. Exemple fictif.
 
 hero:
-  titre: Trente-deux demandes, et vous savez lesquelles peuvent partir.
-  texte: "Lundi 18 janvier 2027, la semaine est triée. Mardi à 8 h 47, une demande de plus : il déclare 120 m² et zéro sinistre. Son bail en dit 183, et ses comptes montrent 6 840 € d'indemnités. Un autre courtier chiffre jeudi."
-  texte_court: "La semaine est triée. Mardi, une demande de plus : il déclare 120 m², son bail en dit 183."
+  titre: Zéro sinistre déclaré, deux au relevé. Vous le savez avant la compagnie.
+  texte: "64 m² déclarés, une cave de 38 m² en plus au bail. « Jamais résilié », résilié en novembre. Aucune liste de pièces ne voit cela. Mardi, une nouvelle demande : 120 m² déclarés, 183 au bail. Un autre courtier chiffre jeudi."
+  texte_court: "Aucune liste de pièces ne voit cela. Mardi, une nouvelle demande : 120 m² déclarés, 183 au bail."
   bouton: Ouvrir les fichiers
   mention: Exemple fictif, inventé pour la démonstration
 
@@ -67,7 +67,7 @@ poste:
     - { nom: Surface, valeur: "183,00 m², sous-sol compris", courte: "183 m²", piece: 2, source: "Bail, article 2", des: 2 }
     - { nom: Occupation, valeur: "Locataire, bail à compléter", courte: À compléter, fin_valeur: "Locataire, renonciation à recours", fin_courte: Locataire, piece: 2, source: "Bail, article 9", des: 2, etat: preciser }
     - { nom: Chiffre d'affaires, mini: CA hors taxes, fin_valeur: "240 000 €, sa prévision", fin_courte: "240 000 €", fin_source: Client, piece: 3, des: 3, etat: vide }
-    - { nom: Perte d'exploitation, mini: Marge brute, fin_valeur: "Marge 120 000 €, prévue", fin_courte: "120 000 €", fin_source: Client, piece: 3, des: 3, etat: vide }
+    - { nom: Perte d'exploitation, mini: Marge brute, fin_valeur: "Marge 120 000 €, prévue", fin_courte: "120 000 €", fin_source: Comptes, piece: 3, des: 3, etat: vide }
     - { nom: Contenu et aménagements, mini: Contenu, etat: vide, reserve: Réserve }
     - { nom: Vol, valeur: "Rideau, serrure, sans alarme", courte: Sans alarme, piece: 1, source: Questionnaire, des: 1 }
     - { nom: Sinistres sur 36 mois, mini: Sinistres, valeur: "Déclaré : 0", etat: suspens, des: 1, reserve: Selon le relevé }
@@ -85,7 +85,7 @@ poste:
     de: Aubépine
     prix:
       - { combien: "2 286 €", pour: "contenu 90 000 €" }
-      - { combien: "3 148 €", pour: "contenu 220 000 €" }
+      - { combien: "2 153 €", pour: "contenu 70 000 €" }
     unite: par an, indicatif
 
 # La scène 3D : douze cadres, du plus proche de la porte au plus proche du visiteur. Les sept lus, celui en suspens, puis ceux qui manquent.
@@ -110,18 +110,19 @@ arrivee:
   absent: Demandé
   arrive: Reçu jeudi
   fichier: Reçu le jeudi 21 janvier à 9 h 10, exemple fictif
-  annonce: Le tarif indicatif est arrivé, sur deux valeurs de contenu, avec deux réserves écrites.
+  annonce: Le tarif indicatif est arrivé, pour l'hypothèse de mardi et pour l'estimation du client, avec deux réserves écrites.
   papier:
     de: AUBÉPINE ASSURANCES
     nature: Tarif indicatif, multirisque commerce
     infos:
-      - "Demande : SARL Cycles Rayonville, reçue le mardi 19 janvier 2027"
+      - "Demande : SARL Cycles Rayonville, reçue le mardi 19 janvier 2027, complétée le mercredi 20"
       - "Local : 14 rue des Trois Moulinets, 00000 Valbrume"
       - "Établi le jeudi 21 janvier 2027"
     colonnes: [Base du tarif, Retenu]
     lignes:
       - [Surface développée, "**183 m²**, sous-sol compris"]
-      - [Contenu et aménagements, "Deux hypothèses, 90 000 € et 220 000 €"]
+      - ["Contenu et aménagements, hypothèse du mardi", "90 000 €"]
+      - ["Contenu et aménagements, estimation du client", "**70 000 €**, dont 45 000 € de stock, 9 000 € de matériel, 16 000 € de travaux"]
       - ["Chiffre d'affaires prévu, hors taxes", "240 000 €"]
       - ["Perte d'exploitation, marge brute prévue", "120 000 €"]
       - [Sinistres sur 36 mois, Selon le relevé]
@@ -130,9 +131,9 @@ arrivee:
       - [Six postes de charge, "Acceptés, au rez-de-chaussée"]
     totaux:
       - ["Prime annuelle indicative, toutes taxes comprises, pour 90 000 € de contenu", "2 286,00 €"]
-      - ["Pour 220 000 € de contenu", "3 148,00 €"]
-    pied: "**Deux réserves : le relevé de sinistralité des 36 derniers mois, et la valeur du contenu et des aménagements.** Le tarif devient ferme, ou change, quand elles sont levées. En sous-sol, les marchandises posées à moins de 10 centimètres du sol ne sont pas garanties en dégât des eaux. Ce document ne vaut pas garantie."
-  lu: "183 m². 2 286 € par an pour 90 000 € de contenu, 3 148 € pour 220 000 €. Deux réserves : le relevé et la valeur du contenu."
+      - ["Pour 70 000 € de contenu", "2 153,00 €"]
+    pied: "**Deux réserves : le relevé de sinistralité des 36 derniers mois, et la valeur du contenu et des aménagements, vélos confiés compris.** Le tarif devient ferme, ou change, quand elles sont levées. En sous-sol, les marchandises posées à moins de 10 centimètres du sol ne sont pas garanties en dégât des eaux. Ce document ne vaut pas garantie."
+  lu: "183 m². 2 286 € par an pour 90 000 € de contenu, 2 153 € pour les 70 000 € que votre client estime. Deux réserves : le relevé et la valeur du contenu."
 
 # « reçu tel quel » d'abord, « lu » ensuite. Entre deux doubles étoiles : la preuve, surlignée une fois la pièce lue.
 pieces:
@@ -150,7 +151,7 @@ pieces:
       nature: Questionnaire multirisque commerce
       lignes:
         - [1. Raison sociale, SARL Cycles Rayonville]
-        - [2. Représentée par, "Camille Rayonville, gérance"]
+        - ["2. Représentée par, téléphone", "Camille Rayonville, gérance. 06 39 98 41 27"]
         - [3. Activité exacte, "Vente et réparation de vélos, vélos électriques compris"]
         - [4. Adresse du local à assurer, "14 rue des Trois Moulinets, 00000 Valbrume"]
         - ["5. Vous êtes", "[ ] propriétaire [x] locataire"]
@@ -234,7 +235,7 @@ pieces:
     date: 1er mars 2022
     etat: pret
     note: Concerne l'autre boutique
-    lu: "Ce contrat couvre le 9 rue du Moyeu. Échéance au 1er mars : le préavis de deux mois est passé depuis le 1er janvier."
+    lu: "Ce contrat couvre le 9 rue du Moyeu. Échéance au 1er mars : pour en changer cette année, il fallait écrire au plus tard le 31 décembre."
     papier: &contrat
       de: BRUMAIRE ASSURANCES
       nature: Multirisque commerce, conditions particulières
@@ -280,8 +281,8 @@ pieces:
 
 decision:
   titre: La surface se corrige en une phrase. Les sinistres demandent votre avis.
-  texte: "Ses comptes montrent 6 840,00 € d'indemnités d'assurance. La somme peut venir de sa boutique, d'un sinistre ancien réglé tard, ou d'un autre contrat."
-  avant: "Le même matin, vous interrogez trois compagnies. La demande à Aubépine est écrite. Pour les extranets de Sarcelle et d'Ajonc, 25 réponses sur 38 sont prêtes à reporter."
+  texte: "Ses comptes montrent 6 840,00 € d'indemnités d'assurance : un sinistre récent, un ancien réglé tard, ou un autre contrat. À Paris, un courtier a payé pour avoir inscrit 2 sinistres quand le relevé en portait 9. C'était de l'assurance auto."
+  avant: "La demande à Aubépine est écrite. Pour les extranets de Sarcelle et d'Ajonc, 25 réponses sur 38 sont prêtes à reporter."
   doutes:
     - texte: Surface déclarée
       montant: "120 m²"
@@ -297,8 +298,8 @@ decision:
       fichier: Comptes 30-09-2026.pdf
   question: Que faites-vous des 6 840 € au moment de demander le tarif ?
   refus:
-    choix: Et attendre le relevé, sans rien demander au client ?
-    raison: "La compagnie saurait que sa réponse n'est pas sûre, et lui non. La question part au client dans les trois cas."
+    choix: Et dire à la compagnie qu'un doute existe, sans donner le montant ?
+    raison: "Elle le lira dans le relevé, et vous ne l'aurez pas dit. Dans les trois réponses, la somme est citée à la compagnie, et la question part au client."
   note: Les trois réponses sont déjà écrites.
   voir: Voir ce qui est prêt
   revenir: Revenir à la décision
@@ -311,7 +312,7 @@ decision:
       titre: La question gênante passe, sans accuser personne.
       texte: Après l'appel, un seul message garde une trace de la question et demande tout le reste, pour les trois compagnies. La demande de tarif n'attend plus que sa réponse sur les sinistres.
       risque_titre: Et s'il ne répond pas ?
-      risque: "La demande part quand même ce mardi, avec le message de la réponse B. Votre client garde ses chances d'avoir un prix jeudi."
+      risque: "La demande part quand même à midi : c'est la réponse C. Votre client garde ses chances d'avoir un prix jeudi."
       principal: appel
       autres: [demande-appel, tarif-appel, extranets, fiche, note-appel, traitement]
     - onglet: Demander
@@ -322,20 +323,20 @@ decision:
       titre: Aubépine chiffre pendant que votre client vous répond.
       texte: La demande sépare ce qui est prouvé de six réserves, et cite les 6 840 €. Votre client reçoit le même jour une seule liste, pour les trois compagnies.
       risque_titre: Avant d'envoyer
-      risque: "La compagnie lira la somme avant que votre client l'ait expliquée. Si cela vous gêne, la réponse C ne donne pas le montant."
+      risque: "La compagnie lira la somme avant que votre client l'ait expliquée. Elle la lira avec votre question, pas seule dans un relevé."
       principal: reserve
       autres: [demande, extranets, fiche, note-reserve, traitement]
-    - onglet: Sans montant
-      choix: Je demande le tarif sans donner le montant
-      effet: Aubépine sait qu'une réponse reste à confirmer. Le client, laquelle.
-      si: Si vous demandez le tarif sans citer la somme
-      joint: "demander le tarif tout de suite, sans donner les 6 840 € à la compagnie"
-      titre: Votre client s'explique avant que la compagnie lise la somme.
-      texte: Il reçoit la question par écrit ce matin, avec ce qui manque. Aubépine lit que sa réponse sur les sinistres n'est pas confirmée, sans le montant.
-      risque_titre: Ce qu'Aubépine ne sait pas encore
-      risque: "Qu'une pièce contredit la réponse. Elle peut l'apprendre plus tard, par le relevé. Un rappel est posé mercredi soir, si votre client n'a rien répondu."
-      principal: tarif-sans
-      autres: [demande, extranets, fiche, note-sans, traitement]
+    - onglet: Injoignable
+      choix: Je n'arrive pas à le joindre avant midi
+      effet: "La demande part à midi, sous réserve. Le montant est cité."
+      si: Si vous n'arrivez pas à le joindre avant midi
+      joint: "demander le tarif à midi, sous réserves écrites, si le client ne répond pas"
+      titre: "À midi, la demande part. Votre client a la question par écrit."
+      texte: "Aubépine lit zéro sinistre déclaré, et 6 840 € dans les comptes, à expliquer. Votre client reçoit la même question, avec tout ce qui manque."
+      risque_titre: "S'il rappelle dans l'après-midi"
+      risque: "Notez ses mots, puis demandez-lui de les écrire. La réserve sur les sinistres se lève avec son écrit et le relevé."
+      principal: reserve
+      autres: [demande, extranets, fiche, note-reserve, traitement]
 
 # Une ligne vide sépare deux paragraphes. « - » ou « 1. » : une liste. Quatre traits bas : un blanc à remplir.
 documents:
@@ -351,7 +352,7 @@ documents:
 
       Sa réponse : ____
 
-      Aucun numéro de téléphone dans les pièces reçues.
+      Son numéro : 06 39 98 41 27 (questionnaire, question 2).
   - id: demande
     nom: Le message au client
     detail: "Un seul e-mail, pour les trois compagnies"
@@ -526,55 +527,6 @@ documents:
       Le client doit remettre son attestation au bailleur le lundi 1er février 2027. Une réponse avant le jeudi 21 janvier à midi nous aiderait.
 
       Pluvier Courtage
-  - id: tarif-sans
-    nom: La demande de tarif
-    detail: "Un e-mail à Aubépine, sans le montant"
-    a: "souscription@aubepine-assurances.example"
-    objet: "Demande de tarif indicatif, multirisque commerce, SARL Cycles Rayonville, nouvelle boutique à Valbrume"
-    texte: |
-      Bonjour,
-
-      Nous vous demandons un tarif indicatif en multirisque commerce pour une nouvelle boutique. Le local a six postes de charge de batteries. Merci de l'étudier à ce titre.
-
-      **Le risque**
-
-      - Client : SARL Cycles Rayonville, représentée par Camille Rayonville, gérance.
-      - Activité : vente et réparation de vélos, vélos électriques compris.
-      - Charge de batteries : 6 postes, à l'atelier, au rez-de-chaussée.
-      - Adresse : 14 rue des Trois Moulinets, 00000 Valbrume. Immeuble en maçonnerie.
-      - Surface développée : 183,00 m², dont 118,40 m² au rez-de-chaussée et 64,60 m² de réserve au sous-sol.
-      - Occupant : locataire. Renonciation à recours réciproque entre le bailleur, le preneur et leurs assureurs (bail, article 9).
-      - Protections contre le vol : rideau métallique à lames pleines, porte vitrée, serrure 3 points. Pas d'alarme.
-      - Résiliation par un assureur : non, sur les 36 derniers mois.
-      - Chiffre d'affaires hors taxes et marge brute prévus pour ce local : en attente, demandés au client ce jour.
-      - Hauteur de stockage au sous-sol : en attente, demandée au client ce jour.
-      - Date d'effet : lundi 1er février 2027.
-
-      **Sinistres des 36 derniers mois**
-
-      Le client déclare 0 sinistre et 0 €. Cette réponse n'est pas confirmée à ce jour. Nous vous écrivons dès qu'elle l'est.
-
-      **Contenu : deux hypothèses**
-
-      La valeur du contenu n'est pas connue à ce jour. Merci de chiffrer les deux cas. Ce sont des hypothèses de travail, pas des valeurs déclarées par le client.
-
-      - Hypothèse 1 : 90 000 €, la valeur assurée dans le local actuel du client (74 m²).
-      - Hypothèse 2 : 220 000 €, cette même valeur rapportée aux 183 m² du nouveau local, arrondie à la dizaine de milliers d'euros.
-
-      **Nos réserves**
-
-      1. Le relevé de sinistralité de l'assureur actuel n'est pas reçu.
-      2. La valeur du contenu au plus haut de l'année, celle des vélos confiés et celle des aménagements payés par le client ne sont pas connues.
-      3. La réponse sur les sinistres attend une confirmation écrite du client.
-      4. Le chiffre d'affaires et la marge brute prévus pour ce local attendent une réponse écrite du client.
-      5. Les articles 6 et 7 du bail manquent dans notre copie. La réponse sur les recours est donnée sous cette réserve.
-      6. La hauteur de stockage au sous-sol n'est pas connue.
-
-      Si l'un de ces points vous empêche de donner un tarif indicatif, merci de nous dire lequel. Nous savons que le tarif ne sera ferme qu'une fois les réserves levées.
-
-      Le client doit remettre son attestation au bailleur le lundi 1er février 2027. Une réponse avant le jeudi 21 janvier à midi nous aiderait.
-
-      Pluvier Courtage
   - id: note-appel
     nom: La note au dossier
     detail: "L'appel, ce qui est parti, les rappels"
@@ -620,32 +572,6 @@ documents:
       **Rappels**
 
       - Mercredi 20 janvier, midi : relancer le client sur ce qui manque, les sinistres d'abord. Transmettre sa réponse à Aubépine.
-      - Jeudi 21 janvier, matin : relancer Aubépine. Écrire au client où nous en sommes, avant le prix de l'autre courtier.
-      - Vendredi 22 janvier : relevé de Brumaire et bail entier reçus ? Sinon, relancer le client.
-      - Mardi 26 janvier : réserves levées et questionnaire corrigé, 183 m² ? Demander le tarif ferme.
-      - Vendredi 29 janvier : attestation prête. C'est le dernier jour ouvré avant les clés.
-      - Lundi 1er février : attestation remise au bailleur, contrat en vigueur ?
-      - Mercredi 1er décembre 2027 : contrat Brumaire, décider avant la date limite du 1er janvier 2028.
-  - id: note-sans
-    nom: La note au dossier
-    detail: "Ce que la compagnie ne sait pas encore, et les rappels"
-    titre: "Note au dossier Cycles Rayonville"
-    sous_titre: "Mardi 19 janvier 2027, pièces reçues à 8 h 47 et lues"
-    texte: |
-      Réponse C : demander tout de suite, sans le détail.
-
-      Tarif indicatif demandé à Aubépine à ____, sur 90 000 € et 220 000 € de contenu, avec six réserves écrites. La compagnie sait que la réponse sur les sinistres n'est pas confirmée. Elle n'a pas le détail : 0 sinistre déclaré (questionnaire, question 11), 6 840,00 € d'indemnités (comptes, compte 7587). Comptes non joints.
-
-      Message au client envoyé à ____, avec toutes les questions en suspens.
-
-      Surface déclarée : 183,00 m² (bail, article 2), et non 120 m².
-
-      Dès la réponse écrite du client, la transmettre à Aubépine, avant tout tarif ferme.
-
-      **Rappels**
-
-      - Mercredi 20 janvier, midi : relancer le client sur ce qui manque, les sinistres d'abord. Transmettre sa réponse à Aubépine.
-      - Mercredi 20 janvier, soir : toujours rien sur les sinistres ? Appeler le client, et revoir si la compagnie doit avoir le détail.
       - Jeudi 21 janvier, matin : relancer Aubépine. Écrire au client où nous en sommes, avant le prix de l'autre courtier.
       - Vendredi 22 janvier : relevé de Brumaire et bail entier reçus ? Sinon, relancer le client.
       - Mardi 26 janvier : réserves levées et questionnaire corrigé, 183 m² ? Demander le tarif ferme.
@@ -889,15 +815,15 @@ apres_resultat:
   tache: Compléter les demandes de devis et repérer les écarts avant d'interroger les compagnies
 
 suite:
-  titre: Jeudi 21 janvier, 9 h 10. Votre client a un prix avant celui du concurrent.
-  texte: "Mercredi, il a envoyé son bail entier et ses prévisions. Aubépine propose, à titre indicatif, 2 286 € par an pour 90 000 € de contenu, 3 148 € pour 220 000 €. Votre client demande à l'autre courtier quelle surface il a chiffrée."
+  titre: Jeudi 21 janvier, 9 h 10. Ici, votre client a un prix avant celui du concurrent.
+  texte: "Mercredi, il a envoyé son bail entier, ses ventes prévues et une première estimation : 70 000 € avec le stock, le matériel et les travaux. Aubépine propose 2 153 € par an, à titre indicatif. Votre client demande à l'autre courtier quelle surface il a chiffrée."
   fin: "Mardi 26 janvier, après une relance, le relevé arrive : un dégât des eaux, réglé 6 840 €. Le questionnaire se corrige et se signe de nouveau, avant le prix ferme."
   lien: Ouvrir le tarif indicatif
 
 # Le même travail sur une semaine de demandes. États rendus par le vrai passage, erreurs comprises.
 volume:
-  titre: Lundi, 8 h 30. Votre semaine de demandes est triée, les questions sont écrites.
-  texte: "Trente-deux demandes inventées, soixante-douze pièces jointes, dont une photo floue et une lettre à la main."
+  titre: Votre semaine est lue. Ce qui se contredit est montré, les questions sont écrites.
+  texte: "Trente-deux demandes inventées, soixante-douze pièces jointes, dont une photo floue et une lettre à la main. En service, chaque demande est lue à son arrivée. Ici, une semaine entière est passée d'un coup."
   annonce: "{n} demandes en une semaine : {pret} prêtes, {question} avec leur question écrite, {ecarte} qui vous reviennent."
   unite: demandes
   temps: 5 minutes 02
@@ -909,12 +835,13 @@ volume:
     titre: Ouvrez-en quatre, le message reçu et la réponse prête
     texte: "Un formulaire à champs obligatoires aurait arrêté huit des 21 demandes à compléter ou à reprendre. Pour les treize autres, il fallait lire le message et ouvrir les pièces."
     lignes:
-      - { nom: "Thérèse Houx, à rappeler aujourd'hui", texte: "Pas un devis : un dégât des eaux, et un délai de déclaration qui court.", doc: lot-houx }
+      - { nom: "Thérèse Houx, un dégât des eaux", texte: "Pas un devis. À son arrivée, mercredi à 10 h 18, ce message vous aurait été signalé tout de suite : le délai court.", doc: lot-houx }
       - { nom: "Denise Orme, auto", texte: "Elle veut assurer sa Lorion. La carte grise jointe est celle d'une Cardel.", doc: lot-orme }
       - { nom: "Gérard Tilleul, auto", texte: "Tout est joint, mais son relevé d'information date du 14 septembre.", doc: lot-tilleul }
       - { nom: "Tom Noisetier, appartement", texte: "« Je prends un appartement », écrit-il. Son bail porte trois noms.", doc: lot-noisetier }
       - { nom: "Les pièces attendues, par produit", texte: "La liste du cabinet, qui a servi au tri. Vous y mettez la vôtre.", doc: attendues }
   relecture: "Une seconde IA a comparé chaque demande à un corrigé écrit d'avance, qui avait manqué les deux mêmes points. Aucun courtier n'a encore relu ce lot, et ses documents sont plus nets que les vôtres."
+  essai: "Une semaine de 58 messages, avec leurs pièces. Demandez à votre outil quels devis peuvent partir, puis comparez avec la correction. Regardez d'abord ce qu'il dit prêt à tort."
   # Le même lot, à l'aveugle, avec les règles ajoutées. Les deux erreurs viennent d'une règle : elle a été corrigée, le lot n'a pas été refait.
   second:
     titre: Le même lot, avec les règles ajoutées
@@ -960,10 +887,12 @@ volume:
 retenir:
   titre: Vous avez répondu le premier, sur des réponses que vous pouvez défendre.
   logiciel:
-    question: "« Mon outil lit déjà les pièces et préremplit les extranets. »"
-    reponse: "Certains le font, et c'est de la saisie en moins. Reste le client qui écrit une chose quand sa pièce en dit une autre. Reprenez vos cinq dernières demandes. La surface déclarée est-elle celle du bail ? Si votre outil vous l'avait dit, il vous suffit."
+    question: "« Mon outil lit déjà les pièces. »"
+    reponse: "Et un assistant trouve souvent l'écart, si vous lui donnez le dossier et la bonne question. Reste à y penser pour chaque message de la semaine. Le test : donnez-lui une demande et ses pièces, et demandez seulement si elle est prête. S'il vous montre que la réponse du client contredit sa pièce, il vous suffit."
   points:
-    - Rien ne part et rien ne s'écrit sans votre validation. La fiche est prête à être reprise dans votre logiciel.
+    - "Dans votre messagerie : le message au client, en brouillon. Dans le dossier du client : la fiche et les pièces, renommées."
+    - "Dans votre logiciel : la fiche, s'il accepte un import. Sinon, elle se recopie. C'est vu au diagnostic. Le fichier est essayé dans votre logiciel pendant les essais, avant le solde."
+    - Rien ne part et rien ne s'écrit sans votre validation.
   plus:
     - titre: "Vous signez, donc vous relisez : ce qu'il faut regarder"
       points:
@@ -973,19 +902,20 @@ retenir:
     - titre: Ce que le système ne fait pas
       points:
         - Il ne parle pas à votre client. Il écrit, vous relisez, vous envoyez.
-        - "Il ne saisit pas sur les extranets. Si c'est la saisie qui vous pèse, des outils les préremplissent : prenez-en un. Nous vérifions ce qui va y être saisi."
+        - "Il ne saisit pas sur les extranets. Si c'est la saisie qui vous pèse, des outils les préremplissent. Nous vérifions ce qui va y être saisi."
         - Il ne dit pas si la compagnie acceptera le risque, ni à quel prix, ni quand. Ici, elle a répondu en deux jours. Rien ne l'y obligeait.
-        - Sans les comptes, l'écart sur les sinistres n'aurait pas été vu. Celui de la surface vient du bail.
+        - "Il ne voit un écart que s'il a la pièce. Sans bail, il le réclame et dit pourquoi. Sans les comptes, l'écart sur les sinistres n'aurait pas été vu avant le relevé."
     - titre: "« Suis-je obligé de vérifier ce qu'il déclare ? »"
       points:
         - "En principe, non. Des juges ont écarté la faute d'un courtier à qui son client n'avait pas tout dit : son conseil s'exerce « dans la limite des déclarations du client ». La Cour de cassation les a approuvés (chambre commerciale, 19 mars 2025, n° 23-16.193)."
+        - "Mais quand la pièce est dans le dossier, l'écart compte. La cour d'appel de Paris a condamné un courtier le 25 février 2020, en assurance auto. Son client lui avait remis ses relevés : 9 sinistres, dont 8 sur 36 mois. Il en a inscrit 2 au questionnaire, qu'il remplissait lui-même, et le contrat a été annulé. À sa charge : 85 % du préjudice (décision lue dans le commentaire d'un avocat)."
         - "L'ACPR, l'autorité qui contrôle les assureurs et les courtiers, recommande de repérer les réponses « manifestement incohérentes entre elles » ou incomplètes, et d'y attirer l'attention du client (recommandation 2024-R-03, depuis le 31 décembre 2025). Elle ne parle pas de comparer ses réponses à ses pièces."
-        - "Mais ici, le bail est dans votre dossier. Mieux vaut avoir posé la question par écrit, avec sa date. Si votre client ne répond pas, la réserve écrite à la compagnie le montre."
-    - titre: Ce que coûte une réponse inexacte
+        - "Ici, la question est posée par écrit, avec sa date. Si votre client ne répond pas, la réserve écrite à la compagnie le montre."
+    - titre: Ce que coûte une réponse inexacte, ou tardive
       points:
         - "Par erreur, et découverte avant un sinistre : la compagnie peut demander une prime plus élevée, ou résilier dix jours après une lettre recommandée (Code des assurances, article L113-9)."
         - "Par erreur, et découverte après un sinistre : l'indemnité baisse dans la même proportion que la prime. Exemple : 1 600 € payés pour 2 000 € dus, un dommage de 20 000 € est réglé 16 000 €, avant franchise (même article)."
         - "Exprès : si la compagnie le prouve, et que la réponse a changé son idée du risque, le contrat est nul. Elle ne règle rien et garde les primes payées (article L113-8)."
-        - "Certains contrats admettent 10 % d'erreur sur la surface. Entre 120 et 183 m², on en est loin."
+        - "Tardive : un courtier en complémentaire santé avait transmis tard le dossier, et laissé croire que le contrat avait commencé. Le Médiateur de l'assurance l'a invité à payer 90 % de ce que le client aurait dû recevoir (étude de cas du 12 décembre 2023)."
 
-appel: Combien de demandes reçues cette semaine sont vraiment complètes ?
+appel: Combien de demandes de la semaine disent une chose, et leurs pièces une autre ?

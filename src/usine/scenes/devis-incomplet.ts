@@ -267,7 +267,7 @@ export default function creer(leger: boolean): Scene {
     const aligne = fait(0, 0, 0.7);
     d!.cadres.forEach((q, i) => {
       /* Ouvrir : les sept avancent d'un pas dans la porte, les cinq restent en arrière. */
-      const s = apres ? jeudi(rangs[i]!) : PLACE[i]! + (choix === 1 && i < FAITS ? effet * 1.7 : 0);
+      const s = apres ? jeudi(rangs[i]!) : PLACE[i]! + (choix > 0 && i < FAITS ? effet * 1.7 : 0);
       place[i] = s;
       /* La course : les panneaux fermés s'effacent sur le côté, sans s'ouvrir. */
       const ecart = apres || i < FAITS ? 0 : doux(borne((s0 - 46.9) / 2.4)) * (2.5 + (i - FAITS) * 0.12);
@@ -315,8 +315,8 @@ export default function creer(leger: boolean): Scene {
       const suspens = q.etat === "suspens";
       let force = suspens ? doute : fait((q.des ?? 4) - 1, 0.1 + 0.25 * (k % 2), 0.5) * 0.5;
       if (choix === 0) force = va(force, 1, effet);
-      else if (choix === 1) force = va(force, 0.3, effet);
-      else force = va(force, suspens ? 0 : 1, effet);
+      /* La demande part. Si le client n'a pas pu être joint, la question des sinistres reste allumée. */
+      else force = va(force, choix === 2 && suspens ? 1 : 0.3, effet);
       /* Le jeudi, les deux réserves restent allumées. */
       if (apres) force = suspens || !q.reserve ? 0 : 0.55 + 0.25 * marche(i);
       forces[k]!.value = force;
