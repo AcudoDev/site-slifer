@@ -17,6 +17,9 @@ interface Cote {
   montant?: string;
   court?: string;
   part: number;
+  /** Ce qui se lit à la place d'une garantie absente. Sans lui : « introuvable ». */
+  rien?: string;
+  rien_mini?: string;
   franchise?: string;
   fr?: string;
   exclu?: string;
@@ -128,7 +131,10 @@ const COTES = ["gauche", "droite"] as const;
                     </span>
                   </Fragment>
                 ) : (
-                  <span class="rien">{introuvable}</span>
+                  <span class="rien">
+                    <span class="long">{t.rien ?? introuvable}</span>
+                    <span class="mini">{t.rien_mini ?? t.rien ?? introuvable}</span>
+                  </span>
                 )}
                 {t.exclu && (
                   <a class="vide piece" href={`#piece-${t.piece}`} data-ouvrir>

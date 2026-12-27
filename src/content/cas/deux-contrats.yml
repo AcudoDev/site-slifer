@@ -1,6 +1,6 @@
 # Un cas concret : un dossier fictif que le visiteur ouvre, voit traiter, puis tranche.
 metier: courtiers-assurance
-ordre: 1
+ordre: 2
 nom: Les deux contrats
 
 seo:
@@ -40,7 +40,7 @@ etapes:
   - phrase: La proposition de février est remplacée, le prix de 2026 aussi.
     preuve: "Version 2, au 8 mars. Avis 2027 : 2 436,30 € au lieu de 2 298,40 €."
     etat: 2 contrats à jour
-  - phrase: Deux noms, une même garantie. Les voici face à face.
+  - phrase: Deux noms pour le même risque, et deux garanties différentes.
     preuve: "« Protection financière » d'un côté, « Perte d'exploitation » de l'autre."
     etat: 118 pages lues
   - phrase: Les franchises se comparent enfin, toutes en euros.
@@ -50,7 +50,7 @@ etapes:
     preuve: "Il gagne 144 000 € de marge par an. Sarcelle verse 22 500 € au plus."
     etat: 1 écart de fond
   - phrase: Il a 166 000 € de biens. Brumaire en assure 132 800 €.
-    preuve: "Inventaire du 28 février. Le contrat actuel est lui aussi à corriger."
+    preuve: "Règle proportionnelle, page 26 : ses dégâts payés à 80 %, sauf le vol."
     etat: 1 capital trop bas
   - phrase: "Page 31 : 84 500 € posés au sol, sans garantie contre l'eau."
     preuve: "L'inventaire dit « au sol ». La clause dit « 10 centimètres »."
@@ -60,7 +60,7 @@ bouton_decider: Passer à la décision
 annonce_fin: Lecture terminée. Treize lignes face à face. Une fermeture est payée 90 jours chez Sarcelle, et 84 500 € de marchandises posées au sol ne sont pas couvertes contre l'eau. Le conseil vous revient.
 
 # Les treize lignes du poste. « vu » : les étapes où la ligne s'éclaire. « nom » : le mot de chaque contrat. « part » : la longueur de la barre, en pour cent du plus grand des deux montants.
-# Pour l'eau, la part suit la valeur du stock exposé. « franchise » : en euros, avec l'indice 1 227,2 de l'avis d'échéance. « mini » : le mot sur téléphone.
+# Pour l'eau, la part suit la valeur du stock exposé. « franchise » : en euros, avec l'indice 1 227,2 de l'avis d'échéance. « mini » : le mot sur téléphone. « rien » : ce qui se lit à la place de « introuvable ».
 poste:
   recus: Documents du dossier
   liste: Les deux contrats, ligne par ligne
@@ -109,6 +109,10 @@ poste:
     - quoi: Livraisons
       gauche: { nom: Marchandises transportées, mini: Transport, montant: 2 500 €, part: 100 }
       droite: { part: 0 }
+    - quoi: Risques locatifs
+      mini: Risq. locatifs
+      gauche: { part: 0, rien: "Absent du tableau, à faire confirmer", rien_mini: À confirmer }
+      droite: { nom: Responsabilité d'occupant, mini: Resp. occupant, montant: 1 500 000 €, part: 100 }
     - quoi: Voisins et tiers
       gauche: { nom: Recours des voisins et des tiers, mini: Recours voisins, montant: 1 500 000 €, part: 100 }
       droite: { nom: Responsabilité d'occupant, mini: Resp. occupant, montant: 1 500 000 €, part: 100 }
@@ -116,16 +120,12 @@ poste:
       mini: Resp. civile
       gauche: { nom: Responsabilité civile exploitation, mini: RC exploitation, montant: 6 000 000 €, part: 75 }
       droite: { nom: Responsabilité civile de l'activité, mini: RC activité, montant: 8 000 000 €, part: 100 }
-    - quoi: Vitres et enseigne
-      mini: Vitres
-      gauche: { nom: Bris de glaces et enseignes, mini: Bris de glaces, montant: 5 000 €, part: 100 }
-      droite: { nom: Vitrages, montant: 3 000 €, part: 60 }
     - quoi: Protection juridique
       mini: Prot. juridique
       gauche: { nom: Protection juridique, mini: Prot. juridique, montant: 20 000 €, part: 100 }
       droite: { part: 0 }
 
-# La scène 3D : treize planches de chaque côté, aux longueurs du poste. « noms » et « montants » : ce qui s'y lit, à gauche puis à droite. Une part de 0 : option non prise.
+# La scène 3D : treize planches de chaque côté, aux longueurs du poste. « noms » et « montants » : ce qui s'y lit, à gauche puis à droite. Une part de 0 : option non prise, ou garantie absente du tableau.
 scene:
   planches:
     - { noms: [Prime, Cotisation], montants: ["2 436,30 €", "1 948,00 €"], parts: [100, 80] }
@@ -137,9 +137,9 @@ scene:
     - { noms: [Dégâts des eaux, ""], montants: [Avec clapet, ""], parts: [100, 0] }
     - { noms: [Vol, Effraction], montants: ["40 000 €", "25 000 €"], parts: [100, 62.5], franchise: true }
     - { noms: [Transport, ""], montants: ["2 500 €", ""], parts: [100, 0] }
+    - { noms: ["", Resp. d'occupant], montants: ["", "1 500 000 €"], parts: [0, 100] }
     - { noms: [Recours des voisins, Resp. d'occupant], montants: ["1 500 000 €", "1 500 000 €"], parts: [100, 100] }
     - { noms: [RC exploitation, RC de l'activité], montants: ["6 000 000 €", "8 000 000 €"], parts: [75, 100] }
-    - { noms: [Bris de glaces, Vitrages], montants: ["5 000 €", "3 000 €"], parts: [100, 60] }
     - { noms: [Protection juridique, ""], montants: ["20 000 €", ""], parts: [100, 0] }
   # Ce qui se lit sur la pièce que chaque choix apporte.
   apports: ["170 000 €", Version 3, Mise en garde]
@@ -161,7 +161,7 @@ arrivee:
     lignes:
       - ["Bonjour,"]
       - ["488 € par an, c'est une somme. **Mais je n'avais vu ni les 90 jours, ni les 10 centimètres.**"]
-      - ["Je viens à 9 h comme prévu, avec la photo de la cave et mon bail. Montrez-moi cette page 31."]
+      - ["Je viens à 9 h comme prévu, avec une photo. Montrez-moi cette page 31. Mais je ne signe rien tant que vous n'avez pas vu ma cave. Lundi matin ?"]
       - [Sacha Grappillon]
   lu: Votre client connaît les deux clauses avant de s'asseoir en face de vous.
 
@@ -226,7 +226,8 @@ pieces:
         - [Prime annuelle toutes taxes comprises, "**2 436,30 €**"]
         - [Rappel de la prime précédente, "2 298,40 €"]
         - [Capital contenu, 132 800 €]
-        - ["Indice FFB retenu pour les franchises, 3e trimestre 2026", "**1 227,2**"]
+        - ["Indice FFB retenu pour la prime et les franchises, 3e trimestre 2026", "**1 227,2**"]
+        - ["Rappel de l'indice précédent, 3e trimestre 2025", "1 183,5"]
   - fichier: Brumaire CG MC-7.pdf
     case: { nom: Clauses, detail: Brumaire }
     envoi: 1
@@ -235,7 +236,7 @@ pieces:
     date: mars 2023
     etat: pret
     note: La bonne édition, lue en entier
-    lu: "C'est l'édition citée au contrat. Le vin en sous-sol est garanti, au sol comme en casier. Un capital trop bas réduit l'indemnité, sauf pour le vol."
+    lu: "C'est l'édition citée au contrat. Le vin en sous-sol est garanti, au sol comme en casier. Un capital trop bas réduit l'indemnité, sauf pour le vol : c'est la règle proportionnelle, page 26."
     papier:
       de: BRUMAIRE ASSURANCES
       nature: "Multirisque commerce, conditions générales MC-7, édition de mars 2023"
@@ -384,7 +385,7 @@ pieces:
     date: 9 mars
     etat: pret
     note: "Ses besoins, ses habitudes"
-    lu: "Protéger le vin contre l'eau, tenir pendant une fermeture, garder la protection juridique, payer moins. Et deux habitudes qui comptent : il livre le jeudi, il ferme quatre semaines en août."
+    lu: "Protéger le vin contre l'eau, tenir pendant une fermeture, garder la protection juridique, payer moins. Et deux habitudes qui comptent : il livre le jeudi, il ferme quatre semaines en août. Les prix sont partis avant cet entretien : c'étaient des chiffrages, pas un conseil. Les besoins se recueillent ici, avant toute signature."
     papier:
       de: Entretien du mardi 9 mars 2027 avec Sacha Grappillon
       nature: Notes d'Alix Courlis, Pluvier Courtage
@@ -654,7 +655,7 @@ documents:
       **6. Ce que vous devez savoir.**
 
       - Vous payez 488,30 € de plus par an que la proposition Sarcelle. Le relèvement du capital s'ajoute. Son prix est demandé à Brumaire.
-      - Tant que le capital n'est pas relevé, vos indemnités sur le contenu sont réduites de 20 %, sauf pour le vol. Pour 30 000 € de vin perdu dans une fuite : 20 318,40 €, au lieu de 26 318,40 €.
+      - Tant que le capital n'est pas relevé, vos indemnités sur le contenu sont réduites de 20 %, sauf pour le vol. C'est la règle proportionnelle (page 26). Pour 30 000 € de vin perdu dans une fuite : 20 318,40 €, au lieu de 26 318,40 €.
       - L'eau de pluie qui ruisselle de la rue n'est pas couverte, sauf catastrophe naturelle reconnue. L'égout qui refoule ne l'est qu'avec un clapet anti-retour en état de marche (page 13).
       - Pour une fuite au sous-sol, une franchise de 20 % reste à votre charge, entre 736,32 € et 3 681,60 €.
       - Une tournée à 3 000 € dépasse la limite de 2 500 € par trajet (page 21). Vos livraisons régulières doivent être déclarées (page 31).
@@ -742,10 +743,7 @@ documents:
 
       **3. Les contrats étudiés.** Votre contrat Multirisque commerce chez Brumaire Assurances, à 2 436,30 € par an. Le projet Pro Boutique de Sarcelle Assurances, version 2 du 8 mars 2027, à 1 948,00 € par an. Ces deux contrats sont les seuls étudiés : ce conseil ne porte pas sur l'ensemble du marché. Le comparatif est joint.
 
-      **4. Le contrat que nous vous conseillons.** Une ligne à cocher par Alix Courlis.
-
-      - ____ Garder Brumaire, avec un capital contenu relevé à 170 000 €.
-      - ____ Prendre Sarcelle, seulement dans une version 3 modifiée par écrit.
+      **4. Le contrat que nous vous conseillons.** Votre contrat actuel chez Brumaire Assurances, avec un capital contenu porté de 132 800 € à 170 000 €.
 
       **5. Le contrat que vous choisissez.** Le projet Sarcelle n° EXEMPLE-P1, version 2, tel quel. Ce choix est contraire à notre conseil.
 
@@ -769,7 +767,7 @@ documents:
       Fait à Valbrume, le ____ Signature du courtier : ____ Signature du client : ____
   - id: brumaire
     nom: Le message à Brumaire
-    detail: "Le capital à relever, et trois questions"
+    detail: "Le capital à relever, et quatre questions"
     a: production@brumaire-assurances.example
     objet: "Contrat n° EXEMPLE-0002, La Cave Grappillon : avenant à chiffrer"
     texte: |
@@ -783,9 +781,10 @@ documents:
 
       Merci aussi de répondre à ces questions :
 
+      - Notre client est locataire. Les risques locatifs, envers le propriétaire des murs, n'ont pas de ligne au tableau de la page 2. La page 30 des conditions générales les range sous « Recours des voisins et des tiers ». Sont-ils bien garantis, et pour 1 500 000 € ?
       - Les événements climatiques (page 14), les dommages électriques et les enceintes climatisées (page 16) ne figurent pas au tableau des conditions particulières, page 2. Sont-ils garantis ?
       - Les eaux de ruissellement sont exclues hors catastrophe naturelle (page 13). Proposez-vous une extension ?
-      - La prime passe de 2 298,40 € à 2 436,30 €. Quel est le motif de cette hausse ? Pouvez-vous la revoir ?
+      - La prime passe de 2 298,40 € à 2 436,30 €. L'indice explique 84,87 € de cette hausse. Quel est le motif des 53,03 € restants ? Pouvez-vous les revoir ?
 
       Merci de me répondre par écrit avant le mercredi 24 mars 2027. N'enregistrez aucun changement avant mon accord écrit.
 
@@ -871,13 +870,14 @@ documents:
       Sacha Grappillon, pour La Cave Grappillon, 3 place du Pressoir, 00000 Valbrume
   - id: comparatif
     nom: Le comparatif
-    detail: "46 points comparés, du plus lourd au plus léger pour ce client"
+    detail: "47 points comparés, du plus lourd au plus léger pour ce client"
+    telecharger: comparatif.csv
     titre: "La Cave Grappillon, les deux contrats face à face"
     sous_titre: Comparatif au jeudi 11 mars 2027
     texte: |
       Brumaire : contrat en cours, conditions au 1er juin 2027. Sarcelle : projet du 8 mars 2027, version 2. CP : conditions particulières. CG : conditions générales. Les franchises Brumaire sont converties avec l'indice 1 227,2 de l'avis d'échéance.
 
-      46 points ont été comparés. Voici les 29 qui peuvent lui coûter quelque chose, rangés selon ce qu'ils changent pour lui. Les 17 autres changent peu ou rien.
+      47 points ont été comparés. Voici les 31 qui peuvent lui coûter quelque chose, rangés selon ce qu'ils changent pour lui. Les 16 autres changent peu ou rien.
 
       **Où Brumaire est meilleur :** le vin au sol, les étiquettes, le vin de garde, la marge réelle pendant douze mois, les livraisons, la protection juridique, le vol pendant les congés. **Où Sarcelle est meilleure :** le prix, un capital à la hauteur de l'inventaire, une franchise fixe de 750 €, la responsabilité civile, le dépannage jour et nuit, et la seule option contre l'eau qui vient de la rue.
     tableau:
@@ -886,6 +886,8 @@ documents:
         - ["Fuite : stock posé au sol du sous-sol", "**Garanti**, au sol comme en casier (CG p. 12)", "**Exclu** à moins de 10 cm du sol (CG p. 31)", "**84 500,00 € au sol**"]
         - ["Fermeture : somme versée", "**Marge réelle, 12 mois**, 150 000 € au plus (CP p. 2)", "**250 € par jour, 90 jours**, soit 22 500 € au plus (projet p. 2)", "Sa marge : 144 000 € par an"]
         - ["Fermeture : baisse d'activité après la réouverture", "Indemnisée jusqu'à la fin de la période (CG p. 22)", "Rien les jours ouverts, même en partie (CG p. 35)", "Il doit tenir jusqu'à la réouverture"]
+        - ["Risques locatifs, envers le propriétaire des murs", "**Absents du tableau (CP p. 2), à faire confirmer.** Écrits sous « Recours des voisins et des tiers » (CG p. 30)", "1 500 000 €, compris dans « Responsabilité d'occupant » (projet p. 2 ; CG p. 24)", "Local loué. Bail : à demander"]
+        - [Recours des voisins et des tiers, "1 500 000 € (CP p. 2 ; CG p. 30)", "1 500 000 €, compris dans « Responsabilité d'occupant » (projet p. 2 ; CG p. 24)", Égalité]
         - ["Feu : extincteurs ou contrôle électrique manquants", "De simples conseils (CG p. 42)", "Indemnité réduite de moitié (CG p. 40)", "Jusqu'à 82 625,00 € si tout brûle. Dates de contrôle : à demander"]
         - [Capital du contenu, "132 800 € : indemnités réduites à 80 % (CP p. 2 ; CG p. 26)", "170 000 € : aucune réduction (projet p. 2 ; CG p. 52)", "166 000,00 € à l'inventaire. **Sarcelle meilleure**"]
         - [Refoulement des égouts, "Garanti avec un clapet en état de marche (CG p. 12 et 13)", "Option, non prise (CG p. 15)", "118 400,00 € au sous-sol. Clapet : à demander"]
@@ -914,9 +916,9 @@ documents:
         - ["Franchise : incendie", "368,16 € (CP p. 3)", "750 € (projet p. 2)", "381,84 € d'écart"]
   - id: questions
     nom: Les questions à poser à 9 h
-    detail: "Dix-neuf questions, les six premières d'abord"
-    titre: "Dix-neuf questions pour Sacha Grappillon"
-    sous_titre: "Les pièces ne répondent pas, et chaque réponse change une garantie. Les six premières changent le plus"
+    detail: "Six questions, et treize autres en réserve"
+    titre: "Six questions pour Sacha Grappillon"
+    sous_titre: "Les pièces n'y répondent pas, et chaque réponse change une garantie"
     tableau:
       colonnes: [Question, Ce que la réponse change, Où c'est écrit]
       lignes:
@@ -926,19 +928,22 @@ documents:
         - ["Par où l'eau peut-elle entrer : rue en pente, cour, soupirail, gouttière ?", "Dit si l'extension eau est utile, et si Sarcelle l'accepte", "Sarcelle p. 15 et 38, Brumaire p. 13"]
         - ["Avez-vous une alarme télésurveillée, un contrat d'entretien ? La mettez-vous à chaque départ ?", "Vol payé ou non chez Sarcelle. Le projet déclare une alarme que rien ne prouve", "Projet p. 1, Sarcelle p. 33 et 54"]
         - ["Combien vaut votre stock au plus haut de l'année ?", "Au-delà de 187 000 € de contenu, Sarcelle réduit l'indemnité", "Sarcelle p. 52, Brumaire p. 25"]
-        - ["Chaque porte a-t-elle une serrure à trois points ou deux serrures ? Chaque soupirail, une grille ?", "Sinon, un vol par là est payé à moitié chez Brumaire, pas du tout chez Sarcelle", "Brumaire p. 18, Sarcelle p. 33"]
-        - ["Quelles sont vos dates d'août ? Quelqu'un peut-il ouvrir au public entre-temps ?", "Vol couvert ou non après le vingtième jour, chez Sarcelle", "Sarcelle p. 32 et 38"]
-        - ["Combien de temps dureraient les travaux après un gros incendie ?", "Le choix de six, douze ou dix-huit mois de marge", "Sarcelle p. 20"]
-        - ["Vos livraisons sont-elles déclarées à Brumaire ? Quelle part de vos ventes ? À quel nom est la fourgonnette ?", "Garantie transport et déclaration du risque", "Brumaire p. 21 et 31, Sarcelle p. 22 et 25"]
-        - ["Combien d'extincteurs, vérifiés quand ? De quand date le contrôle électrique ? La surface de 110 m² est-elle juste ?", "Indemnité d'incendie entière, ou réduite de moitié chez Sarcelle", "Sarcelle p. 40"]
-        - ["Combien de litres d'alcool à plus de 40 % ?", "Au-delà de 100 litres sans mention, non payés en cas de feu chez Sarcelle", "Sarcelle p. 41"]
-        - ["Que valent aujourd'hui vos vins de garde ? Avez-vous des bouteilles à plus de 300 € ?", "Le capital à demander chez Brumaire, le plafond chez Sarcelle", "Brumaire p. 45, Sarcelle p. 39 et 47"]
-        - ["Vos armoires climatisées : quel âge, quel entretien, quelle valeur de vin dedans ? Sont-elles à vous ?", "La garantie en cas de panne", "Brumaire p. 9 et 16, Sarcelle p. 8, 34 et 39"]
-        - ["Avez-vous votre bail ? Contient-il une renonciation à recours ?", "À faire accepter par écrit, chez l'un comme chez l'autre", "Brumaire p. 30, Sarcelle p. 24"]
-        - ["La cave communique-t-elle avec le magasin par l'intérieur ?", "Sinon, le vol à la cave n'est pas garanti chez Brumaire", "Brumaire p. 19"]
-        - ["La cave est-elle chauffée ? Les tuyaux sont-ils isolés ?", "Conduite gelée couverte ou non, chez Sarcelle", "Sarcelle p. 31"]
-        - ["Avez-vous une enseigne ? Que valent les bouteilles en vitrine ?", "Enseigne non assurée et vitrine limitée à 500 €, chez Sarcelle", "Brumaire p. 20, Sarcelle p. 9 et 39"]
-        - ["Le litige avec le fournisseur est-il terminé ? Un incident pourrait-il amener une réclamation ?", "Un fait déjà connu n'est pas repris par Sarcelle", "Sarcelle p. 28 et 60"]
+    groupes:
+      - titre: Treize autres, à garder pour la visite
+        lignes:
+          - { nom: "Chaque porte a-t-elle une serrure à trois points ou deux serrures ? Chaque soupirail, une grille ?", note: "Sinon, un vol par là est payé à moitié chez Brumaire, pas du tout chez Sarcelle (Brumaire p. 18, Sarcelle p. 33)." }
+          - { nom: "Quelles sont vos dates d'août ? Quelqu'un peut-il ouvrir au public entre-temps ?", note: "Vol couvert ou non après le vingtième jour, chez Sarcelle (Sarcelle p. 32 et 38)." }
+          - { nom: "Combien de temps dureraient les travaux après un gros incendie ?", note: "Le choix de six, douze ou dix-huit mois de marge (Sarcelle p. 20)." }
+          - { nom: "Vos livraisons sont-elles déclarées à Brumaire ? Quelle part de vos ventes ? À quel nom est la fourgonnette ?", note: "Garantie transport et déclaration du risque (Brumaire p. 21 et 31, Sarcelle p. 22 et 25)." }
+          - { nom: "Combien d'extincteurs, vérifiés quand ? De quand date le contrôle électrique ? La surface de 110 m² est-elle juste ?", note: "Indemnité d'incendie entière, ou réduite de moitié chez Sarcelle (Sarcelle p. 40)." }
+          - { nom: "Combien de litres d'alcool à plus de 40 % ?", note: "Au-delà de 100 litres sans mention, non payés en cas de feu chez Sarcelle (Sarcelle p. 41)." }
+          - { nom: "Que valent aujourd'hui vos vins de garde ? Avez-vous des bouteilles à plus de 300 € ?", note: "Le capital à demander chez Brumaire, le plafond chez Sarcelle (Brumaire p. 45, Sarcelle p. 39 et 47)." }
+          - { nom: "Vos armoires climatisées : quel âge, quel entretien, quelle valeur de vin dedans ? Sont-elles à vous ?", note: "La garantie en cas de panne (Brumaire p. 9 et 16, Sarcelle p. 8, 34 et 39)." }
+          - { nom: "Avez-vous votre bail ? Contient-il une renonciation à recours ?", note: "À faire accepter par écrit, chez l'un comme chez l'autre (Brumaire p. 30, Sarcelle p. 24)." }
+          - { nom: "La cave communique-t-elle avec le magasin par l'intérieur ?", note: "Sinon, le vol à la cave n'est pas garanti chez Brumaire (Brumaire p. 19)." }
+          - { nom: "La cave est-elle chauffée ? Les tuyaux sont-ils isolés ?", note: "Conduite gelée couverte ou non, chez Sarcelle (Sarcelle p. 31)." }
+          - { nom: "Avez-vous une enseigne ? Que valent les bouteilles en vitrine ?", note: "Enseigne non assurée et vitrine limitée à 500 €, chez Sarcelle (Brumaire p. 20, Sarcelle p. 9 et 39)." }
+          - { nom: "Le litige avec le fournisseur est-il terminé ? Un incident pourrait-il amener une réclamation ?", note: "Un fait déjà connu n'est pas repris par Sarcelle (Sarcelle p. 28 et 60)." }
   - id: sinistres
     nom: Le même sinistre dans les deux contrats
     detail: "Ce qui serait réglé, calcul par calcul"
@@ -966,7 +971,7 @@ documents:
       - ["La bonne édition des conditions générales", "", "MC-7, mars 2023, citée au contrat page 1. PRO-B, janvier 2026, citée au projet page 2"]
       - ["La bonne version du projet", "", "Version 2, du 8 mars 2027. La version 1 est « remplacée par toute version ultérieure »"]
       - ["Les prix cités par le client", "", "Exacts : 1 948 € et 2 436,30 €. Écart : 488,30 €"]
-      - ["La hausse de Brumaire", "", "137,90 €, soit 6,0 %. L'avis n'en donne pas le motif"]
+      - ["La hausse de Brumaire", "", "137,90 €, soit 6,0 % : 84,87 € d'indice et 53,03 € de tarif. Cette part de tarif ouvre trente jours pour résilier (Brumaire page 51)"]
       - ["Les additions de l'inventaire", "", "148 600 €, 17 400 € et 166 000 € : justes"]
       - ["La part du sous-sol", "", "118 400 € sur 148 600 €, dont 84 500 € au sol"]
       - ["Le capital face à l'inventaire", "", "Brumaire : 80 % de la valeur. Sarcelle : au-dessus de la valeur"]
@@ -977,7 +982,7 @@ documents:
       - ["La date limite de résiliation", "", "Mercredi 31 mars 2027, d'après l'exemple de Brumaire page 53"]
       - ["Les jours de la semaine", "", "Toutes les dates vérifiées au calendrier 2027"]
       - ["Les exclusions écrites loin de leur garantie", "", "Chez Sarcelle, l'eau est garantie page 14 et exclue page 31. Le vol est garanti page 16, exclu page 32, soumis à conditions page 33"]
-      - ["Les garanties absentes d'un tableau", "", "Climat, électricité et armoires climatisées n'apparaissent pas au tableau de Brumaire : à faire confirmer par écrit"]
+      - ["Les garanties absentes d'un tableau", "", "Risques locatifs, climat, électricité et armoires climatisées n'apparaissent pas au tableau de Brumaire : à faire confirmer par écrit"]
       - ["Les citations", "", "133 extraits recherchés, et retrouvés à la page indiquée"]
       - ["Ce que le dossier ne permet pas de vérifier", "", "Hauteur des cartons, clapet, alarme, serrures, extincteurs, électricité, bail, stock au plus haut. Ce sont les questions de 9 h"]
 
@@ -987,44 +992,56 @@ apres_resultat:
 
 suite:
   titre: Vendredi 12 mars, 7 h 40. Votre client répond.
-  texte: "« 488 € par an, c'est une somme. Mais je n'avais vu ni les 90 jours, ni les 10 centimètres. » Il vient à 9 h, avec la photo de sa cave et son bail."
-  fin: "Il décidera les yeux ouverts. Votre conseil est déjà écrit. Il reste à le relire et à le signer."
+  texte: "« 488 € par an, c'est une somme. Mais je n'avais vu ni les 90 jours, ni les 10 centimètres. » Il vient à 9 h, et ne signera rien avant que vous ayez vu sa cave, lundi."
+  fin: "Votre conseil est déjà écrit. Il reste à le relire et à le signer."
   lien: Ouvrir sa réponse
 
 volume:
   titre: "118 pages lues. Vous savez ce qui touche votre client."
-  texte: "Un contrat à 1 948 € par an ne paie pas la lecture de 118 pages. C'est pour cela que personne ne lit la page 31. Le lundi 15 mars, vous revenez de sa cave, et votre fiche de visite, remplie à la main, rejoint le dossier. Les deux conditions générales sont lues en entier. Chaque clause qui retire, limite ou pose une condition est comparée à ce client. Les douze points encore à vérifier tiennent en huit questions."
-  annonce: "118 pages, {n} clauses comparées à ce client : {question} le touchent, {ecarte} restent à vérifier avec lui."
+  texte: "Un contrat à 1 948 € par an ne paie pas la lecture de 118 pages. Le lundi 15 mars, rien n'est signé et vous revenez de sa cave. Chaque clause est confrontée à votre fiche de visite, à l'inventaire et aux congés de ce client."
+  annonce: "118 pages, {n} clauses confrontées à la cave, à l'inventaire et aux congés de ce client. {question} le touchent, {ecarte} sont à vérifier."
   unite: clauses
   temps: 6 minutes 10
   etats: { pret: Sans effet pour lui, question: Touchent ce client, ecarte: À vérifier avec lui }
-  # Une ligne par clause rendue, avec l'état et le motif rendus, dits plus court. Les cinq premières sont les plus lourdes, puis l'ordre des pages.
-  # « question » : elle le touche. « ecarte » : la réponse n'est pas dans les pièces. « erreur » : ce que la relecture a trouvé.
+  tete:
+    titre: Trois clauses pèsent plus lourd que 488,30 €
+    texte: "L'économie d'une année, et ce qu'elles peuvent lui coûter."
+    lignes:
+      - { nom: "Sarcelle, p. 20 : 90 jours", texte: "Fermé un an, 121 500 € de marge non payés", doc: sarcelle }
+      - { nom: "Sarcelle, p. 15 : l'égout", texte: "118 400 € en cave, 0 € sans l'option", doc: comparatif }
+      - { nom: "Sarcelle, p. 31 : 10 cm du sol", texte: "84 500 € de stock au sol, 0 € après une fuite", doc: sinistres }
+  # Une ligne par clause rendue, avec l'état et le motif rendus, dits plus court. D'abord cinq clauses lourdes que « tete » ne nomme pas, puis les trois de « tete », puis l'ordre des pages.
+  # « question » : elle le touche. « ecarte » : la réponse n'est pas dans les pièces. « erreur » : ce que la relecture a trouvé. Brumaire p. 14, oubliée par le système, est ajoutée pour être comptée.
+  # Le système a rendu 124 clauses. Une clause sans effet écrite dans les deux contrats, avec le même motif, tient en une seule ligne.
   lot:
-    - { nom: "Sarcelle, p. 31 : marchandises à moins de 10 cm du sol", etat: question, motif: "84 500 € de caisses, cartons et coffrets au sol de la cave, sous la colonne d'eau de l'immeuble. Rien ne serait payé après une fuite." }
+    - { nom: "Brumaire, p. 26 : règle proportionnelle", etat: question, motif: "132 800 € assurés pour 166 000 € de biens : dégâts payés à 80 %, sauf le vol." }
+    - { nom: "Brumaire, p. 13 : eau venue de la rue", etat: question, motif: "Un soupirail au ras du trottoir. Rien sans arrêté de catastrophe naturelle." }
+    - { nom: "Sarcelle, p. 33 : serrures des portes", etat: question, motif: "Un seul verrou sur cour : vol non payé, sauf preuve d'une autre entrée." }
+    - { nom: "Sarcelle, p. 32 : fermé plus de 20 jours", etat: question, motif: "28 jours en août : les huit derniers, plus aucune garantie contre le vol." }
+    - { nom: "Sarcelle, p. 28 : protection juridique", etat: question, motif: "Il veut la garder. C'est une option, et elle n'est pas au projet." }
     - { nom: "Sarcelle, p. 20 : marge réelle, en option", etat: question, motif: "Au projet, un forfait : 22 500 € au plus, pour 144 000 € de marge par an. Il veut tenir jusqu'à la réouverture." }
-    - { nom: "Brumaire, p. 26 : capital trop bas, indemnité réduite", etat: question, motif: "166 000 € de biens pour 132 800 € assurés. Pour 20 000 € de dégâts, il touche 16 000 € avant franchise." }
-    - { nom: "Sarcelle, p. 33 : portes, trois points ou deux serrures", etat: question, motif: "La porte sur cour n'a qu'un verrou. Aucune indemnité pour un vol, sauf s'il prouve que le voleur est passé ailleurs." }
-    - { nom: "Brumaire, p. 13 : eau qui ruisselle de la rue", etat: question, motif: "Un soupirail au ras du trottoir, et 118 400 € de marchandises en cave. Rien sans arrêté de catastrophe naturelle." }
+    - { nom: "Sarcelle, p. 15 : égouts et eau de la rue, en option", etat: question, motif: "L'option n'est pas au projet. Un soupirail, une bonde au sol, 118 400 € de marchandises en cave." }
+    - { nom: "Sarcelle, p. 31 : marchandises à moins de 10 cm du sol", etat: question, motif: "84 500 € de caisses, cartons et coffrets au sol de la cave, sous la colonne d'eau de l'immeuble. Rien ne serait payé après une fuite." }
     - { nom: "Brumaire, p. 9 : biens confiés, 5 000 € au plus", etat: pret, motif: "Tout le stock est à lui, rien en dépôt (notes)." }
-    - { nom: "Brumaire, p. 11 : brûlures sans flammes", etat: pret, motif: "Clause commune, rien de particulier chez lui." }
-    - { nom: "Brumaire, p. 11 : explosifs et feux d'artifice", etat: pret, motif: "L'inventaire n'en montre aucun." }
-    - { nom: "Brumaire, p. 13 : réparation de l'appareil qui a fui", etat: pret, motif: "Clause commune, rien de particulier chez lui." }
+    - { nom: "Brumaire p. 11, Sarcelle p. 30 : brûlures sans flammes", etat: pret, motif: "Clause commune, rien de particulier chez lui." }
+    - { nom: "Brumaire p. 11, Sarcelle p. 30 : explosifs et feux d'artifice", etat: pret, motif: "L'inventaire n'en montre aucun." }
+    - { nom: "Brumaire p. 13, Sarcelle p. 31 : réparation de l'appareil qui a fui", etat: pret, motif: "Clause commune, rien de particulier chez lui." }
     - { nom: "Brumaire, p. 13 : humidité et condensation", etat: pret, motif: "Cave saine, sans humidité visible (fiche de visite)." }
     - { nom: "Brumaire, p. 13 : gel après cinq jours d'absence l'hiver", etat: pret, motif: "Il ferme en août, jamais l'hiver (notes)." }
     - { nom: "Brumaire, p. 13 : égouts, clapet anti-retour exigé", etat: ecarte, motif: "La bonde de la cave a-t-elle un clapet anti-retour, en état de marche ?" }
     - { nom: "Brumaire, p. 13 : étiquettes tachées, 30 % au plus", etat: question, motif: "117 600 € de bouteilles en cave. Vin intact, étiquette tachée : 30 % de la valeur au plus." }
+    - { nom: "Brumaire, p. 14 : force du vent", etat: pret, motif: "Ajoutée à la relecture : le système l'avait oubliée. Elle ne change rien pour ce client.", erreur: "Oubliée. Rien ne change pour ce client, mais une clause oubliée ne se voit dans aucune liste." }
     - { nom: "Brumaire, p. 14 : pluie après tempête, trois jours", etat: pret, motif: "Clause commune, rien de particulier chez lui." }
-    - { nom: "Brumaire, p. 15 : biens laissés dehors", etat: pret, motif: "Rien dehors, ni terrasse ni étal (fiche de visite)." }
+    - { nom: "Brumaire p. 15, Sarcelle p. 30 : tempête, biens laissés dehors", etat: pret, motif: "Rien dehors, ni terrasse ni étal (fiche de visite)." }
     - { nom: "Brumaire, p. 15 : constructions légères ou bâchées", etat: pret, motif: "Tout est dans l'immeuble, rez-de-chaussée et sous-sol." }
     - { nom: "Brumaire, p. 16 : appareils de plus de dix ans", etat: pret, motif: "Armoires et caisse de 2022, tableau électrique de 2021 (fiche de visite)." }
     - { nom: "Brumaire, p. 16 : armoires climatisées, 3 000 € au plus", etat: ecarte, motif: "Combien vaut le vin gardé dans les deux armoires ?" }
     - { nom: "Brumaire, p. 17 : clé volée, plainte exigée", etat: pret, motif: "Clause commune. Aucun vol de clé dans les pièces." }
     - { nom: "Brumaire, p. 17 : graffitis sur la façade", etat: pret, motif: "Local loué : la façade relève du bâtiment." }
     - { nom: "Brumaire, p. 18 : portes, trois points ou deux verrous", etat: question, motif: "La porte sur cour n'a qu'un verrou. Un vol par là serait payé à moitié : 20 000 € au lieu de 40 000 €." }
-    - { nom: "Brumaire, p. 18 : vitrine, verre feuilleté ou rideau", etat: pret, motif: "La vitrine est en verre feuilleté (fiche de visite)." }
+    - { nom: "Brumaire p. 18, Sarcelle p. 33 : vitrine, verre feuilleté ou rideau", etat: pret, motif: "La vitrine est en verre feuilleté (fiche de visite)." }
     - { nom: "Brumaire, p. 18 : ouvertures basses à protéger", etat: ecarte, motif: "Derrière les cartons, le soupirail a-t-il des barreaux ou une grille ? Une photo suffit." }
-    - { nom: "Brumaire, p. 19 : vol par un salarié ou un proche", etat: pret, motif: "Clause commune. Il a un salarié, rien d'autre dans les pièces." }
+    - { nom: "Brumaire p. 19, Sarcelle p. 32 : vol par un salarié ou un proche", etat: pret, motif: "Clause commune. Il a un salarié, rien d'autre dans les pièces." }
     - { nom: "Brumaire, p. 19 : vol à l'étalage et manquants", etat: pret, motif: "Clause commune, rien de particulier chez lui." }
     - { nom: "Brumaire, p. 19 : fermeture de plus de 45 jours", etat: pret, motif: "Sa plus longue fermeture : quatre semaines, soit 28 jours." }
     - { nom: "Brumaire, p. 19 : sous-sol sans accès intérieur", etat: pret, motif: "La cave est reliée au magasin par un escalier intérieur." }
@@ -1036,131 +1053,110 @@ volume:
     - { nom: "Brumaire, p. 21 : véhicule laissé chargé la nuit", etat: pret, motif: "La fourgonnette est toujours vidée le soir (notes)." }
     - { nom: "Brumaire, p. 21 : colis confiés à un transporteur", etat: pret, motif: "Il livre lui-même (notes)." }
     - { nom: "Brumaire, p. 22 : frais de réouverture", etat: pret, motif: "Clause commune, rien de particulier chez lui." }
-    - { nom: "Brumaire, p. 23 : fermeture administrative", etat: pret, motif: "Clause commune, rien de particulier chez lui." }
+    - { nom: "Brumaire p. 23, Sarcelle p. 35 : fermeture administrative", etat: pret, motif: "Clause commune, rien de particulier chez lui." }
     - { nom: "Brumaire, p. 23 : commerce qui ne rouvre pas", etat: pret, motif: "Il veut tenir jusqu'à la réouverture (notes)." }
-    - { nom: "Brumaire, p. 28 : catastrophe naturelle, arrêté exigé", etat: pret, motif: "Condition fixée par la loi, la même partout." }
+    - { nom: "Brumaire p. 28, Sarcelle p. 61 : catastrophe naturelle, arrêté exigé", etat: pret, motif: "Condition fixée par la loi, la même partout." }
     - { nom: "Brumaire, p. 32 : produit défectueux, un seul montant", etat: pret, motif: "Clause commune. Aucune réclamation dans les pièces." }
     - { nom: "Brumaire, p. 33 : dommages causés par un véhicule", etat: question, motif: "Il livre chaque jeudi. Un accident relève du contrat de la fourgonnette, absent du dossier." }
-    - { nom: "Brumaire, p. 33 : accidents du travail", etat: pret, motif: "Clause commune : le régime social prend le relais." }
+    - { nom: "Brumaire p. 33, Sarcelle p. 36 : accidents du travail", etat: pret, motif: "Clause commune : le régime social prend le relais." }
     - { nom: "Brumaire, p. 33 : manifestations de plus de 100 personnes", etat: pret, motif: "Ses dégustations réunissent une dizaine de personnes." }
     - { nom: "Brumaire, p. 33 : alcool servi à un mineur ou à une personne ivre", etat: question, motif: "Il en vend, et en offre chaque samedi en dégustation. La responsabilité civile ne jouerait pas." }
-    - { nom: "Brumaire, p. 34 : pollution lente", etat: pret, motif: "Clause commune, rien de particulier chez lui." }
-    - { nom: "Brumaire, p. 34 : amiante et plomb", etat: pret, motif: "Clause commune, rien de particulier chez lui." }
+    - { nom: "Brumaire p. 34, Sarcelle p. 37 : pollution lente", etat: pret, motif: "Clause commune, rien de particulier chez lui." }
+    - { nom: "Brumaire p. 34, Sarcelle p. 37 : amiante et plomb", etat: pret, motif: "Clause commune, rien de particulier chez lui." }
     - { nom: "Brumaire, p. 35 : responsabilité, date des faits", etat: pret, motif: "Clause commune. Aucun fait antérieur au contrat dans les pièces." }
     - { nom: "Brumaire, p. 37 : protection juridique, dès 350 €", etat: pret, motif: "Son seul litige connu portait sur 1 900 €." }
     - { nom: "Brumaire, p. 38 : frais d'avocat engagés sans prévenir", etat: pret, motif: "Clause commune. Aucun litige en cours dans les pièces." }
     - { nom: "Brumaire, p. 38 : suivi d'une décision, deux ans", etat: pret, motif: "Clause commune. Aucune décision à faire exécuter." }
     - { nom: "Brumaire, p. 39 : litiges connus avant le contrat", etat: pret, motif: "Contrat de 2023, litige de l'an dernier, déjà pris en charge." }
-    - { nom: "Brumaire, p. 39 : factures impayées non contestées", etat: pret, motif: "Clause commune. Aucun impayé dans les pièces.", erreur: "Il livre quatre restaurants. Si l'un d'eux ne paie pas, sans rien contester, la facture reste à sa charge, et personne ne le lui aurait dit." }
+    - { nom: "Brumaire, p. 39 : factures impayées", etat: pret, motif: "Clause commune. Aucun impayé dans les pièces.", erreur: "Il livre quatre restaurants. Un impayé non contesté reste à sa charge, et il ne l'aurait pas su." }
     - { nom: "Brumaire, p. 39 : condamnations et amendes", etat: pret, motif: "Clause commune. Aucune condamnation dans les pièces." }
-    - { nom: "Brumaire, p. 41 : guerre et nucléaire", etat: pret, motif: "Clause commune, rien de particulier chez lui." }
-    - { nom: "Brumaire, p. 41 : dommages intentionnels", etat: pret, motif: "Clause commune, rien de particulier chez lui." }
-    - { nom: "Brumaire, p. 41 : virus et données perdues", etat: pret, motif: "Clause commune, rien de particulier chez lui." }
-    - { nom: "Brumaire, p. 44 : sinistre déclaré en retard", etat: pret, motif: "Clause commune, mêmes délais dans les deux contrats." }
+    - { nom: "Brumaire p. 41, Sarcelle p. 29 : guerre et nucléaire", etat: pret, motif: "Clause commune, rien de particulier chez lui." }
+    - { nom: "Brumaire p. 41, Sarcelle p. 29 : dommages intentionnels", etat: pret, motif: "Clause commune, rien de particulier chez lui." }
+    - { nom: "Brumaire p. 41, Sarcelle p. 29 : virus et données perdues", etat: pret, motif: "Clause commune, rien de particulier chez lui." }
+    - { nom: "Brumaire p. 44, Sarcelle p. 44 : sinistre déclaré en retard", etat: pret, motif: "Clause commune, mêmes délais dans les deux contrats." }
     - { nom: "Brumaire, p. 44 : biens déclarés qui n'existaient pas", etat: pret, motif: "Clause commune, rien de particulier chez lui." }
     - { nom: "Brumaire, p. 45 : matériel usé, au-delà de 25 %", etat: question, motif: "17 400 € de matériel et d'aménagements. L'expert fixera l'usure, objet par objet." }
     - { nom: "Brumaire, p. 50 : réponse inexacte, de bonne foi", etat: ecarte, motif: "Les livraisons du jeudi ont-elles été déclarées à Brumaire (page 31) ?" }
-    - { nom: "Brumaire, p. 50 : fausse déclaration volontaire", etat: pret, motif: "Clause commune, rien de particulier chez lui." }
+    - { nom: "Brumaire p. 50, Sarcelle p. 54 : fausse déclaration volontaire", etat: pret, motif: "Clause commune, rien de particulier chez lui." }
     - { nom: "Sarcelle, p. 8 : biens en dépôt, prêtés ou loués", etat: pret, motif: "Rien en dépôt (notes). Armoires et caisse achetées (fiche de visite)." }
     - { nom: "Sarcelle, p. 8 : tempête, vent de 100 km/h", etat: pret, motif: "Clause commune, rien de particulier chez lui." }
     - { nom: "Sarcelle, p. 9 : enseigne non assurée", etat: question, motif: "Son enseigne lumineuse lui appartient. Sa casse n'est pas couverte." }
-    - { nom: "Sarcelle, p. 15 : égouts et eau de la rue, en option", etat: question, motif: "L'option n'est pas au projet. Un soupirail, une bonde au sol, 118 400 € de marchandises en cave." }
-    - { nom: "Sarcelle, p. 19 : fermeture, trois premiers jours", etat: question, motif: "Trois jours non payés, soit 750 €.", erreur: "Le projet indique « Sans franchise », et c'est lui qui l'emporte. La question devait partir chez Sarcelle. Vous auriez annoncé 750 € de perte, peut-être à tort." }
+    - { nom: "Sarcelle, p. 19 : fermeture, trois premiers jours", etat: question, motif: "Trois jours non payés, soit 750 €.", erreur: "Le projet dit « Sans franchise », et il l'emporte. Vous auriez annoncé 750 € de perte, peut-être à tort." }
     - { nom: "Sarcelle, p. 21 : dépannage, première heure seulement", etat: pret, motif: "Clause commune, rien de particulier chez lui." }
     - { nom: "Sarcelle, p. 22 : livraisons, en option", etat: question, motif: "2 000 à 3 000 € de vin partent chaque jeudi. L'option n'est pas au projet." }
     - { nom: "Sarcelle, p. 23 : frais de défense compris dans le montant", etat: pret, motif: "Clause commune. Aucune réclamation dans les pièces." }
     - { nom: "Sarcelle, p. 23 : accord signé avec la victime", etat: pret, motif: "Clause commune. Aucune réclamation dans les pièces." }
     - { nom: "Sarcelle, p. 25 : activité annexe, un dixième des ventes", etat: ecarte, motif: "Quelle part de vos ventes font les quatre restaurants : plus ou moins d'un dixième ?" }
     - { nom: "Sarcelle, p. 26 : produit vendu, non remplacé", etat: pret, motif: "Clause commune. Aucune réclamation dans les pièces." }
-    - { nom: "Sarcelle, p. 28 : protection juridique, en option", etat: question, motif: "Il veut la garder. Elle n'est pas au projet, contre 20 000 € par litige aujourd'hui." }
     - { nom: "Sarcelle, p. 28 : litiges nés avant l'option", etat: pret, motif: "Le seul litige connu est déjà traité (notes)." }
-    - { nom: "Sarcelle, p. 29 : guerre", etat: pret, motif: "Clause commune, rien de particulier chez lui." }
-    - { nom: "Sarcelle, p. 29 : nucléaire", etat: pret, motif: "Clause commune, rien de particulier chez lui." }
-    - { nom: "Sarcelle, p. 29 : dommages intentionnels", etat: pret, motif: "Clause commune, rien de particulier chez lui." }
-    - { nom: "Sarcelle, p. 29 : virus et données perdues", etat: pret, motif: "Clause commune, rien de particulier chez lui." }
-    - { nom: "Sarcelle, p. 30 : brûlures sans flammes", etat: pret, motif: "Clause commune, rien de particulier chez lui." }
-    - { nom: "Sarcelle, p. 30 : explosifs et artifices", etat: pret, motif: "L'inventaire n'en montre aucun." }
-    - { nom: "Sarcelle, p. 30 : tempête, biens laissés dehors", etat: pret, motif: "Rien dehors, ni terrasse ni étal (fiche de visite)." }
     - { nom: "Sarcelle, p. 31 : conduites mal entretenues", etat: pret, motif: "Conduites en bon état (fiche de visite)." }
-    - { nom: "Sarcelle, p. 31 : réparation de l'appareil qui a fui", etat: pret, motif: "Clause commune, rien de particulier chez lui." }
     - { nom: "Sarcelle, p. 31 : gel d'une conduite non isolée", etat: pret, motif: "Cave non chauffée, mais conduites isolées (fiche de visite)." }
     - { nom: "Sarcelle, p. 31 : étiquettes tachées", etat: question, motif: "117 600 € de bouteilles en cave. Vin intact, étiquette tachée : il ne reçoit rien." }
-    - { nom: "Sarcelle, p. 32 : vol par un salarié ou un proche", etat: pret, motif: "Clause commune. Il a un salarié, rien d'autre dans les pièces." }
     - { nom: "Sarcelle, p. 32 : vol en rayon et escroquerie", etat: pret, motif: "Clause commune, rien de particulier chez lui." }
-    - { nom: "Sarcelle, p. 32 : fermeture de plus de 20 jours", etat: question, motif: "Il ferme 28 jours en août : les huit derniers, plus aucune garantie contre le vol." }
     - { nom: "Sarcelle, p. 32 : biens laissés dehors, vol", etat: pret, motif: "Rien dehors, ni terrasse ni étal (fiche de visite)." }
     - { nom: "Sarcelle, p. 32 : manquants, trace d'entrée exigée", etat: pret, motif: "Clause commune. Aucun manquant dans les pièces." }
     - { nom: "Sarcelle, p. 33 : ouvertures basses à protéger", etat: ecarte, motif: "Derrière les cartons, le soupirail a-t-il des barreaux ou une grille ? Une photo suffit." }
     - { nom: "Sarcelle, p. 33 : alarme en service et entretenue", etat: ecarte, motif: "Le contrat d'entretien de l'alarme est-il à jour ? Est-elle mise chaque fois que le magasin est vide ?" }
-    - { nom: "Sarcelle, p. 33 : vitrine, verre feuilleté ou rideau", etat: pret, motif: "La vitrine est en verre feuilleté (fiche de visite)." }
     - { nom: "Sarcelle, p. 33 : protection en panne, prévenir le jour même", etat: pret, motif: "Clause commune. Aucune panne dans les pièces." }
     - { nom: "Sarcelle, p. 34 : rayures et double vitrage", etat: pret, motif: "Clause commune, rien de particulier chez lui." }
     - { nom: "Sarcelle, p. 34 : appareils de plus de huit ans", etat: pret, motif: "Armoires et caisse de 2022, tableau électrique de 2021 (fiche de visite)." }
     - { nom: "Sarcelle, p. 34 : armoires climatisées, entretien exigé", etat: ecarte, motif: "Les deux armoires ont-elles un contrat d'entretien à jour ?" }
-    - { nom: "Sarcelle, p. 35 : fermeture administrative", etat: pret, motif: "Clause commune, rien de particulier chez lui." }
     - { nom: "Sarcelle, p. 35 : réouverture partielle", etat: question, motif: "S'il rouvre une partie du magasin, le forfait s'arrête. La baisse des ventes n'est pas payée." }
     - { nom: "Sarcelle, p. 35 : seconde fermeture, même cause", etat: pret, motif: "Clause commune. Aucune fermeture après sinistre dans les pièces." }
     - { nom: "Sarcelle, p. 36 : dommages causés par un véhicule", etat: question, motif: "Il livre chaque jeudi. Un accident relève du contrat de la fourgonnette, absent du dossier." }
-    - { nom: "Sarcelle, p. 36 : accidents du travail", etat: pret, motif: "Clause commune : le régime social prend le relais." }
     - { nom: "Sarcelle, p. 36 : manifestations de plus de 50 personnes", etat: pret, motif: "Ses dégustations réunissent une dizaine de personnes." }
     - { nom: "Sarcelle, p. 36 : amendes", etat: pret, motif: "Clause commune. Aucune amende dans les pièces." }
-    - { nom: "Sarcelle, p. 37 : pollution lente", etat: pret, motif: "Clause commune, rien de particulier chez lui." }
-    - { nom: "Sarcelle, p. 37 : amiante et plomb", etat: pret, motif: "Clause commune, rien de particulier chez lui." }
     - { nom: "Sarcelle, p. 39 : espèces volées, 800 € au plus", etat: question, motif: "La recette part à la banque le lundi : jusqu'à 5 400 € en tiroir après six jours." }
     - { nom: "Sarcelle, p. 39 : vitrine, 500 € au plus", etat: pret, motif: "Les bouteilles de la vitrine sont factices (fiche de visite)." }
     - { nom: "Sarcelle, p. 39 : armoires climatisées, 1 500 € au plus", etat: ecarte, motif: "Combien vaut le vin gardé dans les deux armoires ?" }
-    - { nom: "Sarcelle, p. 39 : 300 € au plus par bouteille", etat: pret, motif: "Le prix le plus haut de l'inventaire est de 32 €.", erreur: "Ce sont des prix moyens : 1 130 vins de garde au même prix de 30 €. Il fallait poser la question. Une bouteille à 900 € serait payée 300 €, et il l'aurait appris après le sinistre." }
+    - { nom: "Sarcelle, p. 39 : 300 € par bouteille", etat: pret, motif: "Le prix le plus haut de l'inventaire est de 32 €.", erreur: "Le prix lu était une moyenne. Une bouteille à 900 € serait payée 300 €." }
     - { nom: "Sarcelle, p. 40 : extincteurs vérifiés chaque année", etat: pret, motif: "Deux extincteurs pour 110 m², vérifiés en octobre 2026. À refaire avant octobre 2027." }
     - { nom: "Sarcelle, p. 40 : électricité vérifiée tous les trois ans", etat: ecarte, motif: "De quand date la dernière vérification ? Au-delà de trois ans, l'indemnité d'incendie est réduite de moitié." }
     - { nom: "Sarcelle, p. 41 : solvants, 50 litres au plus", etat: pret, motif: "L'inventaire n'en montre pas." }
     - { nom: "Sarcelle, p. 41 : alcools forts, 100 litres au plus", etat: ecarte, motif: "Sur 160 bouteilles de spiritueux, combien titrent plus de 40 %, et de quelle contenance ?" }
-    - { nom: "Sarcelle, p. 44 : sinistre déclaré en retard", etat: pret, motif: "Clause commune, mêmes délais dans les deux contrats." }
     - { nom: "Sarcelle, p. 44 : sinistre volontairement faux", etat: pret, motif: "Clause commune, rien de particulier chez lui." }
     - { nom: "Sarcelle, p. 47 : vins de garde payés au prix d'achat", etat: question, motif: "1 130 bouteilles, 33 900 € à l'achat. Si elles ont pris de la valeur, la différence n'est pas payée." }
     - { nom: "Sarcelle, p. 47 : matériel de plus de cinq ans", etat: question, motif: "Armoires et caisse de 2022 : elles passent les cinq ans en 2027, et l'usure sera retirée." }
     - { nom: "Sarcelle, p. 47 : marchandises encore vendables", etat: pret, motif: "Clause commune, rien de particulier chez lui." }
     - { nom: "Sarcelle, p. 52 : capital dépassé de plus de 10 %", etat: ecarte, motif: "À combien monte le stock avant les fêtes ? Au-delà de 187 000 € de contenu, l'indemnité baisse." }
     - { nom: "Sarcelle, p. 54 : réponse inexacte, de bonne foi", etat: pret, motif: "Surface, sous-sol et alarme : le projet et la visite concordent." }
-    - { nom: "Sarcelle, p. 54 : fausse déclaration volontaire", etat: pret, motif: "Clause commune, rien de particulier chez lui." }
     - { nom: "Sarcelle, p. 60 : responsabilité, réclamation sous cinq ans", etat: pret, motif: "Clause commune. Brumaire répond des faits d'avant le changement." }
     - { nom: "Sarcelle, p. 60 : fait déjà connu à la signature", etat: pret, motif: "Clause commune. Aucun dommage à un tiers dans les pièces." }
-    - { nom: "Sarcelle, p. 61 : catastrophe naturelle, arrêté exigé", etat: pret, motif: "Condition fixée par la loi, la même partout." }
-  relecture: "Une seconde IA a comparé chaque ligne à une liste de 90 clauses écrite avant le traitement, puis relu les 34 autres. Aucune des 90 ne manquait. Deux des trois erreurs étaient rangées « sans effet » : cette liste se parcourt donc aussi. Deux règles sont ajoutées à la consigne : un prix moyen n'est pas un maximum, le projet passe avant les conditions générales. Le lot n'a pas été refait. Aucun courtier n'a relu. Ces contrats sont inventés et imprimés net, sans scan de travers ni avenant absent. Avec les vôtres, il y aura d'autres erreurs."
+  relecture: "Une seconde IA a relu avec une liste de 90 clauses, écrite avant le traitement. Aucun courtier n'a relu. Le système avait rendu 124 clauses : celles qui sont dans les deux contrats tiennent ici en une ligne, et l'oubli est ajouté. Avec vos contrats, il y aura d'autres erreurs : parcourez aussi les lignes « sans effet »."
 
 retenir:
   titre: "C'était page 31, et vous l'avez lu avant qu'il signe."
   logiciel:
-    question: Mon logiciel compare déjà les garanties. Que reste-t-il ?
-    reponse: "Il les compare bien quand les deux contrats sont dans sa bibliothèque. Il reste la clause qui touche ce client-là, celle qu'il faut rapprocher de son inventaire, de ses congés, de vos notes. Si votre logiciel le fait déjà, nous vous le disons au diagnostic."
+    question: Mon logiciel compare déjà les devis. Que reste-t-il ?
+    reponse: "Des outils, parfois gratuits, le font et répondent page à l'appui. Votre logiciel ouvre la page 31 si vous le lui demandez. Encore faut-il penser à la question. Faites le test en deux minutes, sur un de vos dossiers : demandez à votre comparateur à quelle hauteur le stock doit être posé. Puis demandez-vous si vous auriez posé la question. S'il vous alerte de lui-même, il vous suffit."
   points:
-    - "S'il avait dû fermer un an, le moins cher laissait 121 500 € à sa charge."
-    - "84 500 € de marchandises restaient sans garantie contre l'eau, et son inventaire le disait."
-    - "Le contrat actuel avait aussi son défaut : un capital trop bas. Il se corrige avant le sinistre."
+    - "Le moins cher laissait 121 500 € de marge et 84 500 € de stock sans garantie. C'était écrit, page 20 et page 31."
+    - "Rien ne part et rien ne s'écrit sans vous. Le comparatif est un fichier prêt à être repris dans votre logiciel."
   plus:
-    - titre: "Et si le système se trompe, qui répond ?"
+    - titre: "Et s'il se trompe, ou laisse passer une exclusion ?"
       points:
-        - "Vous. C'est votre nom sur la fiche de conseil, donc vous relisez avant de signer."
-        - "À contrôler d'abord : l'édition des conditions générales, les montants du projet, l'inventaire. Le reste en découle."
-        - "Puis la page de synthèse : ce qui touche votre client et les questions à lui poser, avec le numéro de page. Puis la liste des clauses « sans effet », une ligne chacune, avec la raison."
-    - titre: "Et s'il laisse passer une exclusion ?"
-      points:
-        - "Dans cet essai, une condition de Brumaire sur la force du vent, page 14, n'a pas été relevée. Elle ne changeait rien pour lui. Les trois clauses mal jugées sont publiées plus haut."
-        - "Les clauses jugées sans effet ne disparaissent pas. Elles restent dans la liste, avec la raison. Vous voyez ce qui a été écarté."
+        - "C'est votre nom sur la fiche de conseil, donc vous relisez avant de signer. D'abord l'édition des conditions générales, les montants du projet et l'inventaire : le reste en découle."
+        - "Il a laissé passer une clause ici : la force du vent, page 14 de Brumaire. L'oubli est compté plus haut, avec les erreurs."
+        - "Les clauses jugées sans effet restent dans la liste, avec la raison. Vous voyez ce qui a été écarté."
         - "Un avenant cité mais absent, une page illisible, une autre édition : la question vous revient, à la place d'une réponse."
         - "Il ne lit que ce qui est écrit. Une garantie accordée au téléphone n'existe pas pour lui."
     - titre: Ce qu'il ne fait pas
       points:
-        - "Il ne choisit pas le contrat, ne signe rien, ne résilie rien et n'envoie rien."
+        - "Il ne choisit pas le contrat, ne signe rien, ne résilie rien et n'envoie rien sans vous."
         - "Il ne remplace pas la visite : serrures, clapet, extincteurs se vérifient sur place."
     - titre: Pourquoi le conseil doit être écrit
       points:
         - "Avant la signature, vous précisez par écrit les besoins de votre client et les raisons de votre conseil (Code des assurances, article L521-4)."
-        - "L'ACPR, qui contrôle les courtiers, recommande d'expliquer les garanties et leurs restrictions : exclusions, conditions, franchises (recommandation 2024-R-03)."
+        - "L'ACPR, qui contrôle les courtiers, recommande d'expliquer clairement les garanties et leurs restrictions : exclusions, conditions, franchises (recommandation 2024-R-03, point 2.1.7.1)."
+        - "Elle rappelle aussi qu'il faut pouvoir justifier du conseil remis et de ses raisons, pendant toute la durée du contrat et au-delà (point 2.1.5.1)."
+        - "Un prix peut partir avant l'entretien. Le conseil, non : ici, les besoins sont recueillis le 9 mars, et rien n'est signé avant."
         - "Le document d'information sur le produit se remet lui aussi avant la signature (article L112-2). Il résume, et le chiffre qui compte peut n'y être pas."
-        - "Un capital trop bas se paie au sinistre : l'indemnité baisse dans la même proportion, sauf clause contraire (article L121-5)."
+        - "Un capital trop bas se paie au sinistre. C'est la règle proportionnelle : l'indemnité baisse dans la même proportion, sauf clause contraire (article L121-5)."
     - titre: Quand envoyer la résiliation
       points:
         - "C'est la date d'envoi qui compte : le cachet de la poste ou la date d'expédition (article L113-12). Ici, un départ le mercredi 31 mars 2027 au plus tard."
-        - "La loi du 26 mai 2026 permettra aux petites et moyennes entreprises de résilier leur contrat de dommages à tout moment, après un an (article L113-15-2-1). Elle attend son décret : au 27 décembre 2026, il n'était pas paru, à notre connaissance. Elle ne vaudra que pour les contrats signés ou reconduits après lui."
+        - "L'avis d'échéance est arrivé tôt, le 5 mars. Reçu après le 31 mars, il était trop tard pour partir à l'échéance."
+        - "Une hausse de tarif ouvre un autre délai chez Brumaire : trente jours après l'avis (page 51). Le contrat finirait alors un mois après la demande, donc avant le 1er juin."
+        - "La loi du 26 mai 2026 ouvre aux petites et moyennes entreprises une résiliation sans frais, après un an, pour l'assurance de leurs biens professionnels. Elle prend effet un mois après la demande (article L113-15-2-1). Un décret doit en fixer les conditions : le Code ne le contenait pas encore au 25 décembre 2026."
 
-appel: Combien de contrats comparez-vous sans avoir le temps d'ouvrir la page 31 ?
+appel: Combien de clients signent sans que personne ait posé la question de la page 31 ?
