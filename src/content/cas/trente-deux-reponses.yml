@@ -112,17 +112,15 @@ poste:
   reste: sans réponse suffisante
 
 scene:
-  # Pour la scène du cas : une feuille par ligne, avec l'étape où elle se pose et ce qui reste ouvert.
+  # Une place par ligne sur la passerelle, avec l'étape où sa feuille se pose et ce qui reste ouvert.
   paiements: *lignes
-  # Remplissage provisoire, en attendant la scène du cas : les deux adresses du robot, l'une derrière l'autre dans la porte.
-  montre: [2, 10, 17, 9, 8, 11, 19, 12]
-  paires: [[2, 7], [4, 5], [1, 3]]
-  bon: 8
-  emetteur: Jardimatic
-  feuilles: [{ numero: Facturé, date: au dépôt }, { numero: Livré, date: chez lui }]
-  lignes: [[Robot de tonte, "1 690,00"], [Pose du câble, "300,00"], [TVA 20 %, "398,00"]]
-  total: "2 388,00"
-  reponse: { numero: Son jardin, date: le 16 mars }
+  # « La 8 c'est l'hôtel » : la feuille de la ligne 9 se pose d'abord sur la 8.
+  trompe: [9, 8]
+  facture: { mot: Arbres, montant: "1 870,00", lignes: [6, 8] }
+  tickets: { ligne: 12, montants: ["48,20", "31,30", "46,50"] }
+  # Après sa réponse, ces lignes passent sur son compte, comme les quatre autres.
+  compte: [19, 30]
+  note: Note
 
 arrivee:
   nom: La réponse aux cinq questions
