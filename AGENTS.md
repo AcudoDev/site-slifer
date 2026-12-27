@@ -22,6 +22,7 @@ Une ligne de dossiers qui avance toute seule. Dans le hall sombre, les dossiers 
 - La méthode, les engagements en détail, le prix complet et les questions communes sont sur « Méthode et prix », une seule fois. Les autres pages n'en donnent que l'essentiel, avec un lien. Les démonstrations sont les cas concrets : pas de démonstration générique.
 - Le bouton principal porte le même texte partout et reste visible pendant la lecture.
 
+- Un cas concret se lit d'un trait : environ 1 200 mots visibles, 1 300 au plus. Un ajout remplace autre chose, ou s'ouvre à la demande. Les erreurs trouvées gardent leur nombre et les deux premières à l'écran, la liste entière à un clic.
 - Un cas concret (`src/content/cas`) : des documents fictifs en désordre, la ligne qui les traite, une décision qui revient au visiteur, puis le résultat fini. Le traitement a vraiment été fait une fois sur ces fichiers : la durée affichée est mesurée, le tri et les montants sont ceux de ce passage. Les lettres peuvent être relues, jamais leurs faits.
 
 - Le volume d'un cas (`volume`) sort d'un vrai passage sur un lot fictif, sans voir le corrigé. Les erreurs trouvées restent affichées. Le lot refait donne une nouvelle mesure, jamais une correction à la main. Dans le doute, un écart avec le corrigé compte comme une erreur. Un corrigé changé après le passage se dit sur la page.

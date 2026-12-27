@@ -162,6 +162,23 @@ test("le clavier garde sa place quand le bouton utilisé disparaît", async ({ p
   await expect(page.locator("[data-decider]")).toBeFocused();
 });
 
+test("raccourcir ne cache rien : la feuille coupée s'ouvre, et toutes les erreurs annoncées sont là", async ({ page }) => {
+  for (const chemin of cas) {
+    await page.goto(chemin);
+    for (const feuille of await page.locator("[data-issue]:not([hidden]) [data-feuille]").all()) {
+      const coupee = () => feuille.locator(".extrait").evaluate((e) => e.scrollHeight - e.clientHeight > 2);
+      const ouvrir = feuille.locator("[data-entier]");
+      /* Une feuille coupée a son bouton, une feuille entière n'en a pas. */
+      expect(await ouvrir.isVisible(), chemin).toBe(await coupee());
+      if (await ouvrir.isVisible()) await ouvrir.click();
+      expect(await coupee(), chemin).toBe(false);
+    }
+    const relecture = page.locator("#volume .relecture");
+    const annonce = Number((await relecture.locator("> .bilan").innerText()).match(/^\d+/)?.[0] ?? NaN);
+    if (annonce) await expect(relecture.locator("> ul > li, > .autres li"), chemin).toHaveCount(annonce);
+  }
+});
+
 /** Les textes d'un bac que le visiteur ne peut pas lire en entier : coupés, hors de l'écran, ou recouverts par un autre. */
 const illisibles = (bac: Element) => {
   const lignes: { texte: string; parent: Element; b: DOMRect }[] = [];
