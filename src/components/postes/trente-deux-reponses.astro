@@ -15,9 +15,10 @@ interface Ligne {
   banque: string;
   mot: string;
   montant: string;
-  /** Rang du fichier posé sur la ligne. Sans fichier, `par` dit où le client en a parlé : son e-mail, son message vocal ou un autre fichier. */
+  /** Rang du fichier posé sur la ligne. Sans fichier, `par` dit où le client en a parlé : son e-mail, son message vocal ou un autre fichier.
+      `seuil` : il n'en a rien dit, mais le montant est sous le seuil du cabinet, la ligne est classée sans question. */
   piece?: number;
-  par?: "mail" | "vocal" | "rien" | number;
+  par?: "mail" | "vocal" | "rien" | "seuil" | number;
   des: number;
   perso?: boolean;
   ouverte?: boolean;
@@ -33,6 +34,7 @@ interface Donnees {
   fichiers: string;
   ouvrir: string;
   sans_piece: string;
+  sous_seuil: string;
   reste: string;
 }
 const { cas, arrive = false } = Astro.props;
@@ -126,7 +128,7 @@ const premiere = d.lignes.find((l) => l.ouverte)!.n;
               <span class="banque">{l.banque}</span>
               <b class="nom">{l.mot}</b>
               <span class="montant">{l.montant}</span>
-              <span class="visuellement-cache">{l.ouverte ? d.reste : d.sans_piece}</span>
+              <span class="visuellement-cache">{l.ouverte ? d.reste : l.par === "seuil" ? d.sous_seuil : d.sans_piece}</span>
             </a>
           )}
         </li>
