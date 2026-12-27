@@ -11,6 +11,7 @@ import Suite from "../../components/cas/Suite.astro";
 import Liseuse from "../../components/cas/Liseuse.astro";
 import Contact from "../../components/Contact.astro";
 import { organisation } from "../../scripts/donnees";
+import { compterLot } from "../../scripts/lot";
 import { typo } from "../../scripts/texte";
 
 export async function getStaticPaths() {
@@ -44,7 +45,7 @@ const rang = freres.length > 1 ? mots.rang.replace("{n}", String(cas.ordre)).rep
     metier={{ id: metier.id, nom: metier.data.nom }}
     vue="cas_face"
     affiche={affiche}
-    cas={{ rang: typo(rang), texte_court: cas.hero.texte_court, bouton: cas.hero.bouton, mention: cas.hero.mention }}
+    cas={{ rang: typo(rang), texte_court: cas.hero.texte_court, bouton: cas.hero.bouton, mention: cas.hero.mention, lot: cas.volume && compterLot(cas.volume).annonce }}
   />
   <div data-cas={cas.nom}>
     <Bac cas={cas} id={c.id} voie={metier.data.ordre - 3} />

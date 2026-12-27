@@ -1,6 +1,6 @@
 ---
 /* Un document fini : e-mail, note, fiche ou tableau. La même feuille sur la page et dans la liseuse. */
-import type { CollectionEntry } from "astro:content";
+import { getEntry, type CollectionEntry } from "astro:content";
 import { enBlocs, enLigne, typo } from "../../scripts/texte";
 type Cas = CollectionEntry<"cas">["data"];
 interface Props {
@@ -8,6 +8,7 @@ interface Props {
   cas: Cas;
 }
 const { doc, cas } = Astro.props;
+const { cas: mots } = (await getEntry("commun", "commun"))!.data;
 const rang = (fichier: string) => cas.pieces.findIndex((p) => p.fichier === fichier) + 1;
 interface Ligne {
   nom: string;
@@ -39,6 +40,14 @@ const groupes: { titre: string; lignes: Ligne[]; total?: string[] }[] = doc.etat
 ---
 
 <div class="document">
+  {
+    doc.recu && (
+      <blockquote>
+        <p class="petit">{typo(doc.recu.de)}</p>
+        <div class="texte" set:html={enBlocs(doc.recu.texte)} />
+      </blockquote>
+    )
+  }
   {doc.a && <p class="petit">À : {doc.a}</p>}
   {doc.objet && <p class="objet">{typo(doc.objet)}</p>}
   {doc.titre && <p class="objet sans">{typo(doc.titre)}</p>}
@@ -83,6 +92,7 @@ const groupes: { titre: string; lignes: Ligne[]; total?: string[] }[] = doc.etat
       </table>
     )
   }
+  {doc.telecharger && <p><a class="fichier" href={doc.telecharger} download>{typo(mots.telecharger)}</a></p>}
   {
     groupes.map((g) => (
       <div class="groupe">
@@ -128,6 +138,18 @@ const groupes: { titre: string; lignes: Ligne[]; total?: string[] }[] = doc.etat
     color: var(--jour-discret);
     font-size: 0.9375rem;
     line-height: 1.4;
+  }
+  /* Ce que le client a écrit, avant la réponse. */
+  blockquote {
+    margin: 0 0 1.5rem;
+    padding: 0.9rem 1.1rem;
+    background: color-mix(in srgb, var(--jour-texte) 6%, transparent);
+  }
+  .fichier {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-top: 0.6rem;
   }
   .objet {
     margin-block: 0.35rem 1rem;

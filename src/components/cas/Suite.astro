@@ -4,7 +4,7 @@ import { getEntry, type CollectionEntry } from "astro:content";
 import Titre from "../Titre.astro";
 import Volume from "./Volume.astro";
 import { posteDe } from "./postes";
-import { typo } from "../../scripts/texte";
+import { euros, typo } from "../../scripts/texte";
 interface Props {
   cas: CollectionEntry<"cas">["data"];
   id: string;
@@ -12,7 +12,8 @@ interface Props {
   freres: CollectionEntry<"cas">[];
 }
 const { cas, id, freres } = Astro.props;
-const { cas: mots } = (await getEntry("commun", "commun"))!.data;
+const { cas: mots, prix } = (await getEntry("commun", "commun"))!.data;
+const perimetre = mots.perimetre.replace("{installation}", euros(prix.installation.montant)).replace("{mois}", euros(prix.suivi.montant));
 const Poste = posteDe(id);
 const { suite, retenir } = cas;
 ---
@@ -64,6 +65,9 @@ const { suite, retenir } = cas;
           </details>
         ))
       }
+      <p class="perimetre suit">
+        {typo(perimetre)} <a href="/methode-et-prix/">{typo(prix.court.lien)}</a>
+      </p>
       <ul class="autres">
         {freres.map((f) => (
           <li>
@@ -154,6 +158,11 @@ const { suite, retenir } = cas;
   .points {
     margin-bottom: 1.5rem;
     border-bottom: 1px solid var(--filet);
+  }
+  .perimetre {
+    max-width: 38em;
+    margin-top: 2.25rem;
+    text-wrap: pretty;
   }
   .autres {
     display: grid;

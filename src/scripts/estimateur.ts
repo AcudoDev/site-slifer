@@ -45,11 +45,11 @@ export function activerEstimateur(signal: AbortSignal) {
     for (const champ of form.querySelectorAll<HTMLInputElement>("input[type=range]")) {
       const part = (Number(champ.value) - Number(champ.min)) / (Number(champ.max) - Number(champ.min));
       champ.style.setProperty("--part", `${part * 100}%`);
-      const lisible = `${champ.value} ${champ.dataset.suffixe}`;
+      const lisible = `${champ.value} ${champ.dataset.suffixe}`.trim();
       form.querySelector(`[data-valeur=${champ.name}]`)!.textContent = lisible;
       champ.setAttribute("aria-valuetext", lisible);
     }
-    const heures = Math.round((lire("frequence") * lire("minutes") * Number(d.semaines)) / 60);
+    const heures = Math.round((lire("frequence") * lire("minutes") * Number(d.parAn)) / 60);
     const cout = heures * lire("cout");
     heuresEl.textContent = nombre.format(heures);
     /* La largeur des chiffres suit le temps passé : étroit pour quelques heures, large pour un poste entier. */
@@ -59,7 +59,7 @@ export function activerEstimateur(signal: AbortSignal) {
     const { equivalent, avis } = estimer(heures, cout, reperes);
     montantEl.textContent = equivalent;
     if (avisEl.textContent !== avis) avisEl.textContent = avis;
-    resume = `${nombre.format(heures)} heures par an (${lire("frequence")} fois par semaine, ${lire("minutes")} minutes, ${lire("cout")} € de l'heure)`;
+    resume = `${nombre.format(heures)} heures par an (${d.dit!.replace("{n}", String(lire("frequence")))}, ${lire("minutes")} minutes, ${lire("cout")} € de l'heure)`;
   };
   form.addEventListener("input", calculer, { signal });
   form.addEventListener("submit", (e) => e.preventDefault(), { signal });

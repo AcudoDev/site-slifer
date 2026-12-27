@@ -8,9 +8,11 @@ interface Props {
   image: string;
   titre: string;
   texte: string;
+  /** Le lot entier, en une phrase. */
+  lot?: string;
   ouvrir: string;
 }
-const { lien, image, titre, texte, ouvrir } = Astro.props;
+const { lien, image, titre, texte, lot, ouvrir } = Astro.props;
 const affiche = existsSync(`public/usine/${image}-large.webp`) ? image : "accueil";
 ---
 
@@ -20,6 +22,7 @@ const affiche = existsSync(`public/usine/${image}-large.webp`) ? image : "accuei
   </span>
   <b>{typo(titre)}</b>
   <span class="texte">{typo(texte)}</span>
+  {lot && <span class="lot">{typo(lot)}</span>}
   <span class="ouvrir">{typo(ouvrir)}</span>
 </a>
 
@@ -55,6 +58,10 @@ const affiche = existsSync(`public/usine/${image}-large.webp`) ? image : "accuei
   }
   .texte {
     color: var(--discret);
+    text-wrap: pretty;
+  }
+  .lot {
+    font-weight: 540;
     text-wrap: pretty;
   }
   .ouvrir {

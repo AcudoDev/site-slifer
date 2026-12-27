@@ -3,6 +3,7 @@
 import { getCollection, getEntry } from "astro:content";
 import CarteCas from "./CarteCas.astro";
 import Titre from "./Titre.astro";
+import { compterLot } from "../scripts/lot";
 import { typo } from "../scripts/texte";
 interface Props {
   metier: string;
@@ -20,7 +21,7 @@ const cas = (await getCollection("cas")).filter((c) => c.data.metier === metier)
       {
         cas.map((c) => (
           <li>
-            <CarteCas lien={`/${metier}/${c.id}/`} image={c.id} titre={c.data.partage.titre} texte={c.data.partage.description} ouvrir={exemples.ouvrir} />
+            <CarteCas lien={`/${metier}/${c.id}/`} image={c.id} titre={c.data.partage.titre} texte={c.data.partage.description} lot={c.data.volume && compterLot(c.data.volume).annonce} ouvrir={exemples.ouvrir} />
           </li>
         ))
       }

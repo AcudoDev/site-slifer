@@ -7,6 +7,7 @@ import CarteCas from "../components/CarteCas.astro";
 import Titre from "../components/Titre.astro";
 import Contact from "../components/Contact.astro";
 import { organisation } from "../scripts/donnees";
+import { compterLot } from "../scripts/lot";
 import { typo } from "../scripts/texte";
 
 const { seo, partage, hero, galerie, appel } = (await getEntry("casConcrets", "cas-concrets"))!.data;
@@ -69,7 +70,7 @@ const affiche = existsSync("public/usine/plan-large.webp") ? "plan" : "accueil";
             <ul>
               {l.cas.map((c) => (
                 <li>
-                  <CarteCas lien={c.lien} image={c.image} titre={c.partage.titre} texte={c.partage.description} ouvrir={exemples.ouvrir} />
+                  <CarteCas lien={c.lien} image={c.image} titre={c.partage.titre} texte={c.partage.description} lot={c.volume && compterLot(c.volume).annonce} ouvrir={exemples.ouvrir} />
                 </li>
               ))}
             </ul>

@@ -5,25 +5,29 @@
 */
 import { getEntry, type CollectionEntry } from "astro:content";
 import Titre from "../Titre.astro";
+import Erreurs from "./Erreurs.astro";
+import { compterLot } from "../../scripts/lot";
 import { typo } from "../../scripts/texte";
 interface Props {
   volume: NonNullable<CollectionEntry<"cas">["data"]["volume"]>;
 }
 const { volume } = Astro.props;
 const { volume: mots } = (await getEntry("commun", "commun"))!.data.cas;
-const { lot, etats, unite } = volume;
+const { lot, unite, tete, second } = volume;
 const n = lot.length;
-const erreurs = lot.filter((l) => l.erreur);
-const dire = (t: string) => typo(t.replace("{n}", String(n)).replace("{unite}", unite).replace("{duree}", volume.temps).replace("{e}", String(erreurs.length)));
-const comptes = (["pret", "question", "ecarte"] as const)
-  .map((e) => ({ e, mot: etats[e], n: lot.filter((l) => l.etat === e).length }))
-  .filter((c) => c.n && c.mot);
+const dire = (t: string, duree = volume.temps, e = 0) =>
+  typo(t.replace("{n}", String(n)).replace("{unite}", unite).replace("{duree}", duree).replace("{e}", String(e)));
+const { nombres, nommer } = compterLot(volume);
+const comptes = (["pret", "question", "ecarte"] as const).map((e) => ({ e, mot: nommer(e), n: nombres[e]! })).filter((c) => c.n && c.mot);
+const bilan = (e: number) => dire(e === 0 ? mots.aucune : e === 1 ? mots.une : mots.plusieurs, "", e);
+const erreurs = lot.flatMap((l) => (l.erreur ? [{ nom: l.nom, erreur: l.erreur }] : []));
 /* Ce qui attend le visiteur se lit tout de suite. Ce qui est mis de côté s'ouvre juste en dessous. */
 const retour = lot.filter((l) => l.etat === "question");
 const cote = lot.filter((l) => l.etat === "ecarte" && l.motif);
+/** Le reste : ce que la page n'a pas encore nommé. */
+const prets = lot.filter((l) => !retour.includes(l) && !cote.includes(l));
 /** Au-delà, la liste serait plus longue que la page. */
 const montres = retour.length > 7 ? 5 : retour.length;
-const majuscule = (t: string) => t[0]!.toUpperCase() + t.slice(1);
 /** Des rangées de même longueur : jamais deux dossiers seuls sur la dernière. */
 const parRangee = (max: number) => Math.ceil(n / Math.ceil(n / max));
 /* Un nombre s'élargit avec la quantité : c'est l'effet de signature de la police. */
@@ -41,16 +45,34 @@ const largeur = (k: number) => Math.round(75 + 50 * Math.min(1, k / n));
       {
         comptes.map((c) => (
           <div class:list={["suit", c.e]}>
-            <dt>{typo(majuscule(c.mot!))}</dt>
+            <dt>{typo(c.mot)}</dt>
             <dd style={`font-stretch:${largeur(c.n)}%`}>{c.n}</dd>
           </div>
         ))
       }
     </dl>
     <p class="temps suit">{dire(mots.temps)}</p>
+    {
+      tete && (
+        <div class="tete">
+          <div>
+            <h3>{typo(tete.titre)}</h3>
+            {tete.texte && <p>{typo(tete.texte)}</p>}
+          </div>
+          <ul>
+            {tete.lignes.map((l) => (
+              <li class="suit">
+                <b>{l.doc ? <a href={`#doc-${l.doc}`} data-ouvrir>{typo(l.nom)}</a> : typo(l.nom)}</b>
+                <span>{typo(l.texte)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
     <div class="detail">
       <div>
-        <h3>{typo(majuscule(etats.question))}</h3>
+        <h3>{typo(nommer("question"))}</h3>
         <ul>
           {retour.slice(0, montres).map((l) => (
             <li>
@@ -78,7 +100,7 @@ const largeur = (k: number) => Math.round(75 + 50 * Math.min(1, k / n));
           cote.length > 0 && (
             <details>
               <summary>
-                {typo(majuscule(etats.ecarte!))} ({cote.length})
+                {typo(nommer("ecarte"))} ({cote.length})
               </summary>
               <ul>
                 {cote.map((l) => (
@@ -94,33 +116,36 @@ const largeur = (k: number) => Math.round(75 + 50 * Math.min(1, k / n));
       </div>
       <div class="relecture">
         <h3>{typo(mots.relecture)}</h3>
-        <p class="bilan">{dire(erreurs.length === 0 ? mots.aucune : erreurs.length === 1 ? mots.une : mots.plusieurs)}</p>
+        <p class="bilan">{bilan(erreurs.length)}</p>
+        <Erreurs liste={erreurs} />
+        <p class="dit">{typo(volume.relecture)}</p>
         {
-          erreurs.length > 0 && (
-            <ul>
-              {erreurs.map((l) => (
-                <li>
-                  <b>{typo(l.nom)}</b>
-                  <span>{typo(l.erreur!)}</span>
-                </li>
-              ))}
-            </ul>
+          second && (
+            <div class="second">
+              <h3>{typo(second.titre)}</h3>
+              <p class="bilan">{bilan(second.erreurs.length)}</p>
+              <Erreurs liste={second.erreurs} />
+              <p class="dit">{typo(second.texte)}</p>
+              <p class="dit">{dire(mots.temps, second.temps)}</p>
+            </div>
           )
         }
-        <p>{typo(volume.relecture)}</p>
       </div>
     </div>
     <details class="tout">
-      <summary>{dire(mots.liste)}</summary>
+      <summary>
+        {typo(nommer("pret"))} ({prets.length})
+      </summary>
       <ol>
-        {lot.map((l) => (
+        {prets.map((l) => (
           <li>
             <b>{typo(l.nom)}</b>
-            <span>{typo(l.motif || etats[l.etat] || "")}</span>
+            {(l.motif || l.etat !== "pret") && <span>{typo(l.motif || nommer(l.etat))}</span>}
           </li>
         ))}
       </ol>
     </details>
+    <p><a class="fichier" href="liste.csv" download>{typo(mots.liste)}</a></p>
   </div>
 </section>
 
@@ -224,21 +249,42 @@ const largeur = (k: number) => Math.round(75 + 50 * Math.min(1, k / n));
     font-weight: 560;
   }
   li span,
-  .relecture > p:last-child {
+  .dit,
+  .tete p {
     color: var(--discret);
     text-wrap: pretty;
-  }
-  .relecture li {
-    grid-template-columns: minmax(0, 1fr);
   }
   .bilan {
     padding-bottom: 1rem;
     font-size: var(--t-grand);
     line-height: 1.35;
   }
-  .relecture > p:last-child {
+  .dit {
     padding-top: 0.9rem;
     border-top: 1px solid var(--filet);
+  }
+  .dit + .dit {
+    border-top: 0;
+  }
+  .second {
+    margin-top: 2.5rem;
+  }
+  /* Le meilleur du lot : le titre à gauche, ce qui s'ouvre à droite. */
+  .tete {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 1.5rem clamp(2.5rem, 6vw, 5rem);
+    align-items: start;
+    margin-top: clamp(2.5rem, 7vh, 4rem);
+  }
+  .tete a {
+    font-weight: 600;
+  }
+  .fichier {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-top: 0.8rem;
   }
   details {
     border-block: 1px solid var(--filet);
@@ -274,7 +320,8 @@ const largeur = (k: number) => Math.round(75 + 50 * Math.min(1, k / n));
     .rang i {
       height: 4rem;
     }
-    .detail {
+    .detail,
+    .tete {
       grid-template-columns: minmax(0, 1fr);
     }
   }

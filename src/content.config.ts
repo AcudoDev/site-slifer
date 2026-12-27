@@ -108,13 +108,25 @@ export const collections = {
         lire_entier: z.string(),
         autre: z.string(),
         tous: z.string(),
-        volume: z.object({ temps: z.string(), relecture: z.string(), aucune: z.string(), une: z.string(), plusieurs: z.string(), liste: z.string(), reste: z.string() }),
+        volume: z.object({
+          temps: z.string(),
+          relecture: z.string(),
+          aucune: z.string(),
+          une: z.string(),
+          plusieurs: z.string(),
+          reste: z.string(),
+          liste: z.string(),
+        }),
+        telecharger: z.string(),
+        perimetre: z.string(),
       }),
       gains: z.object({ lien: z.string(), perimetre: z.string() }),
       logiciel: z.object({ lui: z.string(), nous: z.string() }),
       estimateur: z.object({
         titre: z.string(),
         texte: z.string(),
+        /** La fréquence dans la phrase jointe à la demande. */
+        dit: z.string(),
         semaines_par_an: z.number(),
         heures_par_semaine: z.number(),
         frequence: curseur,
@@ -225,7 +237,16 @@ export const collections = {
         suffit: z.string(),
       }),
       crainte: z.object({ titre: z.string(), texte: z.string() }),
-      estimateur: z.object({ titre: z.string(), frequence: z.number(), minutes: z.number(), cout: z.number() }),
+      /** Sans `curseur`, les réglages communs : des fois par semaine. `par_an` : combien de fois l'unité du curseur revient dans l'année. */
+      estimateur: z.object({
+        titre: z.string(),
+        /** Un chiffre publié sur le métier, avec sa source. Jamais un gain. */
+        preuve: z.object({ texte: z.string(), source: z.string(), lien: z.url() }).optional(),
+        frequence: z.number(),
+        minutes: z.number(),
+        cout: z.number(),
+        curseur: z.object({ libelle: z.string(), max: z.number(), pas: z.number(), par_an: z.number(), dit: z.string(), minutes_min: z.number(), minutes_max: z.number(), minutes_pas: z.number() }).optional(),
+      }),
       outils: z.string(),
       appel: z.string(),
       exemple: z.string(),
@@ -324,6 +345,10 @@ export const collections = {
           total: z.array(z.string()).length(3).optional(),
           /** Un tableau à colonnes, replié sur téléphone. La première colonne nomme la ligne. */
           tableau: z.object({ colonnes: z.array(z.string()), lignes: z.array(z.array(z.string())) }).optional(),
+          /** Le même tableau en vrai fichier, à ouvrir dans un tableur ou à importer. */
+          telecharger: z.string().regex(/^[a-z0-9-]+\.csv$/, "Un nom de fichier en minuscules, terminé par .csv").optional(),
+          /** Le message reçu, tel quel, au-dessus de la réponse préparée. */
+          recu: z.object({ de: z.string(), texte: z.string() }).optional(),
           /** Une liste par groupes. `fichier` : le nom reçu, pour ouvrir la pièce. */
           groupes: z
             .array(
@@ -348,6 +373,8 @@ export const collections = {
         .object({
           titre: z.string(),
           texte: z.string(),
+          /** Le lot en une phrase, dès le premier écran et sur la carte du cas. {n}, {pret}, {question} et {ecarte} se comptent dans `lot`. */
+          annonce: z.string().max(140, "L'annonce du lot tient en 140 caractères"),
           unite: z.string(),
           /** Mesuré pendant le vrai passage. Sans lui, la page annoncerait « aucune erreur » pour rien. */
           temps: z.string().regex(/\d/, "La durée du lot se mesure pendant le vrai passage"),
@@ -357,7 +384,13 @@ export const collections = {
             .array(z.object({ nom: z.string(), etat: z.enum(["pret", "question", "ecarte"]), motif: z.string().default(""), erreur: z.string().optional() }))
             .min(8)
             .max(260),
+          /** Le meilleur du lot, montré avant la liste. `doc` : un document du cas, qui s'ouvre. */
+          tete: z.object({ titre: z.string(), texte: z.string().optional(), lignes: z.array(z.object({ nom: z.string(), texte: z.string(), doc: z.string().optional() })).min(2).max(10) }).optional(),
           relecture: z.string(),
+          /** Le lot retraité, avec les règles ajoutées ou des pièces plus sales. Une nouvelle mesure, à l'aveugle elle aussi. */
+          second: z
+            .object({ titre: z.string(), temps: z.string().regex(/\d/, "La durée se mesure"), texte: z.string(), erreurs: z.array(z.object({ nom: z.string(), erreur: z.string() })) })
+            .optional(),
         })
         .optional(),
       retenir: z.object({

@@ -1,12 +1,12 @@
 ---
-import { getEntry } from "astro:content";
+import { getEntry, type CollectionEntry } from "astro:content";
 import Titre from "./Titre.astro";
 import Bouton from "./Bouton.astro";
 import { estimer } from "../scripts/estimateur";
 import { euros, typo } from "../scripts/texte";
 interface Props {
   /** Question et réglages de départ propres au métier. */
-  propre?: { titre: string; frequence: number; minutes: number; cout: number };
+  propre?: CollectionEntry<"metiers">["data"]["estimateur"];
 }
 const { propre } = Astro.props;
 const { estimateur: e, prix } = (await getEntry("commun", "commun"))!.data;
@@ -15,7 +15,9 @@ const depart = {
   minutes: propre?.minutes ?? e.minutes.depart,
   cout: propre?.cout ?? e.cout.depart,
 };
-const heures = Math.round((depart.frequence * depart.minutes * e.semaines_par_an) / 60);
+const c = propre?.curseur;
+const parAn = c?.par_an ?? e.semaines_par_an;
+const heures = Math.round((depart.frequence * depart.minutes * parAn) / 60);
 const premiereAnnee = prix.installation.montant + 12 * prix.suivi.montant;
 const suivantes = 12 * prix.suivi.montant;
 const reperes = {
@@ -28,8 +30,8 @@ const reperes = {
 };
 const { equivalent, avis } = estimer(heures, heures * depart.cout, reperes);
 const curseurs = [
-  { cle: "frequence", ...e.frequence, depart: depart.frequence, suffixe: "fois" },
-  { cle: "minutes", ...e.minutes, depart: depart.minutes, suffixe: "min" },
+  { cle: "frequence", ...e.frequence, ...(c && { libelle: c.libelle, max: c.max, pas: c.pas }), depart: depart.frequence, suffixe: c ? "" : "fois" },
+  { cle: "minutes", ...e.minutes, ...(c && { min: c.minutes_min, max: c.minutes_max, pas: c.minutes_pas }), depart: depart.minutes, suffixe: "min" },
   { cle: "cout", ...e.cout, depart: depart.cout, suffixe: "€" },
 ];
 const tarif = typo(e.tarif.replace("{premiere}", euros(premiereAnnee)).replace("{suivantes}", euros(suivantes)));
@@ -39,10 +41,16 @@ const tarif = typo(e.tarif.replace("{premiere}", euros(premiereAnnee)).replace("
   <div class="contenu aeree">
     <Titre texte={propre?.titre ?? e.titre} />
     <p class="chapo suit">{typo(e.texte)}</p>
+    {propre?.preuve && (
+      <p class="preuve suit">
+        {typo(propre.preuve.texte)} <a href={propre.preuve.lien} rel="noopener">{typo(propre.preuve.source)}</a>
+      </p>
+    )}
     <form
       class="calcul"
       data-estimateur
-      data-semaines={e.semaines_par_an}
+      data-par-an={parAn}
+      data-dit={c?.dit ?? e.dit}
       data-semaine-de-travail={reperes.semaineDeTravail}
       data-equivalent={reperes.equivalent}
       data-premiere-annee={reperes.premiereAnnee}
@@ -90,6 +98,11 @@ const tarif = typo(e.tarif.replace("{premiere}", euros(premiereAnnee)).replace("
 <style>
   .chapo {
     margin-top: 1.2rem;
+  }
+  .preuve {
+    max-width: 38em;
+    margin-top: 1rem;
+    color: var(--discret);
   }
   .calcul {
     display: grid;

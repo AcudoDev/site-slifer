@@ -237,9 +237,28 @@ content:
             type: object
             fields:
               - { name: titre, label: Titre, type: string, required: true }
-              - { name: frequence, label: Fois par semaine au départ, type: number, required: true }
+              - name: preuve
+                label: Un chiffre publié sur le métier
+                type: object
+                fields:
+                  - { name: texte, label: Phrase, type: text, required: true }
+                  - { name: source, label: Nom de la source, type: string, required: true }
+                  - { name: lien, label: Adresse de la source, type: string, required: true }
+              - { name: frequence, label: "Départ du premier curseur", type: number, required: true }
               - { name: minutes, label: Minutes à chaque fois au départ, type: number, required: true }
               - { name: cout, label: Coût d'une heure au départ, type: number, required: true }
+              - name: curseur
+                label: Autre unité que « fois par semaine »
+                type: object
+                fields:
+                  - { name: libelle, label: Nom du curseur, type: string, required: true }
+                  - { name: max, label: Maximum, type: number, required: true }
+                  - { name: pas, label: Pas, type: number, required: true }
+                  - { name: par_an, label: Combien de fois par an, type: number, required: true }
+                  - { name: dit, label: "Dans la phrase jointe à la demande ({n} se calcule)", type: string, required: true }
+                  - { name: minutes_min, label: Minutes au minimum, type: number, required: true }
+                  - { name: minutes_max, label: Minutes au maximum, type: number, required: true }
+                  - { name: minutes_pas, label: Pas des minutes, type: number, required: true }
           - { name: outils, label: Ce qui reste en place chez le client (au-dessus du prix), type: text, required: true }
           - { name: appel, label: Question avant le formulaire, type: string, required: true }
           - { name: exemple, label: Exemple sous le champ du formulaire, type: text, required: true }
@@ -445,8 +464,10 @@ content:
                   - { name: aucune, label: Quand aucune erreur n'a été trouvée, type: string, required: true }
                   - { name: une, label: Quand une erreur a été trouvée, type: string, required: true }
                   - { name: plusieurs, label: "Quand plusieurs erreurs ont été trouvées ({e})", type: string, required: true }
-                  - { name: liste, label: Titre de la liste complète, type: string, required: true }
+                  - { name: liste, label: Lien vers la liste en tableur, type: string, required: true }
                   - { name: reste, label: "Voir les autres ({n} se calcule)", type: string, required: true }
+              - { name: telecharger, label: Lien vers un tableau en tableur, type: string, required: true }
+              - { name: perimetre, label: "Portée du prix, à la fin d'un cas ({installation} et {mois} viennent des prix)", type: text, required: true }
           - name: gains
             label: Ce que le client y gagne
             type: object
@@ -465,6 +486,7 @@ content:
             fields:
               - { name: titre, label: Titre, type: string }
               - { name: texte, label: Texte, type: text }
+              - { name: dit, label: "Fréquence dans la phrase jointe ({n} se calcule)", type: string, required: true }
               - { name: semaines_par_an, label: Semaines travaillées par an, type: number }
               - { name: heures_par_semaine, label: Heures travaillées par semaine, type: number }
               - { name: frequence, label: Curseur fréquence, component: curseur }

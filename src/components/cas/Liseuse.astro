@@ -14,7 +14,7 @@ interface Props {
 }
 const { cas, id } = Astro.props;
 const { cas: mots } = (await getEntry("commun", "commun"))!.data;
-const ouvrables = new Set(cas.decision.choix.flatMap((c) => c.autres));
+const ouvrables = new Set([...cas.decision.choix.flatMap((c) => c.autres), ...(cas.volume?.tete?.lignes ?? []).map((l) => l.doc)]);
 const documents = cas.documents.filter((d) => ouvrables.has(d.id));
 const photo = (fichier: string) => {
   const chemin = `cas/${id}/${fichier.replace(/\.\w+$/, "")}.webp`;

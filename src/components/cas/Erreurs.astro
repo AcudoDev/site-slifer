@@ -1,0 +1,36 @@
+---
+/* Ce que la relecture a trouvé de faux, une ligne par erreur. */
+import { typo } from "../../scripts/texte";
+interface Props {
+  liste: { nom: string; erreur: string }[];
+}
+---
+
+{
+  Astro.props.liste.length > 0 && (
+    <ul>
+      {Astro.props.liste.map((l) => (
+        <li>
+          <b>{typo(l.nom)}</b>
+          <span>{typo(l.erreur)}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+<style>
+  li {
+    display: grid;
+    gap: 0.15rem;
+    padding-block: 0.75rem;
+    border-top: 1px solid var(--filet);
+  }
+  b {
+    font-weight: 560;
+  }
+  span {
+    color: var(--discret);
+    text-wrap: pretty;
+  }
+</style>
