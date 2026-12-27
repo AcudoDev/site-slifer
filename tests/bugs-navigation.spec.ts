@@ -265,13 +265,26 @@ test("avec la 3D, une adresse qui vise une section et une page rechargée mènen
 
 test("le réglage « moins d'animations » recharge la page s'il change, pas s'il vacille au départ", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    const lire = window.matchMedia;
+    const suivis: MediaQueryList[] = ((window as any).suivis = []);
+    window.matchMedia = (question) => {
+      const suivi = lire.call(window, question);
+      if (question.includes("reduced-motion")) suivis.push(suivi);
+      return suivi;
+    };
+  });
   await page.goto("/mentions-legales/");
-  await page.evaluate(() => ((window as any).marque = true));
   const marque = () => page.evaluate(() => !!(window as any).marque).catch(() => null);
-  /* Au départ d'une page, le navigateur lâche le réglage un instant : recharger ramenait le visiteur sur la page qu'il quittait. */
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.waitForTimeout(700);
+  /* Au départ d'une page, le navigateur annonce un changement déjà passé : recharger ramenait le visiteur sur la page qu'il quittait. */
+  const annonces = await page.evaluate(() => {
+    (window as any).marque = true;
+    const suivis: MediaQueryList[] = (window as any).suivis;
+    suivis.forEach((s) => s.dispatchEvent(new Event("change")));
+    return suivis.length;
+  });
+  expect(annonces).toBeGreaterThan(0);
+  await page.waitForTimeout(1000);
   expect(await marque()).toBe(true);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect.poll(marque).toBe(false);
