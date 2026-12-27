@@ -126,7 +126,7 @@ export const collections = {
         perimetre: z.string(),
       }),
       gains: z.object({ lien: z.string(), perimetre: z.string() }),
-      logiciel: z.object({ lui: z.string(), nous: z.string() }),
+      logiciel: z.object({ lui: z.string(), nous: z.string(), date: z.string() }),
       estimateur: z.object({
         titre: z.string(),
         texte: z.string(),
