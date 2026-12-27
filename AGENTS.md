@@ -57,7 +57,7 @@ Une ligne de dossiers qui avance toute seule. Dans le hall sombre, les dossiers 
 - Un endroit de la page se retient par sa section, jamais en pixels : la 3D change les hauteurs après coup (`promettre()`, dans `site.ts`).
 - Une feuille à lire posée dans la lumière garde un plafond de clarté, sinon son texte disparaît.
 - Un moteur 3D n'envoie jamais plus de deux images d'avance (`FileImages`), sinon un appareil lent fige toute la page. Il s'arrête pendant un changement de page et sur les pages sans 3D (`suspendre()`), et ne remplace l'image fixe qu'une fois sa première image finie (`dessinee`).
-- Un test 3D échoue seulement sur GitHub : dans une session en ligne, le navigateur fourni calcule la 3D environ trois fois plus vite. Reproduire avec le programme brut `chrome-headless-shell.real` (dossier `/opt/pw-browsers`) comme `executablePath`.
+- Un test échoue seulement sur GitHub : dans une session en ligne, le navigateur fourni calcule la 3D environ trois fois plus vite et mesure les textes un peu plus étroits. Avant de pousser, passer les tests avec le programme brut : `NAVIGATEUR=$(find /opt/pw-browsers -name chrome-headless-shell.real) npm test`.
 - Le voile du premier écran part du bloc de texte (`.propos::before`), pas d'un pourcentage de l'écran. Un test mesure le contraste réel : 4,5 au moins.
 - Une étape en retrait prend la couleur `--retrait`, jamais une transparence : elle reste lisible.
 - Un bug corrigé laisse un test qui échouait avant (`tests/bugs-*.spec.ts`). L'envoi du formulaire y est toujours intercepté. Un test qui échoue une fois sur vingt cache souvent un vrai défaut : le reproduire en boucle avant de toucher au test.

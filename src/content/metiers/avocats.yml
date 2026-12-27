@@ -23,10 +23,10 @@ histoire:
     etapes:
       - moment: Lundi
         fait: Trente fichiers arrivent, sans nom ni date.
-      - moment: Mardi soir
-        fait: On les ouvre un par un pour les renommer.
       - moment: Jeudi
-        fait: Le bordereau est prêt. Personne n'a tout relu.
+        fait: Ils sont renommés, le bordereau est prêt.
+      - moment: Trois envois plus tard
+        fait: Personne n'a relu les premières pièces à la lumière des nouvelles.
       - moment: Dix mois plus tard
         fait: La veille de la clôture, votre confrère cite une phrase que vous n'aviez pas vue.
   bascule: La phrase était dans votre dossier depuis le premier jour.
@@ -48,8 +48,8 @@ gains:
     - resultat: Dès le premier rendez-vous, vous connaissez les faiblesses du dossier.
       texte: Chaque phrase gênante est signalée avec sa page, et avec la pièce qui montre que l'adversaire l'a déjà.
       tache: Lire, dater et nommer les pièces reçues
-    - resultat: Un renvoi faux vous est signalé avant l'envoi.
-      texte: La pièce citée est ouverte et comparée à la phrase qui la cite.
+    - resultat: Une demande oubliée, un renvoi faux, vous le savez avant l'envoi.
+      texte: Chaque montant de la discussion est cherché dans le dispositif. Chaque pièce citée est ouverte et comparée à votre phrase.
       tache: Vérifier les renvois aux pièces
     - resultat: Vous savez ce que les pièces d'en face ne prouvent pas.
       texte: Le même contrôle s'applique aux conclusions reçues. L'affirmation sans pièce et la citation coupée ressortent.
@@ -67,16 +67,16 @@ logiciel:
       nous: Tous les renvois ouverts, sans question à poser, et comparés à ce que vous leur faites dire.
     - lui: Il résume les conclusions adverses et propose des réponses.
       nous: Leurs renvois ouverts un par un, avec ceux qui ne prouvent rien.
-  suffit: "Faites le test sur vos dernières conclusions : ouvrez cinq pièces au hasard. Si chacune dit bien ce que votre phrase lui fait dire, gardez votre outil seul."
+  suffit: "Faites le test sur vos dernières conclusions. Prenez vos cinq phrases les plus fortes, celles où vous écrivez « a reconnu » ou « ne conteste pas », et ouvrez leur pièce. Si chacune le dit vraiment, gardez votre outil seul."
 crainte:
   titre: Rien n'est lu avant votre accord écrit
   texte: Avant le premier dossier, vous recevez la liste des pièces lues, des services qui les traitent et des durées. Tant que vous ne l'avez pas validée, aucune pièce n'est ouverte. Pour le diagnostic, vous n'en avez aucune à envoyer.
 estimateur:
-  titre: Combien d'heures prendrait un contrôle de tous vos renvois ?
-  frequence: 1
-  minutes: 180
+  titre: Combien d'heures passez-vous à trier et à lire les pièces reçues ?
+  frequence: 6
+  minutes: 120
   cout: 60
-  curseur: { libelle: Jeux de conclusions par semaine, max: 15, pas: 1, par_an: 46, dit: "conclusions par semaine : {n}", minutes_min: 30, minutes_max: 480, minutes_pas: 30 }
+  curseur: { libelle: Envois de pièces par mois, max: 60, pas: 1, par_an: 11, dit: "{n} envois de pièces par mois", minutes_min: 15, minutes_max: 480, minutes_pas: 15 }
 outils: Votre messagerie, vos dossiers et votre logiciel de cabinet restent en place. Les essais se font sur des dossiers que vous choisissez.
 appel: Quelle tâche vous garde au cabinet le soir ?
 exemple: "Exemple : avant chaque clôture, un collaborateur rouvre toutes les pièces pour vérifier nos renvois."

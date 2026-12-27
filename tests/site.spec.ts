@@ -316,10 +316,13 @@ test("l'estimation se calcule et se joint à la demande", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/experts-comptables/");
   await expect(page.locator("[data-heures]")).toHaveText("230");
+  /* 5 500 € à 35 € de l'heure, sur 920 réponses de 15 minutes : il reste 4 minutes de relecture. */
+  await expect(page.locator("[data-seuil-atteint]")).toContainText("moins de 4 minutes au lieu de 15");
   await page.locator("#estimation-frequence").fill("5");
   await page.locator("#estimation-minutes").fill("10");
   await expect(page.locator("[data-heures]")).toHaveText("38");
   await expect(page.locator("[data-avis]")).toContainText("plus cher");
+  await expect(page.locator("[data-seuil-atteint]")).toHaveText("");
   await page.locator("[data-joindre]").click();
   await expect(page.locator("[data-jointe=Estimation]")).toContainText("38 heures par an");
 });
