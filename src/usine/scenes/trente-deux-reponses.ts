@@ -18,8 +18,6 @@ interface Paiement {
   perso?: boolean;
   ouverte?: boolean;
   par?: string | number;
-  /** Le mot de la ligne une fois la réponse arrivée. */
-  arrive?: string;
 }
 interface Reponses extends Donnees {
   paiements: Paiement[];
@@ -72,7 +70,6 @@ const FACTURE = 33;
 const TICKET = 34;
 const NOTE = 37;
 const DEBOUT = 38;
-const ARRIVE = 39;
 /** Feuilles dessinées au plus : les lignes, la facture, trois tickets, une note. */
 const MAX = 40;
 
@@ -259,12 +256,11 @@ export default function creer(leger: boolean): Scene {
       c.fillText(t, 0, 0);
       c.restore();
     };
-    const ligne = (k: number, p: Paiement, mot = p.mot) => {
+    d.paiements.forEach((p, k) => {
       texte(k, String(p.n), 158, 124, 680, 1.45);
-      texte(k, mot, 292, 86, 620, 1.45);
+      texte(k, p.mot, 292, 86, 620, 1.45);
       texte(k, p.montant, 412, 62, 520, 1.4);
-    };
-    d.paiements.forEach((p, k) => ligne(k, p));
+    });
     texte(FACTURE, d.facture.mot, 292, 86, 620, 1.45);
     texte(FACTURE, d.facture.montant, 412, 62, 520, 1.4);
     d.tickets.montants.forEach((m, k) => {
@@ -282,7 +278,6 @@ export default function creer(leger: boolean): Scene {
     texte(DEBOUT, String(premiere.n), 122, 112, 680, 1);
     texte(DEBOUT, premiere.mot, 292, 104, 640, 1);
     texte(DEBOUT, premiere.montant, 400, 74, 560, 1);
-    d.paiements.filter((p) => p.arrive).forEach((p, k) => ligne(ARRIVE + k, p, p.arrive));
     texture.needsUpdate = true;
   }
 
@@ -322,7 +317,14 @@ export default function creer(leger: boolean): Scene {
 
   /** Pousse une feuille hors de la passerelle, du côté de son bord. */
   function deborder(o: Pose, i: number) {
-    o.p.x += i % COLONNES ? DEBORD : -DEBORD;
+    const c = i % COLONNES;
+    if (c === 0) o.p.x -= DEBORD;
+    else if (c === COLONNES - 1) o.p.x += DEBORD;
+    else {
+      /* Au milieu de la dernière rangée, elle dépasse du pied : jamais sur la feuille d'à côté. */
+      o.p.y -= DEBORD * Math.sin(PENTE);
+      o.p.z += DEBORD * Math.cos(PENTE);
+    }
   }
   /** Vole de `a` à `b`, en arc, en se penchant un peu. */
   function voler(a: Pose, b: Pose, t: number, haut: number) {
@@ -405,9 +407,8 @@ export default function creer(leger: boolean): Scene {
           if (p.perso) deborder(T, i);
           return feuille(i, p.perso ? 0.36 : 0);
         }
-        /* Le lendemain, un seul message, cinq réponses : elles entrent ensemble, puis chacune trouve sa place. */
+        /* Le lendemain, un seul message : ses réponses entrent ensemble, puis chacune trouve sa place. */
         const t = arrivee * 2.8 - ouvertes * 0.26;
-        const libre = ouvertes < 4;
         ouvertes++;
         const posee = doux(borne((t - 1.35) / 0.35));
         if (posee < 1) {
@@ -418,7 +419,7 @@ export default function creer(leger: boolean): Scene {
         A.p.set(0.9, 1.5 + ouvertes * 0.02, JOUR - s0 - 0.5);
         A.q.setFromAxisAngle(AX, 30 * RAD);
         voler(A, o, t / 1.5, 0.25);
-        feuille(p.arrive ? ARRIVE + liste.slice(0, i).filter((q) => q.arrive).length : i, d!.compte.includes(p.n) ? 0.36 * posee : 0, libre ? t < 1.9 : arrivee < 1);
+        feuille(i, d!.compte.includes(p.n) ? 0.36 * posee : 0, t < 1.9);
         return;
       }
       if (p.par === "rien") {

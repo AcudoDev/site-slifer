@@ -22,8 +22,6 @@ interface Ligne {
   des: number;
   perso?: boolean;
   ouverte?: boolean;
-  /** Le mot de la ligne une fois la réponse arrivée. */
-  arrive?: string;
 }
 interface Donnees {
   lignes: Ligne[];
@@ -113,7 +111,7 @@ const premiere = d.lignes.find((l) => l.ouverte)!.n;
           {arrive && l.ouverte ? (
             <a class="piece" href="#piece-arrivee" data-ouvrir data-arrivant={l.n === premiere ? "" : undefined}>
               <span class="n">{l.n}</span>
-              <b class="nom">{l.arrive ?? l.mot}</b>
+              <b class="nom">{l.mot}</b>
               <span class="montant">{l.montant}</span>
             </a>
           ) : l.piece ? (
