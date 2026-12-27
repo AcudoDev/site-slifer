@@ -27,8 +27,9 @@ const reperes = {
   tropPetit: typo(e.trop_petit),
   aEtudier: typo(e.a_etudier),
   prioritaire: typo(e.prioritaire),
+  seuil: typo(e.seuil),
 };
-const { equivalent, avis } = estimer(heures, heures * depart.cout, reperes);
+const { equivalent, seuil, avis } = estimer(heures, depart.cout, reperes);
 const curseurs = [
   { cle: "frequence", ...e.frequence, ...(c && { libelle: c.libelle, min: c.pas, max: c.max, pas: c.pas }), depart: depart.frequence, suffixe: c ? "" : "fois" },
   { cle: "minutes", ...e.minutes, ...(c && { min: c.minutes_min, max: c.minutes_max, pas: c.minutes_pas }), depart: depart.minutes, suffixe: "min" },
@@ -57,6 +58,7 @@ const tarif = typo(e.tarif.replace("{premiere}", euros(premiereAnnee)).replace("
       data-trop-petit={reperes.tropPetit}
       data-a-etudier={reperes.aEtudier}
       data-prioritaire={reperes.prioritaire}
+      data-seuil={reperes.seuil}
     >
       <div class="curseurs">
         {
@@ -87,7 +89,7 @@ const tarif = typo(e.tarif.replace("{premiere}", euros(premiereAnnee)).replace("
           <span>heures par an</span>
         </p>
         <p class="montant" data-montant>{equivalent}</p>
-        <p class="tarif">{tarif}</p>
+        <p class="tarif">{tarif} <span data-seuil-atteint>{seuil}</span></p>
         <p class="avis" data-avis aria-live="polite">{avis}</p>
         <Bouton href="#contact" discret data-joindre>{e.bouton}</Bouton>
       </div>

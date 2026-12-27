@@ -40,7 +40,7 @@ histoire:
       - moment: 18 h 07
         fait: La signature absente est repérée. Chaque facture a son payeur et sa date limite.
       - moment: Lundi, 9 h
-        fait: Vous relisez et vous validez.
+        fait: Vous relisez et vous validez. Sans réponse mardi, la relance est prête.
         humain: true
 gains:
   titre: Ce que votre organisme y gagne
@@ -49,10 +49,10 @@ gains:
       texte: Chaque case vide est signalée, avec le nom de la personne.
       tache: Contrôler les feuilles d'émargement
     - resultat: Chaque facture part chez celui qui va la payer.
-      texte: L'accord de l'OPCO, la convention et les présences sont comparés avant l'envoi.
+      texte: L'accord de l'OPCO, la convention et les présences sont comparés avant l'envoi. Quand votre client paie d'abord, il reçoit de quoi se faire rembourser.
       tache: Préparer la facturation de chaque stagiaire
-    - resultat: Toutes vos sessions supportent un contrôle, par l'auditeur comme par l'OPCO.
-      texte: Chaque évaluation est comptée, datée et rapprochée de la bonne personne. Une pièce demandée et non fournie, et l'OPCO ne prend pas la session en charge (code du travail, article R. 6332-26).
+    - resultat: Toutes vos sessions supportent un contrôle, par l'auditeur, par l'OPCO ou par l'État.
+      texte: "Pour l'auditeur, chaque évaluation est comptée et datée. Pour l'OPCO, chaque demi-journée est signée : une pièce demandée et non fournie, et l'OPCO ne prend pas la session en charge (code du travail, article R. 6332-26)."
       tache: Contrôler les preuves de toutes les sessions
     - resultat: Le formateur externe reçoit une seule demande, précise.
       texte: La feuille ou la grille qui manque, le nom du stagiaire, la date. Le message attend votre accord.
@@ -63,11 +63,11 @@ logiciel:
   lignes:
     - lui: Il fait signer sur tablette ou sur téléphone.
       nous: Les feuilles papier de vos formateurs externes, lues case par case.
-    - lui: Il signale une preuve absente, indicateur par indicateur.
+    - lui: Il compare vos sessions aux indicateurs et signale ce qui manque.
       nous: La preuve présente mais fausse, avec une page en double, une date impossible ou un homonyme.
     - lui: Il édite la facture au payeur que vous avez saisi.
       nous: L'accord du financeur, la convention et les présences, comparés avant qu'elle ne parte.
-  suffit: "Faites le test : déposez-y un scan de six pages dont deux sont la même. S'il vous dit qu'une évaluation manque, il vous suffit."
+  suffit: "Faites le test : déposez-y un scan de six pages dont deux sont la même. S'il vous dit qu'une évaluation manque, il vous suffit. De même si tout est signé et évalué en ligne, et si vos clients paient sans OPCO."
 crainte:
   titre: Une signature absente reste absente
   texte: Elle est signalée, jamais remplacée. Votre dossier montre ce que vous avez et ce qui manque encore.
@@ -84,9 +84,11 @@ questions:
   - question: Est-ce que cela garantit la certification ?
     reponse: Non, et personne ne peut le promettre. Vous évitez les pièces oubliées et vous gardez la trace de ce qui a été fait. L'auditeur juge votre organisation.
   - question: Tenez-vous compte des règles de fin 2026 ?
-    reponse: "Oui. Depuis le 1er octobre 2026, c'est souvent l'entreprise qui paie, puis l'OPCO la rembourse. Depuis le 1er novembre, l'auditeur n'annonce les sessions contrôlées qu'à l'ouverture de l'audit : toutes doivent être prêtes. Quand une règle change, elle est mise à jour avec le suivi mensuel."
+    reponse: "Oui. Depuis le 1er octobre 2026, c'est souvent l'entreprise qui paie, puis l'OPCO la rembourse. L'auditeur n'annonce les sessions contrôlées qu'à l'ouverture de l'audit : toutes doivent être prêtes. Quand une règle change, elle est mise à jour avec le suivi mensuel."
   - question: Et le CPF, France Travail, la facture électronique ?
     reponse: Nos deux exemples portent sur l'audit et sur les OPCO. Chaque autre financeur a ses règles et son espace en ligne, et compte comme une tâche à part. La facture électronique change la façon d'envoyer. Il faut toujours savoir à qui.
+  - question: Nous ne facturons pas la TVA, ou nous formons surtout en intra. Est-ce utile ?
+    reponse: "Sans TVA, le contrôle est le même : le payeur, les heures, les présences. En intra, avec un client et une facture, vous gagnez peu sur le payeur et autant sur les preuves de vos formateurs."
   - question: Le système évalue-t-il nos stagiaires ?
     reponse: Non. Il compte les évaluations, vérifie leur date et leur version, et s'arrête là. Il ne note et ne classe personne.
   - question: Nos feuilles sont encore en papier. Est-ce un problème ?

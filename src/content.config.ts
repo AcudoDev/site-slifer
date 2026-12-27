@@ -140,6 +140,7 @@ export const collections = {
         a_etudier: z.string(),
         prioritaire: z.string(),
         equivalent: z.string(),
+        seuil: z.string(),
         tarif: z.string(),
         bouton: z.string(),
       }),

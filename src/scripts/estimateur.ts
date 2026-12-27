@@ -10,15 +10,18 @@ interface Reperes {
   tropPetit: string;
   aEtudier: string;
   prioritaire: string;
+  seuil: string;
 }
 
 /** Ce que valent ces heures, et l'avis qui va avec. Sert aussi à écrire la page, pour qu'elle soit juste avant le script. */
-export function estimer(heures: number, cout: number, r: Reperes) {
+export function estimer(heures: number, heure: number, r: Reperes) {
+  const cout = heures * heure;
   const semaines = heures / r.semaineDeTravail;
   return {
     equivalent: r.equivalent
       .replace("{semaines}", semaines < 1 ? "moins d'une semaine" : semaines < 1.5 ? "environ une semaine" : `environ ${nombre.format(Math.round(semaines))} semaines`)
       .replace("{montant}", `${nombre.format(cout)}\u00a0€`),
+    seuil: r.seuil.replace("{heures}", nombre.format(Math.ceil(r.premiereAnnee / heure))),
     avis: cout < r.premiereAnnee ? r.tropPetit : cout < r.premiereAnnee * 2.5 ? r.aEtudier : r.prioritaire,
   };
 }
@@ -34,9 +37,11 @@ export function activerEstimateur(signal: AbortSignal) {
     tropPetit: d.tropPetit!,
     aEtudier: d.aEtudier!,
     prioritaire: d.prioritaire!,
+    seuil: d.seuil!,
   };
   const heuresEl = form.querySelector<HTMLElement>("[data-heures]")!;
   const montantEl = form.querySelector<HTMLElement>("[data-montant]")!;
+  const seuilEl = form.querySelector<HTMLElement>("[data-seuil-atteint]")!;
   const avisEl = form.querySelector<HTMLElement>("[data-avis]")!;
   const lire = (cle: string) => Number((form.elements.namedItem(cle) as HTMLInputElement).value);
   let resume = "";
@@ -50,13 +55,13 @@ export function activerEstimateur(signal: AbortSignal) {
       champ.setAttribute("aria-valuetext", lisible);
     }
     const heures = Math.round((lire("frequence") * lire("minutes") * Number(d.parAn)) / 60);
-    const cout = heures * lire("cout");
     heuresEl.textContent = nombre.format(heures);
     /* La largeur des chiffres suit le temps passé : étroit pour quelques heures, large pour un poste entier. */
     const part = Math.min(1, Math.log10(1 + heures / 40) / Math.log10(1 + 2000 / 40));
     const place = heures >= 10000 ? 78 : heures >= 1000 ? 96 : 122;
     heuresEl.style.fontStretch = `${(75 + (place - 75) * part).toFixed(1)}%`;
-    const { equivalent, avis } = estimer(heures, cout, reperes);
+    const { equivalent, seuil, avis } = estimer(heures, lire("cout"), reperes);
+    seuilEl.textContent = seuil;
     montantEl.textContent = equivalent;
     if (avisEl.textContent !== avis) avisEl.textContent = avis;
     resume = `${nombre.format(heures)} heures par an (${d.dit!.replace("{n}", String(lire("frequence")))}, ${lire("minutes")} minutes, ${lire("cout")} € de l'heure)`;

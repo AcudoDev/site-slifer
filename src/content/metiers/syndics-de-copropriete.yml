@@ -22,7 +22,7 @@ histoire:
       - moment: Lundi, 8 h 40
         fait: Un occupant écrit. Son message rejoint tous ceux du week-end.
       - moment: Lundi, 17 h
-        fait: Trois voisins signalent la même fuite, avec d'autres mots.
+        fait: Trois voisins signalent la même fuite, avec d'autres mots. L'un d'eux a aussi téléphoné.
       - moment: Mardi, 11 h
         fait: Le gestionnaire lit, cherche l'immeuble, puis le plombier.
       - moment: Jeudi
@@ -33,9 +33,9 @@ histoire:
     etapes:
       - moment: 8 h 40
         fait: Le premier message arrive.
-      - moment: 8 h 45
-        fait: Tout le week-end est lu. L'immeuble est trouvé, la fuite est en tête.
       - moment: 8 h 46
+        fait: Tout le week-end est lu. L'immeuble est trouvé, la fuite est en tête.
+      - moment: 8 h 53
         fait: L'ordre de service et les réponses aux occupants sont prêts.
       - moment: 9 h
         fait: Votre gestionnaire relit et valide.
@@ -57,12 +57,12 @@ gains:
       tache: Préparer les assemblées générales
 logiciel:
   titre: Votre logiciel range chaque message. Voit-il que trois messages sont la même fuite ?
-  texte: Gardez-le, sans migration, pour les tickets, les convocations, les votes et la comptabilité. Certains lisent déjà vos e-mails et leurs pièces. Nous prenons ce qu'il reste à recouper.
+  texte: Gardez-le, sans migration, pour les tickets, les convocations, les votes et la comptabilité. Un assistant trie déjà votre messagerie, signale l'urgence et prépare la réponse ? S'il suffit, gardez-le aussi. Nous prenons ce qu'il reste à recouper.
   lignes:
-    - lui: Il ouvre un ticket par message, parfois avec une réponse toute prête.
+    - lui: Il ouvre un ticket par message. Les plus récents rattachent un appel à l'incident déjà ouvert.
       nous: Trois tickets, une seule fuite, et deux logements à appeler.
-    - lui: Il compte les 21 jours et édite la convocation.
-      nous: Le devis le moins cher, qui oublie l'échafaudage demandé par l'assemblée.
+    - lui: Il compte les 21 jours, édite la convocation, et parfois compare les devis entre eux.
+      nous: Les devis comparés à ce que l'assemblée avait demandé, et ce qui manque au dossier.
     - lui: Il garde l'historique de l'immeuble.
       nous: Le rapport de l'an dernier, resté sans suite, retrouvé le matin de la fuite.
   suffit: "Posez trois questions à votre éditeur. Regroupe-t-il les messages d'une même fuite ? Ressort-il un rapport resté sans suite ? Voit-il ce qu'un devis oublie ? Trois oui : il vous suffit."
@@ -78,7 +78,7 @@ estimateur:
   frequence: 60
   minutes: 3
   cout: 35
-  curseur: { libelle: "Messages par jour, pour tout le cabinet", max: 400, pas: 10, par_an: 230, dit: "{n} messages par jour", minutes_min: 1, minutes_max: 15, minutes_pas: 1 }
+  curseur: { libelle: "Messages par jour, dans la boîte à trier", max: 400, pas: 10, par_an: 230, dit: "{n} messages par jour", minutes_min: 1, minutes_max: 15, minutes_pas: 1 }
 outils: Votre messagerie, vos carnets d'immeuble et votre logiciel de gestion restent en place. Les essais se font sur de vraies demandes.
 appel: Que feriez-vous d'une messagerie déjà triée ?
 exemple: "Exemple : le cabinet reçoit soixante messages par jour, et la moitié nous oblige à chercher l'immeuble ou à rouvrir un vieux dossier."
@@ -87,6 +87,8 @@ questions:
     reponse: Pas au départ. Les réponses sont préparées et le gestionnaire valide. Vous pouvez ensuite autoriser les accusés de réception à partir seuls, si vous le souhaitez.
   - question: Comment l'urgence est-elle reconnue ?
     reponse: Avec vos règles, écrites ensemble avant l'installation, et en lisant ce que le message raconte. « Une petite flaque, déjà épongée » peut passer devant « URGENT ».
+  - question: Et un message grave, le samedi ?
+    reponse: Dans notre exemple, la boîte est lue le lundi. Une lecture le week-end, avec une alerte à votre astreinte, se règle avec vous et s'écrit avant de commencer.
   - question: Et le téléphone ?
     reponse: Les appels restent à votre standard, et l'astreinte garde les siens. Un message vocal transcrit, reçu par e-mail, est lu comme les autres.
   - question: Écrit-il dans notre logiciel de gestion ?
