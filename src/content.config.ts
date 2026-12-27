@@ -122,6 +122,7 @@ export const collections = {
           essai_lien: z.string(),
         }),
         telecharger: z.string(),
+        tache: z.string(),
         perimetre: z.string(),
       }),
       gains: z.object({ lien: z.string(), perimetre: z.string() }),
@@ -416,6 +417,8 @@ export const collections = {
         logiciel: z.object({ question: z.string(), reponse: z.string() }).optional(),
         points: z.array(z.string()),
         plus: z.array(z.object({ titre: z.string(), points: z.array(z.string()) })),
+        /** Ce que ce cas couvre, quand il enchaîne plusieurs tâches. Remplace la première phrase commune du bloc de prix. */
+        perimetre: z.string().optional(),
       }),
       appel: z.string(),
     }),

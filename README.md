@@ -97,6 +97,8 @@ Pour contrôler un seul cas, avec la barre finale : `npm test -- tests/cas.spec.
 - La liste entière se télécharge d'elle-même en tableau (`liste.csv`).
 - `essai` : le lot fictif et sa correction, dans `public/cas/<cas>/essai.zip` (3 Mo au plus), pour que le visiteur les passe dans son propre outil. Le texte donne la question à poser et ce qu'il faut comparer.
 
+`retenir.perimetre` (facultatif) dit ce que couvre un cas qui enchaîne plusieurs tâches : il remplace « Ce que vous venez de voir est une seule tâche. » dans le bloc de prix.
+
 **Les documents préparés** (`documents`) acceptent `recu`, le message reçu montré au-dessus de la réponse, et `telecharger: nom.csv`, qui donne le tableau du document à ouvrir dans un tableur.
 
 **Le logiciel du métier** (`logiciel`, dans le fichier du métier) dit ce que son outil fait déjà et ce qu'il laisse. Rien n'y est écrit qui n'ait été vérifié chez les éditeurs, et aucun logiciel n'est nommé. Le bloc finit par un test que le visiteur fait seul, avec son outil : s'il réussit, son outil lui suffit.

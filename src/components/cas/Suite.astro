@@ -13,9 +13,10 @@ interface Props {
 }
 const { cas, id, freres } = Astro.props;
 const { cas: mots, prix } = (await getEntry("commun", "commun"))!.data;
-const perimetre = mots.perimetre.replace("{installation}", euros(prix.installation.montant)).replace("{mois}", euros(prix.suivi.montant));
 const Poste = posteDe(id);
 const { suite, retenir } = cas;
+const tarif = mots.perimetre.replace("{installation}", euros(prix.installation.montant)).replace("{mois}", euros(prix.suivi.montant));
+const perimetre = `${retenir.perimetre ?? mots.tache} ${tarif}`;
 ---
 
 <section id="suite" class="section" data-theme="clair">
