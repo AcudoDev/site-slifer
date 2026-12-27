@@ -6,15 +6,19 @@ import type { Etat } from "../vues";
 
 /*
   L'audit : un tiroir de classement plus long qu'une pièce sort de la lumière. Un intercalaire par preuve attendue, dans l'ordre
-  de la page : la procédure au fond, M. Orsival devant. Les feuilles se lèvent une à une. La sixième se présente seule, puis
+  de la page : la convention au fond, l'évaluation devant. Les preuves se lèvent une à une. Une sixième grille se présente seule, puis
   se range à l'écart. Le visiteur part avec le tiroir, qui se referme vers le jour.
 */
 
 interface Audit extends Donnees {
   intercalaires: string[];
   facade: string;
-  /** Deux procédures, cinq grilles, puis la grille du 17 septembre avant et après sa lecture : [titre, détail]. */
+  /** Les conventions, celle en trop, les cinq preuves suivantes, puis la grille du 17 septembre avant et après sa lecture : [titre, détail]. */
   pages: [string, string][];
+  /** Les cinq grilles de juin, derrière la place vide. */
+  grilles: [string, string];
+  /** Le rang des pages écrites en lignes, sans cases. */
+  textes: number[];
   signees: number[];
   signature: string;
   trace: [string, string];
@@ -27,7 +31,7 @@ const BAS = 0.1;
 const FOND = BAS + 0.05;
 const RANGS = 7;
 const ECART = 0.62;
-/** Le premier intercalaire (la procédure) est au fond, le septième juste derrière la façade. */
+/** Le premier intercalaire (la convention) est au fond, le septième juste derrière la façade. */
 const profondeur = (k: number) => 0.62 + (RANGS - 1 - k) * ECART;
 /** Intercalaire, onglet, feuille. L'onglet est à gauche, la feuille à droite. */
 const LI = 1.54;
@@ -49,7 +53,7 @@ const JOUR = PORTE_1 + 0.3 + LONG - 0.15;
 /** À partir d'ici, le tiroir part avec le visiteur. */
 const PRISE = 55.9;
 
-/** Fin de chaque étape du film, en secondes : les intercalaires, la version 3, les cinq grilles, l'année fausse, la sixième, son retrait. */
+/** Fin de chaque étape du film, en secondes : les intercalaires, les conventions, les autres preuves, la case vide, la sixième grille, son retrait. */
 const FIN = [0, 2.8, 4.4, 7, 8.4, 10.6, 12];
 
 /** La planche : quinze pages, puis les onglets et l'étiquette de la façade. */
@@ -57,7 +61,7 @@ const PL = 2048;
 const [CL, CH] = [400, 560];
 const [EL, EH] = [500, 125];
 const Y_ETIQUETTE = CH * 3 + 10;
-const [ARRIVEE, LETTRE, TRACE] = [9, 10, 13];
+const [ARRIVEE, LETTRE, TRACE, GRILLES] = [9, 10, 13, 14];
 
 export default function creer(leger: boolean): Scene {
   const groupe = new Group();
@@ -217,10 +221,11 @@ export default function creer(leger: boolean): Scene {
       }
       c.restore();
     };
-    a.pages.forEach(([t, s], i) => ecrire(i, t, s, i < 2 ? "texte" : "grille", a.signees.includes(i + 1)));
+    a.pages.forEach(([t, s], i) => ecrire(i, t, s, a.textes.includes(i + 1) ? "texte" : "grille", a.signees.includes(i + 1)));
+    ecrire(GRILLES, a.grilles[0], a.grilles[1], "grille", true);
     ecrire(ARRIVEE, a.arrivee, "", "texte");
     a.lettres.forEach((t, i) => ecrire(LETTRE + i, t, "", "reponse"));
-    ecrire(TRACE, a.trace[0], a.trace[1], "texte");
+    ecrire(TRACE, a.trace[0], a.trace[1], "grille");
     c.fillStyle = "#11171c";
     c.textAlign = "center";
     [...a.intercalaires, a.facade].forEach((t, i) => {
@@ -289,36 +294,39 @@ export default function creer(leger: boolean): Scene {
       etiquettes.cases.setXYZ(k, ((k % 4) * EL) / PL, (-Math.floor(k / 4) * EH) / PL, 0);
       etiquettes.mailles.setMatrixAt(etiquettes.mailles.count++, M);
     }
-    /* L'étiquette de la façade : l'indicateur que l'audit vérifiera. */
+    /* L'étiquette de la façade : les dates de la session. */
     M.makeScale(1.45, 1.45, 1).setPosition(0, BAS + 0.63, 0.052);
     etiquettes.cases.setXYZ(RANGS, ((RANGS % 4) * EL) / PL, (-Math.floor(RANGS / 4) * EH) / PL, 0);
     etiquettes.mailles.setMatrixAt(etiquettes.mailles.count++, M);
 
-    /* 2. Deux procédures sortent. La version 4 se présente d'abord, puis laisse la place à celle de juin. */
+    /* 2. Les conventions sortent. Celle de l'inscription annulée se présente d'abord, puis redescend. */
     const loin = profondeur(0);
-    const v3 = fait(1, 0.55, 0.6);
-    const v4 = doux(borne(depuis(1) / 0.5)) * (1 - doux(borne(depuis(1, 0.7) / 0.6)));
-    if (v3 > 0) page(0, loin, angles(0), XF, sortie(LEVE, v3), 0.05, bref(depuis(1, 0.6), 0.8));
-    if (v4 > 0) page(1, loin, angles(0), XF - 0.05, sortie(LEVE + 0.03, v4), 0.028, false, 0.55 * borne(depuis(1, 0.7) / 0.4));
-    /* 3. Les cinq grilles se lèvent. Celle de M. Duransol a une jumelle, qui redescend. */
+    const signees = fait(1, 0.55, 0.6);
+    const annulee = doux(borne(depuis(1) / 0.5)) * (1 - doux(borne(depuis(1, 0.7) / 0.6)));
+    if (signees > 0) page(0, loin, angles(0), XF, sortie(LEVE, signees), 0.05, bref(depuis(1, 0.6), 0.8));
+    if (annulee > 0) page(1, loin, angles(0), XF - 0.05, sortie(LEVE + 0.03, annulee), 0.028, false, 0.55 * borne(depuis(1, 0.7) / 0.4));
+    /* 3. Les cinq preuves suivantes se lèvent, puis les cinq grilles. Le positionnement a une réponse en trop, qui redescend. */
     for (let i = 0; i < 5; i++) {
       const k = i + 1;
       const t = fait(2, i * 0.24, 0.7);
-      /* 4. Son année est fausse : elle monte d'un cran, sa date s'éclaire, elle reprend sa place. */
-      const faux = i === 2 ? doux(borne(depuis(3) / 0.45)) * (1 - doux(borne(depuis(3, 0.95) / 0.45))) : 0;
-      /* Noter : les cinq montent ensemble, et passent la porte ainsi. */
-      const montre = retourne ? 0 : (choix === 0 ? 0.12 : 0) * doux(borne(g * 1.6));
-      const lue = !jour && (bref(depuis(2, i * 0.24), 0.75) || faux > 0.02);
-      if (t > 0) page(i + 2, profondeur(k), angles(k), XF, sortie(LEVE, t) + 0.2 * faux + montre, 0.03, lue);
-      if (faux > 0.02) eclairer(LF - 0.08, HF / 2 - 0.225, 0.008);
-      if (i === 2) {
-        const double = doux(borne(depuis(2, 0.62) / 0.6)) * (1 - doux(borne(depuis(2, 1.5) / 0.6)));
-        if (double > 0.01) page(4, profondeur(k), angles(k), XF + 0.1, sortie(LEVE - 0.05, double), 0.055, false, 0.5 * borne(depuis(2, 1.3) / 0.4));
+      /* 4. Une case est vide sur l'émargement, le certificat dit le contraire : l'un puis l'autre montent d'un cran, la ligne s'éclaire. */
+      const retard = i === 4 ? 0.4 : 0;
+      const releve = i === 2 || i === 4 ? doux(borne(depuis(3, retard) / 0.45)) * (1 - doux(borne(depuis(3, 0.95) / 0.45))) : 0;
+      const lue = !jour && (bref(depuis(2, i * 0.24), 0.75) || releve > 0.02);
+      if (t > 0) page(i + 2, profondeur(k), angles(k), XF, sortie(LEVE, t) + 0.2 * releve, 0.03, lue);
+      if (releve > 0.02) eclairer(LF - 0.08, HF / 2 - 0.225, 0.008);
+      if (i === 1) {
+        const enTrop = doux(borne(depuis(2, 0.62) / 0.6)) * (1 - doux(borne(depuis(2, 1.5) / 0.6)));
+        if (enTrop > 0.01) page(3, profondeur(k), angles(k), XF + 0.1, sortie(LEVE - 0.05, enTrop), 0.055, false, 0.5 * borne(depuis(2, 1.3) / 0.4));
       }
     }
+    const pres = profondeur(RANGS - 1);
+    const cinq = fait(2, 1.2, 0.7);
+    /* Elles montent d'un cran quand la place vide paraît devant elles : on lit encore leur nombre. */
+    const derriere = 0.26 * fait(5, 0.4, 0.7);
+    if (cinq > 0) page(GRILLES, pres, angles(RANGS - 1), XF, sortie(LEVE, cinq) + derriere, 0.014, !jour && bref(depuis(2, 1.2), 0.75));
 
     /* 5. La sixième se lève seule, plus haut que les autres. La lecture la traverse, sa vraie date paraît. 6. Elle se range à l'écart, contre la façade. */
-    const pres = profondeur(RANGS - 1);
     const seule = doux(borne(depuis(4) / 0.75));
     const lecture = borne(depuis(4, 0.85) / 0.8);
     const retrait = fait(5, 0, 0.95);
@@ -335,16 +343,18 @@ export default function creer(leger: boolean): Scene {
     /* Le lendemain : ses notes du 11 juin viennent du visiteur et se glissent dans la place, sous leur vrai nom. Le contour reste : la grille manque toujours. */
     if (retourne && arrivee > 0) page(ARRIVEE, va(-3.4, pres, arrivee / 0.75), va(0, angles(RANGS - 1), arrivee / 0.75), va(-0.2, XF, arrivee / 0.75), va(0.95, LEVE - 0.3, (arrivee - 0.35) / 0.65), 0.045, arrivee < 1);
     /*
-      La réponse prête attend contre la façade, puis suit le choix. Noter : la fiche d'écart va se poser en tête, dans la lumière.
-      Demander : le message part devant. Réévaluer : une grille à dater prend place dans le contour, l'invitation suit les cinq.
+      La réponse prête attend contre la façade, puis suit le choix. Noter : la fiche va se poser en tête, dans la lumière. Demander : le message
+      part devant. Montrer : le tableau du groupe avance avec sa note, un peu derrière elle. La place de M. Orsival reste vide dans les trois cas.
     */
     if (!retourne && etat.lettre > 0.02 && etat.voile < 0.98) {
       const monte = doux(borne(etat.lettre));
       const t = borne(g / 0.85);
       const arc = Math.sin(Math.PI * doux(t)) * 0.5;
       const but = choix === 1 ? LONG + 6 : LONG - 0.35;
-      page(LETTRE + choix, va(0.3, but, t), 6 * (1 - t), va(-0.36, choix === 1 ? 0 : -0.38, t), va(-0.5, 0.36, monte) + arc + (choix === 1 ? 0.35 * doux(t) : 0.12 * doux(t)), 0.05, false);
-      if (choix === 2) page(TRACE, pres, angles(RANGS - 1), XF, va(LEVE - 0.75, LEVE - 0.2, g / 0.12), 0.045, g > 0 && g < 0.16);
+      const [prof, angle, cote] = [va(0.3, but, t), 6 * (1 - t), va(-0.36, choix === 1 ? 0 : -0.38, t)];
+      const haut = va(-0.5, 0.36, monte) + arc + (choix === 1 ? 0.35 * doux(t) : 0.12 * doux(t));
+      page(LETTRE + choix, prof, angle, cote, haut, 0.05, false);
+      if (choix === 2) page(TRACE, prof, angle, cote + 0.24 * monte, haut + 0.24 * monte, 0.02, false);
     }
     for (const m of mobiles) m.instanceMatrix.needsUpdate = true;
     pages.cases.needsUpdate = etiquettes.cases.needsUpdate = true;
