@@ -6,7 +6,7 @@ export function typo(texte: string): string {
     .replace(/« /g, "«\u00a0")
     .replace(/ (-\d)/g, "\u00a0$1")
     .replace(/(\d) (?=\d{3}(?!\d))/g, "$1\u202f")
-    .replace(/(\d) (€|h\b|%|m²|Mo\b|minutes?\b|heures?\b|jours?\b|mois\b|ans?\b)/g, "$1\u00a0$2")
+    .replace(/(\d) (€|h\b|%|m²|cm\b|Mo\b|minutes?\b|heures?\b|jours?\b|mois\b|ans?\b)/g, "$1\u00a0$2")
     .replace(/(^|[\s«(])(MM?\.|Mme|Me|pages?|p\.) (?=[A-ZÀ-Ý\d])/g, "$1$2\u00a0")
     .replace(/(\d|1er) (?=(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)(?![a-zà-ÿ]))/g, "$1\u00a0")
     .replace(/n° /g, "n°\u00a0")
