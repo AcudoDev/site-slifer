@@ -217,6 +217,20 @@ content:
                   - { name: resultat, label: "Ce que le client obtient (pas ce que fait le système)", type: string, required: true }
                   - { name: texte, label: Comment, type: text, required: true }
                   - { name: tache, label: Tâche écrite dans le formulaire par « Commencer par là », type: string, required: true }
+          - name: logiciel
+            label: "« J'ai déjà un logiciel » (aucun nom de produit)"
+            type: object
+            fields:
+              - { name: titre, label: Titre, type: string, required: true }
+              - { name: texte, label: Texte, type: text, required: true }
+              - name: lignes
+                label: De deux à quatre lignes
+                type: object
+                list: { min: 2, max: 4, collapsible: { collapsed: true, summary: "{fields.nous}" } }
+                fields:
+                  - { name: lui, label: Ce que son logiciel fait déjà, type: string, required: true }
+                  - { name: nous, label: "Ce qu'il laisse, et que le client n'a plus à faire", type: string, required: true }
+              - { name: suffit, label: Quand son logiciel suffit, type: text, required: true }
           - { name: crainte, label: Principale crainte du métier (panneau noir), component: titre_texte }
           - name: estimateur
             label: Calcul du temps passé
@@ -422,11 +436,28 @@ content:
               - { name: lire_entier, label: Lien pour lire en entier, type: string, required: true }
               - { name: autre, label: Lien vers l'autre cas du métier, type: string, required: true }
               - { name: tous, label: Lien vers tous les cas, type: string, required: true }
+              - name: volume
+                label: Le même travail sur tout un lot
+                type: object
+                fields:
+                  - { name: temps, label: "Temps mesuré ({n}, {unite} et {duree} viennent du cas)", type: string, required: true }
+                  - { name: relecture, label: Titre de la relecture, type: string, required: true }
+                  - { name: aucune, label: Quand aucune erreur n'a été trouvée, type: string, required: true }
+                  - { name: une, label: Quand une erreur a été trouvée, type: string, required: true }
+                  - { name: plusieurs, label: "Quand plusieurs erreurs ont été trouvées ({e})", type: string, required: true }
+                  - { name: liste, label: Titre de la liste complète, type: string, required: true }
+                  - { name: reste, label: "Voir les autres ({n} se calcule)", type: string, required: true }
           - name: gains
             label: Ce que le client y gagne
             type: object
             fields:
               - { name: lien, label: Lien vers le formulaire, type: string, required: true }
+          - name: logiciel
+            label: « J'ai déjà un logiciel », sur les pages métier
+            type: object
+            fields:
+              - { name: lui, label: Mot au-dessus de ce que fait son logiciel, type: string, required: true }
+              - { name: nous, label: Mot au-dessus de ce qu'il laisse, type: string, required: true }
           - name: estimateur
             label: Estimateur
             type: object

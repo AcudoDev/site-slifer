@@ -108,8 +108,10 @@ export const collections = {
         lire_entier: z.string(),
         autre: z.string(),
         tous: z.string(),
+        volume: z.object({ temps: z.string(), relecture: z.string(), aucune: z.string(), une: z.string(), plusieurs: z.string(), liste: z.string(), reste: z.string() }),
       }),
       gains: z.object({ lien: z.string() }),
+      logiciel: z.object({ lui: z.string(), nous: z.string() }),
       estimateur: z.object({
         titre: z.string(),
         texte: z.string(),
@@ -214,6 +216,13 @@ export const collections = {
       gains: z.object({
         titre: z.string(),
         liste: z.array(z.object({ resultat: z.string(), texte: z.string(), tache: z.string() })),
+      }),
+      /** « J'ai déjà un logiciel » : ce qu'il fait, et ce qu'il laisse. Aucun nom de produit. */
+      logiciel: z.object({
+        titre: z.string(),
+        texte: z.string(),
+        lignes: z.array(z.object({ lui: z.string(), nous: z.string() })).min(2).max(4),
+        suffit: z.string(),
       }),
       crainte: z.object({ titre: z.string(), texte: z.string() }),
       estimateur: z.object({ titre: z.string(), frequence: z.number(), minutes: z.number(), cout: z.number() }),
@@ -331,8 +340,29 @@ export const collections = {
       ),
       apres_resultat: z.object({ question: z.string(), tache: z.string() }),
       suite: z.object({ titre: z.string(), texte: z.string(), fin: z.string(), lien: z.string() }),
+      /**
+       * Le même travail sur tout un lot fictif, vraiment fait une fois. Les nombres affichés sont comptés dans `lot`.
+       * `erreur` : ce que la relecture a trouvé de faux. Un raté se publie, il ne se corrige pas en silence.
+       */
+      volume: z
+        .object({
+          titre: z.string(),
+          texte: z.string(),
+          unite: z.string(),
+          temps: z.string(),
+          /** Le mot sous chaque nombre : ce qui est prêt, ce qui revient au visiteur, ce qui est mis de côté. */
+          etats: z.object({ pret: z.string(), question: z.string(), ecarte: z.string().optional() }),
+          lot: z
+            .array(z.object({ nom: z.string(), etat: z.enum(["pret", "question", "ecarte"]), motif: z.string().default(""), erreur: z.string().optional() }))
+            .min(8)
+            .max(260),
+          relecture: z.string(),
+        })
+        .optional(),
       retenir: z.object({
         titre: z.string(),
+        /** « Mon logiciel le fait déjà » : la réponse propre à ce cas. */
+        logiciel: z.object({ question: z.string(), reponse: z.string() }).optional(),
         points: z.array(z.string()),
         plus: z.array(z.object({ titre: z.string(), points: z.array(z.string()) })),
       }),
