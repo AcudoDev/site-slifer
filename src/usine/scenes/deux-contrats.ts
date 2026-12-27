@@ -298,7 +298,8 @@ export default function creer(leger: boolean): Scene {
         manque.visible = forceManque.value > 0.02;
         manque.position.set(x + (a + b) / 2 - ecart, y, -(devant - 0.006));
         if (vient > 0) {
-          poser(gauche, a - ecart - (1 - vient) * 1.1, b - ecart - (1 - vient) * 1.1, y);
+          /* Le capital demandé dépasse un peu l'inventaire : elle arrive à la longueur de celle d'en face. */
+          poser(gauche, Math.min(a, (-L * p.parts[1]!) / 100) - ecart - (1 - vient) * 1.1, b - ecart - (1 - vient) * 1.1, y);
           ecrit(0, N, 1, couture - ecart - 0.018, y, borne(g * 5 - 3.8));
         }
       }
