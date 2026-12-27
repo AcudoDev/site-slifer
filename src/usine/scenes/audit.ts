@@ -6,8 +6,8 @@ import type { Etat } from "../vues";
 
 /*
   L'audit : un tiroir de classement plus long qu'une pièce sort de la lumière. Un intercalaire par preuve attendue, dans l'ordre
-  de la page : la convention au fond, l'évaluation devant. Les preuves se lèvent une à une. Une sixième grille se présente seule, puis
-  se range à l'écart. Le visiteur part avec le tiroir, qui se referme vers le jour.
+  de la page : la convention au fond, l'évaluation devant. Les preuves se lèvent une à une, et une place reste vide. Trois mois après, une
+  sixième grille s'y présente, puis se range à l'écart. Le visiteur part avec le tiroir, qui se referme vers le jour.
 */
 
 interface Audit extends Donnees {
@@ -53,8 +53,10 @@ const JOUR = PORTE_1 + 0.3 + LONG - 0.15;
 /** À partir d'ici, le tiroir part avec le visiteur. */
 const PRISE = 55.9;
 
-/** Fin de chaque étape du film, en secondes : les intercalaires, les conventions, les autres preuves, la case vide, la sixième grille, son retrait. */
-const FIN = [0, 2.8, 4.4, 7, 8.4, 10.6, 12];
+/** Fin de chaque étape du film, en secondes : les intercalaires, les preuves du soir, la case vide, les grilles et la place vide, puis en septembre le certificat et la sixième grille, son retrait. */
+const FIN = [0, 2.8, 5.8, 7.2, 8.8, 11.4, 12.6];
+/** À la deuxième étape, les autres preuves suivent les conventions. */
+const SUITE = 1;
 
 /** La planche : quinze pages, puis les onglets et l'étiquette de la façade. */
 const PL = 2048;
@@ -262,6 +264,8 @@ export default function creer(leger: boolean): Scene {
     const depuis = (n: number, retard = 0) => film - FIN[n]! - retard;
     const deja = doux(borne(range * 1.6 - 0.35));
     const fait = (n: number, retard: number, duree: number) => Math.max(doux(borne(depuis(n, retard) / duree)), deja);
+    /* Ce qui n'arrive qu'après le vendredi soir ne se voit pas au premier écran. */
+    const apres = (n: number, retard: number, duree: number) => (jour ? 1 : doux(borne(depuis(n, retard) / duree)) * (1 - deja));
     const g = borne(etat.lettre - 1);
     const choix = Number(donnees.choix ?? 0) % 3;
 
@@ -305,54 +309,57 @@ export default function creer(leger: boolean): Scene {
     const annulee = doux(borne(depuis(1) / 0.5)) * (1 - doux(borne(depuis(1, 0.7) / 0.6)));
     if (signees > 0) page(0, loin, angles(0), XF, sortie(LEVE, signees), 0.05, bref(depuis(1, 0.6), 0.8));
     if (annulee > 0) page(1, loin, angles(0), XF - 0.05, sortie(LEVE + 0.03, annulee), 0.028, false, 0.55 * borne(depuis(1, 0.7) / 0.4));
-    /* 3. Les cinq preuves suivantes se lèvent, puis les cinq grilles. Le positionnement a une réponse en trop, qui redescend. */
+    /* Les quatre preuves suivantes se lèvent. Le positionnement a une réponse en trop, qui redescend. Le certificat, lui, n'existe pas encore ce soir-là. */
     for (let i = 0; i < 5; i++) {
       const k = i + 1;
-      const t = fait(2, i * 0.24, 0.7);
-      /* 4. Une case est vide sur l'émargement, le certificat dit le contraire : l'un puis l'autre montent d'un cran, la ligne s'éclaire. */
-      const retard = i === 4 ? 0.4 : 0;
-      const releve = i === 2 || i === 4 ? doux(borne(depuis(3, retard) / 0.45)) * (1 - doux(borne(depuis(3, 0.95) / 0.45))) : 0;
-      const lue = !jour && (bref(depuis(2, i * 0.24), 0.75) || releve > 0.02);
+      const certificat = i === 4;
+      const [quand, retard] = certificat ? [4, 0] : [1, SUITE + i * 0.24];
+      const t = (certificat ? apres : fait)(quand, retard, 0.7);
+      /* 3. Une case est vide sur l'émargement : la feuille monte d'un cran, la ligne s'éclaire. Le certificat fera de même en arrivant, il dit le contraire. */
+      const vu = certificat ? depuis(4, 0.5) : depuis(2);
+      const releve = i === 2 || certificat ? doux(borne(vu / 0.45)) * (1 - doux(borne((vu - 0.95) / 0.45))) : 0;
+      const lue = !jour && (bref(depuis(quand, retard), 0.75) || releve > 0.02);
       if (t > 0) page(i + 2, profondeur(k), angles(k), XF, sortie(LEVE, t) + 0.2 * releve, 0.03, lue);
       if (releve > 0.02) eclairer(LF - 0.08, HF / 2 - 0.225, 0.008);
       if (i === 1) {
-        const enTrop = doux(borne(depuis(2, 0.62) / 0.6)) * (1 - doux(borne(depuis(2, 1.5) / 0.6)));
-        if (enTrop > 0.01) page(3, profondeur(k), angles(k), XF + 0.1, sortie(LEVE - 0.05, enTrop), 0.055, false, 0.5 * borne(depuis(2, 1.3) / 0.4));
+        const enTrop = doux(borne(depuis(1, SUITE + 0.52) / 0.5)) * (1 - doux(borne(depuis(1, SUITE + 1.4) / 0.6)));
+        if (enTrop > 0.01) page(3, profondeur(k), angles(k), XF + 0.1, sortie(LEVE - 0.05, enTrop), 0.055, false, 0.5 * borne(depuis(1, SUITE + 1.2) / 0.4));
       }
     }
+    /* 4. Les cinq grilles se lèvent. La place de la sixième s'ouvre devant elles : elles montent d'un cran, on lit encore leur nombre. */
     const pres = profondeur(RANGS - 1);
-    const cinq = fait(2, 1.2, 0.7);
-    /* Elles montent d'un cran quand la place vide paraît devant elles : on lit encore leur nombre. */
-    const derriere = 0.26 * fait(5, 0.4, 0.7);
-    if (cinq > 0) page(GRILLES, pres, angles(RANGS - 1), XF, sortie(LEVE, cinq) + derriere, 0.014, !jour && bref(depuis(2, 1.2), 0.75));
-
-    /* 5. La sixième se lève seule, plus haut que les autres. La lecture la traverse, sa vraie date paraît. 6. Elle se range à l'écart, contre la façade. */
-    const seule = doux(borne(depuis(4) / 0.75));
-    const lecture = borne(depuis(4, 0.85) / 0.8);
-    const retrait = fait(5, 0, 0.95);
-    if (seule > 0.001 || deja > 0.001) {
-      const haut = sortie(LEVE + 0.24, Math.max(seule, deja)) - (LEVE + 0.36) * retrait;
-      const [prof, angle] = [va(pres - 0.02, 0.2, retrait), va(angles(RANGS - 1), 10, retrait)];
-      page(Math.max(lecture, deja) > 0.5 ? 8 : 7, prof, angle, va(XF, -0.38, retrait), haut, 0.05, !jour && seule > 0.02 && lecture <= 0, 0.5 * retrait);
-      if (!jour && lecture > 0 && lecture < 1) eclairer(LF + 0.08, HF * (1 - lecture) - HF / 2, 0.012);
-    }
-    force.value = jour && !retourne ? 1 : fait(5, 0.65, 0.5);
+    const cinq = fait(3, 0, 0.7);
+    const derriere = 0.26 * fait(3, 0.7, 0.6);
+    if (cinq > 0) page(GRILLES, pres, angles(RANGS - 1), XF, sortie(LEVE, cinq) + derriere, 0.014, !jour && bref(depuis(3), 0.75));
+    force.value = jour && !retourne ? 1 : fait(3, 0.95, 0.5);
     cadre.visible = force.value > 0.02;
     cadre.matrix.copy(dresser(pres, angles(RANGS - 1), XF, LEVE, 0.03));
+
+    /* 5. Trois mois après, une sixième grille vient se mettre devant la place, plus haut que les autres. La lecture la traverse, sa vraie date paraît. 6. Elle se range à l'écart, contre la façade : la place est toujours vide. */
+    const seule = apres(4, 0.45, 0.75);
+    const lecture = jour ? 1 : borne(depuis(4, 1.3) / 0.8);
+    const retrait = fait(5, 0, 0.95);
+    if (seule > 0.001) {
+      const haut = sortie(LEVE + 0.24, seule) - (LEVE + 0.36) * retrait;
+      const [prof, angle] = [va(pres - 0.02, 0.2, retrait), va(angles(RANGS - 1), 10, retrait)];
+      page(lecture > 0.5 ? 8 : 7, prof, angle, va(XF, -0.38, retrait), haut, 0.05, !jour && lecture <= 0, 0.5 * retrait);
+      if (lecture > 0 && lecture < 0.99) eclairer(LF + 0.08, HF * (1 - lecture) - HF / 2, 0.012);
+    }
 
     /* Le lendemain : ses notes du 11 juin viennent du visiteur et se glissent dans la place, sous leur vrai nom. Le contour reste : la grille manque toujours. */
     if (retourne && arrivee > 0) page(ARRIVEE, va(-3.4, pres, arrivee / 0.75), va(0, angles(RANGS - 1), arrivee / 0.75), va(-0.2, XF, arrivee / 0.75), va(0.95, LEVE - 0.3, (arrivee - 0.35) / 0.65), 0.045, arrivee < 1);
     /*
-      La réponse prête attend contre la façade, puis suit le choix. Noter : la fiche va se poser en tête, dans la lumière. Demander : le message
-      part devant. Montrer : le tableau du groupe avance avec sa note, un peu derrière elle. La place de M. Orsival reste vide dans les trois cas.
+      La réponse prête attend contre la façade, puis suit le choix. La fiche va se poser en tête, dans la lumière. La réponse reste contre la
+      façade, à portée de main : elle sort seulement si l'auditrice pose la question. Le tableau du groupe avance avec sa note, un peu
+      derrière elle. La place de M. Orsival reste vide dans les trois cas.
     */
     if (!retourne && etat.lettre > 0.02 && etat.voile < 0.98) {
       const monte = doux(borne(etat.lettre));
       const t = borne(g / 0.85);
-      const arc = Math.sin(Math.PI * doux(t)) * 0.5;
-      const but = choix === 1 ? LONG + 6 : LONG - 0.35;
-      const [prof, angle, cote] = [va(0.3, but, t), 6 * (1 - t), va(-0.36, choix === 1 ? 0 : -0.38, t)];
-      const haut = va(-0.5, 0.36, monte) + arc + (choix === 1 ? 0.35 * doux(t) : 0.12 * doux(t));
+      const garde = choix === 1;
+      const arc = garde ? 0 : Math.sin(Math.PI * doux(t)) * 0.5;
+      const [prof, angle, cote] = [garde ? 0.3 : va(0.3, LONG - 0.35, t), garde ? 6 : 6 * (1 - t), va(-0.36, -0.38, t)];
+      const haut = va(-0.5, 0.36, monte) + arc + 0.12 * doux(t);
       page(LETTRE + choix, prof, angle, cote, haut, 0.05, false);
       if (choix === 2) page(TRACE, prof, angle, cote + 0.24 * monte, haut + 0.24 * monte, 0.02, false);
     }

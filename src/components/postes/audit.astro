@@ -1,7 +1,7 @@
 ---
 /*
-  L'audit. Un tiroir à dossiers vu de face : un intercalaire par preuve attendue pour la session. Les pièces en sortent, comptées. La dernière
-  grille se présente, puis passe en retrait : sa place reste vide. Chaque rangée cache le bas de la précédente.
+  L'audit. Un tiroir à dossiers vu de face : un intercalaire par preuve attendue pour la session. Les pièces en sortent, comptées, et une place
+  reste vide. Une grille arrivée trois mois après s'y présente, puis passe en retrait. Chaque rangée cache le bas de la précédente.
 */
 import type { CollectionEntry } from "astro:content";
 import { classesA } from "../../scripts/postes";
@@ -32,7 +32,9 @@ const poste = cas.poste as {
   fiches: Fiche[];
   signature: string;
   etiquettes: (Mots & { fichier: string })[];
-  /** Les pièces d'une autre session : elles ne sont pas dans ce tiroir. */
+  /** Les pièces qui n'existaient pas le soir de la session : leur fiche n'entre qu'à son étape. */
+  apres: string[];
+  /** Les pièces qui se lisent plus tard, ou d'une autre session : elles ne sont pas dans ce tiroir. */
   ailleurs: string[];
   manque: { ligne: number; nom: string; des: number };
   trace: Mots;
@@ -41,8 +43,8 @@ const poste = cas.poste as {
 const fin = cas.etapes.length - 1;
 const n = poste.intercalaires.length;
 const rang = (fichier: string) => cas.pieces.findIndex((p) => p.fichier === fichier);
-const vus = new Set<string>();
-/** Une fiche par compte. Un même fichier peut en donner deux : la première le représente dans le vrac de l'envoi. */
+const vus = new Set<string>(poste.apres);
+/** Une fiche par compte. Un même fichier peut en donner deux : la première le représente dans le vrac du premier soir. */
 const fiches = poste.fiches
   .map((f) => {
     const premiere = !vus.has(f.fichier);
@@ -56,10 +58,15 @@ const fiches = poste.fiches
   })
   .filter(({ f }) => !arrive || !f.apart);
 const etiquettes = poste.etiquettes.map((e, k) => ({ e, k, i: rang(e.fichier) }));
-/** Ce que le dossier garde sans que ce soit une des preuves attendues : visible dans l'envoi seulement. */
-const autres = arrive ? [] : cas.pieces.map((p, i) => ({ p, i })).filter(({ p }) => !vus.has(p.fichier) && !poste.ailleurs.includes(p.fichier) && !poste.etiquettes.some((e) => e.fichier === p.fichier));
-const rangs = Math.ceil((cas.pieces.length - poste.ailleurs.length) / 3);
-const place = (i: number) => `--vl:${Math.floor(i / 3) + 1};--vc:${(i % 3) + 1}`;
+/** Les pièces du premier soir, chacune à sa place dans le vrac. */
+const soir = cas.pieces.filter((p) => !poste.apres.includes(p.fichier) && !poste.ailleurs.includes(p.fichier)).map((p) => p.fichier);
+/** Ce que le dossier garde sans que ce soit une des preuves attendues : visible ce soir-là seulement. */
+const autres = arrive ? [] : cas.pieces.map((p, i) => ({ p, i })).filter(({ p }) => soir.includes(p.fichier) && !vus.has(p.fichier) && !poste.etiquettes.some((e) => e.fichier === p.fichier));
+const rangs = Math.ceil(soir.length / 3);
+const place = (fichier: string) => {
+  const i = Math.max(0, soir.indexOf(fichier));
+  return `--vl:${Math.floor(i / 3) + 1};--vc:${(i % 3) + 1}`;
+};
 const bouts = (fichier: string) => fichier.split(/(?<=_)|(?=\.)/);
 ---
 
@@ -84,7 +91,7 @@ const bouts = (fichier: string) => fichier.split(/(?<=_)|(?=\.)/);
       etiquettes
         .filter(({ k }) => !arrive || k === 0)
         .map(({ e, k, i }) => (
-          <li class:list={["etiquette", classesA("lue:1-1", fin)]} style={`--c:${k + 1};${place(i)}`} data-rang={i} data-classes="lue:1-1" data-bouge>
+          <li class:list={["etiquette", classesA("lue:1-1", fin)]} style={`--c:${k + 1};${place(e.fichier)}`} data-rang={i} data-classes="lue:1-1" data-bouge>
             <a class="piece" href={`#piece-${i + 1}`} data-ouvrir>
               <span class="visuellement-cache">Ouvrir </span>
               <span class="brut">{bouts(e.fichier).map((b) => <>{b}<wbr /></>)}</span>
@@ -97,7 +104,7 @@ const bouts = (fichier: string) => fichier.split(/(?<=_)|(?=\.)/);
     }
     {
       fiches.map(({ f, i, regles }) => (
-        <li class:list={[{ demi: f.demi }, classesA(regles, fin)]} style={`--k:${f.ligne};${place(i)}`} data-rang={i} data-classes={regles}>
+        <li class:list={[{ demi: f.demi }, classesA(regles, fin)]} style={`--k:${f.ligne};${place(f.fichier)}`} data-rang={i} data-classes={regles}>
           <a class="piece" href={`#piece-${i + 1}`} data-ouvrir>
             <span class="visuellement-cache">Ouvrir </span>
             <span class="brut">{bouts(f.fichier).map((b) => <>{b}<wbr /></>)}</span>
@@ -121,7 +128,7 @@ const bouts = (fichier: string) => fichier.split(/(?<=_)|(?=\.)/);
     }
     {
       autres.map(({ p, i }) => (
-        <li class:list={classesA("absente:1", fin)} style={`--k:3;${place(i)}`} data-rang={i} data-classes="absente:1">
+        <li class:list={classesA("absente:1", fin)} style={`--k:3;${place(p.fichier)}`} data-rang={i} data-classes="absente:1">
           <a class="piece" href={`#piece-${i + 1}`} data-ouvrir>
             <span class="visuellement-cache">Ouvrir </span>
             <span class="brut">{bouts(p.fichier).map((b) => <>{b}<wbr /></>)}</span>
@@ -444,7 +451,7 @@ const bouts = (fichier: string) => fichier.split(/(?<=_)|(?=\.)/);
     font-size: 0.875rem;
   }
 
-  /* L'envoi : les fichiers debout dans le tiroir, sous leur nom d'origine. */
+  /* Le vendredi soir : les fichiers debout dans le tiroir, sous leur nom d'origine. */
   .vrac .fiches {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-template-rows: repeat(var(--rangs), minmax(0, 1fr)) var(--facade);
