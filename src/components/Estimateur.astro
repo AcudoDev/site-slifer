@@ -22,11 +22,14 @@ const suivantes = 12 * prix.suivi.montant;
 const reperes = {
   semaineDeTravail: e.heures_par_semaine,
   premiereAnnee,
+  suivantes,
   equivalent: typo(e.equivalent),
   tropPetit: typo(e.trop_petit),
   aEtudier: typo(e.a_etudier),
   prioritaire: typo(e.prioritaire),
   seuil: typo(e.seuil),
+  seuilEnsuite: typo(e.seuil_ensuite),
+  seuilTardif: typo(e.seuil_tardif),
 };
 const { heures, equivalent, seuil, avis } = estimer(depart.frequence * parAn, depart.minutes, depart.cout, reperes);
 const curseurs = [
@@ -57,7 +60,10 @@ const tarif = typo(e.tarif.replace("{premiere}", euros(premiereAnnee)).replace("
       data-trop-petit={reperes.tropPetit}
       data-a-etudier={reperes.aEtudier}
       data-prioritaire={reperes.prioritaire}
+      data-suivantes={reperes.suivantes}
       data-seuil={reperes.seuil}
+      data-seuil-ensuite={reperes.seuilEnsuite}
+      data-seuil-tardif={reperes.seuilTardif}
     >
       <div class="curseurs">
         {
@@ -85,7 +91,7 @@ const tarif = typo(e.tarif.replace("{premiere}", euros(premiereAnnee)).replace("
       <div class="resultat">
         <p class="heures">
           <span class="nombre" data-heures>{euros(heures)}</span>
-          <span>heures par an</span>
+          <span>{typo(e.compte.replace("{periode}", c?.periode ?? e.periode))}</span>
         </p>
         <p class="montant" data-montant>{equivalent}</p>
         <p class="tarif">{tarif} <span data-seuil-atteint>{seuil}</span></p>

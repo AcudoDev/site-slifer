@@ -30,6 +30,8 @@ interface Ligne {
   mini?: string;
   /** Les étapes où la ligne s'éclaire. */
   vu?: number[];
+  /** Gardée à la fin, quand la réponse du client arrive : les cinq lignes à lui montrer. */
+  fin?: boolean;
   besoin?: { montant: string; part: number };
   gauche: Cote;
   droite: Cote;
@@ -97,7 +99,7 @@ const COTES = ["gauche", "droite"] as const;
   }
   <ol class:list={["lignes", arrive ? "joint montants" : classesA(`lu:1 ${pose}`, fin)]} aria-label={liste} data-classes={arrive ? undefined : `lu:1 ${pose}`}>
     {
-      lignes.map((l, i) => (
+      lignes.filter((l) => l.fin || !arrive).map((l, i) => (
         <li
           class:list={[{ prix: l.vu?.includes(1), besoin: l.besoin }, arrive ? (l.droite.exclu ? "jour" : "") : classesA(regle(l), fin)]}
           data-classes={arrive ? undefined : regle(l)}

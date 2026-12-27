@@ -27,8 +27,8 @@ interface Reponses extends Donnees {
   facture: { mot: string; montant: string; lignes: [number, number] };
   /** Un paiement pour trois tickets. */
   tickets: { ligne: number; montants: string[] };
-  /** Lignes que la réponse finale met sur le compte du client. */
-  compte: number[];
+  /** Les lignes ouvertes que la réponse du mardi referme. Les autres restent des trous. */
+  mardi: number[];
   note: string;
 }
 
@@ -407,9 +407,8 @@ export default function creer(leger: boolean): Scene {
           if (p.perso) deborder(T, i);
           return feuille(i, p.perso ? 0.36 : 0);
         }
-        /* Le lendemain, un seul message : ses réponses entrent ensemble, puis chacune trouve sa place. */
-        const t = arrivee * 2.8 - ouvertes * 0.26;
-        ouvertes++;
+        /* Le lendemain, un seul message : ses réponses entrent ensemble, puis chacune trouve sa place. Il n'a pas répondu à tout. */
+        const t = d!.mardi.includes(p.n) ? arrivee * 2.8 - ouvertes++ * 0.26 : 0;
         const posee = doux(borne((t - 1.35) / 0.35));
         if (posee < 1) {
           M.compose(o.p, o.q, UN);
@@ -419,7 +418,7 @@ export default function creer(leger: boolean): Scene {
         A.p.set(0.9, 1.5 + ouvertes * 0.02, JOUR - s0 - 0.5);
         A.q.setFromAxisAngle(AX, 30 * RAD);
         voler(A, o, t / 1.5, 0.25);
-        feuille(i, d!.compte.includes(p.n) ? 0.36 * posee : 0, t < 1.9);
+        feuille(i, 0, t < 1.9);
         return;
       }
       if (p.par === "rien") {
