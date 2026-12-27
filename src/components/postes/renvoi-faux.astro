@@ -2,29 +2,39 @@
 /*
   Le renvoi faux. À gauche, les phrases des conclusions, chacune avec son numéro de pièce. À droite, les pièces, dans l'ordre du bordereau.
   Un fil va de l'une à l'autre. À la fin, un seul reste détendu. Le script ne change que des classes (data-classes) : les fils sont tous
-  dessinés ici, dans chacun de leurs états.
+  dessinés ici, dans chacun de leurs états. Plus bas, le même contrôle sur les conclusions d'en face : une phrase et sa pièce par ligne.
 */
 import type { CollectionEntry } from "astro:content";
 import { classesA } from "../../scripts/postes";
 interface Props {
   cas: CollectionEntry<"cas">["data"];
-  /** Le dossier une fois le relevé de contrôle joint. */
+  /** Le lendemain : les conclusions d'en face, puis la réponse préparée. */
   arrive?: boolean;
 }
 interface Renvoi {
   phrase: string;
   court: string;
   /** Le numéro écrit dans le texte, puis la pièce qui convient. */
-  n?: number;
-  piece?: number;
+  n: number;
+  piece: number;
   /** Ce qui ne va pas : la page, le numéro, ou ce que dit la pièce. */
   doute?: "page" | "numero" | "reserve";
   avant?: string;
   avant_court?: string;
   page?: string;
-  passage?: string;
+  passage: string;
   passage_court?: string;
-  bilan?: string;
+}
+interface Affirmation {
+  phrase: string;
+  court: string;
+  /** Le numéro de la pièce citée. Sans lui, l'affirmation ne vise rien. */
+  n?: number;
+  /** La citation s'arrête avant la suite. */
+  coupe?: boolean;
+  fichier?: string;
+  passage: string;
+  passage_court?: string;
 }
 interface Donnees {
   phrases: string;
@@ -33,32 +43,37 @@ interface Donnees {
   renvois: Renvoi[];
   non_citees: number[];
   non_citees_mot: string;
-  issues: Renvoi[];
+  ancien: string;
+  en_face: { phrases: string; liste: string; conclusions: string; bilan: string; reponse: string; reponse_court: string; lignes: Affirmation[] };
 }
 const { cas, arrive = false } = Astro.props;
 const d = cas.poste as Donnees;
+const face = d.en_face;
 const fin = cas.etapes.length - 1;
 const rang = (n: number) => cas.pieces.findIndex((p) => p.case?.place === n);
+const nommee = (fichier: string) => cas.pieces.findIndex((p) => p.fichier === fichier);
 
 /* Les pièces citées, dans l'ordre du bordereau, une par ligne. Un fil descend ou monte quand le texte ne suit pas cet ordre. */
-const citees = d.renvois.map((r) => r.piece!).sort((a, b) => a - b);
+const citees = d.renvois.map((r) => r.piece).sort((a, b) => a - b);
 const ligne = (n: number) => citees.indexOf(n) + 1;
 const milieu = (l: number) => l * 100 - 50;
 const courbe = (de: number, vers: number) => `M0,${milieu(de)} C45,${milieu(de)} 55,${milieu(vers)} 100,${milieu(vers)}`;
-/** Un fil sans pièce retombe dans le vide ; un fil dont la pièce dit autre chose pend. */
-const pendu = (de: number) => `M0,${milieu(de)} C40,${milieu(de)} 62,${milieu(de) + 10} 62,${milieu(de) + 125}`;
-const mou = (de: number) => `M0,${milieu(de)} C10,${milieu(de) + 150} 72,${milieu(de) + 160} 100,${milieu(de)}`;
-const fils = d.renvois.flatMap((r, i) => {
-  const [de, vers] = [i + 1, ligne(r.piece!)];
-  if (r.doute === "numero" && !arrive) return [{ trace: pendu(de), classe: "vide", i }, { trace: courbe(de, vers), classe: "trouve", i }];
-  if (r.doute === "reserve" && !arrive) return [{ trace: courbe(de, vers), classe: "tenu", i }, { trace: mou(de), classe: "mou", i }];
-  return [{ trace: courbe(de, vers), classe: r.doute === "page" && !arrive ? "page" : r.doute === "reserve" ? "selon" : "", i }];
-});
+/** Un fil dont la pièce dit autre chose pend entre les deux. Une affirmation qui ne vise rien laisse retomber le sien. */
+const mou = (de: number, creux = 155) => `M0,${milieu(de)} C10,${milieu(de) + creux} 72,${milieu(de) + creux + 5} 100,${milieu(de)}`;
+const pendu = (de: number) => `M0,${milieu(de)} C34,${milieu(de)} 52,${milieu(de) + 6} 52,${milieu(de) + 92}`;
+const fils = arrive
+  ? face.lignes.map((r, i) => ({ trace: r.coupe ? mou(i + 1, 66) : r.n ? courbe(i + 1, i + 1) : pendu(i + 1), classe: r.coupe || !r.n ? "mou" : "", i }))
+  : d.renvois.flatMap((r, i) => {
+      const [de, vers] = [i + 1, ligne(r.piece)];
+      /* Le numéro existe : le fil part d'abord vers la pièce écrite, comme les autres. */
+      if (r.doute === "numero") return [{ trace: courbe(de, ligne(r.n)), classe: "ailleurs", i }, { trace: courbe(de, vers), classe: "trouve", i }];
+      if (r.doute === "reserve") return [{ trace: courbe(de, vers), classe: "tenu", i }, { trace: mou(de), classe: "mou", i }];
+      return [{ trace: courbe(de, vers), classe: r.doute ?? "", i }];
+    });
 
-const FICHIERS = 2;
 const pile = (n: number) => `--p3:${Math.floor((n - 1) / 3)};--c3:${(n - 1) % 3};--p2:${Math.floor((n - 1) / 2)};--c2:${(n - 1) % 2}`;
 const pieces = [
-  ...cas.pieces.slice(0, FICHIERS).map((p, i) => ({ i, p, classe: i ? "bordereau" : "texte", style: "", r: undefined, n: 0 })),
+  ...[0, 1, nommee(d.ancien)].map((i, k) => ({ i, p: cas.pieces[i]!, classe: ["texte", "bordereau", "bordereau ancien"][k]!, style: "", r: undefined, n: 0 })),
   ...citees.map((n) => {
     const r = d.renvois.find((x) => x.piece === n)!;
     return { i: rang(n), p: cas.pieces[rang(n)]!, classe: `citee ${r.doute ?? "juste"}`, style: `--l:${ligne(n)};${pile(n)}`, r, n };
@@ -69,112 +84,137 @@ const nu = (fichier: string) => fichier.slice(0, fichier.lastIndexOf("."));
 const regles = "vrac:0-0 tendu:1 lecture:1-1 compare:2 page:3 trouve:4 arret:5";
 ---
 
-<div class:list={["renvois", arrive ? "arrive tendu compare page trouve" : classesA(regles, fin)]} data-poste data-classes={arrive ? undefined : regles}>
-  <ol class="phrases" aria-label={d.phrases}>
-    {
-      d.renvois.map((r, i) => (
-        <li class:list={[r.doute ?? "juste"]} style={`--l:${i + 1}`}>
-          {arrive && r.doute === "reserve" ? (
-            d.issues.map((x, k) => (
-              <span class:list={["issue", "abc"[k]]}>
-                <span class="mots">
-                  <span class="long">{x.phrase}</span>
-                  <span class="court">{x.court}</span>
-                </span>
-                {x.n && <span class="ref">n° {x.n}</span>}
-              </span>
-            ))
-          ) : (
-            <>
-              <span class="mots">
-                <span class="long">{r.phrase}</span>
-                <span class="court">{r.court}</span>
-              </span>
-              <span class="ref">
-                {r.doute === "numero" ? (
-                  <>
-                    {!arrive && <span class="ecrit">n° {r.n}</span>}
-                    <span class="juste">n° {r.piece}</span>
-                  </>
-                ) : (
-                  `n° ${r.n}`
-                )}
-              </span>
-            </>
-          )}
-        </li>
-      ))
-    }
-  </ol>
-  <div class="fils" aria-hidden="true">
-    {
-      fils.map((f) => (
-        <svg class:list={["fil", f.classe]} viewBox="0 0 100 900" preserveAspectRatio="none" style={`--i:${f.i}`}>
-          <path d={f.trace} />
-        </svg>
-      ))
-    }
-  </div>
-  {arrive ? null : <p class="mot">{d.non_citees_mot}</p>}
-  <ul aria-label={d.liste} data-ordre={arrive ? undefined : 1}>
-    {
-      arrive && (
-        <li class="releve">
+{
+  arrive ? (
+    <div class="renvois arrive" data-poste>
+      <a class="piece adverse" href={`#piece-${nommee(face.conclusions) + 1}`} data-ouvrir>
+        <span class="visuellement-cache">Ouvrir </span>
+        <b class="nom">{cas.pieces[nommee(face.conclusions)]!.case!.nom}</b>
+      </a>
+      <p class="mot">{face.bilan}</p>
+      <ol class="phrases" aria-label={face.phrases}>
+        {face.lignes.map((r, i) => (
+          <li class:list={[(r.coupe || !r.n) && "tombe"]} style={`--l:${i + 1}`}>
+            <span class="mots">
+              <span class="long">{r.phrase}</span>
+              <span class="court">{r.court}</span>
+            </span>
+            {r.n && <span class="ref">n° {r.n}</span>}
+          </li>
+        ))}
+      </ol>
+      <div class="fils" aria-hidden="true">
+        {fils.map((f) => (
+          <svg class:list={["fil", f.classe]} viewBox="0 0 100 700" preserveAspectRatio="none" style={`--i:${f.i}`}>
+            <path d={f.trace} />
+          </svg>
+        ))}
+      </div>
+      <ul aria-label={face.liste}>
+        {face.lignes.map((r, i) => {
+          const p = r.fichier ? cas.pieces[nommee(r.fichier)] : undefined;
+          return (
+            <li class:list={["citee", r.coupe && "tombe", !r.n && "rien"]} style={`--l:${i + 1}`}>
+              {p ? (
+                <a class="piece" href={`#piece-${nommee(r.fichier!) + 1}`} data-ouvrir>
+                  <span class="visuellement-cache">Ouvrir </span>
+                  <b class="n">
+                    <span class="visuellement-cache">{d.numero} </span>
+                    {r.n}
+                  </b>
+                  <span class="long">{r.passage}</span>
+                  <span class="court">{r.passage_court ?? p.case!.nom}</span>
+                </a>
+              ) : (
+                <p>
+                  <span class="long">{r.passage}</span>
+                  <span class="court">{r.passage_court}</span>
+                </p>
+              )}
+            </li>
+          );
+        })}
+        <li class="reponse">
           <a class="piece" href="#piece-arrivee" data-ouvrir data-arrivant>
             <span class="visuellement-cache">Ouvrir </span>
             <b class="nom">{cas.arrivee.nom}</b>
-            {d.issues.map((x, k) => (
-              <span class:list={["issue", "abc"[k]]}>{x.bilan}</span>
-            ))}
+            <span class="long">{face.reponse}</span>
+            <span class="court">{face.reponse_court}</span>
           </a>
           <span class="attente">
             {cas.arrivee.nom}, {cas.arrivee.absent}
           </span>
         </li>
-      )
-    }
-    {
-      pieces
-        .filter((x) => !arrive || x.r)
-        .flatMap((x) => {
-          const versions = arrive && x.r!.doute === "reserve" ? d.issues.flatMap((r, k) => (r.piece ? [{ x: { ...x, i: rang(r.piece), p: cas.pieces[rang(r.piece)]!, n: r.piece, r }, k }] : [])) : [{ x, k: -1 }];
-          return versions.map(({ x, k }) => (
-            <li class:list={[x.classe, k >= 0 && ["issue", "abc"[k]]]} style={x.style} data-rang={x.i} data-bouge={!arrive}>
-              <a class="piece" href={`#piece-${x.i + 1}`} data-ouvrir>
-                <span class="visuellement-cache">Ouvrir </span>
-                {!arrive && <span class="brut">{nu(x.p.fichier)}<span class="ext">{x.p.fichier.slice(nu(x.p.fichier).length)}</span></span>}
-                {x.n > 0 && (
-                  <b class="n">
-                    <span class="visuellement-cache">{d.numero} </span>
-                    {x.n}
-                  </b>
-                )}
-                {x.r?.doute === "page" && <i class="tranche" aria-hidden="true" />}
-                <span class="nom">{x.p.case!.nom}</span>
-                {x.r && (
-                  <span class="lu">
-                    {x.r.avant && !arrive && (
-                      <span class="avant">
-                        <span class="long">{x.r.avant}</span>
-                        <span class="court">{x.r.avant_court ?? x.p.case!.nom}</span>
-                      </span>
-                    )}
-                    <span class="passage">
-                      <span class="long">
-                        {x.r.page && `${x.r.page} : `}
-                        {x.r.passage}
-                      </span>
-                      <span class="court">{x.r.page ?? x.r.passage_court ?? x.p.case!.nom}</span>
+      </ul>
+    </div>
+  ) : (
+    <div class:list={["renvois", classesA(regles, fin)]} data-poste data-classes={regles}>
+      <ol class="phrases" aria-label={d.phrases}>
+        {d.renvois.map((r, i) => (
+          <li class:list={[r.doute ?? "juste"]} style={`--l:${i + 1}`}>
+            <span class="mots">
+              <span class="long">{r.phrase}</span>
+              <span class="court">{r.court}</span>
+            </span>
+            <span class="ref">
+              {r.doute === "numero" ? (
+                <>
+                  <span class="ecrit">n° {r.n}</span>
+                  <span class="juste">n° {r.piece}</span>
+                </>
+              ) : (
+                `n° ${r.n}`
+              )}
+            </span>
+          </li>
+        ))}
+      </ol>
+      <div class="fils" aria-hidden="true">
+        {fils.map((f) => (
+          <svg class:list={["fil", f.classe]} viewBox="0 0 100 900" preserveAspectRatio="none" style={`--i:${f.i}`}>
+            <path d={f.trace} />
+          </svg>
+        ))}
+      </div>
+      <p class="mot">{d.non_citees_mot}</p>
+      <ul aria-label={d.liste} data-ordre={1}>
+        {pieces.map((x) => (
+          <li class={x.classe} style={x.style} data-rang={x.i} data-bouge>
+            <a class="piece" href={`#piece-${x.i + 1}`} data-ouvrir>
+              <span class="visuellement-cache">Ouvrir </span>
+              <span class="brut">{nu(x.p.fichier)}<span class="ext">{x.p.fichier.slice(nu(x.p.fichier).length)}</span></span>
+              {x.n > 0 && (
+                <b class="n">
+                  <span class="visuellement-cache">{d.numero} </span>
+                  {x.n}
+                </b>
+              )}
+              {x.r?.doute === "page" && <i class="tranche" aria-hidden="true" />}
+              <span class="nom">{x.p.case!.nom}</span>
+              {x.r && (
+                <span class="lu">
+                  {x.r.avant && (
+                    <span class="avant">
+                      <span class="long">{x.r.avant}</span>
+                      <span class="court">{x.r.avant_court ?? x.p.case!.nom}</span>
                     </span>
+                  )}
+                  <span class="passage">
+                    <span class="long">
+                      {x.r.page && `${x.r.page} : `}
+                      {x.r.passage}
+                    </span>
+                    <span class="court">{x.r.page ?? x.r.passage_court ?? x.p.case!.nom}</span>
                   </span>
-                )}
-              </a>
-            </li>
-          ));
-        })
-    }
-  </ul>
-</div>
+                </span>
+              )}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
 
 <style>
   .renvois {
@@ -224,16 +264,12 @@ const regles = "vrac:0-0 tendu:1 lecture:1-1 compare:2 page:3 trouve:4 arret:5";
     background: var(--nuit-texte);
     color: var(--nuit);
   }
-  .phrases li,
-  .phrases .issue {
+  .phrases li {
     display: flex;
     gap: 0.5rem;
     align-items: center;
     height: var(--h);
     white-space: nowrap;
-  }
-  .phrases .issue {
-    flex: 1;
   }
   .phrases li {
     padding: 0 0.5rem 0 0.7rem;
@@ -314,7 +350,14 @@ const regles = "vrac:0-0 tendu:1 lecture:1-1 compare:2 page:3 trouve:4 arret:5";
   }
   ul > .bordereau {
     right: auto;
-    width: 6.4rem;
+    left: calc(var(--g) + 2px);
+    width: 6.2rem;
+  }
+  ul > .ancien {
+    left: calc(var(--g) + 6.2rem + 4px);
+  }
+  .ancien .piece {
+    font-weight: 450;
   }
   ul > .seule {
     right: calc(var(--k) * 2rem);
@@ -386,16 +429,16 @@ const regles = "vrac:0-0 tendu:1 lecture:1-1 compare:2 page:3 trouve:4 arret:5";
   /* Ce qui n'est pas encore sûr reste en cyan. */
   .lecture .fil,
   .renvois:not(.page) .fil.page,
-  .renvois:not(.trouve) .fil.vide,
+  .renvois:not(.trouve) .fil.ailleurs,
   .fil.tenu,
   .fil.mou {
     stroke: var(--accent);
   }
-  .fil.vide,
+  .fil.ailleurs,
   .fil.mou {
     stroke-width: 2.25;
   }
-  .trouve .fil.vide {
+  .trouve .fil.ailleurs {
     opacity: 0;
   }
   .trouve .fil.trouve {
@@ -434,7 +477,10 @@ const regles = "vrac:0-0 tendu:1 lecture:1-1 compare:2 page:3 trouve:4 arret:5";
   }
   .vrac .bordereau {
     left: var(--vrac);
-    width: calc(100% - var(--vrac));
+    width: calc((100% - var(--vrac)) / 2 - 1px);
+  }
+  .vrac .ancien {
+    left: calc(50% + var(--vrac) / 2 + 1px);
   }
   .vrac :is(.citee, .seule) .piece {
     justify-content: center;
@@ -467,8 +513,7 @@ const regles = "vrac:0-0 tendu:1 lecture:1-1 compare:2 page:3 trouve:4 arret:5";
   .compare .citee.juste .passage,
   .page .citee.page .passage,
   .trouve .citee.numero .passage,
-  .arret .citee.reserve .passage,
-  .arrive .citee .passage {
+  .arret .citee.reserve .passage {
     display: inline;
   }
   .page .citee.page .avant,
@@ -560,8 +605,15 @@ const regles = "vrac:0-0 tendu:1 lecture:1-1 compare:2 page:3 trouve:4 arret:5";
     outline-offset: 2px;
   }
 
-  /* Vendredi, dans le hall clair : chaque fil est tendu, le relevé de contrôle ferme le dossier. */
-  .arrive :is(.phrases, .citee .piece) {
+  /* Le lendemain, dans le hall clair : les conclusions d'en face. Cinq fils tendus, deux qui ne tiennent pas, et la réponse. */
+  .arrive .phrases {
+    bottom: calc(var(--h) * 2);
+    background-color: #fff;
+  }
+  .arrive .fils {
+    bottom: calc(var(--h) * 2);
+  }
+  .arrive .citee .piece {
     background-color: #fff;
   }
   .arrive .n {
@@ -570,28 +622,74 @@ const regles = "vrac:0-0 tendu:1 lecture:1-1 compare:2 page:3 trouve:4 arret:5";
   .arrive .fil {
     stroke: var(--jour-texte);
   }
-  ul > .releve {
+  .arrive .fil.mou {
+    opacity: 1;
+    stroke: var(--accent);
+  }
+  .arrive .adverse {
+    position: absolute;
     top: 0;
     left: 0;
+    width: var(--g);
+    min-width: 0;
+    height: var(--h);
+    padding-left: 0.7rem;
+    background-color: var(--jour-discret);
+    color: #fff;
   }
-  .releve .piece {
-    justify-content: space-between;
-    padding-inline: 0.7rem;
+  .arrive .mot {
+    right: 0;
+    left: var(--d);
+    display: block;
+    height: var(--h);
+    color: var(--jour-texte);
+    font-weight: 620;
+  }
+  .arrive .phrases .tombe,
+  .arrive .citee.tombe .piece {
+    background-color: var(--cyan);
+    font-weight: 600;
+  }
+  .arrive .citee.tombe .n {
+    background: var(--nuit);
+    color: #fff;
+  }
+  .arrive .citee p {
+    display: flex;
+    align-items: center;
+    height: calc(100% - 2px);
+    padding-left: 0.55rem;
+    outline: 2px dashed var(--accent);
+    outline-offset: -2px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  ul > .reponse {
+    top: calc(var(--h) * 8.45);
+    left: 0;
+    height: calc(var(--h) * 1.55);
+  }
+  .reponse .piece {
+    gap: 1.25rem;
+    padding-inline: 0.9rem 0.7rem;
     background-color: var(--jour-texte);
     box-shadow: inset 0.3rem 0 var(--cyan);
     color: #fff;
   }
-  .releve .nom {
+  .reponse a.piece:hover {
+    background-color: #000;
+  }
+  .reponse .nom {
     font-weight: 620;
   }
   .attente {
     display: none;
   }
-  :global(.anime) .arrive:not(.rempli) .releve {
+  :global(.anime) .arrive:not(.rempli) .reponse {
     outline: 2px solid var(--accent);
     outline-offset: -2px;
   }
-  :global(.anime) .arrive:not(.rempli) .releve .piece {
+  :global(.anime) .arrive:not(.rempli) .reponse .piece {
     visibility: hidden;
   }
   :global(.anime) .arrive:not(.rempli) .attente {
@@ -599,31 +697,14 @@ const regles = "vrac:0-0 tendu:1 lecture:1-1 compare:2 page:3 trouve:4 arret:5";
     inset: 0;
     display: block;
     align-content: center;
-    padding-left: 0.7rem;
-    color: var(--discret);
+    padding-left: 0.9rem;
+    color: var(--jour-discret);
   }
   :global(.anime) .arrive:not(.rempli) .fil {
     clip-path: inset(-20% 100% -20% 0);
   }
-  /* La phrase sur le bailleur suit la décision prise plus haut. */
-  .arrive .issue:is(.b, .c) {
-    display: none;
-  }
-  :global(#dossier[data-choix="1"] ~ #suite) .arrive .issue:is(.a, .c),
-  :global(#dossier[data-choix="2"] ~ #suite) .arrive .issue:is(.a, .b),
-  :global(#dossier[data-choix="2"] ~ #suite) .fil.selon {
-    display: none;
-  }
-  :global(#dossier[data-choix="1"] ~ #suite) .arrive .issue.b,
-  :global(#dossier[data-choix="2"] ~ #suite) .arrive .issue.c {
-    display: block;
-  }
-  :global(#dossier[data-choix="1"] ~ #suite) .phrases .issue.b,
-  :global(#dossier[data-choix="2"] ~ #suite) .phrases .issue.c {
-    display: flex;
-  }
-  .phrases .issue.c {
-    color: var(--jour-discret);
+  .arrive.rempli .fil {
+    transition-delay: calc(var(--i) * 90ms), 0s, 0s;
   }
 
   @media (max-width: 52rem) {
@@ -654,11 +735,8 @@ const regles = "vrac:0-0 tendu:1 lecture:1-1 compare:2 page:3 trouve:4 arret:5";
     .court {
       display: inline;
     }
-    .phrases li,
-    .phrases .issue {
-      gap: 0.25rem;
-    }
     .phrases li {
+      gap: 0.25rem;
       padding: 0 0.3rem 0 0.4rem;
     }
     .trouve .ref .ecrit {
@@ -678,8 +756,17 @@ const regles = "vrac:0-0 tendu:1 lecture:1-1 compare:2 page:3 trouve:4 arret:5";
       background-image: linear-gradient(90deg, #9aa8b0 1px, transparent 1px);
     }
     .texte .piece,
-    .bordereau .piece {
+    .bordereau .piece,
+    .arrive .adverse {
       padding-left: 0.4rem;
+    }
+    /* Le bordereau de première instance s'ouvre depuis la liste des pièces. */
+    ul > .ancien {
+      display: none;
+    }
+    .reponse .piece {
+      gap: 0.6rem;
+      padding-inline: 0.7rem 0.3rem;
     }
     ul > .bordereau {
       right: calc(3 * 1.55rem + 2px);
