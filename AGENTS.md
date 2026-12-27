@@ -24,7 +24,9 @@ Une ligne de dossiers qui avance toute seule. Dans le hall sombre, les dossiers 
 
 - Un cas concret (`src/content/cas`) : des documents fictifs en désordre, la ligne qui les traite, une décision qui revient au visiteur, puis le résultat fini. Le traitement a vraiment été fait une fois sur ces fichiers : la durée affichée est mesurée, le tri et les montants sont ceux de ce passage. Les lettres peuvent être relues, jamais leurs faits.
 
-- Le volume d'un cas (`volume`) sort d'un vrai passage sur un lot fictif, sans voir le corrigé. Les erreurs trouvées restent affichées. Le lot refait donne une nouvelle mesure, jamais une correction à la main.
+- Le volume d'un cas (`volume`) sort d'un vrai passage sur un lot fictif, sans voir le corrigé. Les erreurs trouvées restent affichées. Le lot refait donne une nouvelle mesure, jamais une correction à la main. Dans le doute, un écart avec le corrigé compte comme une erreur. Un corrigé changé après le passage se dit sur la page.
+
+- Le lot se télécharge avec sa correction (`volume.essai`, fichier `essai.zip`, 3 Mo au plus) : quand le lot ou sa correction change, l'archive est refaite et relue comme un visiteur.
 
 ## Textes
 
