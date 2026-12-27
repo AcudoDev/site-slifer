@@ -13,7 +13,7 @@ import type { Etat } from "../vues";
 interface Audit extends Donnees {
   intercalaires: string[];
   facade: string;
-  /** Deux procédures, cinq grilles, puis la grille du 8 octobre avant et après sa lecture : [titre, détail]. */
+  /** Deux procédures, cinq grilles, puis la grille du 17 septembre avant et après sa lecture : [titre, détail]. */
   pages: [string, string][];
   signees: number[];
   signature: string;
@@ -289,7 +289,7 @@ export default function creer(leger: boolean): Scene {
       etiquettes.cases.setXYZ(k, ((k % 4) * EL) / PL, (-Math.floor(k / 4) * EH) / PL, 0);
       etiquettes.mailles.setMatrixAt(etiquettes.mailles.count++, M);
     }
-    /* L'étiquette de la façade : ce que demande l'auditrice. */
+    /* L'étiquette de la façade : l'indicateur que l'audit vérifiera. */
     M.makeScale(1.45, 1.45, 1).setPosition(0, BAS + 0.63, 0.052);
     etiquettes.cases.setXYZ(RANGS, ((RANGS % 4) * EL) / PL, (-Math.floor(RANGS / 4) * EH) / PL, 0);
     etiquettes.mailles.setMatrixAt(etiquettes.mailles.count++, M);
@@ -306,7 +306,7 @@ export default function creer(leger: boolean): Scene {
       const t = fait(2, i * 0.24, 0.7);
       /* 4. Son année est fausse : elle monte d'un cran, sa date s'éclaire, elle reprend sa place. */
       const faux = i === 2 ? doux(borne(depuis(3) / 0.45)) * (1 - doux(borne(depuis(3, 0.95) / 0.45))) : 0;
-      /* Déclarer : les cinq montent ensemble, et passent la porte ainsi. */
+      /* Noter : les cinq montent ensemble, et passent la porte ainsi. */
       const montre = retourne ? 0 : (choix === 0 ? 0.12 : 0) * doux(borne(g * 1.6));
       const lue = !jour && (bref(depuis(2, i * 0.24), 0.75) || faux > 0.02);
       if (t > 0) page(i + 2, profondeur(k), angles(k), XF, sortie(LEVE, t) + 0.2 * faux + montre, 0.03, lue);
@@ -335,8 +335,8 @@ export default function creer(leger: boolean): Scene {
     /* Le lendemain : ses notes du 11 juin viennent du visiteur et se glissent dans la place, sous leur vrai nom. Le contour reste : la grille manque toujours. */
     if (retourne && arrivee > 0) page(ARRIVEE, va(-3.4, pres, arrivee / 0.75), va(0, angles(RANGS - 1), arrivee / 0.75), va(-0.2, XF, arrivee / 0.75), va(0.95, LEVE - 0.3, (arrivee - 0.35) / 0.65), 0.045, arrivee < 1);
     /*
-      La réponse prête attend contre la façade, puis suit le choix. Déclarer : le bordereau va se poser en tête, dans la lumière.
-      Revenir : le message part devant. Montrer : le message de juin prend place dans le contour, le bordereau suit les cinq.
+      La réponse prête attend contre la façade, puis suit le choix. Noter : la fiche d'écart va se poser en tête, dans la lumière.
+      Demander : le message part devant. Réévaluer : une grille à dater prend place dans le contour, l'invitation suit les cinq.
     */
     if (!retourne && etat.lettre > 0.02 && etat.voile < 0.98) {
       const monte = doux(borne(etat.lettre));
