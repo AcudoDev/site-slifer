@@ -24,10 +24,13 @@ Une ligne de dossiers qui avance toute seule. Dans le hall sombre, les dossiers 
 
 - Un cas concret (`src/content/cas`) : des documents fictifs en désordre, la ligne qui les traite, une décision qui revient au visiteur, puis le résultat fini. Le traitement a vraiment été fait une fois sur ces fichiers : la durée affichée est mesurée, le tri et les montants sont ceux de ce passage. Les lettres peuvent être relues, jamais leurs faits.
 
+- Le volume d'un cas (`volume`) sort d'un vrai passage sur un lot fictif, sans voir le corrigé. Les erreurs trouvées restent affichées. Le lot refait donne une nouvelle mesure, jamais une correction à la main.
+
 ## Textes
 
 - On ne vend pas ce qu'on fait mais ce que le client obtient : le résultat, le temps retrouvé, la tranquillité. Un titre dit ce qui change pour lui. Le fonctionnement vient après, en petit.
 - Vouvoiement, phrases courtes, faits concrets. Aucun tiret long, aucun point d'exclamation.
+- Le prix de départ couvre une seule tâche, dont le volume est écrit avant de commencer : le dire partout où le prix apparaît.
 - Rien d'inventé : ni client, ni chiffre, ni avis, ni délai, ni certification. Les dossiers d'exemple restent signalés comme fictifs.
 - Les textes sont dans `src/content`, jamais dans les composants. Les espaces insécables sont posées par `typo()`.
 
@@ -56,5 +59,7 @@ Une ligne de dossiers qui avance toute seule. Dans le hall sombre, les dossiers 
 - Le voile du premier écran part du bloc de texte (`.propos::before`), pas d'un pourcentage de l'écran. Un test mesure le contraste réel : 4,5 au moins.
 - Une étape en retrait prend la couleur `--retrait`, jamais une transparence : elle reste lisible.
 - Un bug corrigé laisse un test qui échouait avant (`tests/bugs-*.spec.ts`). L'envoi du formulaire y est toujours intercepté. Un test qui échoue une fois sur vingt cache souvent un vrai défaut : le reproduire en boucle avant de toucher au test.
+- Un texte recouvert par une feuille est aussi masqué (`visibility`), sinon le lecteur d'écran et le test des textes illisibles le trouvent.
+- Le compilateur d'Astro échoue sur une division placée juste après `]!` dans l'en-tête d'un composant : passer par une variable.
 - Avant de livrer : `npm run verifier`, puis regarder les pages en 1440 px, 390 px et 360 px. `?forcer3d&photo` fige la scène pour une capture.
 - Sans carte graphique, lancer Chromium avec `--use-angle=swiftshader --enable-unsafe-swiftshader`.

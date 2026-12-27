@@ -89,6 +89,10 @@ Un cas est un dossier fictif que le visiteur ouvre, voit traiter, puis tranche. 
 
 Pour contrôler un seul cas, avec la barre finale : `npm test -- tests/cas.spec.ts -g "<cas>/"`.
 
+**Le volume** (`volume`, facultatif) montre le même travail sur un lot entier, un dossier par ligne avec son état : prêt, à confirmer ou mis de côté. Le lot est fictif, le passage est réel : traiter d'abord les dossiers sans voir le corrigé, comparer ensuite, puis écrire la durée mesurée et chaque erreur trouvée. Une erreur ne se retire pas du lot, elle se montre avec la règle qui l'évite.
+
+**Le logiciel du métier** (`logiciel`, dans le fichier du métier) dit ce que son outil fait déjà et ce qu'il laisse. Rien n'y est écrit qui n'ait été vérifié chez les éditeurs, et aucun logiciel n'est nommé.
+
 Avant de publier : faire traiter les fichiers une fois pour de vrai, comparer le résultat à la page, puis écrire la durée mesurée dans `temps`. Tant qu'elle est vide, rien ne s'affiche. Ensuite `npm run photos` s'il y a des photos ou des tickets, puis `npm run images -- <cas>`.
 
 ## Ajouter une section
