@@ -110,7 +110,7 @@ export const collections = {
         tous: z.string(),
         volume: z.object({ temps: z.string(), relecture: z.string(), aucune: z.string(), une: z.string(), plusieurs: z.string(), liste: z.string(), reste: z.string() }),
       }),
-      gains: z.object({ lien: z.string() }),
+      gains: z.object({ lien: z.string(), perimetre: z.string() }),
       logiciel: z.object({ lui: z.string(), nous: z.string() }),
       estimateur: z.object({
         titre: z.string(),
@@ -134,7 +134,7 @@ export const collections = {
       }),
       prix: z.object({
         titre: z.string(),
-        court: z.object({ diagnostic: z.string(), gratuit: z.string(), diagnostic_texte: z.string(), lien: z.string() }),
+        court: z.object({ diagnostic: z.string(), gratuit: z.string(), diagnostic_texte: z.string(), perimetre: z.string(), lien: z.string() }),
         installation: tarif,
         suivi: tarif,
         note: z.string(),
@@ -349,7 +349,8 @@ export const collections = {
           titre: z.string(),
           texte: z.string(),
           unite: z.string(),
-          temps: z.string(),
+          /** Mesuré pendant le vrai passage. Sans lui, la page annoncerait « aucune erreur » pour rien. */
+          temps: z.string().regex(/\d/, "La durée du lot se mesure pendant le vrai passage"),
           /** Le mot sous chaque nombre : ce qui est prêt, ce qui revient au visiteur, ce qui est mis de côté. */
           etats: z.object({ pret: z.string(), question: z.string(), ecarte: z.string().optional() }),
           lot: z

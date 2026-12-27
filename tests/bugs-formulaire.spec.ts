@@ -63,7 +63,7 @@ test("changer de page pendant l'envoi : la demande partie n'est ni proposée à 
   await expect(reponse(page)).toContainText("camille@example.com");
   await expect(page.locator("#tache")).toHaveValue("");
   /* La page suivante propose un formulaire neuf. */
-  await suivre(page, "/syndics-gestion-locative/");
+  await suivre(page, "/syndics-de-copropriete/");
   await expect(page.locator("h1")).toContainText("trois fois");
   await expect(reponse(page)).toBeEmpty();
   await expect(page.locator("#tache")).toHaveValue("");
@@ -75,7 +75,7 @@ test("changer de page pendant l'envoi : pas de second envoi, et la page lue ne s
   await patienter(page);
   await bouton(page).click();
   await expect.poll(() => envois.length).toBe(1);
-  await suivre(page, "/syndics-gestion-locative/");
+  await suivre(page, "/syndics-de-copropriete/");
   await expect(page.locator("#metier")).toHaveValue(/Syndics/);
   await expect(bouton(page)).toBeDisabled();
   await repondre(200);
@@ -138,7 +138,7 @@ test("le métier choisi suit le visiteur d'une page à l'autre", async ({ page }
   await expect(page.locator("#tache")).toHaveValue(TACHE);
   await expect(page.locator("#metier")).toHaveValue("Avocats");
   /* Une page métier lue par curiosité ne remplace pas ce qu'il a dit de lui. */
-  await suivre(page, "/syndics-gestion-locative/");
+  await suivre(page, "/syndics-de-copropriete/");
   await expect(page.locator("#tache")).toHaveValue(TACHE);
   await patienter(page);
   await bouton(page).click();

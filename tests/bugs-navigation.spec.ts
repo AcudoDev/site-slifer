@@ -60,7 +60,7 @@ test("d'une page à l'autre avec la 3D, on arrive et on revient au bon endroit",
     if (location.search.includes("safari")) document.adoptedStyleSheets = [feuille];
   });
   for (const ancrage of ["", "&safari"]) {
-    await page.goto(`/syndics-gestion-locative/?forcer3d&photo${ancrage}`);
+    await page.goto(`/syndics-de-copropriete/?forcer3d&photo${ancrage}`);
     await expect(page.locator("html")).toHaveClass(/univers/, { timeout: 30_000 });
     await page.evaluate(() => scrollTo({ top: document.querySelector("#contact")!.getBoundingClientRect().top + scrollY - 100, behavior: "instant" }));
     await clic(page, "a[href='/methode-et-prix/#engagements']");
@@ -248,7 +248,7 @@ test("la page des prix s'imprime en entier", async ({ page }) => {
 
 test("avec la 3D, une adresse qui vise une section et une page rechargée mènent au bon endroit", async ({ page }) => {
   test.slow();
-  const cas = "/syndics-gestion-locative/assemblee-generale/";
+  const cas = "/syndics-de-copropriete/assemblee-generale/";
   await page.goto(`${cas}?forcer3d#suite`);
   await expect(page.locator("html")).toHaveClass(/univers/, { timeout: 30_000 });
   await expect(page.locator("[data-selecteur]")).not.toHaveAttribute("hidden");

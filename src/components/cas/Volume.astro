@@ -18,9 +18,14 @@ const dire = (t: string) => typo(t.replace("{n}", String(n)).replace("{unite}", 
 const comptes = (["pret", "question", "ecarte"] as const)
   .map((e) => ({ e, mot: etats[e], n: lot.filter((l) => l.etat === e).length }))
   .filter((c) => c.n && c.mot);
+/* Ce qui attend le visiteur se lit tout de suite. Ce qui est mis de côté s'ouvre juste en dessous. */
 const retour = lot.filter((l) => l.etat === "question");
+const cote = lot.filter((l) => l.etat === "ecarte" && l.motif);
 /** Au-delà, la liste serait plus longue que la page. */
 const montres = retour.length > 7 ? 5 : retour.length;
+const majuscule = (t: string) => t[0]!.toUpperCase() + t.slice(1);
+/** Des rangées de même longueur : jamais deux dossiers seuls sur la dernière. */
+const parRangee = (max: number) => Math.ceil(n / Math.ceil(n / max));
 /* Un nombre s'élargit avec la quantité : c'est l'effet de signature de la police. */
 const largeur = (k: number) => Math.round(75 + 50 * Math.min(1, k / n));
 ---
@@ -29,14 +34,14 @@ const largeur = (k: number) => Math.round(75 + 50 * Math.min(1, k / n));
   <div class="contenu aeree">
     <Titre texte={volume.titre} />
     <p class="chapo suit">{typo(volume.texte)}</p>
-    <div class="rang revele" aria-hidden="true" style={`--n:${n};--large:${Math.min(n, 84)};--etroit:${Math.min(n, 30)}`}>
+    <div class="rang revele" aria-hidden="true" style={`--n:${n};--large:${parRangee(84)};--etroit:${parRangee(30)}`}>
       {lot.map((l, i) => <i class:list={[l.etat, { faux: l.erreur }]} style={`--i:${i}`} />)}
     </div>
     <dl class="comptes">
       {
         comptes.map((c) => (
           <div class:list={["suit", c.e]}>
-            <dt>{typo(c.mot!)}</dt>
+            <dt>{typo(majuscule(c.mot!))}</dt>
             <dd style={`font-stretch:${largeur(c.n)}%`}>{c.n}</dd>
           </div>
         ))
@@ -45,7 +50,7 @@ const largeur = (k: number) => Math.round(75 + 50 * Math.min(1, k / n));
     <p class="temps suit">{dire(mots.temps)}</p>
     <div class="detail">
       <div>
-        <h3>{typo(etats.question)}</h3>
+        <h3>{typo(majuscule(etats.question))}</h3>
         <ul>
           {retour.slice(0, montres).map((l) => (
             <li>
@@ -60,6 +65,23 @@ const largeur = (k: number) => Math.round(75 + 50 * Math.min(1, k / n));
               <summary>{typo(mots.reste.replace("{n}", String(retour.length - montres)))}</summary>
               <ul>
                 {retour.slice(montres).map((l) => (
+                  <li>
+                    <b>{typo(l.nom)}</b>
+                    <span>{typo(l.motif)}</span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )
+        }
+        {
+          cote.length > 0 && (
+            <details>
+              <summary>
+                {typo(majuscule(etats.ecarte!))} ({cote.length})
+              </summary>
+              <ul>
+                {cote.map((l) => (
                   <li>
                     <b>{typo(l.nom)}</b>
                     <span>{typo(l.motif)}</span>
@@ -217,6 +239,9 @@ const largeur = (k: number) => Math.round(75 + 50 * Math.min(1, k / n));
   }
   details {
     border-block: 1px solid var(--filet);
+  }
+  details + details {
+    border-top: 0;
   }
   .tout {
     margin-top: 2.5rem;

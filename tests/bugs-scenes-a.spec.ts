@@ -61,7 +61,7 @@ interface Outils {
 }
 
 test("assemblée générale : le bac arrive avec tout le dossier, le store ne saute pas", async ({ page }) => {
-  await ouvrir(page, "/syndics-gestion-locative/assemblee-generale/");
+  await ouvrir(page, "/syndics-de-copropriete/assemblee-generale/");
   const r = await page.evaluate(() => {
     const { u, dossier, aller } = (window as unknown as { outils: Outils }).outils;
     /* Tous les objets répétés de la scène : leur nombre et leur place. */

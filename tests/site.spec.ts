@@ -64,7 +64,7 @@ test("la scène 3D démarre et suit le défilement", async ({ page, viewport }) 
   expect(erreurs).toEqual([]);
 });
 
-for (const chemin of ["/", "/cas-concrets/", "/methode-et-prix/", "/syndics-gestion-locative/"])
+for (const chemin of ["/", "/cas-concrets/", "/methode-et-prix/", "/syndics-de-copropriete/"])
   test(`${chemin} : le texte du premier écran se lit devant la scène 3D`, async ({ page, viewport }) => {
     test.slow();
     await lirePremierEcran(page, viewport!.width, chemin);
@@ -223,7 +223,7 @@ test("changer de métier est possible depuis une page métier", async ({ page })
   await page.goto("/avocats/");
   await page.getByRole("button", { name: "Changer de métier" }).click();
   await page.locator("#metiers-choix").getByRole("link", { name: /Syndics/ }).click();
-  await expect(page).toHaveURL(/syndics-gestion-locative/);
+  await expect(page).toHaveURL(/syndics-de-copropriete/);
 });
 
 test("le bouton Retour ramène à l'endroit quitté", async ({ page }) => {
