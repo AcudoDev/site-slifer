@@ -1,15 +1,15 @@
 ---
 /*
   Le devis incomplet. À gauche ce que le client a envoyé, à droite les douze points que la compagnie demande. Chaque pièce lue remplit ses
-  points : une feuille claire se pose dans la case, avec sa source. À la fin, le questionnaire et les comptes se placent l'un au-dessus
-  de l'autre, et le point 9 reste ouvert.
+  points : une feuille claire se pose dans la case, avec sa source. Deux fois, une réponse du questionnaire se place au-dessus de la pièce
+  qui dit autre chose : la surface contre le bail, puis les sinistres contre les comptes, et le point 9 reste ouvert.
 */
 import type { CollectionEntry } from "astro:content";
 import { classesA } from "../../scripts/postes";
 import { typo } from "../../scripts/texte";
 interface Props {
   cas: CollectionEntry<"cas">["data"];
-  /** Le dossier une fois le relevé de sinistralité arrivé. */
+  /** Le jeudi : le tarif indicatif est arrivé, avec ses réserves. */
   arrive?: boolean;
 }
 interface Point {
@@ -20,82 +20,100 @@ interface Point {
   source?: string;
   piece?: number;
   des?: number;
-  etat?: "vide" | "suspens";
-  /** Une fois le relevé arrivé. */
-  fin?: string;
-  fin_source?: string;
-  /** La même valeur, une fois confirmée. */
+  /** « preciser » : une valeur est là, le client doit la confirmer ou la compléter. */
+  etat?: "vide" | "suspens" | "preciser";
+  /** La valeur sur laquelle le tarif est établi, son format court, et sa source quand le client l'a donnée entre-temps. */
   fin_valeur?: string;
-  attendu?: boolean;
+  fin_courte?: string;
+  fin_source?: string;
+  /** Ce que dit encore la case le jeudi, quand le point reste ouvert. */
+  reserve?: string;
 }
 interface Extrait {
   piece: number;
+  /** L'étape où il se lit. */
+  des: number;
   ou: string;
   quoi: string;
   combien: string;
 }
 const { cas, arrive = false } = Astro.props;
-const { points, extraits, recus, liste, vide, suspens } = cas.poste as Record<"recus" | "liste" | "vide" | "suspens", string> & {
+const { points, extraits, recus, liste, vide, suspens, tarif } = cas.poste as Record<"recus" | "liste" | "vide" | "suspens", string> & {
   points: Point[];
   extraits: Extrait[];
+  tarif: Record<"de" | "combien" | "unite" | "note", string>;
 };
 const fin = cas.etapes.length - 1;
 /** L'étape où les points sans réponse se signalent : l'avant-dernière. */
 const MANQUE = fin - 1;
 /** Une pièce s'éclaire pendant l'étape qui la lit. */
 const lue = (i: number) => points.find((p) => p.piece === i + 1)?.des ?? 1;
-const feuille = (i: number) => `lu:1 lecture:${lue(i)}-${lue(i)} ${points.some((p) => p.piece === i + 1) ? "" : "gris:1"} ${extraits.some((e) => e.piece === i + 1) ? `face:${fin}` : `retiree:${fin}`}`;
-/** Sur téléphone, trois pièces par ligne. Celles qui finiront face à face attendent au début de la leur. */
-const rangFace = (i: number) => extraits.findIndex((e) => e.piece === i + 1);
-const autres = cas.pieces.map((_, i) => i).filter((i) => rangFace(i) < 0);
+/** Les étapes où deux pièces s'ouvrent l'une au-dessus de l'autre. La dernière dure, les autres ne tiennent que leur étape. */
+const FACES = [...new Set(extraits.map((e) => e.des))];
+const pendant = (des: number) => (des === fin ? `${des}` : `${des}-${des}`);
+const rangFace = (i: number) => (i === 0 ? 0 : 1);
+const extraitsDe = (i: number) => extraits.filter((e) => e.piece === i + 1).map((e) => ({ ...e, regle: `montre:${pendant(e.des)}` }));
+const feuille = (i: number) =>
+  [
+    `lu:1 lecture:${lue(i)}-${lue(i)}`,
+    points.some((p) => p.piece === i + 1) ? "" : "gris:1",
+    ...FACES.map((des) => `${extraits.some((e) => e.piece === i + 1 && e.des === des) ? "face" : "retiree"}:${pendant(des)}`),
+  ].join(" ");
+/** Sur téléphone, trois pièces par ligne, dans l'ordre où elles se lisent. */
+const PLACES = [0, 3, 4, 1, 2, 5];
 const place = (i: number) => {
-  const k = autres.indexOf(i);
-  return k < 0 ? `--n:${rangFace(i)};--l:${rangFace(i) + 1};--k:1` : `--l:${Math.floor(k / 2) + 1};--k:${(k % 2) + 2}`;
+  const k = PLACES[i] ?? 0;
+  return `--n:${rangFace(i)};--l:${Math.floor(k / 3) + 1};--k:${(k % 3) + 1}`;
 };
 const regle = (p: Point) =>
-  p.etat === "vide" ? `manque:${MANQUE}` : p.etat === "suspens" ? `rempli:${p.des} doux:${p.des}-${fin - 1} ecart:${fin}` : `rempli:${p.des} neuf:${p.des}-${p.des}`;
+  p.etat === "vide" ? `manque:${MANQUE}` : p.etat === "suspens" ? `rempli:${p.des} doux:${p.des}-${fin - 1} ecart:${fin}` : `rempli:${p.des} neuf:${p.des}-${p.des}${p.etat === "preciser" ? ` doux:${p.des}` : ""}`;
 ---
 
 <div class:list={["devis", { arrive }]} data-poste>
   {
-    !arrive && (
-      <ul class="recus" aria-label={recus} data-classes={`vrac:0-0 aligne:1 confronte:${fin}`} class:list={classesA(`aligne:1 confronte:${fin}`, fin)}>
-        {cas.pieces.map((p, i) => {
-          const e = extraits.find((x) => x.piece === i + 1);
-          return (
-            <li class:list={classesA(feuille(i), fin)} data-classes={feuille(i)} data-bouge style={`--r:${i + 1};${place(i)}`}>
-              <a class="piece" href={`#piece-${i + 1}`} data-ouvrir>
-                <span class="visuellement-cache">Ouvrir </span>
-                <span class="brut">{p.fichier}</span>
-                <span class="propre">
-                  <b>{p.case!.nom}</b>
-                  <small>{p.case!.detail}</small>
+    arrive ? (
+      <a class="piece tarif" href="#piece-arrivee" data-ouvrir data-arrivant>
+        <small>{tarif.de}</small>
+        <b class="combien">{typo(tarif.combien)}</b>
+        <span class="unite">{typo(tarif.unite)}</span>
+        <span class="note">{typo(tarif.note)}</span>
+        <small class="quand">{typo(cas.arrivee.arrive!)}</small>
+      </a>
+    ) : (
+      <ul class="recus" aria-label={recus} data-classes="vrac:0-0 aligne:1" class:list={classesA("aligne:1", fin)}>
+        {cas.pieces.map((p, i) => (
+          <li class:list={classesA(feuille(i), fin)} data-classes={feuille(i)} data-bouge style={`--r:${i + 1};${place(i)}`}>
+            <a class="piece" href={`#piece-${i + 1}`} data-ouvrir>
+              <span class="visuellement-cache">Ouvrir </span>
+              <span class="brut">{p.fichier}</span>
+              <span class="propre">
+                <b>{p.case!.nom}</b>
+                <small>{p.case!.detail}</small>
+              </span>
+              {extraitsDe(i).map((e) => (
+                <span class:list={["extrait", classesA(e.regle, fin)]} data-classes={e.regle}>
+                  <small class="ou">{e.ou}</small>
+                  <span class="quoi">{e.quoi}</span>
+                  <b class="combien">{typo(e.combien)}</b>
                 </span>
-                {e && (
-                  <span class="extrait">
-                    <small class="ou">{e.ou}</small>
-                    <span class="quoi">{e.quoi}</span>
-                    <b class="combien">{typo(e.combien)}</b>
-                  </span>
-                )}
-              </a>
-            </li>
-          );
-        })}
+              ))}
+            </a>
+          </li>
+        ))}
       </ul>
     )
   }
   <ol class="points" aria-label={liste}>
     {
       points.map((p, i) => {
-        const venue = arrive && !!p.attendu;
-        const valeur = venue ? cas.arrivee.arrive : (arrive && (p.fin ?? p.fin_valeur)) || p.valeur;
-        const source = arrive && p.fin ? p.fin_source : p.source;
-        const lien = venue ? "#piece-arrivee" : p.piece ? `#piece-${p.piece}` : undefined;
+        const valeur = arrive && p.reserve ? undefined : (arrive && p.fin_valeur) || p.valeur;
+        const source = (arrive && p.fin_source) || p.source;
+        /* Une réponse du client, le mercredi, n'est dans aucune des pièces à ouvrir. */
+        const lien = p.piece && source === p.source ? `#piece-${p.piece}` : undefined;
         const Balise = lien ? "a" : "span";
         return (
           <li
-            class:list={arrive ? ["rempli", { attend: p.fin || venue, dernier: venue }] : classesA(regle(p), fin)}
+            class:list={arrive ? [p.reserve ? "reserve" : "rempli", { doux: p.etat === "preciser" && !p.fin_valeur }] : classesA(regle(p), fin)}
             data-classes={arrive ? undefined : regle(p)}
             style={`--i:${i}`}
           >
@@ -105,17 +123,17 @@ const regle = (p: Point) =>
                 <span class="long">{p.nom}</span>
                 <span class="mini">{p.mini ?? p.nom}</span>
               </span>
-              <span class="etat">{p.etat === "vide" ? vide : p.etat === "suspens" ? suspens : ""}</span>
+              <span class="etat">{arrive ? p.reserve : p.etat === "vide" ? vide : p.etat === "suspens" ? suspens : ""}</span>
             </span>
             {valeur && (
-              <Balise class:list={["feuille", { piece: lien }]} href={lien} data-ouvrir={lien ? "" : undefined} data-arrivant={venue ? "" : undefined}>
+              <Balise class:list={["feuille", { piece: lien }]} href={lien} data-ouvrir={lien ? "" : undefined}>
                 <b class="nom">
                   <span class="long">{p.nom}</span>
                   <span class="mini">{p.mini ?? p.nom}</span>
                 </b>
                 <span class="valeur">
                   <span class="long">{typo(valeur)}</span>
-                  <span class="mini">{typo(arrive && (p.fin || p.fin_valeur || venue) ? valeur : (p.courte ?? valeur))}</span>
+                  <span class="mini">{typo((arrive && p.fin_courte) || p.courte || valeur)}</span>
                 </span>
                 {source && <small class="source">{source}</small>}
               </Balise>
@@ -137,7 +155,7 @@ const regle = (p: Point) =>
     line-height: 1.15;
   }
   .arrive {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 0.4fr) minmax(0, 1fr);
   }
   .recus,
   .points {
@@ -241,7 +259,7 @@ const regle = (p: Point) =>
     color: #c0cbd1;
   }
 
-  /* À la fin, deux pièces s'ouvrent à la bonne ligne, l'une au-dessus de l'autre. */
+  /* Deux pièces s'ouvrent à la bonne ligne, l'une au-dessus de l'autre. */
   .recus li {
     grid-area: var(--r) / 1;
   }
@@ -255,7 +273,7 @@ const regle = (p: Point) =>
   .face .propre {
     display: none;
   }
-  .face .extrait {
+  .face .extrait.montre {
     display: grid;
     align-content: center;
     gap: 0.15rem;
@@ -392,17 +410,38 @@ const regle = (p: Point) =>
     outline-offset: 2px;
   }
 
-  /* Vendredi, dans le hall clair : le relevé descend dans sa case, et les deux autres points se remplissent avec lui. */
-  .arrive .feuille {
-    background: #fff;
-  }
-  .arrive .dernier .feuille {
+  /* Jeudi, dans le hall clair : le tarif est là, et deux cases restent ouvertes, celles de ses réserves. */
+  .tarif {
+    container-type: inline-size;
+    position: relative;
+    display: grid;
+    align-content: center;
+    gap: 0.2rem;
+    min-width: 0;
+    padding: 0.8rem 1rem 0.8rem 1.2rem;
     background: var(--jour-texte);
     box-shadow: inset 0.3rem 0 0 var(--cyan);
     color: #fff;
+    text-decoration: none;
   }
-  .arrive .dernier .valeur {
+  .tarif small {
     color: #d6dee2;
+  }
+  .tarif .combien {
+    font-size: min(2.75rem, 21cqi);
+    font-stretch: 112%;
+  }
+  .tarif .unite {
+    font-weight: 580;
+  }
+  .tarif .note {
+    margin-top: 0.7rem;
+  }
+  .arrive .feuille {
+    background: #fff;
+  }
+  .arrive .doux .feuille {
+    background: #dde4e8;
   }
   .arrive .place {
     background: none;
@@ -412,25 +451,10 @@ const regle = (p: Point) =>
   .arrive .etat {
     display: block;
     color: var(--texte);
+    font-weight: 580;
   }
-  :global(.anime) .arrive:not(.rempli) .attend .feuille {
+  :global(.anime) .arrive:not(.rempli) .tarif {
     visibility: hidden;
-    clip-path: inset(0 100% 0 0);
-  }
-  :global(.anime) .arrive:not(.rempli) .attend .place {
-    visibility: inherit;
-  }
-  :global(.anime) .arrive li.attend .feuille {
-    transition-delay: 1s;
-  }
-  :global(.anime) .arrive li.attend .place {
-    transition: visibility 0s 1.3s;
-  }
-  :global(.anime) .arrive li.dernier .place {
-    transition: none;
-  }
-  :global(.anime) .arrive li.dernier .feuille {
-    transition: none;
   }
 
   @media (max-width: 52rem) {
@@ -441,9 +465,6 @@ const regle = (p: Point) =>
       height: clamp(15.4rem, 43.5svh, 23rem);
       font-size: 0.8125rem;
       line-height: 1.13;
-    }
-    .arrive {
-      grid-template-rows: minmax(0, 1fr);
     }
     .recus {
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -505,9 +526,9 @@ const regle = (p: Point) =>
     }
     /* Les deux extraits : une ligne chacun, les montants l'un sous l'autre. */
     .recus .face {
-      grid-area: var(--l) / 1 / auto / -1;
+      grid-area: calc(var(--n) + 1) / 1 / auto / -1;
     }
-    .face .extrait {
+    .face .extrait.montre {
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
       gap: 0 0.6rem;
@@ -524,15 +545,32 @@ const regle = (p: Point) =>
       padding-right: 0.3rem;
       font-size: min(1.5rem, 7cqi);
     }
+    .tarif {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.1rem 0.6rem;
+      padding: 0.3rem 0.8rem 0.3rem 1rem;
+    }
+    .tarif .combien {
+      grid-area: 1 / 1 / span 2;
+      align-self: center;
+      padding: 0;
+      font-size: min(2rem, 9cqi);
+    }
+    .tarif .unite {
+      grid-area: 3 / 1;
+    }
+    .tarif small,
+    .tarif .note {
+      grid-column: 2;
+      margin: 0;
+      text-align: right;
+    }
   }
   /* Sur un petit téléphone, la source se lit à la couleur de la pièce et à l'ouverture. */
   @media (max-width: 52rem) and (max-height: 46rem) {
     .devis {
       grid-template-rows: minmax(0, 1fr) minmax(0, 2fr);
       gap: 0.4rem;
-    }
-    .arrive {
-      grid-template-rows: minmax(0, 1fr);
     }
     .source {
       display: none;

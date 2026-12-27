@@ -6,7 +6,8 @@ import type { Etat } from "../vues";
 
 /*
   Le devis incomplet : douze cadres debout, en enfilade devant la porte du hall clair, un par point que la compagnie demande. Un point
-  rempli, et son panneau descend dans le sol : le jour avance d'un cadre vers le visiteur. Deux restent fermés, un reste à moitié.
+  rempli, et son panneau descend dans le sol : le jour avance d'un cadre vers le visiteur. Deux restent fermés, un reste à moitié. Le
+  jeudi, le tarif passe quand même, au-dessus des trois panneaux qui dépassent encore : ses réserves.
 */
 
 interface Cadre {
@@ -34,8 +35,10 @@ const JOUR_L = L - 2 * E;
 const JOUR_H = H - E;
 /** Du plus proche de la porte au plus proche du visiteur. */
 const PLACE = [...Array.from({ length: FAITS }, (_, i) => PORTE_1 - 0.34 - i * 0.7), 52.55, 51.55, 50.55];
-/** Le lendemain, la même enfilade dans le hall clair, dans le même ordre. */
-const lendemain = (i: number) => 71.7 - i * 0.46;
+/** Le jeudi, la même enfilade dans le hall clair, dans le même ordre. */
+const jeudi = (i: number) => 71.7 - i * 0.46;
+/** Ce jour-là, les trois derniers panneaux sont baissés en escalier : chaque mot se lit au-dessus du précédent. */
+const MARCHES = [0.34, 0.54, 0.74];
 /** Désordre des cadres avant l'alignement : écart en largeur, puis rotation en degrés. */
 const VRAC = [0, 0.12, -0.16, 0.2, -0.1, 0.17, -0.2, 0.09, -0.15, 0.24, -0.2, 0.16];
 const TOURNE = [0, 4, -5, 3, 6, -4, 5, -6, 4, -7, 6, -5];
@@ -112,7 +115,8 @@ export default function creer(leger: boolean): Scene {
         float encre = texture2D(map, vMapUv).r * step(0.5, debout.z);
         float lueur = vPale > 1.0 ? (vPale - 1.0) * smoothstep(0.85, 1.25, vMonde.y) : vPale;
         float papier = mix(0.2 + 0.055 * vMonde.y, 0.88, lueur) * mix(0.75, 1.0, debout.z);
-        papier = mix(papier, 0.9, jour);
+        /* Dans le hall clair, le panneau le plus proche est le plus clair : les trois marches se distinguent. */
+        papier = mix(papier, 0.8 + 0.14 * clamp(vPale, 0.0, 1.0), jour);
         outgoingLight = vec3(0.94, 0.98, 1.0) * papier * (1.0 - encre * 0.95);`,
     }),
     N,
@@ -178,14 +182,14 @@ export default function creer(leger: boolean): Scene {
   const lus = instances(filet(), allume(), 4);
   const forces = [0, 1, 2].map(() => ({ value: 0 }));
   const attentes = forces.map((f) => new Mesh(filet(), allume(f)));
-  /* Le point 4 : un trait en travers du passage, au ras du sol. */
-  const trait = new Mesh(piece(new BoxGeometry(JOUR_L, 0.012, 0.036), 0), allume({ value: 0.55 }));
+  /* La surface et le chiffre d'affaires : un trait en travers du passage, au ras du sol, tant que le client n'a pas répondu. */
+  const traits = [0, 1].map(() => new Mesh(piece(new BoxGeometry(JOUR_L, 0.012, 0.036), 0), allume({ value: 0.55 })));
 
-  /* Le relevé, qui arrive le lendemain. */
+  /* Le tarif indicatif, qui arrive le jeudi. */
   const papier = toile(CASE, HAUT * 1.4, leger ? 0.75 : 1);
-  const releve = new Mesh(piece(new PlaneGeometry(0.62, (0.62 * HAUT * 1.4) / CASE).translate(0, (0.31 * HAUT * 1.4) / CASE, 0), 0), papierClair(papier.texture));
-  releve.castShadow = true;
-  groupe.add(cadres, panneaux, nappe, voiles, bouchon, lus, ...attentes, trait, releve);
+  const tarif = new Mesh(piece(new PlaneGeometry(0.62, (0.62 * HAUT * 1.4) / CASE).translate(0, (0.31 * HAUT * 1.4) / CASE, 0), 0), papierClair(papier.texture));
+  tarif.castShadow = true;
+  groupe.add(cadres, panneaux, nappe, voiles, bouchon, lus, ...attentes, ...traits, tarif);
   groupe.traverse((m) => (m.frustumCulled = false));
 
   const M = new Matrix4();
@@ -235,7 +239,7 @@ export default function creer(leger: boolean): Scene {
     if (page.arrive === undefined) arrivee = 0;
     else if (fige) arrivee = 1;
     else if (apres && etat.voile < 0.45) arrivee = Math.min(1, arrivee + dt / 2.6);
-    /* La porte passée, l'enfilade est derrière le visiteur. Elle l'attend plus loin, le lendemain. */
+    /* La porte passée, l'enfilade est derrière le visiteur. Elle l'attend plus loin, le jeudi. */
     groupe.visible = apres || s0 < PORTE_1 + 2.2;
     if (!groupe.visible) return null;
 
@@ -254,7 +258,7 @@ export default function creer(leger: boolean): Scene {
     const aligne = fait(0, 0, 0.7);
     d!.cadres.forEach((q, i) => {
       /* Ouvrir : les neuf avancent d'un pas dans la porte, les trois restent en arrière. */
-      const s = apres ? lendemain(i) : PLACE[i]! + (choix === 1 && i < FAITS ? effet * 1.7 : 0);
+      const s = apres ? jeudi(i) : PLACE[i]! + (choix === 1 && i < FAITS ? effet * 1.7 : 0);
       place[i] = s;
       /* La course : les trois panneaux fermés s'effacent sur le côté, sans s'ouvrir. */
       const ecart = apres || i < FAITS ? 0 : doux(borne((s0 - 46.9) / 2.4)) * (2.5 + (i - FAITS) * 0.12);
@@ -264,7 +268,7 @@ export default function creer(leger: boolean): Scene {
       voiles.setMatrixAt(i, M);
 
       let o = 0;
-      if (apres) o = q.etat === "vide" && q.n !== d!.cadres[N - 1]!.n ? 1 : i === N - 1 ? doux(borne((arrivee - 0.42) / 0.4)) : i === FAITS ? 0.5 + 0.5 * doux(borne((arrivee - 0.62) / 0.38)) : 1;
+      if (apres) o = i < FAITS ? 1 : MARCHES[i - FAITS]! * doux(borne((arrivee - (i - FAITS) * 0.07) / 0.34));
       else if (q.des) {
         const rang = rangs[q.des]!++;
         const retard = 0.55 * Number(q.des === 1) + 0.12 + rang * 0.42;
@@ -290,7 +294,7 @@ export default function creer(leger: boolean): Scene {
     /* Un panneau s'éclaire quand le jour est juste derrière lui. */
     for (let i = 0; i < N; i++) {
       const devant = i === 0 ? 1 : suiteDe(ouvert, i);
-      const lueur = apres ? 0 : i < FAITS + 1 ? devant * (1 - 0.35 * Number(i === FAITS)) : i === FAITS + 1 && demi > 0.01 ? 1 + 0.6 * demi : 0;
+      const lueur = apres ? Math.max(0, i - FAITS) / 2 : i < FAITS + 1 ? devant * (1 - 0.35 * Number(i === FAITS)) : i === FAITS + 1 && demi > 0.01 ? 1 + 0.6 * demi : 0;
       cases.setXYZ(i, (i % 4) / 4, -Math.floor(i / 4) / 3, lueur);
     }
 
@@ -304,27 +308,32 @@ export default function creer(leger: boolean): Scene {
       if (choix === 0) force = va(force, 1, effet);
       else if (choix === 1) force = va(force, 0.3, effet);
       else force = va(force, suspens ? 0 : 1, effet);
-      if (apres) force = 1 - doux(borne((arrivee - (suspens ? 0.7 : 0.45)) / 0.3));
-      if (apres && k === 1) force = 0;
+      /* Le jeudi, les deux réserves restent allumées. */
+      if (apres) force = suspens ? 0 : 0.55 + 0.25 * k;
       forces[k]!.value = force;
       m.visible = force > 0.02;
       cadres.getMatrixAt(i, m.matrix);
       m.matrixAutoUpdate = false;
       m.matrixWorldNeedsUpdate = true;
     });
-    const quatre = d!.cadres.findIndex((q) => q.confirmer);
-    trait.visible = !apres && ouvert[quatre]! > 0.8;
-    trait.position.set(x, JOUR_H * (1 - ouvert[quatre]! * 1.01) + 0.006, -place[quatre]!);
+    let k = 0;
+    d!.cadres.forEach((q, i) => {
+      const trait = q.confirmer ? traits[k++] : undefined;
+      if (!trait) return;
+      trait.visible = !apres && ouvert[i]! > 0.8;
+      trait.position.set(x, JOUR_H * (1 - ouvert[i]! * 1.01) + 0.006, -place[i]!);
+    });
 
     nappe.visible = voiles.visible = bouchon.visible = !apres;
     nappe.position.set(x, 0.008, -(PORTE_1 - 0.1 - longueur / 2));
     bouchon.position.set(x, 0, -(PORTE_1 - 0.34));
 
-    /* Le lendemain : le relevé arrive par le visiteur et se pose au pied du cadre qu'il ouvre. */
-    const t = doux(borne(arrivee / 0.45));
-    releve.visible = apres && arrivee > 0;
-    releve.position.set(x + va(0.2, 0.86, t), va(0.95, 0.012, t), -va(s0 + 1.2, place[N - 1]! - 0.24, t));
-    releve.rotation.set(-9 * RAD, -14 * RAD * t, 0, "YXZ");
+    /* Le jeudi : le tarif vient du fond, passe au-dessus des panneaux baissés, puis se pose devant le visiteur. */
+    const vol = doux(borne((arrivee - 0.16) / 0.52));
+    const pose = doux(borne((arrivee - 0.62) / 0.36));
+    tarif.visible = apres && arrivee > 0.16;
+    tarif.position.set(x + 0.52 * pose, va(1.4, 0.012, pose), -(va(place[0]! + 0.4, place[N - 1]! - 0.3, vol) - 0.55 * pose));
+    tarif.rotation.set(-9 * RAD * pose, -14 * RAD * pose, 0, "YXZ");
 
     for (const m of [cadres, panneaux, voiles, lus]) m.instanceMatrix.needsUpdate = true;
     cases.needsUpdate = true;
