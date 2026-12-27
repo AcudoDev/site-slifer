@@ -1,31 +1,32 @@
 # Des conclusions d'appel à signer. Un renvoi garde son numéro de première instance, une phrase dit plus que sa pièce.
 metier: avocats
-ordre: 2
+ordre: 1
 nom: Le renvoi faux
 
 seo:
   titre: Vérifier chaque renvoi aux pièces avant de signer
-  description: Un dossier repris en appel, neuf renvois, douze pièces. Un numéro mène à la mauvaise pièce, une phrase dit plus que la sienne. Suivez chaque renvoi, puis décidez.
+  description: Un dossier repris en appel, neuf renvois, douze pièces. Un numéro mène à la mauvaise pièce, une phrase dit plus que la sienne. En face, une citation est coupée.
 partage:
   titre: Neuf renvois. Un seul dit plus que sa pièce.
-  description: Des conclusions d'appel à signer, des renvois recopiés de la première instance. Suivez chaque renvoi, puis décidez de la phrase qui reste. Exemple fictif.
+  description: Des conclusions d'appel à signer, des renvois recopiés de la première instance. Suivez chaque renvoi, décidez, puis voyez ce qui ne tient pas en face. Exemple fictif.
 
 hero:
   titre: Le renvoi faux, vous le trouvez avant votre confrère.
-  texte: Votre logiciel vérifie que la pièce n° 9 existe. Ici, on vérifie qu'elle dit bien ce que vous écrivez. Vous avez repris ce dossier en appel, et le délai pour conclure expire vendredi.
-  texte_court: Votre logiciel vérifie que la pièce n° 9 existe. Ici, on vérifie qu'elle dit bien ce que vous écrivez.
+  texte: "Au mieux, votre logiciel vérifie que la pièce n° 9 existe. Ici, on vérifie qu'elle dit bien ce que vous écrivez. Conclusions adverses notifiées le 18 mars : vous avez trois mois, jusqu'au vendredi 18 juin 2027 (article 909 du Code de procédure civile)."
+  texte_court: Au mieux, votre logiciel vérifie que la pièce n° 9 existe. Ici, on vérifie qu'elle dit bien ce que vous écrivez.
   bouton: Ouvrir le dossier
   mention: Exemple fictif, inventé pour la démonstration
 
-# Durée mesurée sur ces vingt et un fichiers : nos neuf renvois, les huit affirmations d'en face, le fichier Word et le relevé.
-temps: 4 minutes 08
+# Durée mesurée sur ces vingt et un fichiers : nos neuf renvois, les sept affirmations d'en face, le fichier Word, le relevé, les douze copies
+# au nouveau cachet, la forme des attestations et les messages.
+temps: 7 minutes 14
 
 envoi:
   dossier: Varnelle, dossier fictif
   decor: Neuf fils relient les phrases des conclusions à leurs pièces. Un seul est détendu, celui qui mène à la lettre du bailleur.
   lien_messages: L'e-mail reçu
   titre_messages: L'e-mail de Me Ferdelance
-  client: "Le toit de la Librairie Varnelle a fui. Le tribunal lui a donné raison en partie, et son bailleur, la SCI Grangevent, a fait appel. Vous avez repris le dossier après Me Dorvanne."
+  client: "Le toit de la Librairie Varnelle a fui. Le tribunal lui a donné raison en partie, et son bailleur, la SCI Grangevent, a fait appel. En reprenant le dossier de Me Dorvanne, vous avez refait le bordereau : dix-neuf pièces de plus, et un ordre nouveau."
   messages:
     - quand: Mercredi 16 juin 2027, 18 h 40
       texte: Voici la partie sur la toiture, avec ses douze pièces et le bordereau d'appel. Je suis parti des écritures de Me Dorvanne en première instance. Le délai pour conclure expire vendredi. Je joins aussi l'extrait de Me Corvandier auquel il faut répondre, et ses cinq pièces. Me Ferdelance
@@ -33,7 +34,7 @@ envoi:
 # La première étape est le dossier tel qu'il arrive. À la dernière, un seul fil reste détendu.
 etapes:
   - phrase: Neuf renvois recopiés. C'est vous qui signez.
-    preuve: Ils viennent de la première instance. Le bordereau, lui, a changé.
+    preuve: "Ils datent de la première instance. Vous avez refait le bordereau depuis."
     etat: 9 renvois à relire
   - phrase: Les neuf numéros existent au bordereau.
     preuve: "Un contrôle des numéros s'arrête là : rien à signaler."
@@ -77,7 +78,7 @@ poste:
     phrases: Affirmations de Me Corvandier et leurs pièces
     liste: "Pièces d'en face et réponse préparée"
     conclusions: Conclusions Corvandier.pdf
-    bilan: "Cinq tiennent, trois non"
+    bilan: "Quatre tiennent, trois non"
     reponse: "Trois alinéas : le bail entier, vos e-mails, le couvreur"
     reponse_court: "Bail entier, e-mails, couvreur"
     lignes:
@@ -86,8 +87,7 @@ poste:
       - { phrase: Couvreur relancé deux fois, court: Couvreur relancé, n: 2, fichier: Piece adverse 2.pdf, passage: "« Je vous relance pour la fuite »" }
       - { phrase: "La librairie a refusé l'accès", court: Accès refusé, passage: Aucune pièce citée, passage_court: Aucune pièce }
       - { phrase: La gouttière pleine de feuilles, court: Gouttière pleine, n: 3, fichier: Piece adverse 3.jpg, passage: Photo du 3 mars 2025 }
-      - { phrase: Une réparation suffit, court: Une réparation suffit, n: 4, ecart: true, fichier: Piece adverse 4.pdf, passage: Le devis ne le dit nulle part, passage_court: Pas au devis }
-      - { phrase: "Ardoises défectueuses : 8 940 € HT", court: "Ardoises, 8 940 € HT", n: 4, fichier: Piece adverse 4.pdf, passage: "« Total HT : 8 940,00 € »" }
+      - { phrase: "Une réparation suffit, à 8 940 € HT", court: Une réparation suffit, n: 4, ecart: true, fichier: Piece adverse 4.pdf, passage: "Le prix y est, pas « suffit »", passage_court: Pas au devis }
       - { phrase: "Sommes d'argent réglées", court: Sommes réglées, n: 5, fichier: Piece adverse 5.pdf, passage: "« 22 387,60 € », 21 janvier 2027" }
 # Ce que la scène 3D écrit : des mots courts, sur deux lignes, et le numéro.
 scene:
@@ -105,7 +105,7 @@ scene:
     - { mots: [Le bailleur, a reconnu], n: 9, piece: 9 }
     - { mots: [De l'eau sur, les rayonnages], n: 11, piece: 11 }
     - { mots: [Toit bâché, "1 284,60 €"], n: 12, piece: 12 }
-  # La phrase qui dépasse sa pièce, sa lettre retournée, puis ce qu'elle devient selon la décision. La troisième la garde.
+  # La phrase qui dépasse sa pièce, sa lettre retournée, puis ce qu'elle devient selon la décision. La troisième la supprime.
   doute: 7
   lettre: { titre: Lettre du bailleur, mots: [ne vaut pas, reconnaissance] }
   issues:
@@ -122,7 +122,6 @@ scene:
       - { mots: [La librairie, a refusé l'accès] }
       - { mots: [Gouttière pleine, de feuilles], n: 3 }
       - { mots: [Une réparation, suffit], n: 4, ecart: true }
-      - { mots: [Ardoises, "8 940 € HT"], n: 4 }
       - { mots: [Sommes d'argent, réglées], n: 5 }
     reponse:
       titre: Votre réponse
@@ -135,7 +134,7 @@ arrivee:
   nom: Réponse
   absent: à venir
   fichier: Préparée le mercredi 16 juin 2027, exemple fictif
-  annonce: La réponse à Me Corvandier rejoint le dossier. Sur ses huit affirmations, cinq tiennent et trois ne tiennent pas.
+  annonce: La réponse à Me Corvandier rejoint le dossier. Sur ses sept affirmations, quatre tiennent et trois ne tiennent pas.
   papier:
     de: "RÉPONSE À ME CORVANDIER"
     nature: "Projet à relire, en réponse à ses conclusions du 18 mars 2027"
@@ -143,20 +142,11 @@ arrivee:
       - "SARL Librairie Varnelle / SCI Grangevent"
       - Mercredi 16 juin 2027
     lignes:
-      - ["La SCI Grangevent cite l'article 8 du bail en s'arrêtant avant la fin de la phrase. Le bail dit : « Le preneur entretient les gouttières et les chéneaux situés au-dessus de la vitrine. Ceux du toit restent à la charge du bailleur » (pièce n° 1, article 8.1, page 4). Il ajoute : « Les grosses réparations, toiture comprise, restent à la charge du bailleur » (pièce n° 1, article 8.2, page 4). Quant à la gouttière de la vitrine, le couvreur qui a visité le toit le 12 février 2025 y a vu « quelques feuilles, sans lien avec l'infiltration : elle est de l'autre côté du faîtage » (pièce n° 10, page 1)."]
-      - ["La SCI Grangevent affirme aussi que la librairie a refusé à son couvreur l'accès au local. Elle ne cite aucune pièce. Dans les échanges versés aux débats, elle donne une autre explication : « Le couvreur est débordé. Je le relance » (16 novembre 2023, pièce n° 4, page 7). La librairie, elle, réclame ce passage : « Merci de me dire quand quelqu'un vient » (25 novembre 2023, page 6) ; « Nous sommes ouverts tous les jours jusqu'à 19 h, il suffit d'appeler avant » (19 décembre 2023, page 3) ; « Le couvreur n'est pas venu. Que comptez-vous faire ? » (9 janvier 2024, page 2). La bailleresse répond : « Je reviens vers vous dès que possible » (22 janvier 2024, page 1). Aucun de ses messages ne parle d'un refus d'accès."]
-      - ["Enfin, le devis produit ne dit pas qu'une réparation suffit. Il chiffre un remplacement d'ardoises « au fur et à mesure » et porte cette mention : « Devis établi depuis la cour, sans montée sur le toit » (pièce adverse n° 4). Le couvreur qui a visité la toiture, bâche déposée, conclut à l'inverse : « La couverture du versant nord est à refaire entièrement. Remplacer les ardoises une à une n'aurait pas de sens dans cet état » (pièce n° 10, page 2)."]
-      - ["À demander avant de vous en servir. Vos e-mails s'arrêtent au 22 janvier 2024. Un couvreur de la SCI s'est-il présenté ensuite, et quand ? Seule Mme Marquenne peut le dire."]
-      - ["Ses huit affirmations, une par une."]
-      - ["A1. Un bail de neuf années, du 1er mars 2021. Pièce adverse n° 1 : tient."]
-      - ["A2. L'entretien des écoulements à la charge de la locataire. Pièce adverse n° 1, page 4 : **citation coupée**, la suite dit autre chose."]
-      - ["A3. Un couvreur relancé les 16 novembre et 6 décembre 2023. Pièce adverse n° 2 : tient. Rien n'y montre qu'il est venu."]
-      - ["A4. L'accès refusé au couvreur. **Aucune pièce citée**, et vos e-mails vont dans l'autre sens."]
-      - ["A5. La gouttière de la vitrine encombrée le 3 mars 2025. Pièce adverse n° 3 : tient. La photo est prise après le sinistre."]
-      - ["A6. « Une réparation suffit. » Pièce adverse n° 4 : **le devis ne le dit pas**."]
-      - ["A7. 8 940 euros hors taxes pour les ardoises. Pièce adverse n° 4 : tient, pour le versant nord seul."]
-      - ["A8. Les sommes d'argent réglées le 21 janvier 2027. Pièce adverse n° 5 : le virement de 22 387,60 € tient. Le total dû est à vérifier dans le jugement, qui n'était pas joint."]
-  lu: Cinq affirmations tiennent, et le relevé le dit. Les trois autres ont leur réponse, avec vos pièces et leurs pages.
+      - ["L'appelante cite l'article 8 du bail en coupant la phrase. Le texte entier est : « Le preneur entretient les gouttières et les chéneaux situés au-dessus de la vitrine. Ceux du toit restent à la charge du bailleur » (pièce n° 1, article 8.1, page 4). L'article 8.2 ajoute : « Les grosses réparations, toiture comprise, restent à la charge du bailleur » (pièce n° 1, page 4). La photographie du 3 mars 2025 montre la gouttière de la vitrine, après le sinistre du 10 décembre 2024 (pièce adverse n° 3). Le couvreur venu le 12 février 2025 a écrit de cette gouttière : « Quelques feuilles, sans lien avec l'infiltration : elle est de l'autre côté du faîtage » (pièce n° 10, page 1)."]
+      - ["L'appelante affirme ensuite que la librairie a refusé l'accès à son couvreur. Elle ne cite aucune pièce, et ses propres messages au couvreur n'en disent rien (pièce adverse n° 2). Les échanges entre les parties montrent une locataire qui demande ce passage : « Pouvez-vous envoyer quelqu'un ? » le 4 novembre 2023 (pièce n° 4, page 11), « Merci de me dire quand quelqu'un vient » le 25 novembre (page 6), « Nous sommes ouverts tous les jours jusqu'à 19 h, il suffit d'appeler avant » le 19 décembre (page 3). Le 9 janvier 2024, elle écrit : « Le couvreur n'est pas venu » (page 2)."]
+      - ["L'appelante soutient enfin qu'une réparation suffit. Le devis qu'elle produit chiffre un remplacement d'ardoises, il n'écrit pas que ce remplacement suffit. Il porte cette mention : « Devis établi depuis la cour, sans montée sur le toit » (pièce adverse n° 4). Le couvreur qui a visité la toiture, bâche déposée, conclut : « La couverture du versant nord est à refaire entièrement. Remplacer les ardoises une à une n'aurait pas de sens dans cet état » (pièce n° 10, pages 1 et 2)."]
+      - ["À demander avant de vous en servir. Vos e-mails s'arrêtent au 22 janvier 2024. Un couvreur de la SCI s'est-il présenté ensuite, et quand ? Seule Mme Marquenne peut le dire : le message est prêt."]
+  lu: Quatre affirmations tiennent, et le tableau le dit. Les trois autres ont leur réponse, avec vos pièces et leurs pages.
 # « reçu tel quel » d'abord, « lu » ensuite. Entre deux doubles étoiles : la preuve, surlignée une fois la pièce lue.
 pieces:
   - fichier: Conclusions Varnelle v3 LF.docx
@@ -349,7 +339,7 @@ pieces:
     genre: feuille
     propre: Attestation de M. Bérion, précédent locataire
     date: 28 février 2025
-    lu: "L'auteur, le nombre de fuites et l'année sont ceux de la phrase."
+    lu: "L'auteur, le nombre de fuites et l'année sont ceux de la phrase. Pour la forme, il manque son état civil, son adresse et la pièce d'identité annoncée."
     papier:
       de: ATTESTATION
       nature: M. Bérion, ancien exploitant de la papeterie. Écrite à la main, extrait
@@ -388,7 +378,7 @@ pieces:
     genre: feuille
     propre: Rapport de visite du couvreur
     date: 13 février 2025
-    lu: Le rapport vient du couvreur de la librairie et ne refait entièrement que le versant nord. Cette partie ne le cite nulle part.
+    lu: Le rapport vient du couvreur de la librairie. Il ne dit à refaire entièrement que le versant nord. Cette partie ne le cite nulle part.
     papier:
       de: COUVERTURE ARDALUNE
       nature: Rapport de visite, deux pages. Extrait
@@ -407,7 +397,7 @@ pieces:
     genre: feuille
     propre: Attestation de Mme Tiburce, libraire
     date: 3 mars 2025
-    lu: "Deux renvois mènent ici. L'un est juste : l'eau sur les rayonnages. L'autre cherchait le constat. Remplacer 11 par 6 dans tout le texte aurait cassé le bon."
+    lu: "Deux renvois mènent ici. L'un est juste : l'eau sur les rayonnages. L'autre cherchait le constat. Remplacer 11 par 6 dans tout le texte aurait cassé le bon. L'attestation est tapée : elle est à refaire de sa main."
     papier:
       de: ATTESTATION
       nature: "Mme Tiburce, libraire, salariée de la SARL Librairie Varnelle. Texte tapé, extrait"
@@ -470,7 +460,7 @@ pieces:
     genre: feuille
     propre: Conclusions de Me Corvandier, extrait
     date: 18 mars 2027
-    lu: "Huit affirmations, cinq pièces. Cinq tiennent. Une citation s'arrête trop tôt, une phrase ne vise aucune pièce, et le devis ne dit pas qu'une réparation suffit."
+    lu: "Sept affirmations, cinq pièces. Quatre tiennent. Une citation s'arrête trop tôt, une phrase ne vise aucune pièce, et le devis ne dit pas qu'une réparation suffit."
     papier:
       de: COUR D'APPEL DE MONTCÉLESTE
       nature: "CONCLUSIONS D'APPELANTE N° 1. Extrait, notifiées par le RPVA le jeudi 18 mars 2027"
@@ -563,8 +553,8 @@ pieces:
 
 decision:
   titre: Votre phrase dit plus que la lettre.
-  texte: "La phrase : la SCI « a reconnu que la toiture devait être entièrement refaite ». La lettre, elle, annonce un devis, demandé « par précaution »."
-  avant: "Deux corrections vous attendent dans votre fichier Word, à accepter ou à refuser : « pièce n° 4, page 11 », et le numéro 6 à la place du 11."
+  texte: "La phrase : la SCI « a reconnu que la toiture devait être entièrement refaite ». La lettre annonce un devis, « par précaution »."
+  avant: "Avant tout, les cachets : vos douze pièces portaient celui de Me Dorvanne, et huit un ancien numéro. Les copies à votre cachet sont prêtes. Deux corrections vous attendent aussi dans votre fichier Word."
   doutes:
     - texte: La phrase sur le bailleur
       montant: pièce n° 9
@@ -576,7 +566,7 @@ decision:
       montant: pas cité ici
       fichier: Piece 10.pdf
   question: Que faites-vous de cette phrase ?
-  note: Les trois réponses se plaident, et chacune est déjà écrite. Citer le couvreur peut s'ajouter aux deux autres.
+  note: Garder « a reconnu » n'est pas proposé, la lettre dit le contraire. Citer le couvreur peut s'ajouter à la phrase réécrite.
   voir: Voir ce qui est prêt
   revenir: Revenir à la décision
   choix:
@@ -586,33 +576,33 @@ decision:
       si: Si vous changez de pièce
       joint: changer de pièce et citer le couvreur
       titre: Votre demande s'appuie sur un fait précis.
-      texte: La phrase reprend les mots du couvreur, qui est monté sur le toit. Elle vous attend dans la marge de votre fichier.
+      texte: La phrase reprend les mots du couvreur, qui a visité le toit, bâche déposée.
       risque_titre: À voir en même temps
-      risque: Vous demandez la couverture entière, et ce rapport ne dit à refaire que le versant nord. Garder ou préciser cette demande vous revient. Votre cliente l'a commandé seule, et le juge ne peut pas se fonder exclusivement sur lui (Cour de cassation, chambre mixte, 28 septembre 2012, n° 11-18.710).
+      risque: "Ce rapport ne dit à refaire que le versant nord, et vous demandez la couverture entière : trois façons de les accorder sont écrites. Votre cliente l'a commandé seule, et le juge ne peut pas se fonder exclusivement sur lui (Cour de cassation, chambre mixte, 28 septembre 2012, n° 11-18.710)."
       principal: word_a
-      autres: [releve, cumul, traitement]
+      autres: [releve, demande, messages, face, traitement]
     - onglet: Réécrire
       choix: Je garde la pièce et je change la phrase
       effet: Fidèle à la lettre. L'étendue des travaux reste à prouver.
       si: Si vous changez la phrase
       joint: garder la pièce et changer la phrase
       titre: Le juge ouvre la lettre, et votre phrase tient.
-      texte: "Elle dit ce que dit la lettre : un devis de réfection, demandé par précaution. La réserve y est, votre confrère n'aura pas à la rappeler."
+      texte: "Elle cite la lettre et garde la réserve. Votre confrère n'aura pas à la rappeler."
       risque_titre: À voir en même temps
-      risque: "Vos conclusions n'invoquent plus de reconnaissance. Le titre du paragraphe, « la bailleresse en a tiré les conséquences », est à relire aussi. La lettre n'établit ni l'origine de l'eau ni l'étendue des travaux."
+      risque: "La phrase ne porte plus d'aveu. Il reste un fait : cinq semaines après le sinistre, la bailleresse a demandé un devis de réfection. Le titre du paragraphe, « la bailleresse en a tiré les conséquences », est à relire aussi."
       principal: word_b
-      autres: [releve, cumul, traitement]
-    - onglet: Garder
-      choix: Je garde ma phrase et je prépare la réplique
-      effet: Votre confrère citera la dernière ligne de la lettre. Vous l'attendez.
-      si: Si vous gardez votre phrase
-      joint: garder la phrase et préparer la réplique
-      titre: Quand votre confrère citera la réserve, vous serez prêt.
-      texte: Votre phrase ne bouge pas. La réplique est écrite, et le rapport du couvreur peut s'y ajouter.
-      risque_titre: Ce qui peut revenir
-      risque: "La lettre écarte toute reconnaissance de responsabilité, et le mot « entièrement » n'y est pas. La réplique se notifie avant la clôture : après elle, en principe, aucune conclusion n'est recevable (article 914-3 du Code de procédure civile)."
-      principal: replique
-      autres: [word_c, releve, traitement]
+      autres: [releve, cumul, messages, face, traitement]
+    - onglet: Supprimer
+      choix: Je supprime la phrase
+      effet: Le constat reste. L'étendue des travaux n'a plus d'appui ici.
+      si: Si vous supprimez la phrase
+      joint: supprimer la phrase
+      titre: Votre confrère n'a plus cette phrase à retourner.
+      texte: Le constat du 10 décembre reste dans le paragraphe. Le rapport du couvreur peut la remplacer, ou rester page 12 de l'acte, dans une autre partie.
+      risque_titre: À voir en même temps
+      risque: "Dans cette partie, plus aucune pièce ne dit que le toit est à refaire. Le titre, « la bailleresse en a tiré les conséquences », est à reprendre. La lettre reste citée page 6 de l'acte, pour ce qu'elle dit vraiment, l'annonce d'un devis."
+      principal: word_c
+      autres: [releve, demande, messages, face, traitement]
 
 # Une ligne vide sépare deux paragraphes. « - » ou « 1. » : une liste. Quatre traits bas : un blanc à remplir.
 documents:
@@ -621,21 +611,20 @@ documents:
     detail: Deux corrections à accepter ou à refuser, une phrase prête
     titre: Conclusions Varnelle v3 LF, partie A, à relire.docx
     sous_titre: "Votre fichier d'origine, en suivi des modifications. Tout le reste est inchangé."
-    tableau:
-      colonnes: [Votre texte, Proposé, Dans la marge]
-      lignes: &communes
-        - ["« dès le 4 novembre 2023 (pièce n° 4) »", "(pièce n° 4**, page 11**)", "Le numéro est juste. La pièce compte onze pages, du plus récent au plus ancien, et le signalement est à la dernière."]
-        - ["« Un commissaire de justice l'a constaté le jour même (pièce n° 11). »", "(pièce n° **6**)", "Le n° 11 est l'attestation de Mme Tiburce. L'autre renvoi au n° 11, au point 3, est juste : ne pas remplacer partout."]
     texte: |
       **Paragraphe 2, la phrase sur le bailleur**
 
       Votre texte n'est pas touché : « Par lettre du 16 janvier 2025, la SCI Grangevent a reconnu que la toiture devait être entièrement refaite (pièce n° 9). »
 
-      Dans la marge, la phrase prête pour ce choix :
+      La phrase prête pour ce choix, dans la note jointe :
 
-      **Après sa visite du 12 février 2025, le couvreur a conclu : « La couverture du versant nord est à refaire entièrement. Remplacer les ardoises une à une n'aurait pas de sens dans cet état » (pièce n° 10).**
-
-      Dans la marge aussi : la pièce n° 10 ne vise que le versant nord. Vos conclusions demandent « la couverture entière ».
+      **Le couvreur venu le 12 février 2025 à la demande de la librairie a conclu : « La couverture du versant nord est à refaire entièrement. Remplacer les ardoises une à une n'aurait pas de sens dans cet état. » (pièce n° 10, page 2).**
+    tableau:
+      colonnes: [Votre texte, Proposé, Dans la marge]
+      lignes: &communes
+        - ["« dès le 4 novembre 2023 (pièce n° 4) »", "(pièce n° 4**, page 11**)", "Le numéro est juste. La pièce compte onze pages, et le message est à la dernière."]
+        - ["« Un commissaire de justice l'a constaté le jour même (pièce n° 11). »", "(pièce n° **6**)", "Le n° 11 est l'attestation de Mme Tiburce. Ne pas remplacer tous les « 11 » : l'autre renvoi, au point 3, est juste."]
+        - ["« condamnée à refaire la couverture entière »", À trancher, "Votre couvreur ne le dit que du versant nord."]
   - id: word_b
     nom: Votre fichier Word, corrections proposées
     detail: Deux corrections à accepter ou à refuser, une phrase prête
@@ -646,41 +635,54 @@ documents:
 
       Votre texte n'est pas touché : « Par lettre du 16 janvier 2025, la SCI Grangevent a reconnu que la toiture devait être entièrement refaite (pièce n° 9). »
 
-      Dans la marge, la phrase prête pour ce choix :
+      La phrase prête pour ce choix, dans la note jointe :
 
-      **Par lettre du 16 janvier 2025, la SCI Grangevent a indiqué avoir demandé à une entreprise un devis de réfection de la toiture, « par précaution » et sans reconnaissance de responsabilité (pièce n° 9).**
+      **Par lettre du 16 janvier 2025, la SCI Grangevent a écrit : « Nous avons demandé à une entreprise un devis de réfection de la toiture. » Elle a précisé que cette démarche était faite « par précaution » et ne valait « pas reconnaissance de responsabilité » (pièce n° 9).**
     tableau:
       colonnes: [Votre texte, Proposé, Dans la marge]
       lignes: *communes
   - id: word_c
     nom: Votre fichier Word, corrections proposées
-    detail: Deux corrections, et votre phrase telle quelle
+    detail: Deux corrections à accepter ou à refuser, une phrase à supprimer
     titre: Conclusions Varnelle v3 LF, partie A, à relire.docx
     sous_titre: "Votre fichier d'origine, en suivi des modifications. Tout le reste est inchangé."
     texte: |
       **Paragraphe 2, la phrase sur le bailleur**
 
-      Votre texte, gardé : « Par lettre du 16 janvier 2025, la SCI Grangevent a reconnu que la toiture devait être entièrement refaite (pièce n° 9). »
+      Votre texte n'est pas touché : « Par lettre du 16 janvier 2025, la SCI Grangevent a reconnu que la toiture devait être entièrement refaite (pièce n° 9). »
 
-      Dans la marge : ce que dit la lettre, mot pour mot, et la réplique à préparer.
+      Pour ce choix, la phrase disparaît, sans rien à la place. On lit alors :
+
+      **Un commissaire de justice l'a constaté le jour même (pièce n° 6). Une toiture usée ne se répare pas ardoise par ardoise.**
+
+      À relire avec elle : cette dernière phrase, qui suit maintenant le constat, et le titre du 2, « la bailleresse en a tiré les conséquences ».
     tableau:
       colonnes: [Votre texte, Proposé, Dans la marge]
       lignes: *communes
-  - id: replique
-    nom: La réplique, prête à relire
-    detail: Deux paragraphes, deux pièces
-    titre: Si Me Corvandier cite la réserve de la lettre
+  - id: demande
+    nom: "« Refaire la couverture entière »"
+    detail: Une phrase sans renvoi, plus large que votre rapport
+    titre: Une autre phrase à trancher, à la fin du paragraphe 2
     texte: |
-      La lettre du 16 janvier 2025 réserve la responsabilité de la bailleresse et l'origine de l'infiltration. Elle n'en indique pas moins qu'un « devis de réfection de la toiture » a été demandé à une entreprise (pièce n° 9).
+      Vous écrivez : « et la SCI Grangevent condamnée à refaire la couverture entière ». Aucun renvoi ne l'appuie.
 
-      Si vous citez aussi le couvreur : après sa visite du 12 février 2025, il a conclu : « La couverture du versant nord est à refaire entièrement. Remplacer les ardoises une à une n'aurait pas de sens dans cet état » (pièce n° 10).
-    lignes:
-      - ["Signalé dans la marge", "", "La lettre ne dit pas que la toiture devait être entièrement refaite"]
+      Votre pièce n° 10, page 2, dit : « La couverture du versant nord est à refaire entièrement. » Puis : « Le versant sud demande un simple entretien. »
+    tableau:
+      colonnes: [Votre choix, Le texte, Ce que cela entraîne]
+      lignes:
+        - [Réécrire, "« … condamnée à refaire entièrement la couverture du versant nord (pièce n° 10, page 2). »", "La demande est réduite à un versant. Le titre de la partie, les passages sur l'article 606 et le dispositif sont à relire."]
+        - [Trouver une autre pièce, "Aucun texte possible aujourd'hui : aucune des douze pièces ne dit que le versant sud est à refaire.", "À chercher parmi les pièces n° 13 à 60. Si rien n'est trouvé, cette voie est fermée."]
+        - [Supprimer la fin, "« Le jugement sera donc infirmé en ce qu'il a limité les travaux au remplacement des ardoises défectueuses. »", "La partie ne dit plus ce que la librairie demande à la place. Le dispositif doit le porter."]
   - id: releve
     nom: Le relevé à relire avant de signer
     detail: Neuf renvois, et les mots lus dans la pièce
     titre: Relevé de contrôle, partie A
     sous_titre: Document interne, à ne pas communiquer
+    texte: |
+      **Avant tout, les cachets.** Les douze pièces portaient celui de Me Dorvanne. Pour huit d'entre elles, le numéro n'était plus celui du bordereau : n° 3, 4, 6, 7, 9, 10, 11 et 12. Le juge aurait ouvert la pièce n° 6 et lu « pièce n° 11 ». Les douze copies à votre cachet sont prêtes, vos originaux n'ont pas changé.
+
+      **Deux phrases à trancher.** « A reconnu » (R7), et la demande de « refaire la couverture entière ».
+    telecharger: releve-des-renvois.csv
     tableau:
       colonnes: [Renvoi, Phrase, Dans la pièce, Constat]
       lignes:
@@ -693,58 +695,190 @@ documents:
         - ["**R7, pièce n° 9**", Reconnaissance du bailleur, "« un devis de réfection de la toiture », « par précaution », « Elle ne vaut pas reconnaissance de responsabilité »", "**À vous de trancher**"]
         - ["R8, pièce n° 11", De l'eau sur les rayonnages, "« J'ai trouvé de l'eau sur le sol et sur les rayonnages du fond »", Confirmé]
         - ["R9, pièce n° 12", "Toit bâché, 1 284,60 €", "« Total TTC : 1 284,60 € »", Confirmé]
-    lignes:
-      - ["R6 et R8 portent le même numéro", "", "Seul R6 est faux. Un remplacement automatique casserait R8"]
-      - ["Pièces non citées dans cette partie", "", "N° 3, 7 et 10. Le n° 6 non plus, tant que R6 n'est pas corrigé"]
-      - ["Non vérifié : ce que dit le jugement", "", "La pièce n° 58 n'était pas jointe"]
-      - ["Non vérifié : la bâche « toujours en place »", "", "Aucun renvoi. Dernière trace : reposée le 12 février 2025"]
-      - ["Annexes absentes des fichiers", "", "Les quatre photographies du constat, les copies de pièce d'identité des deux attestations"]
+    groupes:
+      - titre: À savoir aussi
+        lignes:
+          - { nom: R6 et R8 portent le même numéro, note: Seul R6 est faux. Un remplacement automatique casserait R8., fichier: Piece 11.pdf }
+          - { nom: Trois pièces sont incomplètes, note: "N° 6 : les quatre photographies annexées manquent. N° 8 et 11 : ni prénoms, ni naissance, ni adresse complète, ni pièce d'identité. La n° 11 est tapée. Les messages sont prêts." }
+          - { nom: Les pièces non citées dans cette partie, note: "N° 3, 7 et 10. Le n° 6 non plus, tant que R6 n'est pas corrigé." }
+          - { nom: "« Qui a déjà cédé une fois »", note: "Vos pièces en montrent davantage : deux fuites en 2019, une en 2023, puis décembre 2024.", fichier: Piece 8.pdf }
+          - { nom: "« Cette bâche est toujours en place »", note: "Aucune des douze pièces ne le dit pour 2027. À confirmer par Mme Marquenne." }
+          - { nom: Ce qui n'est pas vérifié, note: "Ce que dit le jugement : la pièce n° 58 n'était pas jointe." }
+  - id: face
+    nom: Le même contrôle, en face
+    detail: "Sept affirmations : quatre tiennent, trois non"
+    titre: Conclusions de Me Corvandier, affirmation par affirmation
+    sous_titre: Document interne, à ne pas communiquer
+    telecharger: conclusions-adverses.csv
+    tableau:
+      colonnes: [Il écrit, Pièce citée, Dans la pièce, Constat]
+      lignes:
+        - ["A1. Un bail de neuf années, du 1er mars 2021", Adverse n° 1, "Article 3 : « neuf années entières et consécutives, à compter du 1er mars 2021 »", Tient]
+        - ["**A2. L'entretien des écoulements à la charge de la locataire**", "Adverse n° 1, page 4", "La phrase continue : « situés au-dessus de la vitrine. Ceux du toit restent à la charge du bailleur. »", "**Citation coupée**"]
+        - ["A3. Un couvreur relancé les 16 novembre et 6 décembre 2023", Adverse n° 2, "Deux messages, aux deux dates. Ils ne montrent ni réponse ni passage.", Tient]
+        - ["**A4. L'accès refusé au couvreur**", Aucune, "Vos e-mails vont dans l'autre sens : « Merci de me dire quand quelqu'un vient. »", "**Sans pièce**"]
+        - ["A5. La gouttière de la vitrine encombrée le 3 mars 2025", Adverse n° 3, "Des feuilles, à cette date, après le sinistre. Votre couvreur les dit « sans lien avec l'infiltration ».", Tient pour le fait]
+        - ["**A6. Une réparation suffit, chiffrée à 8 940 euros hors taxes**", Adverse n° 4, "« Devis établi depuis la cour, sans montée sur le toit. » Le montant est exact, pour le versant nord.", "**Le devis ne dit pas « suffit »**"]
+        - ["A7. Les sommes d'argent réglées le 21 janvier 2027", Adverse n° 5, "« 22 387,60 € ». Le total dû se vérifie dans le jugement, qui n'était pas joint.", Tient pour le virement]
+    groupes:
+      - titre: Avant de vous en servir
+        lignes:
+          - { nom: Tranchez votre propre phrase, note: "Reprocher une citation coupée quand « a reconnu » reste dans vos conclusions vous expose au même reproche.", fichier: Piece 9.pdf }
+          - { nom: Le rapport du couvreur se retourne, note: "Il dit aussi que « le versant sud demande un simple entretien », et que « le bailleur n'était pas présent ».", fichier: Piece 10.pdf }
+          - { nom: "Le devis annoncé en janvier 2025 n'est pas produit", note: "La lettre parle d'un devis de réfection. Le seul versé date de février 2027 et ne chiffre qu'un remplacement d'ardoises. Le demander ou non vous revient.", fichier: Piece adverse 4.pdf }
   - id: cumul
     nom: Les deux phrases ensemble
     detail: Si vous voulez la lettre et le couvreur
     titre: Paragraphe 2, la phrase sur le bailleur
     texte: |
-      **Par lettre du 16 janvier 2025, la SCI Grangevent a indiqué avoir demandé à une entreprise un devis de réfection de la toiture, « par précaution » et sans reconnaissance de responsabilité (pièce n° 9).**
+      **Par lettre du 16 janvier 2025, la SCI Grangevent a écrit : « Nous avons demandé à une entreprise un devis de réfection de la toiture. » Elle a précisé que cette démarche était faite « par précaution » et ne valait « pas reconnaissance de responsabilité » (pièce n° 9).**
 
-      **Après sa visite du 12 février 2025, le couvreur a conclu : « La couverture du versant nord est à refaire entièrement. Remplacer les ardoises une à une n'aurait pas de sens dans cet état » (pièce n° 10).**
+      **Le couvreur venu le 12 février 2025 à la demande de la librairie a conclu : « La couverture du versant nord est à refaire entièrement. Remplacer les ardoises une à une n'aurait pas de sens dans cet état. » (pièce n° 10, page 2).**
     groupes:
       - titre: Signalé dans la marge, hors du texte
         lignes:
           - { nom: "Vos conclusions demandent toujours « la couverture entière ».", note: "Le rapport dit du versant sud qu'il « demande un simple entretien ». Garder ou préciser cette demande vous revient.", fichier: Piece 10.pdf }
+  - id: messages
+    nom: Les messages prêts, pour ce qui manque
+    detail: "Rien n'est parti : vous relisez, vous envoyez"
+    a: Mme Marquenne
+    objet: "Votre dossier, quatre questions avant jeudi midi"
+    texte: |
+      Madame,
+
+      Vos conclusions doivent partir vendredi. Nous avons besoin de quatre réponses.
+
+      1. La bâche posée le 12 décembre 2024 est-elle toujours sur le toit aujourd'hui ? Une photo datée nous aiderait.
+      2. La SCI écrit que vous avez refusé l'accès à son couvreur. Un couvreur envoyé par elle s'est-il présenté, à une date quelconque ? Que s'est-il passé ? Avez-vous un écrit ?
+      3. Avez-vous reçu les quatre photographies prises par le commissaire de justice le 10 décembre 2024 ?
+      4. Pouvez-vous nous donner les coordonnées de M. Bérion, et prévenir Mme Tiburce que nous lui écrivons ?
+
+      Répondez comme les choses se sont passées, même si la réponse ne nous arrange pas.
+
+      Cabinet de Me Valtorin
+    groupes:
+      - titre: Prêts aussi
+        lignes:
+          - { nom: Me Ferdelance, note: "Les autres parties de l'acte viennent-elles des mêmes écritures ? Leurs numéros seraient à contrôler avant vendredi." }
+          - { nom: Me Dorvanne et Me Aubrelot, note: "Les annexes manquantes : quatre photographies du constat, deux pièces d'identité." }
+          - { nom: M. Bérion et Mme Tiburce, note: "La forme de leur attestation, jamais les faits : « n'écrivez que ce que vous avez vu ou fait vous-même »." }
+          - { nom: Me Corvandier, note: "Facultatif. Il demande la pièce sur le refus d'accès et le devis annoncé en 2025, et montre ce que vous travaillez." }
   - id: traitement
     nom: Ce qui a été fait
     detail: Chaque contrôle, avec sa preuve
     titre: Ce qui a été fait, avec les preuves
     lignes:
       - [Les vingt et un fichiers ouverts et lus, "", "Le projet, les deux bordereaux, vos douze pièces, l'extrait de Me Corvandier et ses cinq pièces"]
-      - [Les renvois relevés, "", "Neuf, vers les pièces n° 1, 2, 8, 4, 5, 11, 9, 11 et 12"]
-      - [Chaque pièce citée comparée à sa phrase, "", "Six renvois confirmés : pièces n° 1, 2, 8, 5, 11 et 12"]
+      - [Chaque pièce citée comparée à sa phrase, "", "Neuf renvois. Six confirmés : pièces n° 1, 2, 8, 5, 11 et 12"]
       - [Un renvoi juste rendu précis, "", "Pièce n° 4, page 11, e-mail du 4 novembre 2023 à 8 h 52"]
-      - [Les deux bordereaux rapprochés, "", "Huit pièces sur douze ont changé de numéro. Le constat portait le n° 11, il porte le n° 6"]
       - [Une phrase qui dit plus que sa pièce, "", "Pièce n° 9 : « Elle ne vaut pas reconnaissance de responsabilité de notre part »"]
-      - [La facture de bâchage recalculée, "", "180,00 €, 728,50 € et 162,00 € font 1 070,50 € hors taxes. Avec la TVA à 20 %, 1 284,60 €"]
-      - [Votre fichier Word préparé, "", "Deux modifications suivies, trois commentaires. Toutes refusées, votre texte d'origine revient"]
-      - ["Les conclusions d'en face relues", "", "Huit affirmations, cinq pièces, trois points à répondre"]
+      - [Les cachets relevés et refaits, "", "Huit pièces sur douze portaient un ancien numéro. Douze copies au cachet du cabinet, seule la zone du cachet change"]
+      - ["Les attestations contrôlées, article 202", "", "N° 8 et 11 : état civil et adresse incomplets, pièce d'identité absente. La n° 11 est tapée"]
+      - [Votre fichier Word préparé, "", "Deux modifications suivies, six commentaires. Toutes refusées, votre texte d'origine revient"]
+      - ["Les conclusions d'en face relues", "", "Sept affirmations, cinq pièces, trois points à répondre"]
+      - [Les messages écrits, "", "Sept, dont un facultatif. Aucun n'est parti"]
+  # Les renvois à revoir de l'acte entier, par gravité.
+  - id: lot_numeros
+    nom: Les sept mauvaises pièces
+    detail: Le numéro écrit, la bonne pièce
+    titre: Mauvaise pièce, sept renvois
+    sous_titre: À corriger avant de signer
+    telecharger: mauvaises-pieces.csv
+    tableau:
+      colonnes: [Renvoi, La phrase, La pièce citée, À écrire]
+      lignes:
+        - ["R34, page 6", "La SCI annonce un devis, 16 janvier 2025", "N° 18 : la lettre de l'assureur, du 10 février 2025", "pièce n° **9**"]
+        - ["R44, page 8", "Condamnations réglées, lettre officielle", "N° 62 : elle n'existe pas, le bordereau s'arrête à 60", "pièce n° **60**"]
+        - ["R50, page 10", Constat du 10 décembre 2024, "N° 11 : l'attestation de Mme Tiburce", "pièce n° **6**"]
+        - ["R54, page 12", Ardoises poreuses et crochets rompus, "N° 23 : le second constat, du 14 mars 2025", "pièce n° **10**, page 1"]
+        - ["R66, page 16", "Valeur d'achat de 14 333,60 €", "N° 15 : l'attestation d'intervention des pompiers", "pièce n° **25**"]
+        - ["R76, page 17", Marge de 918 € par jour, "N° 26 : l'inventaire du 30 novembre 2024", "pièce n° **34**"]
+        - ["R87, page 19", "Remise en état, 6 940 €", "N° 50 : le devis, de 7 215 € hors taxes", "pièce n° **51**, la facture"]
+  - id: lot_phrases
+    nom: Les treize phrases à reprendre
+    detail: Ce que dit la pièce, la phrase prête
+    titre: Phrase que la pièce ne soutient pas, treize renvois
+    sous_titre: "À lire en premier : R51, R58, R63 et R99"
+    telecharger: phrases-a-reprendre.csv
+    tableau:
+      colonnes: [Renvoi, Vous écrivez, La pièce dit, Proposé]
+      lignes:
+        - ["R7, page 3", "Le bailleur s'est engagé à intervenir « dans les huit jours »", "Pièce n° 1, page 4 : « dans les quinze jours de ce signalement »", "« Le bailleur s'est engagé à faire intervenir une entreprise dans les quinze jours de tout signalement écrit d'une infiltration (pièce n° 1, page 4). »"]
+        - ["R17, page 5", Cinq relances après le premier signalement, "Pièce n° 4 : quatre messages, les 14 et 25 novembre, le 19 décembre 2023 et le 9 janvier 2024", "« à quatre reprises en un peu plus de deux mois (pièce n° 4, pages 2 à 11) »"]
+        - ["R28, page 6", "Le commissaire de justice constate « l'état dégradé de la toiture »", "Pièce n° 6, page 2 : « Je n'ai pas eu accès à la toiture. »", "Supprimer, ou : « Il relève au plafond une auréole brune d'environ 1,40 mètre et une peinture cloquée (pièce n° 6) »"]
+        - ["R51, page 10", "La SCI « a reconnu que la toiture devait être entièrement refaite »", "Pièce n° 9 : un devis, « par précaution ». « Elle ne vaut pas reconnaissance de responsabilité de notre part »", "La phrase que vous venez de trancher"]
+        - ["R58, page 12", "L'expert « a conclu à la responsabilité du bailleur »", "Pièce n° 17, page 6 : elle est « susceptible d'être recherchée », « sous réserve des observations du propriétaire »", "« a estimé que la responsabilité du bailleur était “susceptible d'être recherchée”, sous réserve des observations du propriétaire (pièce n° 17, page 6) »"]
+        - ["R61, page 12", Une cliente atteste avoir vu ce toit fuir depuis longtemps, "Pièce n° 20 : « On m'a dit que le toit fuyait depuis longtemps. »", "Supprimer la phrase, ou : « Une cliente rapporte qu'on lui a dit que le toit fuyait depuis longtemps (pièce n° 20). »"]
+        - ["R63, page 14", "Le premier juge a relevé que « la SCI Grangevent n'a pas réagi »", "Pièce n° 58, page 5 : « avec la rapidité qu'exigeait la situation, même si elle n'est pas restée inactive »", La citation entière]
+        - ["R65, page 16", "« Elle a perdu 1 412 ouvrages »", "Pièce n° 25 : « Papeterie 132 », « Total 1 412 »", "« Elle a perdu 1 412 articles, soit 1 280 livres et 132 articles de papeterie (pièce n° 25). »"]
+        - ["R70, page 16", Les 1 412 ouvrages ont été mis au pilon, "Pièce n° 28 : 1 376 articles. Pièce n° 32 : 36 albums renvoyés à l'éditeur", "« 1 376 articles, livres et papeterie, ont été mis au pilon le 17 janvier 2025 (pièce n° 28). Les 36 autres, en dépôt, avaient été renvoyés à leur éditeur (pièce n° 32). »"]
+        - ["R72, page 17", "L'expert a retenu « ce même montant de 14 333,60 euros »", "Pièce n° 17, page 4 : « Montant retenu : 13 900,00 € »", "« L'expert de l'assureur a retenu 13 900 euros, après vérification par sondage (pièce n° 17, page 4) »"]
+        - ["R74, page 17", "« L'assureur ne versera rien de plus »", "Pièce n° 18 : « Le solde éventuel sera examiné à réception des justificatifs. »", "« Il s'agit d'une provision ; le solde éventuel devait être examiné à réception des justificatifs. » Demander à Mme Marquenne si un solde a été versé"]
+        - ["R85, page 19", "2 764,80 euros « hors taxes » pour les déshumidificateurs", "Pièce n° 48 : 2 304,00 € hors taxes, 2 764,80 € toutes taxes comprises", "« pour 2 304 euros hors taxes (pièce n° 48) ». Le total de l'acte est déjà juste."]
+        - ["R99, page 21", "La SCI s'est engagée à réaliser les travaux au printemps 2027", "Pièce n° 60 : ils « pourraient être réalisés au printemps 2027, sous réserve de l'issue de l'appel »", "« elle a indiqué que les travaux “pourraient être réalisés au printemps 2027, sous réserve de l'issue de l'appel” (pièce n° 60) »"]
+  - id: lot_demandes
+    nom: Les quatre pièces à demander
+    detail: "Quoi, à qui, et quoi écrire à défaut"
+    titre: Pièces à demander, quatre renvois
+    sous_titre: "Trois à votre cliente, une au commissaire de justice"
+    telecharger: pieces-a-demander.csv
+    tableau:
+      colonnes: [Renvoi, Ce qui manque, À demander, À défaut]
+      lignes:
+        - ["R6, page 3", "Pièce n° 55 : le montant du virement est masqué", "À Mme Marquenne : le même relevé, avec cette seule ligne visible", "« Le virement du loyer est parti le 3 janvier 2025 (pièce n° 55) »"]
+        - ["R81, page 18", "Pièce n° 22 : le taux du 31 janvier est effacé par une tache", "À Mme Marquenne : l'original. Ou à Séchoval Location : un double", "« Le 24 janvier 2025, le taux d'humidité était encore de 23 % (pièce n° 22) »"]
+        - ["R92, page 19", "Pièce n° 45 : au bordereau, mais pas dans les fichiers", "À Mme Marquenne : la notification d'activité partielle du 23 décembre 2024", "Supprimer le paragraphe et retirer la pièce du bordereau, sans renuméroter les suivantes"]
+        - ["R36, page 7", "Pièce n° 23 : la page 2, celle qui est citée, manque", "À Me Aubrelot : le procès-verbal complet du 14 mars 2025", "« La peinture était tombée par plaques au-dessus du rayon jeunesse (pièce n° 23, page 3) »"]
+    groupes:
+      - titre: "Quatre messages prêts, aucun n'est parti"
+        lignes:
+          - { nom: Mme Marquenne, note: "Le relevé bancaire, la notification d'activité partielle, l'original des taux d'humidité, un éventuel solde de l'assureur, les quatre attestations." }
+          - { nom: Me Aubrelot, note: "La page 2 du constat du 14 mars 2025, et les quatre photographies du premier constat." }
+          - { nom: Me Dorvanne, note: "Les mêmes pièces, sous leurs anciens numéros." }
+          - { nom: Séchoval Location, note: "Un double des relevés d'humidité." }
+  - id: attestations
+    nom: Les quatre attestations à compléter
+    detail: "Ce qui y est, ce qui manque"
+    titre: "Attestations de témoins, article 202 du Code de procédure civile"
+    sous_titre: "Contrôle de forme. Ce que le juge en fera n'est pas dit."
+    telecharger: attestations.csv
+    tableau:
+      colonnes: [Pièce, Ce qui y est, Ce qui manque, Renvois]
+      lignes:
+        - ["N° 8, M. Bérion, précédent locataire", "Faits vécus, profession, absence de lien, mentions sur la justice et les sanctions. Écrite à la main, datée, signée.", "Prénoms, naissance, demeure. Pièce d'identité annoncée, absente.", R47 et R60]
+        - ["N° 11, Mme Tiburce, libraire", "Faits vécus, profession, lien de subordination, les deux mentions. Datée, signée.", "**Texte et date tapés.** Prénoms, naissance, adresse complète. Pièce d'identité annoncée, absente.", R21 et R52]
+        - ["N° 19, M. Sauvéon, libraire", "Faits vécus, profession, lien de subordination, les deux mentions. Écrite à la main, datée, signée.", "Prénoms, naissance, demeure, pièce d'identité.", R19 et R59]
+        - ["N° 20, Mme Quillerou, cliente", "Faits vécus, profession, absence de lien, les deux mentions. Écrite à la main, datée, signée.", "Prénoms, naissance, demeure, pièce d'identité. **Un fait n'est pas vu par elle** : « On m'a dit que le toit fuyait depuis longtemps. »", R33 et R61]
 apres_resultat:
   question: Et avec vos écritures ?
   tache: Vérifier que chaque pièce citée dans mes conclusions, et dans celles de mon confrère, dit bien ce que la phrase affirme
 
 suite:
   titre: La phrase que votre confrère a coupée, vous l'avez.
-  texte: "Ses conclusions ont été relues dans le même passage. Sur huit affirmations, cinq tiennent : vous ne perdrez pas de temps à les contester. Une cite le bail et s'arrête juste avant : « Ceux du toit restent à la charge du bailleur. » Une ne vise aucune pièce. Une autre prête au devis ce qu'il ne dit pas."
-  fin: "Le paragraphe de réponse est écrit, avec vos pièces et leurs pages. Vous le relisez avant de vous en servir."
+  texte: "Ses conclusions passent au même contrôle. Sur sept affirmations, quatre tiennent : inutile de les contester. Une cite le bail et s'arrête juste avant : « Ceux du toit restent à la charge du bailleur. » Une ne vise aucune pièce. Une autre prête au devis ce qu'il ne dit pas."
+  fin: "Votre réponse est écrite, avec vos pièces et leurs pages. À vous de la relire."
   lien: Ouvrir la réponse
 volume:
   titre: "L'acte entier, et vous savez où relire."
-  texte: "Vingt-huit pages de conclusions, soixante pièces, quatre-vingt-dix-neuf renvois. Les neuf que vous venez de suivre y figurent, de R45 à R53. Chaque pièce reçue a été ouverte et comparée à la phrase qui la cite. Les vingt-sept renvois à revoir tiennent sur une page, avec la correction proposée ou la pièce à demander."
-  annonce: "L'acte entier, {n} renvois : {pret} confirmés, {question} à corriger ou à discuter, {ecarte} sans pièce lisible."
+  texte: "Vingt-huit pages, soixante pièces. Les neuf renvois que vous venez de suivre y sont, de R45 à R53."
+  annonce: "L'acte entier, 28 pages : {n} renvois comparés à leur pièce. {pret} tiennent, {question} sont à reprendre, {ecarte} attendent une pièce."
   unite: renvois
-  temps: 5 minutes 03
+  temps: 6 minutes 09
   etats:
     pret: "Confirmés : la pièce dit ce que vous écrivez"
     question: À corriger ou à discuter
     ecarte: "Impossibles à vérifier : pièce absente, incomplète ou illisible"
-  # Le résultat rendu, un renvoi par ligne, dans l'ordre du texte. `erreur` : ce que la relecture a trouvé de faux.
+  # Les renvois à revoir, du plus grave au moins grave. Sept, treize, quatre et quatre : les vingt-huit de la liste. Puis les témoins.
+  tete:
+    titre: Vingt-huit renvois à revoir, les plus graves en tête.
+    texte: "Avant tout, les cachets : aucune des 59 pièces reçues n'a le vôtre, et 35 gardent un ancien numéro."
+    lignes:
+      - { nom: "Mauvaise pièce : 7", texte: "Cinq ont gardé leur numéro de première instance.", doc: lot_numeros }
+      - { nom: "Phrase à reprendre : 13", texte: "La pièce en dit moins, ou dit autre chose.", doc: lot_phrases }
+      - { nom: "Page à préciser : 4", texte: "Le fait est exact, la page est à donner ou à changer." }
+      - { nom: "Pièce à demander : 4", texte: "Absente, incomplète, tachée ou masquée.", doc: lot_demandes }
+      - { nom: "Attestations à compléter : 4", texte: "La forme de l'article 202, une par une.", doc: attestations }
+  # Le second passage, un renvoi par ligne, dans l'ordre du texte. Le premier, avec son erreur, est dans `second`.
   lot:
     - { nom: "R1, page 3 : Bail de neuf ans du 1er mars 2021", etat: pret, motif: "Page 1 : « Acte du 1er mars 2021 », « neuf années entières et consécutives »." }
     - { nom: "R2, page 3 : 118 m², dont 96 m² de vente", etat: pret, motif: "« 118 m², dont 96 m² de surface de vente et 22 m² de réserve »" }
@@ -752,17 +886,17 @@ volume:
     - { nom: "R4, page 3 : Loyer de 26 400 € par an", etat: pret, motif: "« 26 400 € hors taxes et hors charges, payable par trimestre et d'avance »" }
     - { nom: "R5, page 3 : Échéance de 6 600 € HT, premier trimestre 2025", etat: pret, motif: "« Loyer du 1er janvier au 31 mars 2025 », « 6 600,00 € HT »" }
     - { nom: "R6, page 3 : Virement de 7 920 € le 3 janvier 2025", etat: ecarte, motif: "La date et le bénéficiaire se lisent, le montant est masqué. À demander : le même relevé, avec cette seule ligne visible." }
-    - { nom: "R7, page 3 : Intervention du bailleur sous huit jours", etat: question, motif: "Le bail dit « dans les quinze jours »." }
+    - { nom: "R7, page 3 : Réparer sous huit jours", etat: question, motif: "Le bail dit « dans les quinze jours »." }
     - { nom: "R8, page 3 : Aucune observation du bailleur à l'entrée", etat: pret, motif: "« Observations du bailleur : néant. »" }
     - { nom: "R9, page 4 : Rayon jeunesse au fond, côté cour", etat: pret, motif: "Le plan dessine le rayon jeunesse contre la cour, au nord." }
     - { nom: "R10, page 4 : Premier e-mail, 4 novembre 2023, 8 h 52", etat: pret, motif: "Page 11 : « De l'eau goutte du plafond, au-dessus du rayon jeunesse. »" }
     - { nom: "R11, page 4 : Cinq photographies du 4 novembre 2023", etat: pret, motif: "« photographies du samedi 4 novembre 2023 », cinq vues." }
     - { nom: "R12, page 4 : « Je demande à un couvreur de passer »", etat: pret, motif: "Lundi 6 novembre 2023 : « Bien reçu. Je demande à un couvreur de passer. »" }
     - { nom: "R13, page 4 : L'auréole s'étend, 14 novembre", etat: pret, motif: "« Il a replu cette nuit et l'auréole s'étend »" }
-    - { nom: "R14, page 4 : Rayon jeunesse déplacé, 25 novembre", etat: question, motif: "Le message du 25 novembre est à la page 6. La page 7 porte une réponse de la SCI, du 16 novembre." }
+    - { nom: "R14, page 4 : Rayon jeunesse déplacé", etat: question, motif: "Le message du 25 novembre est à la page 6, pas à la page 7." }
     - { nom: "R15, page 4 : Passage promis « avant Noël »", etat: pret, motif: "« Passage prévu avant Noël. »" }
     - { nom: "R16, page 4 : Toujours pas de couvreur le 9 janvier 2024", etat: pret, motif: "« Le couvreur n'est pas venu. Que comptez-vous faire ? »" }
-    - { nom: "R17, page 5 : Cinq relances après le premier signalement", etat: question, motif: "Quatre relances après le premier signalement. On n'arrive à cinq qu'en comptant ce signalement." }
+    - { nom: "R17, page 5 : Cinq relances", etat: question, motif: "Quatre. On n'arrive à cinq qu'en comptant le premier signalement." }
     - { nom: "R18, page 5 : Mise en demeure reçue le 15 février 2024", etat: pret, motif: "Avis de réception : « Distribué le 15 février 2024 »." }
     - { nom: "R19, page 5 : Le gérant a vu la tache en septembre 2024", etat: pret, motif: "« Je lui ai montré le plafond. Il a regardé la tache »" }
     - { nom: "R20, page 5 : 47,2 millimètres de pluie en douze heures", etat: pret, motif: "« Cumul 47,2 ». L'addition des douze heures est refaite." }
@@ -773,13 +907,13 @@ volume:
     - { nom: "R25, page 6 : Courant coupé, réserve et rayon jeunesse", etat: pret, motif: "« Coupure des circuits réserve et rayon jeunesse. »" }
     - { nom: "R26, page 6 : « De l'eau s'écoule du plafond »", etat: pret, motif: "« Je constate que de l'eau s'écoule du plafond au-dessus des rayonnages »" }
     - { nom: "R27, page 6 : Une quarantaine de mètres carrés mouillés", etat: pret, motif: "« Le sol est recouvert d'eau sur environ 40 m² »" }
-    - { nom: "R28, page 6 : Le commissaire de justice et la toiture", etat: question, motif: "Le commissaire de justice n'a pas vu le toit : « Je n'ai pas eu accès à la toiture. »" }
+    - { nom: "R28, page 6 : L'état de la toiture", etat: question, motif: "Le commissaire de justice ne l'a pas vue : « Je n'ai pas eu accès à la toiture. »" }
     - { nom: "R29, page 6 : Seconde mise en demeure, quarante-huit heures", etat: pret, motif: "Mercredi 11 décembre 2024 : « mettre le local hors d'eau sous 48 heures »." }
     - { nom: "R30, page 6 : Sinistre déclaré le 11 décembre", etat: pret, motif: "« Date de la déclaration 11/12/2024, 15:42 »" }
     - { nom: "R31, page 6 : Bâche posée le 12 décembre 2024", etat: pret, motif: "« travaux du jeudi 12 décembre 2024 », « Fourniture et pose d'une bâche armée »" }
     - { nom: "R32, page 6 : Affichette de fermeture", etat: pret, motif: "« Fermé, dégât des eaux. Réouverture dimanche 22 décembre. »" }
     - { nom: "R33, page 6 : Porte close le 14 décembre", etat: pret, motif: "« Le samedi 14 décembre 2024, la librairie était fermée. »" }
-    - { nom: "R34, page 6 : La SCI annonce un devis, 16 janvier 2025", etat: question, motif: "Le n° 18 est la lettre de l'assureur. Celle de la SCI est la pièce n° 9 : elle portait le n° 18 en première instance." }
+    - { nom: "R34, page 6 : Devis annoncé par la SCI", etat: question, motif: "Le n° 18 est la lettre de l'assureur. Celle de la SCI est la pièce n° 9." }
     - { nom: "R35, page 7 : Plafond non réparé le 14 mars 2025", etat: pret, motif: "Page 3 : « Le plafond n'est pas réparé. »" }
     - { nom: "R36, page 7 : Nouvelles coulures sur le mur nord", etat: ecarte, motif: "Le fichier contient les pages 1 et 3. La page 2, celle qui est citée, manque. À demander au commissaire de justice." }
     - { nom: "R37, page 7 : Assignation du 14 avril 2025", etat: pret, motif: "« le lundi quatorze avril », « donné assignation à la SCI Grangevent »" }
@@ -810,7 +944,7 @@ volume:
     - { nom: "R62, page 13 : Un cumul dépassé sept fois depuis 2010", etat: pret, motif: "« Cumul dépassé 7 fois depuis le 1er janvier 2010. »" }
     - { nom: "R63, page 14 : « La SCI Grangevent n'a pas réagi »", etat: question, motif: "Citation coupée. Le jugement continue : « avec la rapidité qu'exigeait la situation, même si elle n'est pas restée inactive »." }
     - { nom: "R64, page 15 : Aucune renonciation à recours au bail", etat: pret, motif: "« Chaque partie conserve son recours contre l'autre ». Le bail est lu en entier, aucune renonciation." }
-    - { nom: "R65, page 16 : 1 412 ouvrages perdus", etat: pret, motif: "« Total 1 412 », pour 14 333,60 €. Les additions sont refaites.", erreur: "Confirmé sans un mot. Sur ces 1 412 articles, 132 sont de la papeterie : il y a 1 280 ouvrages. Le montant est juste, la phrase ne l'est pas. Votre confrère ouvre la pièce n° 25, refait le compte, et met en doute les chiffres qui suivent." }
+    - { nom: "R65, page 16 : 1 412 ouvrages perdus", etat: question, motif: "Le total de 1 412 compte 1 280 livres et 132 articles de papeterie." }
     - { nom: "R66, page 16 : Valeur d'achat de 14 333,60 €", etat: question, motif: "Le n° 15 est l'attestation des pompiers. L'état des ouvrages est la pièce n° 25 : il portait le n° 15 en première instance." }
     - { nom: "R67, page 16 : Trois factures du distributeur", etat: pret, motif: "Factures des 27 septembre, 25 octobre et 22 novembre 2024. Les prix sont ceux de l'état des ouvrages." }
     - { nom: "R68, page 16 : Pas de reprise des ouvrages mouillés", etat: pret, motif: "« Nos conditions excluent la reprise des ouvrages abîmés par l'eau. »" }
@@ -845,40 +979,48 @@ volume:
     - { nom: "R97, page 20 : Commande annulée", etat: pret, motif: "« Nous devons annuler notre commande, faute de livraison à la date prévue. »" }
     - { nom: "R98, page 20 : Taux de marge de 30 %", etat: pret, motif: "« Le taux de marge brute de l'exercice 2023 est de 30 %. » Le calcul est refait : 921,33 €." }
     - { nom: "R99, page 21 : Travaux promis au printemps 2027", etat: question, motif: "Une possibilité, sans engagement : les travaux « pourraient être réalisés », « sous réserve de l'issue de l'appel »." }
-  relecture: "Une seconde IA a comparé chaque renvoi à un corrigé écrit avant le traitement, puis recherché dans les pièces les 162 citations rendues : toutes y sont. Aucune alerte pour rien. Une règle est ajoutée à la consigne : vérifier ce qui est compté, pas seulement le nombre. Le lot n'a pas été refait. Aucun avocat n'a relu. Ces pièces sont inventées, écarts compris, et presque toutes nettes. Avec les vôtres, il y aura d'autres erreurs : rouvrez aussi quelques renvois confirmés."
+  relecture: "Second passage sur les mêmes pièces, avec une règle tirée de l'erreur du premier. Elles sont inventées et presque toutes nettes : sur les vôtres, il y aura des erreurs. Aucun avocat n'a relu : une seconde IA a comparé chaque renvoi à un corrigé écrit avant."
+  second:
+    titre: Le premier passage, sans cette règle
+    temps: 5 minutes 03
+    erreurs:
+      - { nom: "R65, page 16 : 1 412 ouvrages perdus", erreur: "Confirmé à tort : 132 de ces 1 412 articles sont de la papeterie. Votre confrère refait le compte, et met en doute les chiffres qui suivent." }
+    texte: "La règle ajoutée : vérifier ce qui est compté, pas seulement le nombre. Le second passage a signalé R65."
 retenir:
-  titre: Vendredi, vous signez un acte dont chaque pièce a été rouverte.
+  titre: Vendredi, vous signez un acte relu pièces en main.
   logiciel:
     question: Mon logiciel numérote déjà mes pièces et mes renvois.
-    reponse: "Gardez-le. Si les pièces y sont citées dès le premier jour, les numéros restent justes. Il reste ce que dit la pièce : la réserve en bas de la lettre, le bon e-mail en page 11, la citation coupée d'en face. S'il fait déjà ce contrôle, nous vous le disons au diagnostic."
+    reponse: "Gardez-le. Il tient les numéros, et certains outils signalent une pièce qui manque. Faites le test, sans rien nous envoyer. Prenez vos dernières conclusions. Ouvrez cinq pièces au hasard. La phrase dit-elle la même chose ? Si votre outil vous l'avait déjà dit, il vous suffit."
   points:
-    - La phrase que sa pièce dément, vous la corrigez avant que votre confrère ne la lise.
-    - "Vous relisez le raisonnement, et une page : les renvois à revoir."
-    - Ce qui ne tient pas en face, vous l'avez avec sa preuve.
+    - La phrase que sa pièce dément, vous la corrigez avant votre confrère.
+    - Vos pièces partent à votre cachet, au bon numéro.
+    - Vous relisez le raisonnement, et une page de renvois.
   plus:
-    - titre: Vous signez, donc vous relisez
+    - titre: Le secret professionnel, avant le premier dossier
       points:
-        - "La signature et la responsabilité restent les vôtres. Rien ne change dans votre fichier sans votre accord."
-        - "Les renvois à revoir tiennent en une page, même pour les vingt-huit pages de l'acte entier. Chacun a les mots de la pièce et la correction proposée."
-        - "Une pièce absente ou illisible est marquée « impossible à vérifier », avec ce qu'il faut demander, et à qui. Rien n'est deviné."
+        - "Le guide du Conseil national des barreaux de septembre 2024 demande de ne jamais confier à une IA générative le nom du client, ni aucune information couverte par le secret professionnel."
+        - "Avant le premier dossier, vous recevez une liste écrite : les pièces lues, les services qui les traitent, les durées. Tant que vous ne l'avez pas validée, rien n'est lu."
     - titre: Et si le système rate un renvoi ?
       points:
-        - "C'est arrivé ici : sur l'acte entier, un renvoi est confirmé à tort. Il est publié plus haut, avec ce qu'il aurait coûté."
+        - "C'est arrivé : au premier passage sur l'acte entier, un renvoi a été confirmé à tort. Il est publié plus haut, avec ce qu'il aurait coûté. Une règle ajoutée l'a fait signaler au second."
+        - "Dans le dossier de neuf renvois, les cachets étaient bien relevés, mais en dernière ligne du relevé. Nous les avons remontés en tête."
         - "Un renvoi confirmé garde les mots lus et leur page. Vous en rouvrez quelques-uns avant de signer, en commençant par les montants."
+        - "La signature et la responsabilité restent les vôtres. Rien ne change dans votre fichier sans votre accord : vous acceptez, vous refusez, vous réécrivez."
+        - "Une pièce absente ou illisible est marquée « impossible à vérifier », avec ce qu'il faut demander, et à qui. Rien n'est deviné."
     - titre: Ce que le système ne fait pas
       points:
         - "Il compare une phrase à une pièce. Il ne juge ni la valeur de l'argument, ni les chances de succès."
-        - "Il ne juge pas non plus la forme des pièces. L'attestation de Mme Tiburce est tapée, alors que l'article 202 du Code de procédure civile la veut écrite de la main de son auteur. Ici, il ne l'a pas relevé."
         - Il ne vérifie ni les articles de loi ni les décisions citées. C'est un autre contrôle.
         - Il ne change jamais un numéro déjà communiqué sans votre accord. La partie adverse travaille avec.
+        - "Il ne suit pas vos délais de procédure : gardez votre agenda."
+    - titre: "Les attestations : une règle fixe"
+      points:
+        - "L'article 202 du Code de procédure civile veut une attestation écrite, datée et signée de la main de son auteur. Elle donne son identité, son lien avec les parties, dit qu'elle est faite pour la justice et qu'une fausse attestation expose à des sanctions pénales. Une pièce d'identité y est jointe."
+        - "Les quatre attestations de l'acte sont contrôlées une par une. Aucune n'est complète. Celle de Mme Tiburce est tapée, et Mme Quillerou rapporte ce qu'on lui a dit."
     - titre: Pourquoi le renvoi compte autant en appel
       points:
         - "L'article 954 du Code de procédure civile demande, pour chaque prétention, l'indication des pièces invoquées et de leur numéro. L'article 768 dit la même chose devant le tribunal judiciaire."
         - "Aucune sanction propre n'est attachée à l'oubli d'un renvoi (Cour de cassation, 2e chambre civile, 28 novembre 2024, n° 22-16.664). Le risque est ailleurs : le juge ouvre la pièce n° 11, et le constat n'y est pas."
-        - "L'intimé a trois mois pour conclure à compter de la notification des conclusions de l'appelant. Passé ce délai, ses conclusions sont irrecevables (article 909)."
-    - titre: Le secret professionnel fixe le périmètre
-      points:
-        - "Vos conclusions et vos pièces sont couvertes. Le guide du Conseil national des barreaux de septembre 2024 écarte l'envoi à une IA générative d'un fichier portant le nom du client. Un nouveau guide, sur la déontologie et l'intelligence artificielle, a été annoncé le 17 mars 2026."
-        - "Avant le premier dossier, vous savez par écrit quelles pièces sont lues."
+        - "Le règlement intérieur national veut des pièces numérotées, qui portent le cachet de l'avocat, avec un bordereau daté et signé (article 5.5). D'où les douze copies à votre cachet."
 
 appel: Quelles conclusions signez-vous cette semaine ?

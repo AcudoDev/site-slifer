@@ -26,9 +26,9 @@ interface Renvois extends Donnees {
   /** Rang, compté de 1, de la phrase qui reste à trancher. */
   doute: number;
   lettre: { titre: string; mots: string[] };
-  /** Les deux issues qui changent la phrase. La troisième la garde. */
+  /** Les deux issues qui changent la phrase. La troisième la supprime. */
   issues: Phrase[];
-  /** Les conclusions d'en face : cinq pièces, huit affirmations. Sans `n`, aucune pièce citée ; `ecart`, la pièce citée ne dit pas cela. */
+  /** Les conclusions d'en face : cinq pièces, sept affirmations. Sans `n`, aucune pièce citée ; `ecart`, la pièce citée ne dit pas cela. */
   en_face: { feuille: string; pieces: string[]; fils: { mots: [string, string]; n?: number; ecart?: boolean }[]; reponse: { titre: string; fils: Phrase[] } };
 }
 
@@ -68,6 +68,8 @@ const TLETTRE = 430;
 /** Rangs des lignes qui suivent les neuf phrases. À partir de `SUITE`, elles sont sous la lettre. */
 const CORRIGE = 9;
 const ISSUE = 11;
+/** La phrase supprimée : sa ligne bascule et il n'en reste rien. */
+const SANS = -1;
 const TITRE = 14;
 const SIGNATURE = 15;
 const SUITE = 17;
@@ -264,7 +266,7 @@ export default function creer(leger: boolean): Scene {
     for (let k = 0; k <= SEG; k++) {
       const t = k / SEG;
       const u = 1 - t;
-      const lx = A[0]! + 0.17 * (1 - u * u * u);
+      const lx = A[0]! + Math.min(0.17, long) * (1 - u * u * u);
       const ly = A[1]! - long * t * (0.4 + 0.6 * t);
       const ax = A[0]! + (B[0]! - A[0]!) * t;
       const ay = A[1]! + (B[1]! - A[1]!) * t - fleche * 4 * t * u;
@@ -326,9 +328,13 @@ export default function creer(leger: boolean): Scene {
 
     /* La lettre du bailleur sort de la pile et se retourne. Une fois la décision prise, elle y retourne. */
     const sortie = entre(7.7, 1.5) * (1 - phase(0.36, 0.36));
-    /* La nouvelle phrase, puis le fil qui se raccroche. */
-    const reecrit = choix < 2 ? borne((g - 0.52) / 0.16) : 0;
-    const retendu = phase(0.55, 0.38);
+    /* La nouvelle phrase, puis le fil qui se raccroche. Supprimée, elle lâche son fil d'abord, puis le texte se referme sur sa place. */
+    const supprime = choix === 2;
+    const reecrit = borne((g - 0.52) / 0.16);
+    const retendu = supprime ? 0 : phase(0.55, 0.38);
+    const lache = supprime ? phase(0.3, 0.3) : 0;
+    const rentre = supprime ? phase(0.52, 0.26) : 0;
+    const referme = supprime ? phase(0.66, 0.3) : 0;
     /* Le fil du mauvais numéro quitte sa pièce et trouve la bonne. */
     const deplace = entre(6, 0.75);
     /* Un seul fil est signalé à la fois : celui du mauvais numéro, puis celui de la lettre. L'échange se fait quand les deux sont gris. */
@@ -371,7 +377,7 @@ export default function creer(leger: boolean): Scene {
     let corrige = 0;
     for (let i = 0; i < FILS; i++) {
       const p = d!.fils[i]!;
-      const y = HAUT_LIGNES - i * LIGNE;
+      const y = HAUT_LIGNES - (i > doute ? i - referme : i) * LIGNE;
       let rang = i;
       let tour = 0;
       const bascule = (t: number, apres: number) => {
@@ -379,8 +385,8 @@ export default function creer(leger: boolean): Scene {
         tour = t <= 0 || t >= 1 ? 0 : t < 0.5 ? t * 180 : t * 180 - 180;
       };
       if (p.corrige) bascule(borne((film - (p.page ? 4.9 : 6.7)) / 0.5), CORRIGE + corrige++);
-      if (i === doute) bascule(reecrit, ISSUE + choix);
-      ligne(rang, XF, y, 0, tour);
+      if (i === doute) bascule(reecrit, supprime ? SANS : ISSUE + choix);
+      if (rang !== SANS) ligne(rang, XF, y, 0, tour);
 
       const ailleurs = p.n !== p.piece;
       viser(y, i === doute && choix === 0 ? va(p.piece, d!.issues[0]!.piece, retendu) : ailleurs ? va(p.n, p.piece, deplace) : p.piece);
@@ -404,9 +410,9 @@ export default function creer(leger: boolean): Scene {
           B[2] = B[2]! - pas * S;
         }
         for (const a of [0, 1, 2]) B[a] = B[a]! + (accroche[a]! - B[a]!) * suit;
-        /* Une phrase changée retend son fil. Gardée telle quelle, elle lui laisse du mou, et la réplique est prête. */
-        fleche = va(va(va(0.13, 0.06, juste), 0.46, sortie), choix < 2 ? 0.003 : 0.17, retendu);
-        tendre(cherche ? fils : filDoute, tenu, fleche, 0.62);
+        /* Une phrase changée retend son fil. Supprimée, elle n'en a plus : il tombe de la lettre et rentre dans la page. */
+        fleche = va(va(va(0.13, 0.06, juste), 0.46, sortie), 0.003, retendu);
+        if (rentre < 0.96) tendre(cherche ? fils : filDoute, tenu * (1 - lache), fleche, 0.62 * (1 - rentre));
       } else tendre(ailleurs && cherche ? filDoute : fils, tenu, fleche, 0.5 + 0.28 * Math.abs(Math.sin(i * 5.3)));
     }
   }
