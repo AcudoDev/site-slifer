@@ -230,7 +230,7 @@ export default function creer(leger: boolean): Scene {
     const demande = jour ? 0 : Math.max(deja(attend), borne((film - FIN[5]! - 0.2) / 0.5));
     force.value = demande * (1 - borne((g - (choix ? 0 : 0.6)) * 3)) * (1 - leve);
     tour.visible &&= force.value > 0.02;
-    /* À travaux égaux : un trait passe sur le point 9, où restent deux devis à comparer. */
+    /* À travaux égaux : un trait passe sur la toiture, où restent deux devis à comparer. */
     const compare = (film - FIN[4]!) / 0.9;
     trait.visible = !jour && !range && compare > 0 && compare < 1;
     if (trait.visible) trait.matrix.multiply(M.makeTranslation((doux(compare) - 0.5) * (L - 0.03), 0, 0));
@@ -276,7 +276,7 @@ export default function creer(leger: boolean): Scene {
           pale: rendu > 0 ? 0.45 * rendu : 0,
         });
       });
-    /* Le lundi, la réponse du couvreur vient du visiteur et passe par la lame du point 9. */
+    /* Le lundi, la réponse du couvreur vient du visiteur et passe par la lame de la toiture. */
     if (retourne && arrivee > 0 && arrivee < 0.7) {
       const v = doux(borne(arrivee / 0.66));
       chemises.poser({ image: d!.pieces.length, x, y: va(0.95, yDe(rouvre) + 0.05, v / 0.8), s: va(s0 - 1.5, JOUR - 0.35, v), angle: va(4, 90, (v - 0.2) / 0.6), lacet: 180, lue: true });
