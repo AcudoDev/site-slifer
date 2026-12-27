@@ -262,3 +262,17 @@ test("avec la 3D, une adresse qui vise une section et une page rechargée mènen
   await page.waitForTimeout(800);
   expect(Math.abs((await haut(page, "#suite")) - quitte), "rechargement").toBeLessThan(20);
 });
+
+test("le réglage « moins d'animations » recharge la page s'il change, pas s'il vacille au départ", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/mentions-legales/");
+  await page.evaluate(() => ((window as any).marque = true));
+  const marque = () => page.evaluate(() => !!(window as any).marque).catch(() => null);
+  /* Au départ d'une page, le navigateur lâche le réglage un instant : recharger ramenait le visiteur sur la page qu'il quittait. */
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.waitForTimeout(700);
+  expect(await marque()).toBe(true);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect.poll(marque).toBe(false);
+});

@@ -55,6 +55,6 @@ Une ligne de dossiers qui avance toute seule. Dans le hall sombre, les dossiers 
 - Un test 3D échoue seulement sur GitHub : dans une session en ligne, le navigateur fourni calcule la 3D environ trois fois plus vite. Reproduire avec le programme brut `chrome-headless-shell.real` (dossier `/opt/pw-browsers`) comme `executablePath`.
 - Le voile du premier écran part du bloc de texte (`.propos::before`), pas d'un pourcentage de l'écran. Un test mesure le contraste réel : 4,5 au moins.
 - Une étape en retrait prend la couleur `--retrait`, jamais une transparence : elle reste lisible.
-- Un bug corrigé laisse un test qui échouait avant (`tests/bugs-*.spec.ts`). Un test qui ouvre plusieurs pages utilise `allerSur()`, et l'envoi du formulaire y est toujours intercepté.
+- Un bug corrigé laisse un test qui échouait avant (`tests/bugs-*.spec.ts`). L'envoi du formulaire y est toujours intercepté. Un test qui échoue une fois sur vingt cache souvent un vrai défaut : le reproduire en boucle avant de toucher au test.
 - Avant de livrer : `npm run verifier`, puis regarder les pages en 1440 px, 390 px et 360 px. `?forcer3d&photo` fige la scène pour une capture.
 - Sans carte graphique, lancer Chromium avec `--use-angle=swiftshader --enable-unsafe-swiftshader`.

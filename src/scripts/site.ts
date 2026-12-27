@@ -447,6 +447,8 @@ document.addEventListener("astro:before-swap", ({ newDocument, navigationType })
   if (!calme.matches) classList.add("anime");
   if (etat.univers && universDessine && newDocument.body.dataset.universPage === "oui") classList.add("univers");
 });
-calme.addEventListener("change", () => location.reload());
+/* Le réglage « moins d'animations » a changé : la page repart avec lui, s'il tient. Un simple vacillement au départ d'une page ramènerait le visiteur sur celle qu'il quitte. */
+const calmeIci = calme.matches;
+calme.addEventListener("change", () => setTimeout(() => calme.matches !== calmeIci && location.reload(), 300));
 /* Le routeur n'annonce la première page qu'une fois toutes ses images reçues : sur une connexion lente, le texte resterait masqué jusque-là. */
 page();

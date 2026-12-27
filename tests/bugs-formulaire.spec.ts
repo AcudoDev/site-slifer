@@ -1,5 +1,4 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
-import { allerSur } from "./outils";
 
 /* Aucun message ne part : le service d'envoi est toujours remplacé. */
 const SERVICE = "https://api.emailjs.com/**";
@@ -291,8 +290,8 @@ test.describe("sans script", () => {
   test("l'estimation affichée est complète, avec le même avis qu'avec le script", async ({ page, browser, baseURL }) => {
     const avec = await browser.newPage({ baseURL: baseURL!, javaScriptEnabled: true });
     for (const chemin of ["/avocats/", "/experts-comptables/"]) {
-      await allerSur(page, chemin);
-      await allerSur(avec, chemin);
+      await page.goto(chemin);
+      await avec.goto(chemin);
       await avec.waitForFunction(() => (window as unknown as { __slifer?: object }).__slifer);
       for (const bloc of ["[data-montant]", "[data-avis]", "[data-heures]"]) {
         const texte = await avec.locator(bloc).textContent();

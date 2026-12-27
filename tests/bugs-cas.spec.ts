@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { allerSur, cas } from "./outils";
+import { cas } from "./outils";
 
 /* Le script est commun aux dix cas : un seul suffit ici. */
 const chemin = cas[0]!;
@@ -204,7 +204,7 @@ for (const [width, height] of [[320, 568], [390, 844], [844, 390], [1024, 768], 
     for (const adresse of cas) {
       /* Les noms de ce cas sont écrits debout sur des tranches étroites. */
       if (adresse.includes("pieces-numerotees")) continue;
-      await allerSur(page, adresse);
+      await page.goto(adresse);
       await page.evaluate(() => document.fonts.ready);
       const bacs = page.locator("[data-poste]");
       await expect(bacs).toHaveCount(2);
@@ -218,7 +218,7 @@ for (const [width, height] of [[320, 568], [390, 844], [844, 390], [1024, 768], 
 test("sans animation, les bacs changent d'étape sans mouvement", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const adresse of cas) {
-    await allerSur(page, adresse);
+    await page.goto(adresse);
     await expect(lancer(page)).toBeVisible();
     /* Juste après le clic, rien ne bouge encore : tout est déjà à sa place. */
     const mouvements = await page.evaluate(() => {
