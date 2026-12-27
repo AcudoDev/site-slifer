@@ -1,8 +1,8 @@
 ---
 /*
-  Le relevé manquant. Le bac du dossier : douze cases et une colonne pour les pièces mises à part. Les deux rangements sont écrits ici,
+  L'acompte sans facture. Le bac du dossier : douze cases et une colonne pour les pièces mises à part. Les deux rangements sont écrits ici,
   celui de l'envoi (vrac) et celui du dossier trié : le script ne change que des classes (data-classes), et les feuilles glissent.
-  Une découverte (cas.poste.decouverte) remplace le détail d'une case à son étape. Le relevé arrivé, un feuillet mène au message prêt.
+  Une découverte (cas.poste.decouverte) remplace le détail d'une case à son étape. La facture arrivée, un feuillet mène au message prêt.
 */
 import type { CollectionEntry } from "astro:content";
 import { classesA } from "../../scripts/postes";
@@ -357,7 +357,7 @@ const regles = ({ p, k }: (typeof pieces)[number]) =>
       line-height: 1.12;
     }
   }
-  /* Sur un petit téléphone, chaque nom garde sa ligne : « Relevé de mars » se coupait à 360 pixels. */
+  /* Sur un petit téléphone, chaque nom garde sa ligne : quatorze caractères se coupaient à 360 pixels. */
   @media (max-width: 24rem) {
     .piece {
       padding-inline: 0.4rem;
