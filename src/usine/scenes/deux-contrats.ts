@@ -17,6 +17,8 @@ interface Planche {
   /** La longueur qu'il faudrait à gauche. */
   besoin?: number;
   franchise?: boolean;
+  /** Une même garantie sous deux noms, et deux durées : la fermeture. */
+  jumelle?: boolean;
   exclue?: boolean;
 }
 interface Contrats extends Donnees {
@@ -43,8 +45,8 @@ const JOINT = 0.006;
 /** Désordre des planches avant le tri : écart en largeur. */
 const VRAC = [0.12, -0.2, 0.3, 0.02, -0.13, 0.24, -0.05, 0.16, -0.24, 0.08, 0.28, -0.1, 0.05];
 
-/** Fin de chaque étape du film, en secondes : arrivée, tri, fermeture, franchises, montants, page 31. */
-const FIN = [0, 1.1, 3.1, 4.7, 6.3, 7.7];
+/** Fin de chaque étape du film, en secondes : arrivée, tri, fermeture, franchises, montants, capital, page 31. */
+const FIN = [0, 1.1, 3.1, 4.7, 6.3, 7.5, 8.9];
 
 /** Le dessin : quatre colonnes de treize mots, puis ce que chaque choix apporte et la réponse. */
 const DESSIN = 2048;
@@ -82,8 +84,8 @@ export default function creer(leger: boolean): Scene {
       outgoingLight = mix(ombre, min(outgoingLight * 1.12, vec3(0.94)) * (0.8 + 0.2 * abs(debout.z)), jour);`,
   });
   const [gauche, droite] = [0, 1].map((k) => instances(piece(new BoxGeometry(1, 1, 1), k as 0 | 1), bois, N + 5)) as [InstancedMesh, InstancedMesh];
-  /* Là où la garantie est introuvable : ni planche, ni jour. */
-  const absents = instances(piece(new BoxGeometry(1, 1, 1), 0), matiere({ teintes: [["#12171b", "#12171b"]], rugosite: 1, reflets: 0, fin: "outgoingLight = vec3(0.012, 0.015, 0.018);" }), 2);
+  /* Là où l'option n'est pas prise : ni planche, ni jour. */
+  const absents = instances(piece(new BoxGeometry(1, 1, 1), 0), matiere({ teintes: [["#12171b", "#12171b"]], rugosite: 1, reflets: 0, fin: "outgoingLight = vec3(0.012, 0.015, 0.018);" }), 3);
   absents.castShadow = false;
 
   /* Les mots : de l'encre seule, posée un cheveu devant sa planche. */
@@ -242,7 +244,7 @@ export default function creer(leger: boolean): Scene {
     const longueur = fait(3, 0.1, 1);
     const encreMontant = fait(3, 0.35, 0.5);
     const encreNom = fait(1, 0, 0.5) * (1 - fait(3, 0.05, 0.35));
-    const retrait = fait(4, 0.15, 1);
+    const retrait = fait(5, 0.15, 1);
     let jourPasse = 0;
     let lus = 0;
     d!.planches.forEach((p, i) => {
@@ -271,20 +273,25 @@ export default function creer(leger: boolean): Scene {
         ecrit(k, i, k ? -1 : 1, place, y, encreNom, b - a - 0.04);
         /* Un montant rapetisse avec sa planche, et disparaît quand elle est trop courte. */
         if (b - a > 0.24) ecrit(2 + k, i, k ? -1 : 1, place, y, encreMontant * (p.exclue && k ? 1 - retrait : 1) * (k === 0 && p.besoin && choix === 0 ? 1 - borne(g * 5 - 3.6) : 1), Math.min(b - a, egaux) - 0.04);
+        /* Le forfait de fermeture est trop court pour son montant : il s'écrit à côté, sur le jour. */
+        else if (p.jumelle && !retourne) ecrit(2 + k, i, -1, b + 0.03, y, encreMontant, 0.44);
         jourPasse += (1 - borne((b - a) / L)) / (2 * N);
       });
       jourPasse += Math.min(1, ecart) / N;
-      /* La lecture s'allume à la couture : le prix, l'eau, puis les quatre franchises. */
-      const lue = (i === 0 && bref(depuis(0) - 0.4, 0.7)) || (p.franchise && bref(depuis(2) - 0.1 - lus++ * 0.28, 0.42));
+      /* La lecture s'allume à la couture : le prix, la garantie aux deux noms, les quatre franchises, puis ses deux durées. */
+      const lue =
+        (i === 0 && bref(depuis(0) - 0.4, 0.7)) ||
+        (p.jumelle && (bref(depuis(1) - 1, 0.8) || bref(depuis(3) - 0.5, 0.9))) ||
+        (p.franchise && bref(depuis(2) - 0.1 - lus++ * 0.28, 0.42));
       if (lue && !retourne) {
         M.makeTranslation(x + couture - ecart, y, -(devant - 0.004));
         traits.setMatrixAt(traits.count++, M);
       }
 
-      /* Étape 4 : ce qui manque au capital. */
+      /* Étape 5 : ce qui manque au capital. */
       if (p.besoin) {
         const [a, b] = [-L * (p.besoin / 100), (-L * p.parts[0]!) / 100];
-        const montre = retourne ? 0 : borne((depuis(3) - 0.9) / 0.4) * (1 - borne(depuis(4) / 0.5)) * (1 - borne(range * 4));
+        const montre = retourne ? 0 : borne((depuis(4) - 0.1) / 0.4) * (1 - borne(depuis(5) / 0.5)) * (1 - borne(range * 4));
         /* Garder : la planche gagne le bout qui lui manque. */
         const vient = choix === 0 ? doux(borne((g - 0.15) / 0.6)) : 0;
         forceManque.value = Math.max(montre, choix === 0 ? borne(g * 5) * (1 - borne(g * 5 - 3.8)) : 0);
@@ -298,8 +305,7 @@ export default function creer(leger: boolean): Scene {
       if (!p.exclue) return;
 
       /* Le trou de la page 31. */
-      const entre = choix === 2 ? doux(borne((g - 0.1) / 0.75)) : 0;
-      forceTrou.value = Math.max(0, retrait * 1.6 - 0.6) * (1 - borne(entre * 3 - 2));
+      forceTrou.value = Math.max(0, retrait * 1.6 - 0.6);
       trou.visible = forceTrou.value > 0.02;
       const milieu = couture + ecart + (L - couture) / 2;
       trou.scale.x = (L - couture) / lT;
@@ -313,12 +319,13 @@ export default function creer(leger: boolean): Scene {
         ecrit(1, N, -1, a + 0.03, y, borne(t * 4 - 2), 9, s - 0.1);
       }
       if (choix === 2 && g > 0) {
-        /* Surélever : elle entre, posée sur deux cales. Un fil de jour passe dessous. */
-        const h = E - 0.042;
-        const a = couture + ecart + (1 - entre) * 1.9;
-        poser(droite, a, a + L - couture, y + 0.021, h);
-        for (const q of [0.12, 0.84]) poser(droite, a + q * (L - couture) - 0.03, a + q * (L - couture) + 0.03, y - E / 2 + 0.019, 0.038, sP - 0.02, PROF - 0.1);
-        ecrit(2, N, -1, a + 0.02, y + 0.021, borne(entre * 4 - 2), 0.4);
+        /* Il signe : le trou reste ouvert. Une fiche mince se tient devant, le jour passe au-dessus et au-dessous. */
+        const t = doux(borne(g / 0.85));
+        const a = va(2.2, couture + 0.12, t) + ecart;
+        const b = a + L - couture - 0.24;
+        const s = devant - 0.05;
+        poser(droite, a, b, y, E * 0.6, s, 0.02);
+        ecrit(2, N, -1, a + 0.05, y, borne(t * 4 - 2), 0.62, s - 0.01);
       }
     });
 
