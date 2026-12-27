@@ -421,20 +421,21 @@ export default function creer(leger: boolean): Scene {
       plein = arrivee > 0.8 ? 1 : 0;
     } else {
       volet.scale.y = Math.max(0.02, 1 - lisse(57.3, 58.9, s0));
-      if (choix === 0) {
+      if (choix !== 1) {
+        /* Le coffrage s'ouvre. Dépanner : un seul point du tuyau, là où se pose le collier. Remplacer : tout le tronçon, de bas en haut. */
         ouvre = doux(borne(geste / 0.7));
         force *= 1 - borne(geste * 6);
         lueur[6] = 1.1 * doux(borne((geste - 0.15) / 0.5));
-        if (geste > 0.55) [lu[0], lu[1], lu[2]] = [milieu(3.5) - 0.022, milieu(3.5) + 0.022, borne((geste - 0.55) / 0.2)];
-      } else if (choix === 1 && geste > 0) {
-        /* Le trait remonte étage par étage, avec un arrêt à chacun. */
+        const [bas, haut] = choix === 0 ? [milieu(3.5) - 0.022, milieu(3.5) + 0.022] : [BAS, BAS + (HAUT - BAS) * doux(borne((geste - 0.5) / 0.25))];
+        if (geste > 0.55) [lu[0], lu[1], lu[2]] = [bas, haut, borne((geste - 0.55) / 0.2)];
+      } else if (geste > 0) {
+        /* Chercher : le trait remonte étage par étage, avec un arrêt à chacun. */
         const pas = geste * 4.02;
         const e = Math.min(3, Math.floor(pas));
         const h = pied + (HAUT - pied) * ((e + doux(borne((pas - e) / 0.7))) / 4);
         [lu[0], lu[1], lu[2]] = [pied, Math.min(h, BAS), 1];
         if (h > BAS + 0.01) plein = 1;
-        tirets.scale.y = 1;
-      } else if (choix === 2) lueur[FERME] = 0.42 * doux(borne(geste / 0.6));
+      }
     }
     trappe.rotation.y = 118 * RAD * ouvre;
     question.value[0] = maquette.visible ? force : 0;
