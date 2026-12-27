@@ -1,7 +1,7 @@
 ---
 /*
-  Qui paie quoi. Six dossiers au milieu, deux sorties : le financeur à gauche, l'entreprise à droite. Le logiciel met tout à gauche.
-  Les accords lus, deux factures traversent, une se partage en deux, et la dernière laisse 294,00 € entre les deux sorties.
+  Qui paie quoi. Six dossiers au milieu, deux sorties : le financeur à gauche, l'entreprise à droite. Les brouillons sont en creux.
+  Les accords lus, trois dossiers deviennent blancs tels quels, une facture traverse, une se partage, et la dernière laisse 294,00 € sans payeur.
 */
 import type { CollectionEntry } from "astro:content";
 import { classesA } from "../../scripts/postes";
@@ -13,26 +13,31 @@ interface Props {
 }
 interface Part {
   montant: string;
-  /** Le montant de l'accord, tant que la feuille d'émargement n'est pas lue. */
-  avant?: string;
   payeur: string;
   mini?: string;
   delai?: string;
+  /** Ce que disait le brouillon, là où il se trompe. */
+  avant?: { montant?: string; payeur?: string };
+  /** Étape où le brouillon est corrigé, ou reconnu juste. */
+  corrige?: number;
+  /** Étape où cette part quitte la gauche. Sans elle, le brouillon l'avait déjà mise à sa place. */
+  vient?: number;
   /** Étape où cette part se détache de l'autre. */
   de?: number;
-  /** Étape où elle cesse d'être prête à partir. */
-  retenu?: number;
+  /** Elle attend la décision. */
+  retenu?: boolean;
   fourche?: boolean;
 }
 interface Dossier {
   qui: string;
-  vue?: string;
+  /** Son accord tombe : la date se lit en gras. */
+  presse?: boolean;
   pieces: number[];
   gauche?: Part;
   droite?: Part;
 }
 const { cas, arrive = false } = Astro.props;
-const { recus, gauche, droite, milieu, prevu, accord, totaux, totaux_fin, dossiers, lues, reponse } = cas.poste as Record<"recus" | "gauche" | "droite" | "milieu" | "prevu" | "accord", string> & {
+const { recus, gauche, droite, milieu, accord, totaux, totaux_fin, dossiers, lues, reponse } = cas.poste as Record<"recus" | "gauche" | "droite" | "milieu" | "accord", string> & {
   totaux: [string, string];
   /** Les mêmes, une fois la réponse arrivée. */
   totaux_fin: [string, string];
@@ -42,18 +47,19 @@ const { recus, gauche, droite, milieu, prevu, accord, totaux, totaux_fin, dossie
 };
 const fin = cas.etapes.length - 1;
 const sommes = arrive ? totaux_fin : totaux;
-/** Qui paie, combien, jusqu'à quand : chaque étape ajoute une réponse sur les mêmes factures. */
-const REGLES = `vrac:0-0 range:1 lus:2 montants:3 delais:4-4 fini:${fin}`;
+const REGLES = `vrac:0-0 range:1 delais:4-4 fini:${fin}`;
 const COTES = ["gauche", "droite"] as const;
-/** Une part de droite part toujours de la gauche, là où le logiciel l'avait mise. */
-const regle = (p: Part, cote: (typeof COTES)[number]) =>
-  [
-    p.de ? `vu:${p.de}` : "vu:1 prevu:1-1",
-    cote === "droite" ? `traverse:${p.de ?? 2}` : "",
-    p.retenu ? `retenu:${p.retenu}` : "",
+/** Une part en creux est un brouillon. Elle devient blanche à l'étape où il est corrigé, ou reconnu juste. */
+const regle = (p: Part, cote: (typeof COTES)[number]) => {
+  const corrige = p.corrige ?? 2;
+  return [
+    p.de ? `vu:${p.de}` : `vu:1 brouillon:1-${corrige - 1}`,
+    cote === "droite" ? `traverse:${p.de ?? p.vient ?? 1}` : "",
+    p.retenu ? `retenu:${corrige}` : "",
   ]
     .filter(Boolean)
     .join(" ");
+};
 /** En vrac, les fichiers sont mêlés : cinq par rang, trois sur téléphone. */
 const vrac = (i: number) => {
   const k = (i * 5 + 3) % cas.pieces.length;
@@ -61,7 +67,7 @@ const vrac = (i: number) => {
 };
 ---
 
-<div class:list={["voies", arrive ? "arrive range lus montants" : classesA(REGLES, fin)]} data-poste data-classes={arrive ? undefined : REGLES}>
+<div class:list={["voies", arrive ? "arrive range" : classesA(REGLES, fin)]} data-poste data-classes={arrive ? undefined : REGLES}>
   <p class="tetes">
     <span class="gauche">{gauche} <b>{typo(sommes[0])}</b></span>
     <span class="milieu">{milieu}</span>
@@ -70,7 +76,7 @@ const vrac = (i: number) => {
   <ol class="dossiers" aria-label={recus}>
     {
       dossiers.map((d) => (
-        <li class:list={["dossier", d.vue && !arrive ? classesA(`vue:${d.vue}`, fin) : ""]} data-classes={d.vue && !arrive ? `vue:${d.vue}` : undefined}>
+        <li class:list={["dossier", { presse: d.presse }]}>
           <ul class="papiers">
             {(arrive ? d.pieces.slice(0, 1) : d.pieces).map((n, k) => {
               const p = cas.pieces[n - 1]!;
@@ -95,10 +101,10 @@ const vrac = (i: number) => {
             return (
               <Fragment>
                 <span class:list={["part", c, { fourche: p.fourche }, arrive ? ["vu", { traverse: c === "droite" }] : classesA(r, fin)]} data-classes={arrive ? undefined : r} data-bouge={!arrive}>
-                  <span class="prevision">{prevu}</span>
-                  {p.avant && <b class="avant">{typo(p.avant)}</b>}
-                  <b class="montant">{typo(p.montant)}</b>
-                  <small class="payeur">
+                  {p.avant?.montant && <b class="avant">{typo(p.avant.montant)}</b>}
+                  <b class={p.avant?.montant && "apres"}>{typo(p.montant)}</b>
+                  {p.avant?.payeur && <small class="avant payeur">{typo(p.avant.payeur)}</small>}
+                  <small class:list={["payeur", { apres: p.avant?.payeur }]}>
                     <span class="long">{typo(p.payeur)}</span>
                     <span class="mini">{typo(p.mini ?? p.payeur)}</span>
                   </small>
@@ -324,36 +330,24 @@ const vrac = (i: number) => {
   .part b {
     font-stretch: 104%;
   }
-  .prevision,
-  .part :is(.montant, .avant, .delai) {
+  /* Ce que disait le brouillon laisse la place à ce que disent les pièces. */
+  .part .delai,
+  .brouillon .apres,
+  .part:not(.brouillon) .avant {
     display: none;
   }
-  /* Le logiciel : tout à l'OPCO. Ce n'est qu'une prévision, elle reste en creux. */
-  .part.prevu {
+  .part:is(.brouillon, .retenu) {
     background: var(--nuit);
+    color: var(--texte);
+  }
+  .part.brouillon {
     box-shadow: inset 0 0 0 1px #5d6a74;
+  }
+  .part.retenu {
+    box-shadow: inset 0 0 0 1px #9aa7ae;
+  }
+  .part:is(.brouillon, .retenu) small {
     color: var(--discret);
-  }
-  .prevu .prevision {
-    display: block;
-  }
-  .prevu .payeur {
-    display: none;
-  }
-  /* Le payeur seul, tant que le montant n'est pas lu. */
-  .lus:not(.montants) .payeur {
-    color: var(--nuit);
-    font-weight: 580;
-    font-stretch: 88%;
-  }
-  .montants .part:not(:has(.avant)) .montant,
-  .montants .retenu .montant,
-  .montants.arrive .montant,
-  .montants .part:not(.retenu) .avant {
-    display: block;
-  }
-  .arrive .avant {
-    display: none !important;
   }
   .delais .part:not(.fourche) .delai {
     display: block;
@@ -362,17 +356,9 @@ const vrac = (i: number) => {
     display: none;
   }
   /* Mercredi, un accord tombe : la date qui presse, puis la pièce qui la lève. */
-  .delais .vue .gauche .delai {
+  .delais .presse .gauche .delai {
     color: var(--nuit);
     font-weight: 620;
-  }
-  .retenu {
-    background: var(--nuit);
-    box-shadow: inset 0 0 0 1px #9aa7ae;
-    color: var(--texte);
-  }
-  .retenu small {
-    color: var(--discret);
   }
   /* Entre les deux sorties : la seule somme que personne ne doit encore. */
   .fourche {
@@ -488,9 +474,6 @@ const vrac = (i: number) => {
     }
     .part b {
       font-stretch: 92%;
-    }
-    .lus:not(.montants) .payeur {
-      font-stretch: 80%;
     }
     .vrac .dossiers {
       grid-template: repeat(6, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
