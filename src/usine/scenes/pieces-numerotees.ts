@@ -23,7 +23,10 @@ interface Dossier extends Donnees {
   gardees: number[];
   /** Les places que l'adversaire n'a pas. Toutes les autres, il les a déjà. */
   absents: number[];
+  /** Parmi elles, celles qu'il a sans doute : l'onglet se retourne en gris. */
+  probables: number[];
   vu: string;
+  probable: string;
   /** Le jour des documents mis à part, dans leur ordre d'arrivée. Vide : illisible. */
   ecartes: string[];
   /** Combien de documents, les premiers, arrivent dans un seul fichier. */
@@ -162,12 +165,13 @@ export default function creer(leger: boolean): Scene {
   /** Cases des pages : la pièce qui gêne occupe les quatre premières (deux colonnes, deux rangées). */
   const casePage = (k: number) => (k < 8 ? { c: 2 + (k % 4), l: Math.floor(k / 4) } : { c: (k - 8) % 6, l: 2 + Math.floor((k - 8) / 6) });
   /*
-    Cases des onglets : 0, vide ; puis une par place, sa date ; une par document mis à part ; « vu » ; la pièce qui gêne ; puis les numéros,
+    Cases des onglets : 0, vide ; puis une par place, sa date ; une par document mis à part ; « vu » ; la pièce qui gêne ; « vu ? » ; puis les numéros,
     et ceux que prend la pièce tardive. Les places et les documents mis à part font 38 en tout.
   */
   const VU = N + 1;
   const GENE = N + 2;
-  const NUMEROS = N + 2;
+  const PROBABLE = N + 3;
+  const NUMEROS = N + 3;
   /** La pièce tardive, dans la liste des pages. */
   const TARDIVE = N;
 
@@ -265,6 +269,7 @@ export default function creer(leger: boolean): Scene {
     d.jours.forEach((j, k) => onglet(k + 1, k + 1 === d.doute ? d.jour_illisible : date(j), "#cdd6db", "#12181d"));
     d.ecartes.forEach((j, k) => onglet(d.jours.length + 1 + k, j && date(j), "#cdd6db", "#12181d"));
     onglet(VU, d.vu, "#0d1216", "#ffffff");
+    onglet(PROBABLE, d.probable, "#5d6a74", "#ffffff");
     onglet(GENE, date(d.jours[d.gene - 1]!), cyan, "#12181d");
     const total = dernier(true);
     for (let n = 1; n <= total; n++) onglet(NUMEROS + n, String(n), "#0d1216", "#ffffff");
@@ -404,11 +409,12 @@ export default function creer(leger: boolean): Scene {
           pale = 0.45 * ecarte;
         } else if (!estGene) {
           /* 4. Ce que l'adversaire a déjà : l'onglet se retourne et passe au noir. Puis le numéro, après la décision. */
-          if (!d!.absents.includes(n)) [mot, bascule] = retourner(borne((film - 6 - n * 0.036) / 0.42), mot, VU);
+          const marque = d!.probables.includes(n) ? PROBABLE : d!.absents.includes(n) ? 0 : VU;
+          if (marque) [mot, bascule] = retourner(borne((film - 6 - n * 0.036) / 0.42), mot, marque);
           if (compte > 0) {
             /* Hors de l'acte, l'onglet montre de nouveau sa date. */
             const k = numero(n, produite);
-            if (k || !d!.absents.includes(n)) [mot, bascule] = retourner(compte, mot, k ? (suite ? 0 : NUMEROS + k) : n);
+            if (k || marque) [mot, bascule] = retourner(compte, mot, k ? (suite ? 0 : NUMEROS + k) : n);
             if (k) y += Math.sin(Math.PI * compte) * 0.12;
           }
         }
