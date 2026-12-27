@@ -1,4 +1,4 @@
-# Deux dossiers. Celui de 225 fichiers ouvre la page : quinze phrases à lire avant le rendez-vous. Celui de trente fichiers est ouvert par le visiteur :
+# Deux dossiers. Celui de 225 fichiers ouvre la page : les quinze phrases par lesquelles commencer. Celui de trente fichiers est ouvert par le visiteur :
 # la phrase la plus dure est dans une seule pièce, il décide ce qu'il en fait.
 metier: avocats
 ordre: 2
@@ -6,15 +6,16 @@ nom: La pièce qui dessert
 
 seo:
   titre: "Pièce défavorable au client : la voir le premier jour"
-  description: 225 fichiers, quinze phrases à lire avant de recevoir votre client, et celles que l'adversaire a déjà. Ouvrez un dossier de trente fichiers, puis décidez.
+  description: 225 fichiers, quinze phrases par lesquelles commencer, et celles que l'adversaire a déjà. Ouvrez un dossier de trente fichiers, puis décidez.
 partage:
-  titre: 225 fichiers. Quinze phrases à lire. L'adversaire en a déjà huit.
-  description: À lire avant de recevoir votre client. Ouvrez aussi trente fichiers vous-même, il arrive à 14 h, une pièce le gêne, vous décidez. Exemple fictif.
+  titre: 225 fichiers. Quinze phrases d'abord. L'adversaire en a déjà huit.
+  description: Avant de recevoir votre client, vous savez par quoi commencer. Ouvrez aussi trente fichiers vous-même, il arrive à 14 h, une pièce le gêne, vous décidez. Exemple fictif.
 
 hero:
-  titre: 225 fichiers. Quinze phrases à lire. L'adversaire en a déjà huit.
-  texte: "Dix peuvent gêner votre client, cinq le servent. Le dossier est renommé et rangé, personne ne l'a lu. Voyez d'abord sur un plus court : trente fichiers, un client à 14 h, et l'e-mail de ce qui manque déjà écrit."
-  texte_court: "Le dossier est rangé, personne ne l'a lu. Voyez d'abord sur un plus court : trente fichiers, un client à 14 h."
+  titre: 225 fichiers. Quinze phrases d'abord. L'adversaire en a déjà huit.
+  # Trois des quinze phrases, avec la réponse que la note leur donne.
+  texte: "« J'ai coupé l'alarme », puis « ok merci » : aucun fichier ne montre qu'il l'ait. « Je ne vais pas payer deux fois un compresseur » : oui. « il était trop petit dès le départ » : oui. À vous, sur trente fichiers."
+  texte_court: "« Je ne vais pas payer deux fois un compresseur » : il l'a. « J'ai coupé l'alarme » : aucun fichier ne le montre."
   bouton: Ouvrir les fichiers
   mention: Exemple fictif, inventé pour la démonstration
 
@@ -775,7 +776,7 @@ decision:
   question: Que faites-vous de cette pièce ?
   refus:
     choix: Et la lettre où l'avocat adverse propose 8 000 € ?
-    raison: "C'est une lettre entre avocats : le secret professionnel la couvre (article 66-5 de la loi du 31 décembre 1971), elle ne peut pas être produite. La mention « officielle » ne suffirait pas. Depuis la décision du Conseil national des barreaux du 12 juin 2026, publiée au Journal officiel du 28 octobre 2026, la lettre ne doit faire référence à rien de confidentiel. Elle doit aussi valoir acte de procédure ou donner la position du client (règlement intérieur national, article 3.2). Votre client vous l'a transmise : il connaît l'offre. À 14 h, demandez-lui si une réponse est partie, et laquelle. Dites-lui de ne la montrer à personne, et de ne pas y répondre lui-même."
+    raison: "C'est une lettre entre avocats : le secret professionnel la couvre (article 66-5 de la loi du 31 décembre 1971), elle ne peut pas être produite. La mention « officielle » ne suffirait pas. L'article 3.2 du règlement intérieur national, réécrit au Journal officiel du 28 octobre 2026, exige deux conditions ensemble : aucune référence à un élément confidentiel, et la lettre vaut acte de procédure ou donne la position du client. Votre client vous l'a transmise : il connaît l'offre. À 14 h, demandez-lui si une réponse est partie, et laquelle. Dites-lui de ne la montrer à personne, et de ne pas y répondre lui-même."
   note: La fiche de 14 h est prête. Le bordereau suivra votre assignation. Rien ne part sans votre accord.
   voir: Voir ce qui est prêt
   revenir: Revenir à la décision
@@ -797,22 +798,22 @@ decision:
       si: Si vous la produisez, une fois l'assignation écrite
       joint: produire la pièce et l'expliquer
       titre: Le juge la lira avec votre explication.
-      texte: "Votre assignation est écrite, la note la relit face à ce que Kinélune a déjà. Ce que ce choix change : le bordereau compte 19 pièces, le compte rendu est le n° 6, et Kinélune y lira « on pose quand même pour tenir la date »."
+      texte: "Votre assignation est écrite. Cette feuille dit ce que Kinélune y lira, et ce que votre acte n'en dit pas. Le bordereau est prêt : 19 pièces, le compte rendu est le n° 6."
       risque_titre: Avant de communiquer
       risque: Vous versez vous-même la phrase qui gêne. Il vous faut l'accord de votre client.
-      principal: note
-      autres: [bordereau, avant14, relecture]
+      principal: produire
+      autres: [note, bordereau, relecture]
     - onglet: Garder
       choix: Après 14 h, je la garde au dossier
       effet: Le bordereau se fait sans elle. Vos écritures ne la contrediront pas.
       si: Si vous la gardez au dossier, une fois l'assignation écrite
       joint: garder la pièce au dossier
       titre: Elle reste au dossier, et vous savez où elle se devine.
-      texte: "La même note relit votre assignation. Ce que ce choix change : le bordereau compte 17 pièces, et deux d'entre elles laissent deviner celle que vous gardez, le devis complémentaire et le compte rendu n° 4."
+      texte: "Votre assignation est écrite. Une de ses phrases et deux de vos pièces laissent deviner celle que vous gardez : les voici. Le bordereau est prêt sans elle, à 17 pièces."
       risque_titre: Ce qui peut revenir
       risque: L'adversaire peut demander au juge d'en ordonner la production (articles 11 et 142 du Code de procédure civile).
-      principal: note
-      autres: [bordereau, avant14, relecture]
+      principal: garder
+      autres: [note, bordereau-sans, relecture]
 
 # Une ligne vide sépare deux paragraphes. « - » ou « 1. » : une liste. Quatre traits bas : un blanc à remplir.
 documents:
@@ -1023,7 +1024,7 @@ documents:
       **À trancher avant de délivrer**
 
       1. **L'accord amiable.** « En cas de litige, les parties cherchent d'abord un accord amiable. » (devis, p. 2, art. 10). L'acte n'en montre aucune recherche, et la lettre confidentielle du 10 décembre ne peut pas la prouver.
-      2. **Le compte rendu n° 3, produit ou non.** Mme Quenelac l'a-t-elle reçu ? La réponse de votre client n'est pas au dossier.
+      2. **Le compte rendu n° 3, produit ou non.** Mme Quenelac l'a-t-elle reçu ? La réponse de votre client n'est pas au dossier. Chaque choix a sa feuille.
 
       **L'acte, face à ce que Kinélune a déjà**
 
@@ -1045,20 +1046,57 @@ documents:
       - Quelle est la cause du décollement, ni que la colle est hors de cause.
 
       **À ne pas citer :** la lettre du 10 décembre 2026, ni son existence, ni son montant. L'attestation de M. Lorcival est incomplète, et le compte rendu n° 3 la contredit.
+  # Une feuille par choix : ce qui change pour l'adversaire, et au bordereau.
+  - id: produire
+    nom: Si vous la produisez
+    detail: "Interne. Ce que Kinélune y lira"
+    titre: "Compte rendu n° 3, produit"
+    sous_titre: "Confidentiel, ne sort pas du cabinet"
+    texte: |
+      **Ce que Kinélune y lira**
 
-      **Si vous produisez le compte rendu n° 3**
+      - « 5,8 % » au pied du mur, côté balnéothérapie. Le seuil est à 4,5 %.
+      - « Si elle refuse la barrière, on pose quand même pour tenir la date. »
+      - « Je ne le lui ai pas dit clairement, à faire par écrit. »
 
-      - Kinélune lira 5,8 %, puis « on pose quand même pour tenir la date » et « Je ne le lui ai pas dit clairement, à faire par écrit. » L'acte écrit seulement « qu'il restait à le dire clairement par écrit ». Aucun écrit de ce genre n'est au dossier.
-      - Deux mesures sous le seuil y sont aussi, 4,1 % et 4,4 %. L'acte ne les cite pas.
+      **Ce que votre acte n'en dit pas**
 
-      **Si vous le gardez**
+      - Page 2, il écrit seulement « qu'il restait à le dire clairement par écrit ». Aucun écrit de ce genre n'est au dossier.
+      - Deux mesures sont sous le seuil, 4,1 % et 4,4 %. L'acte ne les cite pas.
 
-      - L'acte cite encore la « mesure d'humidité du 1er septembre 2026 ». Kinélune peut en déduire qu'un relevé existe, et le demander.
-      - Si elle a déjà le compte rendu, elle verra que vous ne le produisez pas. Aucun fichier ne montre qu'elle l'a.
-      - **Ajouté en relisant :** le compte rendu n° 4 est dans vos pièces. Il laisse deviner les n° 1 à 3.
+      **Ce que le compte rendu apporte à votre client**
+
+      - « Barrière anti-humidité proposée à Mme Quenelac », le 1er septembre. Elle la refuse par écrit le lendemain.
+
+      **Au bordereau**
+
+      19 pièces. Le compte rendu est le n° 6. La fiche technique ferme la liste : votre acte dit le seuil « fixé par le fabricant ».
+  - id: garder
+    nom: Si vous la gardez
+    detail: "Interne. Ce qui la laisse deviner"
+    titre: "Compte rendu n° 3, gardé au dossier"
+    sous_titre: "Confidentiel, ne sort pas du cabinet"
+    texte: |
+      **Ce qui le laisse deviner**
+
+      - Votre acte, page 2 : la barrière est chiffrée « au vu de la mesure d'humidité du 1er septembre 2026 ». Kinélune peut en déduire qu'un relevé existe, et le demander.
+      - Le devis complémentaire, votre pièce n° 6, cite la même mesure.
+      - Le compte rendu n° 4, votre pièce n° 8, laisse deviner les n° 1 à 3. **Ajouté en relisant.**
+
+      **Si elle l'a déjà**
+
+      - Elle verra que vous ne le produisez pas. Aucun fichier ne montre qu'elle l'a. Votre client le sait.
+
+      **Ce que l'acte ne dit pas**
+
+      - Ni 5,8 %, ni seuil, ni risque.
+
+      **Au bordereau**
+
+      17 pièces. Le compte rendu et la fiche technique sortent. Les pièces 1 à 5 gardent leur numéro, les suivantes avancent d'un rang.
   - id: bordereau
     nom: Le bordereau
-    detail: "19 pièces, ou 17 sans le compte rendu n° 3. À dater et à signer"
+    detail: "19 pièces, à dater et à signer"
     titre: "BORDEREAU DES PIÈCES COMMUNIQUÉES"
     sous_titre: "Tribunal judiciaire de Montcéleste"
     texte: |
@@ -1097,9 +1135,43 @@ documents:
           - { nom: "Pièce 14 : elle annonce trois photos", note: "Nous ne les avons pas.", fichier: "sol qui se decolle.msg" }
           - { nom: "Pièces 16 et 17 : aucun envoi au dossier", note: "À demander à M. Ormeval." }
           - { nom: "Les messages des 15 et 16 septembre, la réponse du 9 novembre", note: "L'acte ne les cite pas : ils n'ont pas de numéro. À ajouter avant la délivrance, si vous les citez." }
-      - titre: Si vous gardez le compte rendu n° 3
+  - id: bordereau-sans
+    nom: Le bordereau
+    detail: "17 pièces, à dater et à signer"
+    titre: "BORDEREAU DES PIÈCES COMMUNIQUÉES"
+    sous_titre: "Tribunal judiciaire de Montcéleste"
+    texte: |
+      Solivraie SARL, ayant pour avocat Me Valtorin, contre SCM Kinélune, ayant pour avocat Me Corvandier.
+
+      Fait à Montcéleste, le ____. Signature : ____
+    tableau:
+      colonnes: ["N°", Pièce, Date, Émetteur]
+      lignes:
+        - ["1", "Message, demande de devis", "12 mai 2026", "SCM Kinélune"]
+        - ["2", "Fiche de visite et relevé de cotes", "19 mai 2026", "Solivraie SARL"]
+        - ["3", "Devis n° D-2026-118 et conditions générales, accepté le 2 juin 2026 (2 pages)", "26 mai 2026", "Solivraie SARL"]
+        - ["4", "Facture d'acompte n° F-2026-207", "3 juin 2026", "Solivraie SARL"]
+        - ["5", "Avis de virement reçu, 5 256,00 €", "9 juin 2026", "Banque de Solivraie"]
+        - ["6", "Devis complémentaire n° D-2026-131", "1er septembre 2026", "Solivraie SARL"]
+        - ["7", "Message d'envoi du devis complémentaire et réponse du 2 septembre 2026", "1er septembre 2026", "Solivraie SARL ; Mme Quenelac"]
+        - ["8", "Compte rendu de chantier n° 4", "9 septembre 2026", "Solivraie SARL, M. Tisserin"]
+        - ["9", "Message demandant la réception", "11 septembre 2026", "Mme Quenelac"]
+        - ["10", "Message de téléphone sur la réouverture", "14 septembre 2026", "SCM Kinélune"]
+        - ["11", "Procès-verbal de réception des travaux", "17 septembre 2026", "SCM Kinélune et Solivraie SARL"]
+        - ["12", "Facture de solde n° F-2026-342", "18 septembre 2026", "Solivraie SARL"]
+        - ["13", "Message signalant l'extension du décollement", "5 octobre 2026", "Mme Quenelac"]
+        - ["14", "Constat de visite (2 pages)", "13 octobre 2026", "Solivraie SARL et SCM Kinélune"]
+        - ["15", "Première relance", "21 octobre 2026", "Solivraie SARL"]
+        - ["16", "Seconde relance", "4 novembre 2026", "Solivraie SARL"]
+        - ["17", "Mise en demeure et avis de réception du 25 novembre 2026", "23 novembre 2026", "Solivraie SARL ; service postal"]
+    groupes:
+      - titre: À vérifier avant de signer
         lignes:
-          - { nom: "17 pièces au lieu de 19", note: "Le compte rendu et la fiche technique sortent. Les pièces 1 à 5 gardent leur numéro, les pièces 7 à 18 deviennent 6 à 17." }
+          - { nom: "Pièce 11 : prendre l'original", note: "Pas la page tachée du dossier complet." }
+          - { nom: "Pièces 7 et 17 : deux regroupements à valider", note: "Sinon, tout se décale." }
+          - { nom: "Pièce 13 : elle annonce trois photos", note: "Nous ne les avons pas.", fichier: "sol qui se decolle.msg" }
+          - { nom: "Pièces 15 et 16 : aucun envoi au dossier", note: "À demander à M. Ormeval." }
+          - { nom: "Les messages des 15 et 16 septembre, la réponse du 9 novembre", note: "L'acte ne les cite pas : ils n'ont pas de numéro. À ajouter avant la délivrance, si vous les citez." }
   # Six semaines après l'assignation : l'adversaire communique à son tour.
   - id: adverses
     nom: "Ses neuf pièces, contrôlées"
@@ -1142,33 +1214,17 @@ documents:
           - { nom: "L'humidité, au même endroit que dans votre mesure", note: "5,6 % côté balnéothérapie. « Aucune mesure ne nous a été remise. » (pièce 7, p. 2)" }
           - { nom: "Les messages des 15 et 16 septembre", note: "Elle les produit. Votre assignation les tait. (pièce 2)" }
           - { nom: "Ce qu'elle ne produit pas", note: "Le devis complémentaire et son refus du 2 septembre. Ils sont dans vos pièces." }
+      - titre: Pourquoi contrôler dès l'arrivée
+        lignes:
+          - { nom: "Une pièce annoncée que personne ne conteste est réputée produite", note: "Sauf preuve contraire. Cour de cassation, chambre sociale, 20 avril 2017, n° 15-28.229." }
   # Des documents d'autres dossiers : celui des 225 fichiers, puis celui des trois envois. Ce qui en est dit vient de ce qui a été rendu.
-  - id: lot-compresseur
-    nom: "proposition.eml"
-    detail: E-mail du 18 mai 2026
-    recu:
-      de: "M. Morvanne à M. Orsolin, lundi 18 mai 2026, 16 h 20"
-      texte: |
-        Bonjour Bastien,
-
-        Je pense que le compresseur est sous dimensionné pour votre rythme d'ouverture des portes. Je vous propose un modèle au dessus à prix coûtant, 3 150 HT posé.
-
-        Didier
-    texte: |
-      **Pour lui.** Un mois avant la perte, l'installateur écrit que son compresseur est trop faible.
-
-      **Contre lui.** Il en donne la cause aux ouvertures de porte, et sa proposition a été refusée le 26 mai : « Je ne vais pas payer deux fois un compresseur. »
-
-      **Déjà chez Morvanne Froid ?** Oui : elle l'a écrit.
   - id: lot-note
     nom: Les quinze phrases, telles que rendues
     detail: "Dix qui gênent, cinq qui servent, et si l'adversaire les a déjà"
     titre: "Orsolin Traiteur contre Morvanne Froid : à lire avant le rendez-vous"
     sous_titre: "Interne. Lignes 1 à 10 : contre votre client, ou dans les deux sens. Lignes 11 à 15 : pour lui"
     texte: |
-      99 phrases relevées dans tout le dossier : 15 à lire avant le rendez-vous, 52 avant de conclure, 32 pour mémoire. Des 15 phrases de cette note, Morvanne Froid en a déjà 8.
-
-      **Trouvé en relisant.** Il manque le bon du 21 mars, signé par votre client : « Condenseur encrassé, cartons devant la grille. Client prévenu. » Et la ligne 12 a un revers : le même pré-rapport écrit « Le carnet d'entretien est vierge ».
+      Quinze phrases, sur 99 relevées dans tout le dossier. Morvanne Froid en a déjà 8.
     tableau:
       colonnes: [La phrase, La pièce, "Pour qui elle joue, et pourquoi", "Déjà chez Morvanne Froid ?"]
       lignes:
@@ -1187,9 +1243,14 @@ documents:
         - ["13. « Le groupe est mort. Je fais mon rapport à Didier. Entre nous il était trop petit dès le départ »", "SMS de Kévin, 22 juin 2026, 13 h 05 (Capture 4).", "**Pour.** Le technicien de l'installateur dit le groupe trop petit dès la pose, comme l'expert ensuite.", "**Oui.** Écrit par Kévin. Rien ne montre que M. Morvanne l'a lu."]
         - ["14. « Contrôle général. RAS. Prochaine visite en juin. »", "Bon d'intervention n° 2238, entre le 10 et le 19 mars 2026, jour taché.", "**Pour.** Moins de deux semaines avant la panne du 21 mars, ni encrassement ni cartons signalés. Aucun bon pour la visite de juin.", "**Oui.** Bon rédigé et signé par Kévin en mars."]
         - ["15. « Je te confirme que je prends le compresseur à ma charge si l'expert dit que c'est lui »", "SMS de Didier Morvanne, sans date, « Hier 18:42 » (Capture 3).", "**Pour.** Engagement écrit du gérant. Le jour reste à trouver, et la condition à comparer au rapport.", "**Oui.** Écrit par Didier Morvanne."]
+    groupes:
+      - titre: Trouvé en relisant
+        lignes:
+          - { nom: "Une seizième phrase manque ici", note: "« Condenseur encrassé, cartons devant la grille. Client prévenu. » Votre client a signé ce bon, n° 2241, le 21 mars 2026. Morvanne Froid l'a : son technicien l'a écrit." }
+          - { nom: "La ligne 12 a un revers", note: "Le même pré-rapport écrit : « Le carnet d'entretien est vierge. »" }
   - id: lot-envois
     nom: Un dossier, trois envois
-    detail: Ce qui est nouveau, à chaque fois
+    detail: "54 fichiers, 13 déjà au dossier. Ce qui est nouveau, à chaque fois"
     titre: "Menuiserie Cardoville, face à M. Lantagnac"
     sous_titre: "Autre dossier fictif. Un ancien salarié réclame des heures supplémentaires et conteste son licenciement"
     tableau:
@@ -1210,8 +1271,8 @@ suite:
   lien: Ouvrir le compte rendu n° 5
 
 volume:
-  titre: Un dossier de 225 fichiers. Voici ce qu'il vous reste à lire.
-  texte: "Dossier fictif d'un traiteur, chargé exprès de pièces difficiles."
+  titre: Un dossier de 225 fichiers. Voici par quoi commencer.
+  texte: "Dossier fictif, chargé exprès de pièces difficiles. Ce que vous produirez reste à lire."
   annonce: "Voir les {n} fichiers, la note, et le lot à télécharger"
   unite: fichiers
   # Un seul passage ici : celui qui a rendu la note, la liste et les erreurs affichées. Sa durée est mesurée.
@@ -1222,13 +1283,12 @@ volume:
     ecarte: "Mis de côté : doublon, illisible, secret ou autre affaire"
   # Les phrases à lire en premier, telles que la note les rend.
   tete:
-    titre: "L'adversaire l'a-t-il déjà ?"
-    texte: "Quinze phrases avant le rendez-vous, 52 avant de conclure, 32 pour mémoire."
+    titre: "Quinze phrases avant le rendez-vous. L'adversaire en a déjà huit."
     lignes:
-      - { nom: "« le compresseur est sous dimensionné »", texte: "Oui, il l'a écrit. L'aveu sert votre client, l'offre refusée le gêne.", doc: lot-compresseur }
-      - { nom: "Les quinze phrases, telles que rendues", texte: "Dont « J'ai coupé l'alarme ». Aucun fichier ne montre qu'il l'ait : à demander à votre client.", doc: lot-note }
-      - { nom: "Un autre dossier, au troisième envoi", texte: "7 nouveaux sur 12, une phrase à lire. L'e-mail du 3 juillet passe à « oui », avec sa pièce.", doc: lot-envois }
-      - { nom: "L'adversaire envoie neuf pièces", texte: "Une manque, une est incomplète, une date diffère. La lettre est prête.", doc: adverses }
+      - { nom: "Les quinze phrases, telles que rendues", texte: "Dix peuvent gêner, cinq servent. Chacune dit pourquoi, et s'il l'a.", doc: lot-note }
+      - { nom: "Une seizième lui a échappé", texte: "Le bon n° 2241, signé par votre client. Trouvé à la relecture." }
+      - { nom: "Il annonce une pièce. Ce n'est pas celle que vous avez reçue.", texte: "Affaire du sol : neuf pièces, 1 minute 29. Une manque, une est incomplète, une date diffère. La lettre est prête.", doc: adverses }
+      - { nom: "Un dossier de 54 fichiers, reçu en trois fois", texte: "4 minutes 49, aucune erreur trouvée.", doc: lot-envois }
   lot:
     - { nom: "conditions particulieres.pdf : conditions particulières Talissande, contrat n° 77 180 442, 28 novembre 2025", etat: pret, motif: "Peut gêner : « Condition : l'alarme de température est maintenue en service »." }
     - { nom: "constat amiable.pdf : déclaration de sinistre, formulaire Talissande signé par B. Orsolin, 22 juin 2026", etat: pret, motif: "Peut gêner : « Alarme en service ? oui »." }
@@ -1456,13 +1516,7 @@ volume:
     - { nom: "scan_bi_2263.jpg : bon d'intervention n° 2263, intensité du compresseur, 19 mai 2026", etat: pret, motif: "Peut servir votre client : « Intensité compresseur au-dessus de la plaque. Voir avec D.M. »." }
     - { nom: "scan_bi_2291.pdf : bon d'intervention n° 2291, compresseur grillé, 22 juin 2026", etat: pret, motif: "Joue dans les deux sens : « Compresseur grillé. Alarme sonore sur arrêt »." }
   relecture: "Une seconde IA a tout comparé à un corrigé écrit avant. Sur 99 phrases relevées, aucun « oui » sans preuve."
-  second:
-    titre: Un autre dossier, reçu en trois fois
-    n: 54
-    temps: 4 minutes 49
-    texte: "Une menuiserie, un ancien salarié. 13 fichiers étaient déjà au dossier : écartés. Trois réponses ont changé, chacune avec la pièce qui le montre."
-    erreurs: []
-  essai: "Regardez d'abord ses « oui ». Un « oui » sans la pièce qui le montre ne vaut rien."
+  essai: "Des outils trient, renomment et datent. Gardez-les pour cela. Demandez-leur ensuite ce que l'adversaire a déjà, et comparez avec notre relevé."
 
 retenir:
   titre: À 14 h, vous saviez déjà quelle phrase allait gêner.
@@ -1471,12 +1525,12 @@ retenir:
     - Avant de signer, vous savez ce que l'acte tait et que l'adversaire a déjà.
   logiciel:
     question: "« Lire les pièces, c'est mon métier. »"
-    reponse: "Vous les lirez, en sachant par où commencer. Trier, dater, faire la chronologie, chercher les points faibles : des outils le font. Demandez au vôtre, sur un dossier que vous connaissez : « Quelles pièces l'adversaire a-t-il déjà, qu'est-ce qui le montre, et laquelle de mes phrases contredisent-elles ? » S'il répond juste, il vous suffit. Sinon, notre liste est essayée dans votre logiciel pendant les essais, avant le solde."
+    reponse: "Vous les lirez, en sachant par où commencer. Des outils trient, datent et font la chronologie, pour bien moins cher. Demandez au vôtre, sur un dossier plaidé : « Quelles pièces l'adversaire a-t-il déjà, qu'est-ce qui le montre, et laquelle de mes phrases contredisent-elles ? » S'il répond juste, il vous suffit. Sinon, notre liste est essayée dans votre logiciel pendant les essais, avant le solde."
   plus:
     - titre: Et si le système se trompe ?
       points:
         - "Oui, il se trompe. Sur les trente fichiers, une réponse fausse : une relance marquée « sans doute » alors que l'adversaire y a répondu. Et le compte rendu n° 3 y est donné contre votre client seulement, alors que lui seul montre les mesures. Sur les 225, trois erreurs. La plus gênante : il cite « Condenseur propre » pour votre client, sans dire que le même pré-rapport note un carnet d'entretien vierge. Avec vos dossiers, il y en aura d'autres."
-        - "Chaque erreur trouvée devient une règle, puis tout est refait. Trois ont suffi : la clause amiable ouvre maintenant la note, l'avis de réception n'est plus donné à l'adversaire sans preuve, un duplicata n'est plus pris pour une autre pièce. Deux non : la relance, et la fiche de 14 h, encore trop longue. Elle est resserrée ici, sans changer un fait."
+        - "La fiche de 14 h était trop longue : elle est resserrée ici, sans changer un fait."
         - "Vous signez, donc vous relisez. Vous avez la liste de ce qu'il faut relire : les lectures qui coûteraient cher, avec leur pièce, les regroupements, ce qui manque."
         - Une écriture à la main peut être mal lue, une phrase gênante peut lui échapper, une pièce que rien n'annonce reste invisible. Son relevé vous dit par quelles pièces commencer, il ne remplace pas votre lecture.
         - Il ne qualifie pas une pièce en droit, ne choisit pas la stratégie, n'écrit pas l'assignation et ne donne aucune chance de succès.
@@ -1492,6 +1546,7 @@ retenir:
         - "Succéder à un confrère : le prévenir par écrit avant toute diligence, et s'enquérir des sommes qui lui restent dues. Règlement intérieur national, article 9.1."
         - "Lettres entre avocats : article 3 du même règlement, modifié par la décision du 12 juin 2026, publiée au Journal officiel du 28 octobre 2026."
         - "Pièces numérotées, au cachet de l'avocat, bordereau daté et signé : article 5.5 du même règlement, articles 56 et 768 du Code de procédure civile."
+        - "Pièces de l'adversaire : annoncées et jamais contestées, elles sont réputées, sauf preuve contraire, avoir été régulièrement produites (chambre sociale, 20 avril 2017, n° 15-28.229). D'où le contrôle dès leur arrivée."
         - "Clause amiable : quand le contrat impose une procédure de conciliation avant le juge, l'oublier rend l'action irrecevable, et cela ne se rattrape pas en cours d'instance (chambre mixte, 12 décembre 2014, n° 13-19.684). Une clause sans conditions de mise en œuvre n'a pas cet effet (chambre commerciale, 29 avril 2014, n° 12-27.004). Le système montre la clause, vous la qualifiez."
         - "Réception sans réserve : elle couvre les défauts apparents ce jour-là (troisième chambre civile, 8 octobre 2026, n° 24-16.523). Dire si la bulle en était un vous revient."
         - "Assignation délivrée en 2027 : l'article 56 du Code de procédure civile, modifié par le décret du 27 juillet 2026, a changé la mention sur l'absence du défendeur, à peine de nullité. Ici, votre cabinet l'ajoute. Le système ne la contrôle pas."
