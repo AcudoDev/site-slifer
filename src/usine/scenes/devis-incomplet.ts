@@ -6,26 +6,29 @@ import type { Etat } from "../vues";
 
 /*
   Le devis incomplet : douze cadres debout, en enfilade devant la porte du hall clair, un par point que la compagnie demande. Un point
-  rempli, et son panneau descend dans le sol : le jour avance d'un cadre vers le visiteur. Deux restent fermés, un reste à moitié. Le
-  jeudi, le tarif passe quand même, au-dessus des trois panneaux qui dépassent encore : ses réserves.
+  rempli, et son panneau descend dans le sol : le jour avance d'un cadre vers le visiteur. Quatre restent fermés, un reste à moitié. Le
+  jeudi, le client a complété deux points, et le tarif passe au-dessus des trois panneaux qui dépassent encore : ses réserves.
 */
 
 interface Cadre {
   n: number;
   mot: string;
-  /** L'étape où il s'ouvre. */
+  /** L'étape où il s'ouvre. Pour un point vide, celle où son manque s'allume. */
   des?: number;
   etat?: "vide" | "suspens";
-  /** Ouvert, mais à confirmer : le haut du panneau dépasse encore du sol. */
-  confirmer?: boolean;
+  /** Ouvert, mais à compléter : le haut du panneau dépasse encore du sol. */
+  completer?: boolean;
+  /** Encore fermé le jeudi : une réserve du tarif. Trois au plus, les autres panneaux sont alors descendus. */
+  reserve?: boolean;
 }
 interface Devis extends Donnees {
   cadres: Cadre[];
 }
 
 const N = 12;
-/** Les neuf premiers s'ouvrent dans la nuit, les trois derniers attendent. */
-const FAITS = 9;
+/** Les sept premiers s'ouvrent dans la nuit. Le suivant reste en suspens, puis quatre attendent. */
+const FAITS = 7;
+const ATTENTES = N - FAITS;
 /** Un cadre, en mètres : largeur et hauteur, épaisseur du montant, profondeur. */
 const L = 1.62;
 const H = 2.24;
@@ -34,16 +37,16 @@ const PROF = 0.17;
 const JOUR_L = L - 2 * E;
 const JOUR_H = H - E;
 /** Du plus proche de la porte au plus proche du visiteur. */
-const PLACE = [...Array.from({ length: FAITS }, (_, i) => PORTE_1 - 0.34 - i * 0.7), 52.55, 51.55, 50.55];
-/** Le jeudi, la même enfilade dans le hall clair, dans le même ordre. */
-const jeudi = (i: number) => 71.7 - i * 0.46;
-/** Ce jour-là, les trois derniers panneaux sont baissés en escalier : chaque mot se lit au-dessus du précédent. */
+const PLACE = Array.from({ length: N }, (_, i) => (i < FAITS ? PORTE_1 - 0.34 - i * 0.7 : 50.55 + (N - 1 - i)));
+/** Le jeudi, la même enfilade dans le hall clair, les réserves au plus près du visiteur. */
+const jeudi = (rang: number) => 71.7 - rang * 0.46;
+/** Ce jour-là, les panneaux des réserves sont baissés en escalier : chaque mot se lit au-dessus du précédent. */
 const MARCHES = [0.34, 0.54, 0.74];
 /** Désordre des cadres avant l'alignement : écart en largeur, puis rotation en degrés. */
 const VRAC = [0, 0.12, -0.16, 0.2, -0.1, 0.17, -0.2, 0.09, -0.15, 0.24, -0.2, 0.16];
 const TOURNE = [0, 4, -5, 3, 6, -4, 5, -6, 4, -7, 6, -5];
 
-/** Fin de chaque étape du film, en secondes : arrivée, quatre points, trois, deux, les manques, le point en suspens. */
+/** Fin de chaque étape du film, en secondes : arrivée, quatre points, trois, deux manques, deux autres, le point en suspens. */
 const FIN = [0, 2.6, 4.2, 5.6, 6.4, 7.6];
 
 /** La planche : un panneau par place, quatre par ligne, trois lignes. */
@@ -180,16 +183,16 @@ export default function creer(leger: boolean): Scene {
       piece(new BoxGeometry(JOUR_L + 2 * e, e, e).translate(0, JOUR_H + e / 2, PROF / 2), 0),
     ])!;
   const lus = instances(filet(), allume(), 4);
-  const forces = [0, 1, 2].map(() => ({ value: 0 }));
+  const forces = Array.from({ length: ATTENTES }, () => ({ value: 0 }));
   const attentes = forces.map((f) => new Mesh(filet(), allume(f)));
-  /* La surface, le chiffre d'affaires et la marge : un trait en travers du passage, au ras du sol, tant que le client n'a pas répondu. */
-  const traits = [0, 1, 2].map(() => new Mesh(piece(new BoxGeometry(JOUR_L, 0.012, 0.036), 0), allume({ value: 0.55 })));
+  /* L'occupation : un trait en travers du passage, au ras du sol, tant que le bail n'est pas entier. */
+  const trait = new Mesh(piece(new BoxGeometry(JOUR_L, 0.012, 0.036), 0), allume({ value: 0.55 }));
 
   /* Le tarif indicatif, qui arrive le jeudi. */
   const papier = toile(CASE, HAUT * 1.4, leger ? 0.75 : 1);
   const tarif = new Mesh(piece(new PlaneGeometry(0.62, (0.62 * HAUT * 1.4) / CASE).translate(0, (0.31 * HAUT * 1.4) / CASE, 0), 0), papierClair(papier.texture));
   tarif.castShadow = true;
-  groupe.add(cadres, panneaux, nappe, voiles, bouchon, lus, ...attentes, ...traits, tarif);
+  groupe.add(cadres, panneaux, nappe, voiles, bouchon, lus, ...attentes, trait, tarif);
   groupe.traverse((m) => (m.frustumCulled = false));
 
   const M = new Matrix4();
@@ -197,6 +200,8 @@ export default function creer(leger: boolean): Scene {
   const horloge = creerHorloge();
   const ouvert = new Float32Array(N);
   const place = new Float32Array(N);
+  /** La place de chaque cadre le jeudi, comptée depuis le fond. */
+  let rangs: number[] = [];
   let d: Devis | null = null;
   let source = "";
   let arrivee = 0;
@@ -226,6 +231,8 @@ export default function creer(leger: boolean): Scene {
     if (texte === source) return;
     source = texte;
     d = JSON.parse(texte) as Devis;
+    const ordre = [...d.cadres].sort((a, b) => Number(!!a.reserve) - Number(!!b.reserve));
+    rangs = d.cadres.map((q) => ordre.indexOf(q));
     pellicule.recommencer();
     arrivee = 0;
     ecrire();
@@ -254,13 +261,15 @@ export default function creer(leger: boolean): Scene {
     lus.count = 0;
     let front = apres ? 0 : place[0]!;
     let suite = 1;
-    const rangs = [0, 0, 0, 0];
+    const tour = [0, 0, 0, 0];
+    /* Le jeudi : le rang d'un cadre parmi les réserves, négatif s'il est ouvert. */
+    const marche = (i: number) => rangs[i]! - (N - MARCHES.length);
     const aligne = fait(0, 0, 0.7);
     d!.cadres.forEach((q, i) => {
-      /* Ouvrir : les neuf avancent d'un pas dans la porte, les trois restent en arrière. */
-      const s = apres ? jeudi(i) : PLACE[i]! + (choix === 1 && i < FAITS ? effet * 1.7 : 0);
+      /* Ouvrir : les sept avancent d'un pas dans la porte, les cinq restent en arrière. */
+      const s = apres ? jeudi(rangs[i]!) : PLACE[i]! + (choix === 1 && i < FAITS ? effet * 1.7 : 0);
       place[i] = s;
-      /* La course : les trois panneaux fermés s'effacent sur le côté, sans s'ouvrir. */
+      /* La course : les panneaux fermés s'effacent sur le côté, sans s'ouvrir. */
       const ecart = apres || i < FAITS ? 0 : doux(borne((s0 - 46.9) / 2.4)) * (2.5 + (i - FAITS) * 0.12);
       const t = 1 - aligne;
       M.makeRotationY(apres ? 0 : TOURNE[i]! * RAD * t).setPosition(x + ecart + (apres ? 0 : VRAC[i]! * t), 0, -s);
@@ -268,12 +277,12 @@ export default function creer(leger: boolean): Scene {
       voiles.setMatrixAt(i, M);
 
       let o = 0;
-      if (apres) o = i < FAITS ? 1 : MARCHES[i - FAITS]! * doux(borne((arrivee - (i - FAITS) * 0.07) / 0.34));
-      else if (q.des) {
-        const rang = rangs[q.des]!++;
+      if (apres) o = marche(i) < 0 ? 1 : MARCHES[marche(i)]! * doux(borne((arrivee - marche(i) * 0.07) / 0.34));
+      else if (!q.etat && q.des) {
+        const rang = tour[q.des]!++;
         const retard = 0.55 * Number(q.des === 1) + 0.12 + rang * 0.42;
         o = fait(q.des - 1, retard, 0.62, i / N);
-        if (q.confirmer) o *= 0.86;
+        if (q.completer) o *= 0.86;
         if (bref(depuis(q.des - 1) - retard + 0.18, 0.5)) lus.setMatrixAt(lus.count++, M);
       } else if (q.etat === "suspens") o = 0.5 * fait(4, 0.1, 0.9) + (choix === 0 ? 0.26 * effet : 0);
       ouvert[i] = o;
@@ -294,35 +303,31 @@ export default function creer(leger: boolean): Scene {
     /* Un panneau s'éclaire quand le jour est juste derrière lui. */
     for (let i = 0; i < N; i++) {
       const devant = i === 0 ? 1 : suiteDe(ouvert, i);
-      const lueur = apres ? Math.max(0, i - FAITS) / 2 : i < FAITS + 1 ? devant * (1 - 0.35 * Number(i === FAITS)) : i === FAITS + 1 && demi > 0.01 ? 1 + 0.6 * demi : 0;
+      const lueur = apres ? Math.max(0, marche(i)) / 2 : i < FAITS + 1 ? devant * (1 - 0.35 * Number(i === FAITS)) : i === FAITS + 1 && demi > 0.01 ? 1 + 0.6 * demi : 0;
       cases.setXYZ(i, (i % 4) / 4, -Math.floor(i / 4) / 3, lueur);
     }
 
-    /* Les trois qui attendent. En cyan : ce qui manque. */
-    const manque = fait(3, 0.1, 0.5) * 0.5;
+    /* Ceux qui attendent. En cyan : ce qui manque. */
     const doute = fait(4, 0.4, 0.5) * 0.5;
     attentes.forEach((m, k) => {
       const i = FAITS + k;
-      const suspens = k === 0;
-      let force = suspens ? doute : manque;
+      const q = d!.cadres[i]!;
+      const suspens = q.etat === "suspens";
+      let force = suspens ? doute : fait((q.des ?? 4) - 1, 0.1 + 0.25 * (k % 2), 0.5) * 0.5;
       if (choix === 0) force = va(force, 1, effet);
       else if (choix === 1) force = va(force, 0.3, effet);
       else force = va(force, suspens ? 0 : 1, effet);
       /* Le jeudi, les deux réserves restent allumées. */
-      if (apres) force = suspens ? 0 : 0.55 + 0.25 * k;
+      if (apres) force = suspens || !q.reserve ? 0 : 0.55 + 0.25 * marche(i);
       forces[k]!.value = force;
       m.visible = force > 0.02;
       cadres.getMatrixAt(i, m.matrix);
       m.matrixAutoUpdate = false;
       m.matrixWorldNeedsUpdate = true;
     });
-    let k = 0;
-    d!.cadres.forEach((q, i) => {
-      const trait = q.confirmer ? traits[k++] : undefined;
-      if (!trait) return;
-      trait.visible = !apres && ouvert[i]! > 0.8;
-      trait.position.set(x, JOUR_H * (1 - ouvert[i]! * 1.01) + 0.006, -place[i]!);
-    });
+    const incomplet = d!.cadres.findIndex((q) => q.completer);
+    trait.visible = !apres && incomplet >= 0 && ouvert[incomplet]! > 0.8;
+    if (trait.visible) trait.position.set(x, JOUR_H * (1 - ouvert[incomplet]! * 1.01) + 0.006, -place[incomplet]!);
 
     nappe.visible = voiles.visible = bouchon.visible = !apres;
     nappe.position.set(x, 0.008, -(PORTE_1 - 0.1 - longueur / 2));
@@ -332,7 +337,7 @@ export default function creer(leger: boolean): Scene {
     const vol = doux(borne((arrivee - 0.16) / 0.52));
     const pose = doux(borne((arrivee - 0.62) / 0.36));
     tarif.visible = apres && arrivee > 0.16;
-    tarif.position.set(x + 0.52 * pose, va(1.4, 0.012, pose), -(va(place[0]! + 0.4, place[N - 1]! - 0.3, vol) - 0.55 * pose));
+    tarif.position.set(x + 0.52 * pose, va(1.4, 0.012, pose), -(va(jeudi(0) + 0.4, jeudi(N - 1) - 0.3, vol) - 0.55 * pose));
     tarif.rotation.set(-9 * RAD * pose, -14 * RAD * pose, 0, "YXZ");
 
     for (const m of [cadres, panneaux, voiles, lus]) m.instanceMatrix.needsUpdate = true;

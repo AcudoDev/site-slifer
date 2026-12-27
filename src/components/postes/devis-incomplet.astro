@@ -19,6 +19,7 @@ interface Point {
   courte?: string;
   source?: string;
   piece?: number;
+  /** L'étape où il se remplit. Pour un point vide, celle où son manque se voit : l'avant-dernière si rien n'est dit. */
   des?: number;
   /** « preciser » : une valeur est là, le client doit la confirmer ou la compléter. */
   etat?: "vide" | "suspens" | "preciser";
@@ -45,7 +46,7 @@ const { points, extraits, recus, liste, vide, suspens, tarif } = cas.poste as Re
   tarif: { de: string; prix: { combien: string; pour: string }[]; unite: string };
 };
 const fin = cas.etapes.length - 1;
-/** L'étape où les points sans réponse se signalent : l'avant-dernière. */
+/** L'étape où les points sans réponse se signalent, quand aucune pièce ne les a montrés vides plus tôt. */
 const MANQUE = fin - 1;
 /** Une pièce s'éclaire pendant l'étape qui la lit. */
 const lue = (i: number) => points.find((p) => p.piece === i + 1)?.des ?? 1;
@@ -67,7 +68,7 @@ const place = (i: number) => {
   return `--n:${rangFace(i)};--l:${Math.floor(k / 3) + 1};--k:${(k % 3) + 1}`;
 };
 const regle = (p: Point) =>
-  p.etat === "vide" ? `manque:${MANQUE}` : p.etat === "suspens" ? `rempli:${p.des} doux:${p.des}-${fin - 1} ecart:${fin}` : `rempli:${p.des} neuf:${p.des}-${p.des}${p.etat === "preciser" ? ` doux:${p.des}` : ""}`;
+  p.etat === "vide" ? `manque:${p.des ?? MANQUE}` : p.etat === "suspens" ? `rempli:${p.des} doux:${p.des}-${fin - 1} ecart:${fin}` : `rempli:${p.des} neuf:${p.des}-${p.des}${p.etat === "preciser" ? ` doux:${p.des}` : ""}`;
 ---
 
 <div class:list={["devis", { arrive }]} data-poste>
