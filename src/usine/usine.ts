@@ -30,7 +30,7 @@ import { creerDecor } from "./decor";
 import { partages, PAS, PORTE_1, PORTE_2, VOIE } from "./matieres";
 import { creerPoste } from "./poste";
 import type { Scene as SceneCas } from "./scene";
-import { CLES, etatAu, etatDe, enPlan, melanger, type Etat, type Vue } from "./vues";
+import { adoucir, CLES, dureeTrajet, etatAu, etatDe, enPlan, glisser, melanger, type Etat, type Vue } from "./vues";
 
 export interface OptionsUsine {
   toile: HTMLCanvasElement;
@@ -140,6 +140,8 @@ export class Usine {
   private depart: { etat: Etat; debut: number } | null = null;
   private visee: string | null = null;
   private suivi: Etat | null = null;
+  /** Vitesse du regard d'une ligne à l'autre, en lignes par seconde. */
+  private glisse = 0;
   private envoi: number | null = null;
   /** Résolu quand la première image peut s'afficher sans bloquer la page. */
   readonly pret: Promise<unknown>;
@@ -314,7 +316,10 @@ export class Usine {
   /** Glisse jusqu'à la ligne d'un métier et n'éclaire plus qu'elle. Sans nom, le hall entier se rallume. */
   viser(nom: string | null) {
     this.visee = nom && this.etats.has(nom) ? nom : null;
-    if (this.visee && !this.suivi && this.courant) this.suivi = { ...this.courant };
+    if (this.visee && !this.suivi && this.courant) {
+      this.suivi = { ...this.courant };
+      this.glisse = 0;
+    }
     this.calme = 0;
     if (this.options.fige) {
       this.suivi = this.visee ? this.etatVise() : null;
@@ -505,7 +510,9 @@ export class Usine {
     let reste = 0;
     for (const cle of CLES) {
       const ecart = but[cle] - this.suivi[cle];
-      this.suivi[cle] += ecart * k;
+      /* La lumière part devant et répond tout de suite. Le regard la rejoint sans hâte : ce qui défile derrière le texte reste dans l'ombre. */
+      if (cle === "voie") [this.suivi.voie, this.glisse] = glisser(this.suivi.voie, this.glisse, but.voie, dt, this.visee ? 0 : this.elan);
+      else this.suivi[cle] += ecart * k;
       reste = Math.max(reste, Math.abs(ecart));
     }
     if (!this.visee && reste < 0.004) this.suivi = null;
@@ -578,8 +585,8 @@ export class Usine {
     let elan = this.elan;
     if (this.depart) {
       /* Changement de page : la caméra glisse jusqu'à la ligne du métier choisi. */
-      const t = Math.min(1, (performance.now() - this.depart.debut) / 1500);
-      const k = t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2;
+      const t = Math.min(1, (performance.now() - this.depart.debut) / dureeTrajet(this.depart.etat, etat));
+      const k = adoucir(t);
       elan = Math.max(elan, Math.sin(Math.PI * t) * 0.6);
       if (t >= 1) this.depart = null;
       else etat = melanger(this.depart.etat, etat, k);

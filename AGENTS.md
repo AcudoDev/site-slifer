@@ -35,6 +35,7 @@ Une ligne de dossiers qui avance toute seule. Dans le hall sombre, les dossiers 
 
 - Astro (statique), three.js, Lenis pour le défilement au pointeur fin. Pas de React, pas de Tailwind.
 - Une section déclare son côté (`data-theme`) et sa vue (`data-univers`). Ne pas piloter la caméra depuis un composant.
+- D'une ligne à l'autre, la lumière part devant et la caméra suit sans hâte (`glisser()`, dans `vues.ts`) : jamais de ligne éclairée qui défile derrière un texte.
 - La caméra se règle en mètres dans `src/content/usine.json`. Le texte est à gauche : la ligne regardée passe à droite, et rien ne se pose derrière un texte sans voile.
 - Hall clair, écran large : un `voile` sous 0,4 ne couvre que la gauche, au-dessus de 0,7 il couvre toute la page.
 - Tout objet répété passe par `voit()` avant d'être posé : hors du champ, il n'est pas dessiné. Baisser la finesse n'allège pas les formes.

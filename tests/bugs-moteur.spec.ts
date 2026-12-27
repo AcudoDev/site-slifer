@@ -126,7 +126,7 @@ test("quitter la vue en plan : la caméra tourne en chemin, sans basculer d'un c
     const plan = { ...u.etats.get("plan") };
     u.suivi = { ...u.etats.get("metier_1") };
     const angles: number[] = [];
-    for (let t = 0; t <= 1500; t += 25) {
+    for (let t = 0; t <= 2600; t += 40) {
       u.depart = { etat: plan, debut: performance.now() - t };
       u.rendre();
       /* Le sens de la ligne, tel qu'il se voit à l'écran. */
@@ -232,4 +232,56 @@ test("un téléphone qui ménage sa batterie garde une image nette", async ({ pa
   });
   expect(bride).toBe(0);
   expect(lent).toBe(4);
+});
+
+test("d'un métier à l'autre, le regard glisse sans traverser le hall à toute allure", async ({ page }) => {
+  await page.goto("/?forcer3d");
+  await avecScene(page);
+  const { survols, retour, clic } = await page.evaluate(() => {
+    const u = (window as any).__slifer.univers;
+    u.suspendre(true);
+    const dt = 1 / 60;
+    /* L'allure du moment, gardée d'un métier au suivant : changer d'avis en chemin ne doit pas donner d'à-coup non plus. */
+    let avant = 0;
+    const suivre = (nom: string | null, secondes: number) => {
+      u.viser(nom);
+      let [plusVite, aCoup, arrivee] = [0, 0, 0];
+      const but = nom ? u.etats.get(nom).voie : u.etats.get("accueil").voie;
+      for (let t = 0; t < secondes; t += dt) {
+        const ici = u.suivi.voie;
+        u.rejoindreVisee(dt);
+        const vitesse = ((u.suivi?.voie ?? but) - ici) / dt;
+        plusVite = Math.max(plusVite, Math.abs(vitesse));
+        aCoup = Math.max(aCoup, Math.abs(vitesse - avant));
+        avant = vitesse;
+        if (!u.suivi) break;
+        if (Math.abs(u.suivi.voie - but) > 0.05) arrivee = t;
+      }
+      return { plusVite, aCoup, arrivee, reste: Math.abs((u.suivi?.voie ?? but) - but) };
+    };
+    /* Le voisin, tout au bout du hall, puis un changement d'avis en chemin. */
+    const survols = [suivre("metier_2", 4), suivre("metier_5", 8), suivre("metier_1", 1), suivre("metier_4", 8)];
+    const retour = suivre(null, 10);
+    /* Le clic, sans survol, comme sur un téléphone : de la première ligne à la dernière. */
+    const depart = { ...u.courant, voie: 2, ligne: 2 };
+    const voies: number[] = [];
+    for (let t = 0; t <= 5000; t += 100) {
+      u.depart = { etat: depart, debut: performance.now() - t };
+      u.rendre();
+      voies.push(u.courant.voie);
+    }
+    const clic = Math.max(...voies.slice(1).map((v, i) => Math.abs(v - voies[i]!) / 0.1));
+    return { survols, retour, clic };
+  });
+  /* En lignes par seconde. Avant : seize, dès la première image. */
+  for (const s of [...survols, retour]) {
+    expect(s.plusVite).toBeLessThan(1.6);
+    /* D'une image à la suivante : même un demi-tour en pleine course reste souple. */
+    expect(s.aCoup).toBeLessThan(0.3);
+  }
+  for (const s of [survols[0]!, survols[1]!, survols[3]!, retour]) expect(s.reste).toBeLessThan(0.02);
+  /* Le voisin ne se fait pas attendre pour autant. */
+  expect(survols[0]!.arrivee).toBeLessThan(2.2);
+  expect(survols[1]!.arrivee).toBeLessThan(4.5);
+  expect(clic).toBeLessThan(3);
 });

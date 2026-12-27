@@ -110,7 +110,23 @@ function traverser(avant: Etat | null, a: Etat, b: Etat, apres: Etat | null, t: 
   return etat;
 }
 
-const adoucir = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
+/** Passage d'une ligne à l'autre : le temps de s'élancer ou de s'arrêter (secondes), et l'allure la plus vive (lignes par seconde). */
+const ELAN_LIGNE = 0.75;
+const ALLURE_LIGNE = 1.5;
+/** Glisse vers une ligne : départ et arrivée en douceur, sans jamais traverser le hall à toute allure. `presse` : le visiteur défile, il ne faut pas traîner. */
+export function glisser(place: number, vitesse: number, but: number, dt: number, presse = 0): [place: number, vitesse: number] {
+  const duree = ELAN_LIGNE / (1 + 4 * presse);
+  const loin = (ALLURE_LIGNE * ELAN_LIGNE) * (1 + 4 * presse);
+  const ecart = Math.max(-loin, Math.min(loin, place - but));
+  const elan = (vitesse + (2 / duree) * ecart) * dt;
+  const reste = Math.exp((-2 / duree) * dt);
+  return [place - ecart + (ecart + elan) * reste, (vitesse - (2 / duree) * elan) * reste];
+}
+
+/** Durée d'un changement de page, en millisecondes : plus la ligne du métier est loin, plus la caméra prend son temps. */
+export const dureeTrajet = (a: Etat, b: Etat) => 1500 + 550 * Math.abs(a.voie - b.voie);
+
+export const adoucir = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
 
 export function etatAu(defilement: number, reperes: Repere[], etats: Map<string, Etat>): Etat | null {
   if (!reperes.length) return null;
