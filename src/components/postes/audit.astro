@@ -1,7 +1,7 @@
 ---
 /*
-  L'audit. Un tiroir à dossiers vu de face : un intercalaire pour la procédure, un par stagiaire présent. Les preuves attendues en sortent,
-  fiche par fiche. La dernière se présente, puis passe en retrait : l'intercalaire reste vide. Chaque rangée cache le bas de la précédente.
+  L'audit. Un tiroir à dossiers vu de face : un intercalaire par preuve attendue pour la session. Les pièces en sortent, comptées. La dernière
+  grille se présente, puis passe en retrait : sa place reste vide. Chaque rangée cache le bas de la précédente.
 */
 import type { CollectionEntry } from "astro:content";
 import { classesA } from "../../scripts/postes";
@@ -22,15 +22,18 @@ interface Fiche extends Mots {
   faux?: number;
   preuve?: string;
   signee?: boolean;
+  demi?: boolean;
   retrait?: [string, string];
 }
 const { cas, arrive = false } = Astro.props;
 const poste = cas.poste as {
   titre: string;
-  intercalaires: { prenom?: string; nom: string }[];
+  intercalaires: { nom: string }[];
   fiches: Fiche[];
   signature: string;
   etiquettes: (Mots & { fichier: string })[];
+  /** Les pièces d'une autre session : elles ne sont pas dans ce tiroir. */
+  ailleurs: string[];
   manque: { ligne: number; nom: string; des: number };
   trace: Mots;
   pret: Mots;
@@ -39,32 +42,33 @@ const fin = cas.etapes.length - 1;
 const n = poste.intercalaires.length;
 const rang = (fichier: string) => cas.pieces.findIndex((p) => p.fichier === fichier);
 const vus = new Set<string>();
-/** Une fiche par feuille. Un même scan en donne six : la première le représente dans le vrac de l'envoi. */
+/** Une fiche par compte. Un même fichier peut en donner deux : la première le représente dans le vrac de l'envoi. */
 const fiches = poste.fiches
   .map((f) => {
     const premiere = !vus.has(f.fichier);
     vus.add(f.fichier);
     const attente = premiere ? (f.des > 1 ? `basse:1-${f.des - 1}` : "") : `basse:0-${f.des - 1}`;
-    const regles = [attente, `lue:${f.des}-${f.faux ?? f.des}`, f.apart ? `apart:${f.apart}${f.retrait ? ` retiree:${f.apart}` : ""}` : "", f.faux ? `fausse:${f.faux}${f.apart ? `-${f.apart - 1}` : ""}` : "", f.faux && f.apart ? `seule:${f.faux}-${f.apart - 1}` : ""];
+    /* Un détail relevé prend toute la rangée, avec ce qui le dément, sauf si une fiche en trop est déjà à côté. */
+    const cote = poste.fiches.some((g) => g !== f && g.ligne === f.ligne && g.apart === f.des);
+    const releve = f.faux ? `:${f.faux}${f.apart ? `-${f.apart - 1}` : ""}` : "";
+    const regles = [attente, `lue:${f.des}-${f.faux ?? f.des}`, f.apart ? `apart:${f.apart}${f.retrait ? ` retiree:${f.apart}` : ""}` : "", releve && `fausse${releve}`, releve && !cote ? `seule${releve}` : ""];
     return { f, i: rang(f.fichier), regles: regles.filter(Boolean).join(" ") };
   })
   .filter(({ f }) => !arrive || !f.apart);
 const etiquettes = poste.etiquettes.map((e, k) => ({ e, k, i: rang(e.fichier) }));
-/** Ce que le dossier garde sans qu'il réponde à l'indicateur : visible dans l'envoi seulement. */
-const autres = arrive ? [] : cas.pieces.map((p, i) => ({ p, i })).filter(({ p }) => !vus.has(p.fichier) && !poste.etiquettes.some((e) => e.fichier === p.fichier));
+/** Ce que le dossier garde sans que ce soit une des preuves attendues : visible dans l'envoi seulement. */
+const autres = arrive ? [] : cas.pieces.map((p, i) => ({ p, i })).filter(({ p }) => !vus.has(p.fichier) && !poste.ailleurs.includes(p.fichier) && !poste.etiquettes.some((e) => e.fichier === p.fichier));
+const rangs = Math.ceil((cas.pieces.length - poste.ailleurs.length) / 3);
 const place = (i: number) => `--vl:${Math.floor(i / 3) + 1};--vc:${(i % 3) + 1}`;
 const bouts = (fichier: string) => fichier.split(/(?<=_)|(?=\.)/);
 ---
 
-<div class:list={["tiroir", { arrive }]} data-poste data-classes="vrac:0-0 monte:1-1" style={`--n:${n}`}>
+<div class:list={["tiroir", { arrive }]} data-poste data-classes="vrac:0-0 monte:1-1" style={`--n:${n};--rangs:${rangs}`}>
   <ol class="fonds" aria-label={poste.titre}>
     {
       poste.intercalaires.map((x, k) => (
         <li class:list={classesA("leve:1", fin)} data-classes="leve:1" style={`--k:${k + 1}`}>
-          <span class="nom">
-            {x.prenom && <span class="prenom">{x.prenom} </span>}
-            {x.nom}
-          </span>
+          <span class="nom">{x.nom}</span>
           {k + 1 === poste.manque.ligne && (
             <span class:list={["manque", classesA(`montre:${poste.manque.des}`, fin)]} data-classes={`montre:${poste.manque.des}`}>
               {!arrive && poste.manque.nom}
@@ -93,7 +97,7 @@ const bouts = (fichier: string) => fichier.split(/(?<=_)|(?=\.)/);
     }
     {
       fiches.map(({ f, i, regles }) => (
-        <li class:list={classesA(regles, fin)} style={`--k:${f.ligne};${place(i)}`} data-rang={i} data-classes={regles}>
+        <li class:list={[{ demi: f.demi }, classesA(regles, fin)]} style={`--k:${f.ligne};${place(i)}`} data-rang={i} data-classes={regles}>
           <a class="piece" href={`#piece-${i + 1}`} data-ouvrir>
             <span class="visuellement-cache">Ouvrir </span>
             <span class="brut">{bouts(f.fichier).map((b) => <>{b}<wbr /></>)}</span>
@@ -160,6 +164,9 @@ const bouts = (fichier: string) => fichier.split(/(?<=_)|(?=\.)/);
     --onglet: 25%;
     --bout: 22%;
     --cote: 28%;
+    /* La part de la rangée que prennent les grilles rendues, à côté de la place vide. */
+    --moitie: 0.5;
+    --place: 32%;
     --papier: var(--nuit-texte);
     --encre: var(--nuit);
     --fond-onglet: #46555f;
@@ -231,9 +238,6 @@ const bouts = (fichier: string) => fichier.split(/(?<=_)|(?=\.)/);
     color: var(--nuit-texte);
     font-weight: 540;
     white-space: nowrap;
-  }
-  .prenom {
-    font-weight: 400;
   }
 
   /* La façade du tiroir, avec sa poignée. */
@@ -359,6 +363,10 @@ const bouts = (fichier: string) => fichier.split(/(?<=_)|(?=\.)/);
     grid-column: 2 / 4;
     margin-right: 0.5rem;
   }
+  /* La moitié de la rangée : à côté, la place de ce qui manque. */
+  .tiroir:not(.vrac) .demi {
+    margin-right: calc(100% * (1 - var(--moitie)));
+  }
   /* En retrait : la fiche existe, elle ne compte pas. */
   .tiroir:not(.vrac) .apart {
     grid-column: 3;
@@ -393,7 +401,7 @@ const bouts = (fichier: string) => fichier.split(/(?<=_)|(?=\.)/);
   .manque {
     position: absolute;
     top: calc(var(--pan) + var(--bord));
-    left: var(--onglet);
+    left: calc(var(--onglet) + (100% - var(--onglet) - var(--cote)) * var(--moitie) + 0.35rem);
     right: var(--cote);
     display: flex;
     align-items: center;
@@ -436,10 +444,10 @@ const bouts = (fichier: string) => fichier.split(/(?<=_)|(?=\.)/);
     font-size: 0.875rem;
   }
 
-  /* L'envoi : neuf fichiers debout dans le tiroir, sous leur nom d'origine. */
+  /* L'envoi : les fichiers debout dans le tiroir, sous leur nom d'origine. */
   .vrac .fiches {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: repeat(3, minmax(0, 1fr)) var(--facade);
+    grid-template-rows: repeat(var(--rangs), minmax(0, 1fr)) var(--facade);
     column-gap: 0.5rem;
     padding-top: 0.2rem;
   }
@@ -453,7 +461,7 @@ const bouts = (fichier: string) => fichier.split(/(?<=_)|(?=\.)/);
     height: 100%;
     margin: 0;
     padding-top: 0.8rem;
-    background: color-mix(in srgb, var(--papier), #8fa0ab calc((3 - var(--vl)) * 27%));
+    background: color-mix(in srgb, var(--papier), #8fa0ab calc((var(--rangs) - var(--vl)) * 81% / var(--rangs)));
   }
   .vrac .piece::before {
     height: 0.3rem;
@@ -521,6 +529,7 @@ const bouts = (fichier: string) => fichier.split(/(?<=_)|(?=\.)/);
   .arrive .trace {
     grid-column: 2 / 4;
     margin-right: 0.5rem;
+    margin-left: var(--place);
   }
   .arrive .pret {
     transition: opacity 0.5s ease 0.9s;
@@ -565,22 +574,25 @@ const bouts = (fichier: string) => fichier.split(/(?<=_)|(?=\.)/);
       --pan: 0.3rem;
       --bord: 3px;
       --fuite: 0.12rem;
-      --onglet: 29%;
-      --bout: 26.5%;
-      --cote: 28%;
+      --onglet: 31%;
+      --bout: 28%;
+      --cote: 27%;
+      --moitie: 0.42;
+      --place: 27%;
       font-size: 0.875rem;
       font-stretch: 86%;
-    }
-    .prenom {
-      display: none;
     }
     .fonds li::before,
     .fonds li::after {
       --biais: 0.35rem;
     }
-    .nom,
+    .nom {
+      padding-left: 0.4rem;
+      font-stretch: 78%;
+    }
     .manque {
-      padding-left: 0.45rem;
+      padding-left: 0.4rem;
+      font-stretch: 80%;
     }
     .piece {
       padding-inline: 0.5rem 0.3rem;
@@ -597,6 +609,13 @@ const bouts = (fichier: string) => fichier.split(/(?<=_)|(?=\.)/);
     /* La largeur manque pour la preuve : elle ne s'affiche que là où la place à côté est libre. */
     svg,
     li:not(.seule) .preuve {
+      display: none;
+    }
+    /* Sur une demi-rangée, le nombre seul : l'intercalaire dit déjà de quoi il s'agit. */
+    .tiroir:not(.vrac) .demi b {
+      display: none;
+    }
+    .arrive .trace small {
       display: none;
     }
     /* La fiche en retrait garde son nom, le reste se lit en l'ouvrant. */
@@ -620,11 +639,11 @@ const bouts = (fichier: string) => fichier.split(/(?<=_)|(?=\.)/);
       column-gap: 0.3rem;
     }
     .vrac .piece {
-      padding-top: 0.6rem;
+      padding: 0.45rem 0.2rem 0 0.4rem;
     }
     .brut {
       font-size: 0.8125rem;
-      font-stretch: 80%;
+      font-stretch: 76%;
       line-height: 1.12;
     }
   }
