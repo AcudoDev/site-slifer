@@ -255,6 +255,7 @@ content:
                   - { name: max, label: Maximum, type: number, required: true }
                   - { name: pas, label: Pas, type: number, required: true }
                   - { name: par_an, label: Combien de fois par an, type: number, required: true }
+                  - { name: periode, label: "La même durée, en mots (46 semaines, onze mois)", type: string, required: true }
                   - { name: dit, label: "Dans la phrase jointe à la demande ({n} se calcule)", type: string, required: true }
                   - { name: minutes_min, label: Minutes au minimum, type: number, required: true }
                   - { name: minutes_max, label: Minutes au maximum, type: number, required: true }
@@ -500,6 +501,10 @@ content:
               - { name: a_etudier, label: Avis si c'est à étudier, type: text }
               - { name: prioritaire, label: Avis si c'est prioritaire, type: text }
               - { name: seuil, label: "Relecture à ne pas dépasser ({relecture} et {minutes} se calculent)", type: string }
+              - { name: seuil_ensuite, label: "Suite de la même phrase, pour les années d'après ({ensuite} se calcule)", type: string, required: true }
+              - { name: seuil_tardif, label: "Si seule la suite se rembourse ({ensuite} et {minutes} se calculent)", type: string, required: true }
+              - { name: compte, label: "Sous le nombre d'heures ({periode} se remplit)", type: string, required: true }
+              - { name: periode, label: "Durée comptée, en mots", type: string, required: true }
               - { name: equivalent, label: "Équivalent ({semaines} et {montant} se calculent)", type: string }
               - { name: tarif, label: "Rappel du prix ({premiere} et {suivantes} se calculent)", type: string }
               - { name: bouton, label: Bouton, type: string }
