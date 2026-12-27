@@ -1,492 +1,665 @@
-import { BoxGeometry, BufferAttribute, BufferGeometry, DoubleSide, DynamicDrawUsage, Group, Mesh, MeshBasicMaterial, NoColorSpace, PlaneGeometry, Vector2, Vector4 } from "three";
-import { matiere, partages, piece, PORTE_1, VOIE } from "../matieres";
-import { borne, CASE, creerFilm, creerHorloge, dessinerPage, doux, HAUT, lisse, pageDe, police, RAD, toile, va, type Donnees, type Scene } from "../scene";
+import { AdditiveBlending, BoxGeometry, BufferAttribute, Group, Matrix4, Mesh, PlaneGeometry, Vector2, Vector3, Vector4, type BufferGeometry } from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { matiere, partages, piece, PORTE_1 } from "../matieres";
+import { borne, creerFilm, creerHorloge, doux, instances, lisse, police, RAD, toile, va, type Donnees, type Scene } from "../scene";
 import type { Etat } from "../vues";
 
 /*
-  Provisoire : la scène de ce cas reste à dessiner (deux voies devant la porte, un dossier partagé, un autre à la fourche). Ses données sont prêtes dans « scene ».
-  En attendant, une feuille de présence plus grande que la porte. Elle monte du sol en courbe et s'appuie au mur.
-  Le jour la traverse, les signatures s'y tracent à la plume. La case vide est une vraie découpe : le jour y passe et vient
-  se poser sur le bas de la feuille, où il parcourt les heures de l'après-midi comme sur un cadran.
+  Qui paie quoi : devant la porte, la ligne se sépare en deux voies, une par payeur. Le modèle de juin envoie les six dossiers à gauche.
+  Les accords lus, deux dossiers changent de voie, un se coupe en deux, un manque de tomber. Le dernier reste à la fourche, devant la porte
+  du milieu, avec la part que personne ne paie encore. Elle s'ouvre une fois la décision prise.
 */
 
-interface Presence extends Donnees {
-  /** Un tracé par personne, dans une boîte de 64 sur 24. */
-  signatures: string[];
-  noms: string[];
-  jours: string[];
-  moments: string[];
-  /** Ligne et colonne, à partir de 1. La découpe est prévue pour la sixième ligne, deuxième colonne. */
-  case_vide: [number, number];
-  pret: string;
-  solde: string;
-  heures: string[];
-  /** Nombre d'heures qu'une pièce prouve. */
-  sures: number;
-  report: string;
+interface Dossier {
+  nom: string;
+  /** À gauche le financeur, à droite l'entreprise. */
+  payeurs: [string, string];
+  montants: [string, string];
+  /** Ce qui va de chaque côté, en pour cent. */
+  parts: [number, number];
+  /** Le modèle le mettait à gauche, l'accord l'envoie à droite. */
+  change?: boolean;
+  limite?: string;
+  /** La pièce que le financeur réclame, sortie du dossier. */
+  reclame?: string;
+  fourche?: boolean;
+}
+interface Voies extends Donnees {
+  voies: [string, string];
+  dossiers: Dossier[];
+  /** L'étape de la page où chaque chose se passe. */
+  moments_cles: { change: number; partage: number; limite: number; fourche: number };
 }
 
-/* La feuille, en mètres. La deuxième demi-journée est dans l'axe de la ligne : c'est par elle qu'on traverse. */
-const COL = 0.42;
-const RANG = 0.27;
-const NOM = 0.54;
-const GAUCHE = -1.5 * COL - NOM - 0.05;
-const DROITE = 2.5 * COL + 0.38;
-const L = DROITE - GAUCHE;
-/** Mesures prises le long de la feuille, depuis son bord haut : première ligne, puis longueur entière. */
-const TETE = 0.36;
-const PAS = 0.045;
-const N = 116;
-const LONG = N * PAS;
-const LIGNES = 6;
-const FOND = TETE + LIGNES * RANG;
-/** Le trou, en rangs de sommets. */
-const T0 = Math.round((FOND - RANG) / PAS);
-const T1 = Math.round(FOND / PAS);
-/** La courbe : son rayon, son angle une fois la feuille appuyée au mur, et la longueur de papier qui quitte le sol. */
-const RAYON = 0.6;
-const PENTE = 84 * RAD;
-const LEVEE = FOND + 0.03 + RAYON * PENTE;
-const E = 0.008;
-/** Le mur, côté nuit puis côté jour. */
-const MUR_NUIT = PORTE_1 - 0.2;
-const MUR_JOUR = PORTE_1 + 0.32;
+/** Le portique aux trois portes, juste devant le mur. Le lendemain, le même se dresse dans le hall clair, `JOUR` mètres plus loin. */
+const PORTIQUE = PORTE_1 - 0.5;
+const JOUR = 14;
+/** Écart entre une voie et l'axe, demi-largeur d'une porte, hauteurs, demi-largeur du portique. */
+const V = 1.06;
+const DEMI = 0.49;
+const HAUT = 1.86;
+const TOIT = 2.38;
+const BORD = 2;
+/** La fourche : où les voies se quittent, puis où elles vont droit. */
+const POINTE = 54.4;
+const DROIT = 57.6;
+const voie = (s: number) => lisse(POINTE, DROIT, s);
+/** Pente de la voie : un dossier s'y tourne un peu. */
+const pente = (s: number) => {
+  const t = borne((s - POINTE) / (DROIT - POINTE));
+  return (6 * t * (1 - t)) / (DROIT - POINTE);
+};
 
-/** Le milieu du trou : hauteur, et distance au mur. */
-const TROU_Y = RAYON * (1 - Math.cos(PENTE)) + (0.03 + RANG / 2) * Math.sin(PENTE) + E;
-const TROU_D = (FOND - RANG / 2) * Math.cos(PENTE);
-/** Pente du soleil, et distance entre le trou et sa tache au sol. */
-const CHUTE = 0.42;
-const PORTEE = TROU_Y / CHUTE;
-/** Les quatre heures, de gauche à droite, et où elles sont écrites le long de la feuille. Puis la case du report. */
-const ECART = 0.52;
-const xHeure = (i: number) => (i - 1.5) * ECART;
-const V_HEURE = 4.56;
-const V_REPORT = 2.5;
-const X_REPORT = 0.84;
+/* La planche : quatre cases par rang. Les dossiers avant puis après lecture, les deux noms, et les feuilles seules. */
+const TL = 512;
+const TH = 408;
+const PLANCHE = 2048;
+const LU = 6;
+const MOTS = 12;
+const PIECE = 13;
+const REPONSE = 14;
+const MESSAGE = 17;
+/** Hauteur d'un nom de voie, en points. */
+const BANDE = 132;
 
-/** Fin de chaque étape du film, en secondes : la feuille monte et se signe, jeudi après-midi, la case, les cinq prêts, les heures, le doute. */
-const FIN = [0, 3.7, 5.4, 7.2, 8.6, 11.9, 12.7];
+/** Un dossier debout, en mètres, son plateau, puis une feuille seule. */
+const L = 0.86;
+const H = (L * TH) / TL;
+const E = 0.024;
+const PLATEAU = 0.052;
+const LF = 0.62;
+const HF = (LF * TH) / TL;
 
-const f = (v: number) => v.toFixed(4);
+/** Avancée de chaque dossier : en vrac, dans la file de gauche, les rangs resserrés, prêt à partir, puis le lendemain. */
+const VRAC_X = [0.3, -0.52, 0.5, -0.3, 0.16, -0.24];
+const VRAC_S = [55, 54.75, 54.2, 53.9, 53.45, 53];
+const VRAC_T = [-9, 13, -15, 8, 12, -10];
+const FILE = [58.85, 58.05, 57.25, 56.45, 55.65, 54.85];
+const SERRE = [58.55, 58.55, 57.45, 57.45, 56.35, 54.85];
+const PRET = [58.85, 58.85, 57.8, 57.8, 56.7, 55.1];
+const LENDEMAIN = [60.2, 60.2, 58.9, 58.9, 57.85, 55.1];
+/** Le rang de la dernière facture quand elle rejoint les autres. */
+const REJOINT = 56.85;
+/** Sur la voie de l'entreprise, la petite part se range à côté du dossier déjà là : chacun s'écarte. */
+const PLACE = [0, 0, -0.04, 0.53, 0, 0];
+/** Écart entre les deux parts d'un dossier coupé, avant que l'une s'en aille. */
+const COUPE = 0.12;
 
-/** Le profil de la feuille, levée de 0 à 1 : pour chaque rang, sa distance au mur, sa hauteur, et sa normale. */
-function profiler(leve: number, sortie: Float32Array) {
-  const angle = PENTE * doux(borne(leve * 1.35));
-  const monte = Math.max(RAYON * angle, va(0.3, LEVEE, leve));
-  const droit = monte - RAYON * angle;
-  const sol = LONG - monte;
-  const pied = RAYON * Math.sin(angle) + droit * Math.cos(angle);
-  for (let i = 0; i <= N; i++) {
-    const u = LONG - i * PAS;
-    let d = pied + sol - u;
-    let y = 0;
-    let a = 0;
-    if (u > sol) {
-      a = Math.min(angle, (u - sol) / RAYON);
-      const reste = Math.max(0, u - sol - RAYON * angle);
-      d = pied - RAYON * Math.sin(a) - reste * Math.cos(angle);
-      y = RAYON * (1 - Math.cos(a)) + reste * Math.sin(angle);
-    }
-    /* Le bord posé devant le visiteur garde la mémoire du rouleau. */
-    const roule = Math.max(0, 1 - u / 0.42);
-    y += 0.07 * roule * roule;
-    a -= 0.32 * roule;
-    sortie[i * 4] = d;
-    sortie[i * 4 + 1] = y + E;
-    sortie[i * 4 + 2] = Math.sin(a);
-    sortie[i * 4 + 3] = Math.cos(a);
-  }
-}
+/** Fin de chaque étape du film, en secondes : le vrac, tous à gauche, deux changent de voie, un partagé, un sauvé, la fourche, cinq prêts. */
+const FIN = [0, 3.2, 6, 8.1, 10.6, 12.7, 13.9];
 
-/** La feuille percée : quatre rangs de sommets, un vide entre les deux du milieu, et l'épaisseur du papier sur chaque bord. Tous les angles sont vifs. */
-function creerForme() {
-  const xs = [GAUCHE, -COL / 2, COL / 2, DROITE];
-  /** Rang, x, recul, normale en x, normale le long de la feuille. */
-  const place: [number, number, number, number, number][] = [];
-  const uv: number[] = [];
-  const sortes: number[] = [];
-  const index: number[] = [];
-  const point = (i: number, x: number, recul: number, nx: number, nv: number, sorte: number) => {
-    uv.push((x - GAUCHE) / L, 1 - (i * PAS) / LONG);
-    sortes.push(sorte);
-    return place.push([i, x, recul, nx, nv]) - 1;
-  };
-  const face = Array.from({ length: N + 1 }, (_, i) => xs.map((x) => point(i, x, 0, 0, 0, 0)));
-  for (let i = 0; i < N; i++)
-    for (let c = 0; c < 3; c++) {
-      if (c === 1 && i >= T0 && i < T1) continue;
-      const [a, b, p, q] = [face[i]![c]!, face[i]![c + 1]!, face[i + 1]![c]!, face[i + 1]![c + 1]!];
-      index.push(a, p, b, b, p, q);
-    }
-  const long = (x: number, i0: number, i1: number, nx: number) => {
-    for (let i = i0; i < i1; i++) {
-      const [a, b, p, q] = [point(i, x, 0, nx, 0, 1), point(i, x, E, nx, 0, 1), point(i + 1, x, 0, nx, 0, 1), point(i + 1, x, E, nx, 0, 1)];
-      index.push(a, b, p, p, b, q);
-    }
-  };
-  const travers = (i: number, x0: number, x1: number, nv: number) => {
-    const [a, b, p, q] = [point(i, x0, 0, 0, nv, 1), point(i, x1, 0, 0, nv, 1), point(i, x0, E, 0, nv, 1), point(i, x1, E, 0, nv, 1)];
-    index.push(a, p, b, b, p, q);
-  };
-  long(GAUCHE, 0, N, -1);
-  long(DROITE, 0, N, 1);
-  long(-COL / 2, T0, T1, 1);
-  long(COL / 2, T0, T1, -1);
-  travers(0, GAUCHE, DROITE, -1);
-  travers(N, GAUCHE, DROITE, 1);
-  travers(T0, -COL / 2, COL / 2, 1);
-  travers(T1, -COL / 2, COL / 2, -1);
-  const forme = new BufferGeometry();
-  const points = new BufferAttribute(new Float32Array(place.length * 3), 3).setUsage(DynamicDrawUsage);
-  const normales = new BufferAttribute(new Float32Array(place.length * 3), 3).setUsage(DynamicDrawUsage);
-  forme.setAttribute("position", points);
-  forme.setAttribute("normal", normales);
-  forme.setAttribute("uv", new BufferAttribute(new Float32Array(uv), 2));
-  forme.setAttribute("aPiece", new BufferAttribute(new Float32Array(sortes), 1));
-  forme.setIndex(index);
-  const profil = new Float32Array((N + 1) * 4);
-  let posee = -1;
-  return {
-    forme,
-    profil,
-    poser(leve: number) {
-      if (leve === posee) return;
-      posee = leve;
-      profiler(leve, profil);
-      place.forEach(([i, x, recul, nx, nv], k) => {
-        const nd = profil[i * 4 + 2]!;
-        const ny = profil[i * 4 + 3]!;
-        points.setXYZ(k, x, profil[i * 4 + 1]! - ny * recul, profil[i * 4]! - nd * recul);
-        /* Sur la tranche, la normale suit le bord ; sur la face, elle suit la courbe. */
-        if (nx) normales.setXYZ(k, nx, 0, 0);
-        else if (nv) normales.setXYZ(k, 0, -nd * nv, ny * nv);
-        else normales.setXYZ(k, 0, ny, nd);
-      });
-      points.needsUpdate = normales.needsUpdate = true;
-    },
-  };
-}
+/** Ce que `situer` dit de chaque part : place, avancée, rotation, bascule, et si elle a passé la porte. */
+const CHAMPS = 5;
+const NP = 8;
 
-/** Points de la toile par mètre de papier. */
-const P = 500;
-
-/**
- * Le dessin de la feuille. Bleu : ce qui est imprimé, toujours là. Rouge : ce qui se trace. Vert : à quel moment du tracé, du
- * début (1) à la fin (0). Le tout en négatif, pour que le papier reste blanc sous la lumière du hall clair. Un seul dessin suffit à toute l'écriture : la matière ne montre que le trait déjà fait.
- */
-function dessiner({ c, texture }: ReturnType<typeof toile>, d: Presence) {
-  c.globalCompositeOperation = "source-over";
-  c.fillStyle = "#000";
-  c.fillRect(0, 0, L * P, LONG * P);
-  c.globalCompositeOperation = "lighten";
-  c.lineCap = c.lineJoin = "round";
-  const X = (x: number) => (x - GAUCHE) * P;
-  const imprimer = (t: string, x: number, y: number, corps: number, graisse: number, ou: CanvasTextAlign = "left") => {
-    c.fillStyle = "#00f";
-    c.font = `${graisse} ${corps}px ${police()}`;
-    c.textAlign = ou;
-    c.fillText(t, X(x), y * P);
-  };
-  const trait = (x0: number, y0: number, x1: number, y1: number, force: number, large: number) => {
-    c.strokeStyle = `rgb(0 0 ${force})`;
-    c.lineWidth = large;
-    c.beginPath();
-    c.moveTo(X(x0), y0 * P);
-    c.lineTo(X(x1), y1 * P);
-    c.stroke();
-  };
-  d.jours.forEach((jour, k) => {
-    imprimer(jour, (2 * k - 0.5) * COL, 0.17, 60, 620, "center");
-    d.moments.forEach((m, i) => imprimer(m, (2 * k + i - 1) * COL, 0.3, 36, 480, "center"));
-  });
-  for (let r = 0; r <= LIGNES; r++) trait(-1.5 * COL - NOM, TETE + r * RANG, DROITE - 0.05, TETE + r * RANG, r % LIGNES ? 110 : 235, r % LIGNES ? 2.5 : 4);
-  for (let k = 0; k <= 4; k++) trait((k - 1.5) * COL, k % 2 ? 0.22 : 0.08, (k - 1.5) * COL, FOND, k % 2 ? 90 : 170, 2.5);
-  d.noms.forEach((nom, r) => imprimer(nom, -1.5 * COL - NOM, TETE + (r + 0.62) * RANG, 45, 600));
-
-  /* Un trait de plume : plus épais quand la main descend. Chaque segment porte son moment. */
-  const tracer = (chemin: string, x: number, y: number, echelle: number, tourne: number) => {
-    const bouts = chemin.split(/(?=M)/).map((m) => {
-      const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      p.setAttribute("d", m);
-      return { p, long: p.getTotalLength() };
-    });
-    const total = bouts.reduce((s, b) => s + b.long, 0);
-    const [co, si] = [Math.cos(tourne) * echelle, Math.sin(tourne) * echelle];
-    const place = (q: DOMPoint) => [x + (q.x - 32) * co - (q.y - 12) * si, y + (q.x - 32) * si + (q.y - 12) * co] as const;
-    let fait = 0;
-    for (const { p, long } of bouts) {
-      const n = Math.ceil(long / 1.3);
-      let a = p.getPointAtLength(0);
-      for (let k = 1; k <= n; k++) {
-        const b = p.getPointAtLength((k / n) * long);
-        const descend = Math.max(0, (b.y - a.y) / Math.max(0.001, Math.hypot(b.x - a.x, b.y - a.y)));
-        const moment = Math.round(255 * (1 - (fait + ((k - 0.5) / n) * long) / total));
-        for (const encre of [0, 255]) {
-          c.strokeStyle = `rgb(${encre} ${moment} 0)`;
-          c.lineWidth = (1.45 + 1.7 * descend) * echelle + (encre ? 0 : 7);
-          c.beginPath();
-          c.moveTo(...place(a));
-          c.lineTo(...place(b));
-          c.stroke();
-        }
-        a = b;
-      }
-      fait += long;
-    }
-  };
-  const [videL, videC] = d.case_vide;
-  d.signatures.forEach((chemin, r) => {
-    for (let k = 0; k < 4; k++) {
-      if (r === videL - 1 && k === videC - 1) continue;
-      /* Personne ne signe deux fois de la même façon. */
-      const alea = (n: number) => Math.sin(r * 12.9 + k * 78.2 + n * 37.7);
-      tracer(chemin, X((k - 1 + 0.02 * alea(1)) * COL), (TETE + (r + 0.5 + 0.05 * alea(2)) * RANG) * P, 3.15 * (1 + 0.05 * alea(3)), 0.05 * alea(4));
-    }
-  });
-
-  /* Ce qui s'écrit de gauche à droite : le moment suit la largeur du mot. */
-  const ecrire = (t: string, x: number, y: number, corps: number, haut = 1) => {
-    c.save();
-    c.translate(X(x), y * P);
-    c.scale(1, haut);
-    c.font = `620 ${corps}px ${police()}`;
-    c.textAlign = "center";
-    const l = c.measureText(t).width;
-    const degrade = c.createLinearGradient(-l / 2, 0, l / 2, 0);
-    degrade.addColorStop(0, "rgb(255 255 0)");
-    degrade.addColorStop(1, "rgb(255 0 0)");
-    c.fillStyle = degrade;
-    c.fillText(t, 0, 0);
-    c.restore();
-  };
-  for (let r = 0; r < LIGNES; r++) ecrire(r === videL - 1 ? d.solde : d.pret, (2.5 * COL + DROITE - 0.05) / 2, TETE + (r + 0.62) * RANG, r === videL - 1 ? 46 : 58);
-  d.heures.forEach((t, i) => ecrire(t, xHeure(i), V_HEURE, 62, 2.5));
-  /* Le report : sa date, puis une case neuve, de la même taille que l'autre. */
-  ecrire(d.report, X_REPORT - COL * 1.25, V_REPORT + 0.05, 74, 1.15);
-  const [cx, cy] = [X(X_REPORT - COL / 2), (V_REPORT - RANG / 2) * P];
-  c.strokeStyle = "rgb(255 60 0)";
-  c.lineWidth = 6;
-  c.strokeRect(cx, cy, COL * P, RANG * P);
-  c.globalCompositeOperation = "difference";
-  c.fillStyle = "#fff";
-  c.fillRect(0, 0, L * P, LONG * P);
-  texture.needsUpdate = true;
-}
+const m2 = (v: number) => v.toFixed(3);
 
 export default function creer(leger: boolean): Scene {
   const groupe = new Group();
-  const { forme, profil, poser } = creerForme();
-  const papier = toile(L * P, LONG * P, leger ? 0.6 : 1.2);
-  papier.texture.colorSpace = NoColorSpace;
+  const planche = toile(PLANCHE, PLANCHE, leger ? 0.5 : 1);
 
-  const u = {
-    /** Secondes écoulées depuis le début de chaque demi-journée. */
-    uColonnes: { value: new Vector4() },
-    /** Secondes depuis le début : les cinq totaux, le solde de la sixième ligne, les heures au sol, le report. */
-    uTotaux: { value: new Vector4() },
-    /** Feuille debout, jeudi après-midi pas encore lu, contour de la case, heures sans preuve. */
-    uEtats: { value: new Vector4() },
-    /** Le rai de lumière : sa pente de côté, sa force. Puis les heures prouvées. */
-    uRai: { value: new Vector4() },
-    /** Le contour, une fois l'heure connue, redevient de l'encre. Puis tout ce qui était à lire est lu. */
-    uSu: { value: new Vector2() },
+  /** Vise un morceau d'une case, en points. */
+  const viser = (g: BufferGeometry, n: number, x0 = 0, x1 = TL, y0 = 0, y1 = TH) => {
+    const uv = g.attributes.uv!;
+    const cx = (n % 4) * TL;
+    const cy = Math.floor(n / 4) * TH;
+    for (let k = 0; k < uv.count; k++) uv.setXY(k, (cx + x0 + uv.getX(k) * (x1 - x0)) / PLANCHE, 1 - (cy + y1 + uv.getY(k) * (y0 - y1)) / PLANCHE);
+    return g;
   };
-  const matierePapier = matiere({
+  /** Le coin d'une case reste blanc : tout ce qui n'est pas imprimé le vise. */
+  const uni = (g: BufferGeometry, n = 0) => viser(g, n, 5, 6, 5, 6);
+
+  /* x : l'axe de la ligne. y : ouverture de la porte du milieu. */
+  const axe = { value: new Vector4(0, 0, 0, 0) };
+
+  /* Le portique : trois portes, deux noms dans le linteau. Le jour passe par les lettres comme par les portes. */
+  const bloc = (x0: number, x1: number, y0: number, y1: number) =>
+    uni(piece(new BoxGeometry(Math.abs(x1 - x0), y1 - y0, 0.14).translate((x0 + x1) / 2, (y0 + y1) / 2, 0), 0));
+  const LM = 1.2;
+  const portiques = instances(
+    mergeGeometries([
+      ...[-1, 1].flatMap((c) => [
+        bloc(c * DEMI, c * (V - DEMI), 0, HAUT),
+        bloc(c * (V + DEMI), c * BORD, 0, HAUT),
+        viser(piece(new PlaneGeometry(LM, (LM * BANDE) / TL).translate(c * V, (HAUT + TOIT) / 2 - 0.01, 0.073), 1), MOTS, 0, TL, c < 0 ? 0 : BANDE, c < 0 ? BANDE : BANDE * 2),
+      ]),
+      bloc(-BORD, BORD, HAUT, TOIT),
+    ])!,
+    matiere({
+      teintes: [["#ffffff", "#ffffff"]],
+      rugosite: 0.8,
+      reflets: 0.2,
+      carte: planche.texture,
+      uniformes: { uAxe: axe },
+      entete: "uniform vec4 uAxe;",
+      fin: /* glsl */ `
+        float dx = vMonde.x - uAxe.x;
+        float encre = 1.0 - texture2D(map, vMapUv).r;
+        float devant = max(0.0, debout.z);
+        /* Les tranches prennent le jour de leur porte. Celles du milieu attendent qu'elle s'ouvre. */
+        float centre = 1.0 - step(${m2(DEMI + 0.02)}, abs(dx));
+        float tranche = max(abs(debout.x), max(0.0, -debout.y)) * mix(1.0, uAxe.y, centre) * step(abs(dx), ${m2(BORD - 0.05)});
+        float bord = exp(-max(0.0, abs(abs(dx) - ${m2(V)}) - ${m2(DEMI)}) * 7.0) * step(vMonde.y, ${m2(HAUT)}) * 0.03 + exp(-max(0.0, vMonde.y - ${m2(HAUT)}) * 5.0) * 0.012;
+        float ton = mix(0.012, mix(0.014 + bord, 0.92, tranche), max(devant, tranche));
+        vec3 nuit = mix(vec3(0.92, 0.975, 1.0) * ton, vec3(0.93, 0.98, 1.0), encre * devant);
+        vec3 clair = vec3(0.97, 0.99, 1.0) * mix(0.72, mix(0.8, 0.98, tranche), max(devant, tranche)) * (1.0 - encre * devant * 0.93);
+        outgoingLight = mix(nuit, clair, jour);`,
+    }),
+    2,
+  );
+  const battants = [-1, 1].map((c) => {
+    const m = new Mesh(uni(piece(new BoxGeometry(DEMI - 0.018, HAUT - 0.012, 0.03).translate((-c * DEMI) / 2, HAUT / 2, 0), 0)), portiques.material);
+    m.position.set(c * DEMI, 0, -PORTIQUE - 0.02);
+    return m;
+  });
+  /* Derrière les deux portes des côtés, rien que du jour. */
+  const lumiere = new Mesh(
+    mergeGeometries([-1, 1].map((c) => piece(new PlaneGeometry(2 * DEMI + 0.12, HAUT + 0.02).translate(c * V, HAUT / 2, -PORTE_1 + 0.3), 0)))!,
+    matiere({ teintes: [["#ffffff", "#ffffff"]], reflets: 0, fin: `outgoingLight = uJour * mix(1.04, 0.86, clamp(vMonde.y / ${m2(HAUT)}, 0.0, 1.0));` }),
+  );
+  /* Le portique est plus bas que la porte du mur : un bandeau cache le jour qui passerait au-dessus. */
+  const bandeau = new Mesh(piece(new BoxGeometry(2.3, 0.7, 0.05).translate(0, HAUT + 0.34, -PORTE_1 + 0.24), 0), matiere({ teintes: "uMurs", rugosite: 0.7, reflets: 0.4 }));
+
+  /* Le jour au sol, le long des voies. Chaque dossier y laisse son ombre. */
+  const ombres = Array.from({ length: NP }, () => new Vector4());
+  const matNappe = matiere({
     teintes: [["#ffffff", "#ffffff"]],
-    rugosite: 0.9,
-    reflets: 0.12,
-    carte: papier.texture,
-    uniformes: u,
-    entete: /* glsl */ `
-      uniform vec4 uColonnes; uniform vec4 uTotaux; uniform vec4 uEtats; uniform vec4 uRai; uniform vec2 uSu;
-      float fenetre(float v, float demi, float flou) { return 1.0 - smoothstep(demi - flou, demi + flou, abs(v)); }`,
+    rugosite: 1,
+    reflets: 0,
+    uniformes: { uAxe: axe, uOmbres: { value: ombres } },
+    entete: `uniform vec4 uAxe; uniform vec4 uOmbres[${NP}];`,
     fin: /* glsl */ `
-      float x = vMapUv.x * ${f(L)} + ${f(GAUCHE)}, v = (1.0 - vMapUv.y) * ${f(LONG)};
-      float face = 1.0 - step(0.5, vPiece);
-      vec3 dessin = (1.0 - texture2D(map, vMapUv).rgb) * face;
-      float ligne = clamp(floor((v - ${f(TETE)}) / ${f(RANG)}), 0.0, 5.0);
-      float colonne = floor(x / ${f(COL)} + 1.5);
-      /* Où en est le tracé, ici : de 0 à 1, puis l'encre sèche. */
-      float t = colonne < 0.5 ? uColonnes.x : colonne < 1.5 ? uColonnes.y : colonne < 2.5 ? uColonnes.z : uColonnes.w;
-      float avance = (t - ligne * 0.15) / 0.62;
-      if (x > ${f(2.5 * COL)}) avance = ligne > 4.5 ? uTotaux.y / 0.5 : (uTotaux.x - ligne * 0.13) / 0.4;
-      float cadran = step(${f((V_HEURE + V_REPORT) / 2)}, v), rang = floor(x / ${f(ECART)} + 2.0);
-      if (v > ${f(FOND)}) avance = cadran < 0.5 ? uTotaux.w / 0.5 : (uTotaux.z - rang * 0.72) / 0.4;
-      float moment = 1.0 - dessin.g;
-      float trace = dessin.r * smoothstep(0.0, 0.03, avance - moment);
-      float frais = 1.0 - smoothstep(0.12, 0.75, avance - moment);
-      /* Le contour de la case vide se trace aussi, en tournant. */
-      vec2 ecart = vec2(x, v - ${f(FOND - RANG / 2)});
-      vec2 bord = abs(ecart) - vec2(${f(COL / 2)}, ${f(RANG / 2)});
-      float cadre = (1.0 - smoothstep(0.011, 0.014, abs(max(bord.x, bord.y) - 0.004))) * step(atan(ecart.y, ecart.x) / 6.2832 + 0.5, uEtats.z) * face;
-
-      float dx = vMonde.x - ligneDe(vMonde.x) * ${f(VOIE)}, s = -vMonde.z, y = vMonde.y;
-      vec3 sens = inverseTransformDirection(normal, viewMatrix);
-      /* La nuit : le jour traverse le papier devant la porte, et la courbe le perd peu à peu. */
-      float contre = fenetre(dx, 0.98, 0.26) * (1.0 - smoothstep(2.0, 2.62, y)) * smoothstep(58.5, 59.75, s) * uEtats.x;
-      if (abs(x) < ${f(COL / 2)} && v > ${f(TETE)} && v < ${f(FOND)}) contre *= 1.0 - 0.5 * uEtats.y;
-      float loin = ${f(MUR_NUIT - TROU_D)} - s;
-      float rai = fenetre(dx - uRai.x * loin, ${f(COL / 2)}, 0.008 + 0.022 * max(loin, 0.0)) * fenetre(y + ${f(CHUTE)} * loin - ${f(TROU_Y)}, ${f(RANG / 2)}, 0.008 + 0.014 * max(loin, 0.0)) * step(0.05, loin) * uRai.y;
-      float pose = 0.035 + 0.17 * min(recu, 3.0) * mix(0.55, 1.0, clamp(sens.y, 0.0, 1.0));
-      vec3 nuit = vec3(0.95, 0.985, 1.0) * min(pose + 0.56 * contre + 0.86 * rai, 0.97);
-      nuit = mix(nuit, vec3(0.97), (1.0 - face) * 0.4 * uEtats.x);
-      float eclat = dot(outgoingLight, vec3(1.0)) / max(dot(diffuseColor.rgb, vec3(1.0)), 0.3);
-      vec3 clair = vec3(0.985, 0.995, 1.0) * min(0.36 + eclat * 0.6, 0.93);
-      vec3 rendu = mix(nuit, clair, jour);
-      vec3 cyan = mix(uCyan * 1.25, uCyanJour * 1.1, jour);
-      vec3 encre = mix(vec3(0.012, 0.018, 0.024), vec3(0.02, 0.03, 0.04), jour);
-      /* Une heure que rien ne prouve pâlit. */
-      float sur = 1.0 - 0.72 * uEtats.w * cadran * step(uRai.z - 0.5, rang);
-      rendu = mix(rendu, encre, dessin.b * 0.93);
-      rendu = mix(rendu, mix(encre, cyan, frais), trace * sur);
-      rendu = mix(rendu, mix(cyan, encre, uSu.x), cadre * mix(1.0, 0.5, uSu.x));
-      outgoingLight = rendu;`,
+      float s = -vMonde.z, dx = vMonde.x - uAxe.x;
+      float loin = max(0.0, ${m2(PORTIQUE)} - s);
+      float flou = 0.05 + loin * 0.05;
+      float ecart = abs(abs(dx) - ${m2(V)} * smoothstep(${m2(POINTE)}, ${m2(DROIT)}, s));
+      float cotes = 1.0 - smoothstep(${m2(DEMI - 0.1)} - flou, ${m2(DEMI - 0.1)} + flou, ecart);
+      float milieu = uAxe.y * (1.0 - smoothstep(${m2(DEMI)} - flou, ${m2(DEMI)} + flou, abs(dx)));
+      float venu = max(cotes, milieu) * (0.1 + 0.62 * exp(-loin * 0.3)) * (1.0 - smoothstep(4.5, 9.0, loin));
+      for (int i = 0; i < ${NP}; i++) {
+        vec4 o = uOmbres[i];
+        float suite = o.y - s;
+        float net = 0.03 + max(0.0, suite) * 0.12;
+        venu *= 1.0 - o.w * step(0.0, suite) * exp(-max(0.0, suite) * 1.1) * (1.0 - smoothstep(o.z - net, o.z + net, abs(dx - o.x * (1.0 - suite * 0.1))));
+      }
+      diffuseColor.a = 1.0;
+      outgoingLight = vec3(0.8, 0.87, 0.9) * venu * (1.0 - jour);`,
   });
-  matierePapier.side = DoubleSide;
-  const feuille = new Mesh(forme, matierePapier);
-  /* Le papier de la case, tant qu'elle n'est pas découpée. Il tient par le haut et s'ouvre vers le jour. */
-  const formeVolet = new PlaneGeometry(COL, RANG).translate(0, -RANG / 2, 0);
-  formeVolet.setAttribute("aPiece", new BufferAttribute(new Float32Array(4), 1));
-  const uvVolet = formeVolet.attributes.uv!;
-  for (let k = 0; k < 4; k++) uvVolet.setXY(k, (-COL / 2 + uvVolet.getX(k) * COL - GAUCHE) / L, 1 - (FOND - uvVolet.getY(k) * RANG) / LONG);
-  const volet = new Mesh(formeVolet, matierePapier);
-  for (const m of [feuille, volet]) m.castShadow = m.receiveShadow = true;
-  /* Ce qu'on voit par le trou : le plein jour depuis le hall sombre, la nuit depuis le hall clair. */
-  const fond = new Mesh(new PlaneGeometry(COL + 0.3, RANG + 0.3), new MeshBasicMaterial({ transparent: true }));
-  const tenue = new Group();
-  tenue.add(feuille, volet, fond);
+  /* En petits carreaux : d'un seul tenant, la nappe passe sous l'œil et sa profondeur devient fausse près de la porte. */
+  const nappe = new Mesh(piece(new PlaneGeometry(5.2, 9, 1, 18).rotateX(-Math.PI / 2), 0), matNappe);
+  Object.assign(matNappe, { transparent: true, blending: AdditiveBlending, depthWrite: false });
 
-  /* La réponse déjà écrite, puis celle qui arrive. */
-  const page = toile(CASE, HAUT, leger ? 1 : 1.5);
-  const lettre = new Group();
-  /* Un carton gris la porte : blanche sur la feuille blanche, elle ne se verrait pas. */
-  const carton = new Mesh(piece(new BoxGeometry(0.592, 0.497, 0.008).translate(0, 0.25, -0.003), 0), matiere({ teintes: [["#66727a", "#8b99a2"]], rugosite: 0.85, reflets: 0.2 }));
-  carton.castShadow = true;
-  /* Elle passe sous la lumière de la porte : sans limite, le blanc efface l'encre et la page paraît vide. */
-  const papierLettre = matiere({
+  /* Les deux rails quittent celui de la ligne à la fourche. */
+  const rail = (c: number) => {
+    const g = new PlaneGeometry(0.064, 1, 1, 40).rotateX(-Math.PI / 2);
+    const p = g.attributes.position!;
+    for (let k = 0; k < p.count; k++) {
+      const s = POINTE + (0.5 - p.getZ(k)) * (PORTIQUE - POINTE);
+      p.setXYZ(k, p.getX(k) + c * V * voie(s), 0.005, -s);
+    }
+    return piece(g, 0);
+  };
+  const rails = instances(
+    mergeGeometries([rail(-1), rail(1)])!,
+    matiere({
+      teintes: [["#ffffff", "#ffffff"]],
+      rugosite: 1,
+      reflets: 0,
+      uniformes: { uAxe: axe },
+      entete: "uniform vec4 uAxe;",
+      /* À la fourche, ils sortent de dessous le rail de la ligne : c'est lui qu'on voit. */
+      fin: "if (abs(vMonde.x - uAxe.x) < 0.032) discard; outgoingLight = vec3(0.26, 0.31, 0.33) * mix(min(recu, 1.6), 1.6, jour);",
+    }),
+    2,
+  );
+  rails.castShadow = false;
+
+  /* Un plateau par part, et son sillage quand il glisse. */
+  const plateaux = instances(
+    piece(new BoxGeometry(1, 0.016, 0.26).translate(0, 0.044, 0), 0),
+    matiere({
+      teintes: [["#aab4bb", "#c2cbd0"]],
+      metal: [0.8, 0.4],
+      rugosite: 0.4,
+      reflets: 1.1,
+      fin: "outgoingLight = min(outgoingLight + vec3(0.3, 0.34, 0.36) * max(0.0, debout.z) * (1.0 - jour), vec3(0.85));",
+    }),
+    NP,
+  );
+  const traine = piece(new PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0, 0.012, 0.5), 0);
+  /* Le numéro de pièce sert ici de dégradé : 1 sous le plateau, 0 au bout du sillage. */
+  const bout = traine.attributes.position!;
+  traine.setAttribute("aPiece", new BufferAttribute(Float32Array.from({ length: bout.count }, (_, k) => 1 - bout.getZ(k)), 1));
+  const matTraine = matiere({
     teintes: [["#ffffff", "#ffffff"]],
-    rugosite: 0.9,
-    reflets: 0.1,
-    carte: page.texture,
-    fin: `outgoingLight = min(max(outgoingLight, diffuseColor.rgb * mix(0.62, 0.95, jour)), min(diffuseColor.rgb * 1.22, vec3(0.98)));`,
+    rugosite: 1,
+    reflets: 0,
+    fin: "diffuseColor.a = clamp(vPiece * vPiece, 0.0, 1.0) * 0.5; outgoingLight = mix(uCyan * 1.2, uCyanJour, jour);",
   });
-  lettre.add(new Mesh(pageDe(0.6, 0.5, 0.004), papierLettre), carton);
-  groupe.add(tenue, lettre);
-  groupe.traverse((m) => (m.frustumCulled = false));
+  Object.assign(matTraine, { transparent: true, depthWrite: false });
+  const sillages = instances(traine, matTraine, NP);
+  sillages.castShadow = sillages.receiveShadow = false;
+
+  /** Le papier : deux dessins l'un sur l'autre, avant et après lecture. Son bord s'allume quand il est lu. */
+  const papier = (vers: Vector2, etat: Vector4, marque: Vector4) =>
+    matiere({
+      teintes: [["#ffffff", "#ffffff"]],
+      rugosite: 0.9,
+      reflets: 0,
+      carte: planche.texture,
+      uniformes: { uVers: { value: vers }, uEtat: { value: etat }, uMarque: { value: marque } },
+      entete: "uniform vec2 uVers; uniform vec4 uEtat; uniform vec4 uMarque;",
+      fin: /* glsl */ `
+        vec2 q = vMapUv + uVers;
+        vec3 dessin = mix(texture2D(map, vMapUv).rgb, texture2D(map, q).rgb, uEtat.x);
+        float marque = step(uMarque.x, q.x) * step(q.x, uMarque.z) * step(uMarque.y, q.y) * step(q.y, uMarque.w) * uEtat.w;
+        dessin *= mix(vec3(1.0), uCyan * 1.25, marque);
+        if (sorte == 1) dessin = vec3(0.32, 0.37, 0.4);
+        float haut = clamp(vMonde.y * 1.3, 0.0, 1.0);
+        float devant = max(0.0, debout.z);
+        float dessus = max(0.0, debout.y);
+        float nuit = mix(0.42, mix(0.56, 0.84, haut), devant) + 0.5 * dessus;
+        float clair = mix(0.8, mix(0.9, 0.985, haut), devant) + 0.18 * dessus;
+        outgoingLight = min(dessin * mix(vec3(0.95, 0.985, 1.0) * nuit, vec3(clair), jour), vec3(0.985)) * (1.0 - uEtat.y);
+        if (sorte == 2) outgoingLight = mix(outgoingLight, mix(uCyan * 1.5, uCyanJour * 1.1, jour), uEtat.z);`,
+    });
+  /** Le bord d'un papier : quatre baguettes à peine plus épaisses que lui. */
+  const cadre = (l: number, h: number, x: number, e: number, prof: number) => [
+    ...[-1, 1].map((c) => piece(new BoxGeometry(e, h, prof).translate(x + (c * (l - e)) / 2, h / 2, 0), 2)),
+    ...[e / 2, h - e / 2].map((y) => piece(new BoxGeometry(l, e, prof).translate(x, y, 0), 2)),
+  ];
+  /** Une feuille seule. Origine : le milieu de son bord bas. */
+  const feuille = (n: number) => {
+    const etat = new Vector4(0, 0, 0, 0);
+    const vers = new Vector2();
+    const g = mergeGeometries([
+      uni(piece(new BoxGeometry(LF, HF, 0.006).translate(0, HF / 2, 0), 0), n),
+      viser(piece(new PlaneGeometry(LF - 0.012, HF - 0.012).translate(0, HF / 2, 0.0045), 0), n),
+      ...cadre(LF, HF, 0, 0.012, 0.009).map((c) => uni(c, n)),
+    ])!;
+    const m = new Mesh(g, papier(vers, etat, new Vector4()));
+    m.castShadow = true;
+    return { m, etat, vers };
+  };
+  const reclamee = feuille(PIECE);
+  const message = feuille(MESSAGE);
+  /* La réponse prête, dans son propre groupe : elle suit la part qui l'emporte. */
+  const reponse = feuille(REPONSE);
+  reponse.etat.x = 1;
+  const portee = new Group();
+  portee.add(reponse.m);
+  groupe.add(portiques, ...battants, lumiere, bandeau, nappe, rails, plateaux, sillages, reclamee.m, message.m);
+
+  interface Part {
+    dossier: number;
+    /** 0 : payée par le financeur. 1 : par l'entreprise. */
+    cote: 0 | 1;
+    /** Largeur, et écart entre son milieu et celui du dossier, en mètres. */
+    large: number;
+    ecart: number;
+    seule: boolean;
+    maille: Mesh;
+    /** Lue, ternie, bord allumé, date allumée. */
+    etat: Vector4;
+  }
+  const parts: Part[] = [];
+  const series = [portiques, rails, plateaux, sillages];
+  for (const m of [...series, nappe]) m.frustumCulled = false;
 
   const pellicule = creerFilm(FIN);
   const horloge = creerHorloge();
-  let d: Presence | null = null;
+  let d: Voies | null = null;
   let source = "";
-  let ecrite = "";
   let arrivee = 0;
+
+  /** Une part par payeur : la largeur du papier suit la somme. */
+  function batir(d: Voies) {
+    d.dossiers.forEach((q, i) => {
+      for (const cote of [0, 1] as const) {
+        const part = q.parts[cote] / 100;
+        if (!part) continue;
+        const seule = part === 1;
+        const debut = cote && !seule ? q.parts[0] / 100 : 0;
+        const large = part * L;
+        const ecart = (debut + part / 2 - 0.5) * L;
+        const etat = new Vector4(0, 0, 0, 0);
+        const [cx, cy] = [((LU + i) % 4) * TL, Math.floor((LU + i) / 4) * TH];
+        const vers = new Vector2((cx - (i % 4) * TL) / PLANCHE, (Math.floor(i / 4) * TH - cy) / PLANCHE);
+        const marque = new Vector4((cx + 26) / PLANCHE, 1 - (cy + 388) / PLANCHE, (cx + 290) / PLANCHE, 1 - (cy + 318) / PLANCHE);
+        const g = mergeGeometries([
+          uni(piece(new BoxGeometry(large, H, E).translate(ecart, H / 2, 0), 0), i),
+          viser(piece(new PlaneGeometry(large, H).translate(ecart, H / 2, E / 2 + 0.002), 0), i, debut * TL, (debut + part) * TL),
+          ...cadre(large, H, ecart, cote && !seule ? 0.017 : 0.014, E + 0.008).map((c) => uni(c, i)),
+          /* L'onglet reste sur la part du financeur. */
+          ...(cote && !seule ? [] : [uni(piece(new BoxGeometry(0.18, 0.036, 0.012).translate(ecart + large / 2 - 0.14, H + 0.018, -0.004), 1), i)]),
+        ])!;
+        const maille = new Mesh(g, papier(vers, etat, marque));
+        maille.castShadow = true;
+        parts.push({ dossier: i, cote, large, ecart, seule, maille, etat });
+        groupe.add(maille);
+      }
+    });
+    groupe.add(portee);
+  }
+
+  function ecrire(d: Voies) {
+    const { c, texture } = planche;
+    const f = police();
+    const ENCRE = "#12181d";
+    c.fillStyle = "#fbfcfc";
+    c.fillRect(0, 0, PLANCHE, PLANCHE);
+    /** Écrit sans jamais dépasser `large`. */
+    const texte = (t: string, x: number, y: number, corps: number, graisse: number, large: number, alignement: CanvasTextAlign = "left") => {
+      c.textAlign = alignement;
+      c.font = `${graisse} ${corps}px ${f}`;
+      const l = c.measureText(t).width;
+      if (l > large) c.font = `${graisse} ${(corps * large) / l}px ${f}`;
+      c.fillText(t, x, y);
+    };
+    const dansCase = (n: number, dessiner: () => void) => {
+      c.save();
+      c.translate((n % 4) * TL, Math.floor(n / 4) * TH);
+      dessiner();
+      c.restore();
+    };
+    const lignes = (y0: number, large: number, n: number) => {
+      c.fillStyle = "#a9b4bb";
+      for (let k = 0; k < n; k++) {
+        c.fillRect(36, y0 + k * 40, large * (0.34 + 0.22 * Math.abs(Math.sin(k * 2.3 + 1))), 9);
+        c.fillRect(large - 46 - 14 * (k % 2), y0 + k * 40, 58, 9);
+      }
+    };
+    d.dossiers.forEach((q, i) => {
+      const partage = q.parts[0] > 0 && q.parts[1] > 0;
+      const large = partage ? (q.parts[0] / 100) * TL : TL;
+      const cote = q.parts[0] > 0 ? 0 : 1;
+      const tete = () => {
+        c.fillStyle = ENCRE;
+        texte(q.nom, 34, 94, 88, 640, large - 64);
+        c.fillRect(36, 122, large - 72, 5);
+      };
+      dansCase(i, () => {
+        tete();
+        lignes(166, TL - 30, 6);
+      });
+      dansCase(LU + i, () => {
+        tete();
+        c.fillStyle = "#34424a";
+        texte(q.payeurs[cote], 36, 184, 46, 560, large - 66);
+        c.fillStyle = ENCRE;
+        texte(q.montants[cote], 34, 290, 92, 660, large - 62);
+        if (q.limite) texte(q.limite, 40, 372, 54, 640, 240);
+        if (!partage) return;
+        /* La part étroite n'a la place que de sa somme, écrite de bas en haut. */
+        const reste = TL - large;
+        const corps = Math.min(reste * 0.72, 88);
+        c.translate(large + reste / 2, TH / 2);
+        c.rotate(-Math.PI / 2);
+        texte(q.montants[1], 0, corps * 0.35, corps, 660, TH - 56, "center");
+      });
+    });
+    dansCase(MOTS, () => {
+      c.fillStyle = "#000";
+      d.voies.forEach((mot, k) => texte(mot, TL / 2, k * BANDE + 92, 92, 600, TL - 16, "center"));
+    });
+    const seule = (n: number, titre: string) =>
+      dansCase(n, () => {
+        c.fillStyle = ENCRE;
+        /* Un titre long tient sur deux lignes, coupées au plus près du milieu. */
+        const mots = titre.split(" ");
+        let coupe = mots.length;
+        if (titre.length > 14) {
+          let mieux = titre.length;
+          for (let k = 1; k < mots.length; k++) {
+            const ecart = Math.abs(2 * mots.slice(0, k).join(" ").length - titre.length);
+            if (ecart < mieux) [mieux, coupe] = [ecart, k];
+          }
+        }
+        const suite = mots.slice(coupe).join(" ");
+        texte(mots.slice(0, coupe).join(" "), 34, 88, 74, 640, TL - 68);
+        if (suite) texte(suite, 34, 164, 74, 640, TL - 68);
+        const y = suite ? 192 : 116;
+        c.fillRect(36, y, TL - 72, 5);
+        lignes(y + 40, TL - 30, suite ? 4 : 6);
+      });
+    seule(PIECE, d.dossiers.find((q) => q.reclame)?.reclame ?? "");
+    d.lettres.forEach((t, k) => seule(REPONSE + k, t));
+    seule(MESSAGE, d.arrivee);
+    texture.needsUpdate = true;
+  }
 
   function charger(texte: string) {
     if (texte === source) return;
     source = texte;
-    d = JSON.parse(texte) as Presence;
+    d = JSON.parse(texte) as Voies;
+    if (!parts.length) batir(d);
     pellicule.recommencer();
     arrivee = 0;
-    ecrite = "";
-    dessiner(papier, d);
+    ecrire(d);
   }
 
-  function placer(x: number, etat: Etat, temps: number, donnees: DOMStringMap, fige: boolean): number | null {
+  const entre = (t: number, t0: number, duree: number) => doux(borne((t - t0) / duree));
+  /** Le début d'un moment du film. */
+  const debut = (etape: number) => FIN[etape - 1]!;
+
+  /**
+   * La place de chaque part. `lendemain` : la porte est passée. `parti` : la caméra a dépassé le dossier de la fourche.
+   * Une part qui a franchi sa porte est dans le jour : elle se retrouve de l'autre côté, à sa place.
+   */
+  function situer(t: Float32Array, film: number, g: number, a: number, choix: number, lendemain: boolean, parti: boolean) {
+    const m = d!.moments_cles;
+    let changes = 0;
+    for (let k = 0; k < parts.length; k++) {
+      const p = parts[k]!;
+      const i = p.dossier;
+      const q = d!.dossiers[i]!;
+      const coupee = !p.seule && p.cote === 1;
+      const file = entre(film, 0.15 + i * 0.3, 1.5);
+      let s = va(VRAC_S[i]!, FILE[i]!, (film - 0.15 - i * 0.3) / 1.5);
+      let c = -1;
+      /* Écart entre les deux parts d'un dossier. Seule sur sa voie, une part se recentre. */
+      let dx = 0;
+      let lacet = VRAC_T[i]! * (1 - file);
+      let bascule = 0;
+      let seule = 1;
+      if (q.change) {
+        const passe = entre(film, debut(m.change) + 0.95 + 0.5 * changes++, 1.25);
+        c = 2 * passe - 1;
+        dx = PLACE[i]! * passe;
+        lacet -= Math.sin(Math.PI * passe) * 14;
+        seule = passe;
+      }
+      if (q.fourche) {
+        const vient = entre(film, debut(m.fourche) + 0.05, 1);
+        c = vient - 1;
+        s += (PRET[i]! - FILE[i]!) * vient;
+      } else {
+        /* Les rangs se resserrent quand deux dossiers quittent la file. À la fin, les cinq avancent d'un pas vers leur porte. */
+        s += (SERRE[i]! - FILE[i]!) * (q.change ? seule : entre(film, debut(m.change) + 1.35 + 0.12 * i, 1.1));
+        s += (PRET[i]! - SERRE[i]!) * entre(film, FIN[5]! + 0.05 + (i % 3) * 0.08, 0.95);
+      }
+      if (coupee) {
+        const t0 = debut(q.fourche ? m.fourche : m.partage) + (q.fourche ? 1.15 : 0.55);
+        dx = COUPE * entre(film, t0, 0.55);
+        if (!q.fourche) {
+          const passe = entre(film, t0 + 0.4, 1.15);
+          c = 2 * passe - 1;
+          dx += (PLACE[i]! - p.ecart - dx) * passe;
+          lacet -= Math.sin(Math.PI * passe) * 12;
+        }
+      }
+      if (q.limite) bascule = 21 * entre(film, debut(m.limite) + 0.15, 0.7) * (1 - entre(film, debut(m.limite) + 1.45, 0.6));
+
+      /* La décision prise, les cinq partent, chacun par sa porte. */
+      if (!q.fourche) {
+        const part = (g - 0.24 - 0.07 * (PRET[0]! - s) - (coupee ? 0.09 : 0)) / 0.6;
+        const seul = p.seule ? 0 : -p.ecart * p.cote;
+        dx = va(dx, seul, part * 1.8);
+        s = va(s, 63, part);
+      } else if (choix === 0) {
+        /* Demander : rien ne part. Le dossier se referme et se range de côté, sa question avec lui. */
+        if (coupee) dx *= 1 - entre(g, 0.12, 0.3);
+        const cote = entre(g, 0.55, 0.42);
+        dx += 0.96 * cote;
+        s += 2 * cote;
+      } else if (!coupee || choix === 2) {
+        const part = borne((g - (coupee ? 0.52 : 0.46)) / 0.48);
+        c = (coupee ? 1 : -1) * doux(borne(part * 1.7));
+        dx = va(dx, -p.ecart, part * 1.7);
+        s = va(s, 63, part);
+      }
+      const dehors = s > PORTE_1 - 0.2 || (!!q.fourche && parti) || lendemain;
+      if (dehors) {
+        s = LENDEMAIN[i]!;
+        c = p.cote ? 1 : -1;
+        dx = (p.cote ? PLACE[i]! : 0) - (p.seule ? 0 : p.ecart);
+        lacet = bascule = 0;
+        if (q.fourche && !coupee) {
+          /* La facture part rejoindre les autres, si ce n'est déjà fait. */
+          const rejoint = choix === 0 ? borne((a - 0.58) / 0.42) : 1;
+          c = va(0, -1, rejoint);
+          s = va(s, REJOINT, rejoint);
+          dx *= doux(rejoint);
+        } else if (q.fourche) {
+          /* Ces heures n'ont pas été suivies : la part se couche, personne ne la doit. */
+          const revient = choix === 2 ? borne((a - 0.36) / 0.34) : 1;
+          c = va(1, 0, revient);
+          s = va(REJOINT, s, revient);
+          dx = va(-p.ecart, COUPE, revient);
+          bascule = 88 * entre(a, choix === 2 ? 0.64 : 0.42, 0.3);
+        }
+      }
+      const o = k * CHAMPS;
+      t[o] = c * V * voie(s) + dx + VRAC_X[i]! * (1 - file);
+      t[o + 1] = dehors ? s + JOUR : s;
+      t[o + 2] = lacet * RAD - c * Math.atan(V * pente(s)) * 0.62 * file;
+      t[o + 3] = bascule * RAD;
+      t[o + 4] = dehors ? 1 : 0;
+    }
+  }
+
+  const M = new Matrix4();
+  const taille = new Vector3();
+  const ici = new Float32Array(NP * CHAMPS);
+  const avant = new Float32Array(NP * CHAMPS);
+
+  function placer(x: number, etat: Etat, temps: number, page: DOMStringMap, fige: boolean): number | null {
     const s0 = etat.s;
     const dt = horloge(temps);
-    const jour = s0 >= PORTE_1;
-    const retourne = s0 > PORTE_1 + 4;
-    const film = pellicule.avancer(dt, etat.lettre > 0.02 ? FIN.length - 1 : Number(donnees.etape), fige || etat.rangement === 1);
-    if (donnees.arrive === undefined) arrivee = 0;
+    const lendemain = s0 > PORTE_1 + 0.2;
+    /* Le premier écran montre la fin de la lecture : cinq dossiers prêts, un à la fourche. */
+    const film = lendemain ? FIN.at(-1)! : pellicule.avancer(dt, etat.lettre > 0.02 || etat.rangement > 0.5 ? FIN.length - 1 : Number(page.etape), fige || etat.rangement === 1);
+    if (page.arrive === undefined) arrivee = 0;
     else if (fige) arrivee = 1;
-    else if (retourne && etat.voile < 0.25) arrivee = Math.min(1, arrivee + dt / 1.8);
+    else if (lendemain && etat.voile < 0.45) arrivee = Math.min(1, arrivee + dt / 3);
+    const choix = Number(page.choix ?? 0) % 3;
+    const g = lendemain ? 1 : borne(etat.lettre - 1);
+    const parti = s0 > PORTE_1 - 1.6;
+    const ouvert = entre(g, 0.55, 0.45);
+    const m = d!.moments_cles;
+    groupe.position.x = x;
+    for (const i of series) i.count = 0;
 
-    /* Le premier écran montre la feuille finie. En descendant, l'encre s'efface, puis la feuille redescend au sol. */
-    const range = jour ? 1 : borne(etat.rangement);
-    const fini = (seuil: number) => borne((range - seuil) / (1 - seuil));
-    const depuis = (n: number, retard = 0) => film - FIN[n]! - retard;
-    const leve = Math.max(borne(film / 1.35), borne(range * 1.7));
-    const g = borne(etat.lettre - 1);
-    const choix = Number(donnees.choix ?? 0) % 3;
+    situer(ici, film, g, arrivee, choix, lendemain, parti);
+    /* Un instant plus tôt : la différence donne l'allure, donc le sillage. */
+    situer(avant, Math.max(0, film - 0.05), Math.max(0, g - 0.02), Math.max(0, arrivee - 0.02), choix, lendemain, parti);
+    axe.value.set(x, ouvert, 0, 0);
 
-    tenue.visible = !jour || retourne;
-    tenue.position.set(x, 0, -(jour ? MUR_JOUR : MUR_NUIT));
-    tenue.rotation.y = jour ? Math.PI : 0;
-    poser(leve);
+    for (let k = 0; k < parts.length; k++) {
+      const p = parts[k]!;
+      const { maille, etat: e, dossier: i } = p;
+      const q = d!.dossiers[i]!;
+      const o = k * CHAMPS;
+      const px = ici[o]!;
+      const ps = ici[o + 1]!;
+      const lacet = ici[o + 2]!;
+      const bascule = ici[o + 3]!;
+      const dehors = ici[o + 4] === 1;
+      maille.position.set(px, PLATEAU, -ps);
+      maille.rotation.set(-bascule, lacet, 0, "YXZ");
+      maille.visible = !dehors || ouvert > 0;
 
-    const trace = (secondes: number) => Math.max(secondes, 3 * fini(0.55));
-    u.uColonnes.value.set(trace(film - 1.15), trace(depuis(1, 0.3)), trace(film - 1.55), trace(film - 1.95));
-    u.uTotaux.value.set(trace(depuis(3)), jour ? borne(arrivee * 3 - 2) : choix === 0 ? 0 : g * 2, Math.max(depuis(4), 4 * fini(0.6)), jour || choix !== 2 ? 0 : g * 2 - 0.6);
-    const ouvre = Math.max(doux(borne(depuis(2, 0.7) / 0.8)), doux(fini(0.6)));
-    u.uEtats.value.set(
-      borne(leve * 1.4 - 0.3),
-      1 - Math.max(borne(depuis(1) / 0.4), fini(0.6)),
-      Math.max(borne(depuis(2) / 0.6), fini(0.6)),
-      Math.max(borne(depuis(5) / 0.6), fini(0.6)),
-    );
-    /* Le soleil tourne : la tache s'arrête à chaque heure. */
-    const heure = Math.max(depuis(4) / 0.72, 4 * fini(0.6));
-    let tour = 0;
-    for (let i = 1; i < 4; i++) tour += doux(borne((heure - i + 0.35) / 0.55));
-    u.uRai.value.set(xHeure(tour) / PORTEE, jour ? 0 : ouvre, d!.sures, 0);
-    u.uSu.value.x = doux(borne(arrivee * 2 - 1));
-
-    /* Le volet suit la courbe : il se pose sur le haut du trou, puis bascule. */
-    volet.visible = ouvre < 0.99;
-    volet.position.set(0, profil[T0 * 4 + 1]!, profil[T0 * 4]!);
-    volet.rotation.x = Math.atan2(profil[T0 * 4]! - profil[T1 * 4]!, profil[T0 * 4 + 1]! - profil[T1 * 4 + 1]!) + 100 * RAD * ouvre;
-    /* Le plein jour s'efface dès que le visiteur s'avance : il voit alors le hall où il entre. */
-    fond.material.opacity = jour ? 1 : 1 - borne(g * 4);
-    fond.visible = jour || (ouvre > 0 && g < 0.25);
-    if (jour) fond.material.color.copy(partages.uNuit.value);
-    else fond.material.color.setRGB(1.55, 1.6, 1.62);
-    fond.position.set(0, TROU_Y, 0.03);
-
-    const recue = jour && arrivee > 0;
-    const mot = recue ? d!.arrivee : (d!.lettres[choix] ?? "");
-    lettre.visible = recue ? retourne : jour ? choix === 0 && !retourne && etat.voile < 0.98 : etat.lettre > 0.02 && etat.voile < 0.98;
-    if (lettre.visible) {
-      if (ecrite !== mot) {
-        ecrite = mot;
-        dessinerPage(page.c, mot, 0, 0, !recue);
-        page.texture.needsUpdate = true;
+      /* Lu : le bord s'allume un instant, le payeur et la somme apparaissent. */
+      const quand = q.fourche ? debut(m.fourche) + 0.6 : p.seule ? debut(m.change) + 0.1 + i * 0.16 : debut(m.partage) + 0.1;
+      const pouls = Math.sin(Math.PI * borne((film - quand) / 0.75));
+      e.x = lisse(quand + 0.2, quand + 0.45, film);
+      e.y = 0;
+      e.z = dehors ? 0 : pouls;
+      /* La petite part traverse derrière les autres : son bord allumé la fait suivre des yeux. */
+      if (!p.seule && p.cote && !q.fourche && !dehors) e.z = Math.max(pouls, entre(film, debut(m.partage) + 0.4, 0.3) * (1 - entre(film, debut(m.partage) + 1.75, 0.35)));
+      e.w = q.limite ? entre(film, debut(m.limite) + 0.1, 0.35) * (1 - entre(film, debut(m.limite + 1), 0.6)) : 0;
+      if (q.fourche && p.cote) {
+        /* La part sans payeur garde son bord allumé tant que la question reste. */
+        if (dehors) {
+          const leve = entre(arrivee, 0.45, 0.25);
+          e.z = 1 - leve;
+          e.y = 0.12 * leve;
+        } else e.z = Math.max(pouls, entre(film, debut(m.fourche) + 1.1, 0.4)) * (choix ? 1 - 0.75 * entre(g, 0.45, 0.3) : 1);
       }
-      let echelle = 1;
-      if (recue) {
-        /* Sa réponse vient du visiteur et se pose sur le bas de la feuille. La case, elle, reste vide. */
-        const t = doux(arrivee);
-        lettre.position.set(x + va(0.3, 0, arrivee), va(1.1, 0.02, arrivee), -va(s0 - 1.2, MUR_JOUR + 1.35, arrivee));
-        lettre.rotation.set(-va(10, 38, t) * RAD, Math.PI, 0, "YXZ");
-      } else {
-        const pose = MUR_NUIT - 1.75;
-        let px = 0;
-        let py = va(-0.1, 0.03, borne(etat.lettre));
-        let ps = pose;
-        let penche = 48;
-        if (choix === 0) {
-          /* La question part par la case vide, devant le visiteur. */
-          echelle = va(1, 0.5, g / 0.45);
-          py = va(py, TROU_Y - 0.125, g / 0.45);
-          ps = g < 0.45 ? va(pose, MUR_NUIT - 0.45, g / 0.45) : va(MUR_NUIT - 0.45, PORTE_1 + 6, (g - 0.45) / 0.55);
-          if (g > 0.98) ps = Math.max(ps, s0 + 3);
-          penche = va(48, 0, g / 0.45);
-        } else {
-          /* Les heures signées, ou le report : la page se range au bord de la feuille. */
-          px = va(0, choix === 1 ? 0.86 : -0.72, g / 0.7);
-          ps = va(pose, MUR_NUIT - 1.35, g / 0.7);
-        }
-        lettre.position.set(x + px, py, -ps);
-        lettre.rotation.set(-penche * RAD, 0, 0);
+
+      /* Son plateau, son ombre, puis son sillage. */
+      const mx = px + Math.cos(lacet) * p.ecart;
+      const ms = ps + Math.sin(lacet) * p.ecart;
+      M.makeRotationY(lacet).setPosition(mx, 0, -ms);
+      M.scale(taille.set(p.large, 1, 1));
+      if (maille.visible) plateaux.setMatrixAt(plateaux.count++, M);
+      ombres[k]!.set(mx, ms, p.large / 2, dehors ? 0 : 0.85);
+      const vx = px - avant[o]!;
+      const vs = ps - avant[o + 1]!;
+      const vif = Math.hypot(vx, vs);
+      if (maille.visible && vif > 0.006 && vif < 0.8) {
+        M.makeRotationY(Math.atan2(-vx, vs)).setPosition(mx, 0, -ms);
+        M.scale(taille.set(Math.min(0.3, p.large * 0.7), 1, Math.min(1.3, vif * 9)));
+        sillages.setMatrixAt(sillages.count++, M);
       }
-      lettre.scale.setScalar(echelle);
+
+      if (q.limite) {
+        /* La pièce réclamée sort de son dossier, et l'accord se redresse. */
+        const sort = entre(film, debut(m.limite) + 0.85, 0.75) * (1 - entre(film, debut(m.limite + 1), 0.7));
+        const y = 0.16 + 0.36 * sort;
+        reclamee.m.visible = sort > 0.001 && !dehors;
+        reclamee.m.position.set(px + 0.02, PLATEAU + y * Math.cos(bascule), -ps - y * Math.sin(bascule) - 0.03);
+        reclamee.m.rotation.set(-bascule, lacet, 0, "YXZ");
+        reclamee.etat.z = Math.sin(Math.PI * borne((film - debut(m.limite) - 0.9) / 1.5));
+      }
+      if (q.fourche && p.cote === (choix === 2 ? 1 : 0)) {
+        /* La réponse prête monte du dossier et part avec lui. */
+        const monte = entre(g, 0.1, 0.32);
+        reponse.m.visible = monte > 0.001 && !dehors;
+        portee.position.set(px + (choix ? p.ecart : 0), PLATEAU + va(H - HF - 0.02, H - 0.05, monte), -ps - 0.03);
+        portee.rotation.y = lacet;
+        const n = REPONSE + choix;
+        reponse.vers.set(((n % 4) - (REPONSE % 4)) / 4, ((Math.floor(REPONSE / 4) - Math.floor(n / 4)) * TH) / PLANCHE);
+        reponse.etat.z = Math.sin(Math.PI * borne((g - 0.12) / 0.4));
+      }
     }
-    if (!jour) {
-      const ferme = lisse(0.35, 1, leve);
-      partages.uPasse.value.set(1 - 0.62 * ferme, 1 - 0.55 * ferme);
+
+    battants.forEach((b, k) => {
+      b.rotation.y = (k ? -1 : 1) * 88 * RAD * ouvert;
+      b.visible = !lendemain;
+    });
+    lumiere.visible = bandeau.visible = nappe.visible = !lendemain;
+    nappe.position.set(0, 0.012, -(PORTIQUE + 0.1 - 4.5));
+    if (s0 < PORTIQUE + 0.4) {
+      portiques.setMatrixAt(portiques.count++, M.makeTranslation(0, 0, -PORTIQUE));
+      rails.setMatrixAt(rails.count++, M.makeTranslation(0, 0, 0));
     }
+    if (ouvert > 0) {
+      portiques.setMatrixAt(portiques.count++, M.makeTranslation(0, 0, -PORTIQUE - JOUR));
+      rails.setMatrixAt(rails.count++, M.makeTranslation(0, 0, -JOUR));
+    }
+
+    /* Le lendemain, le message vient du visiteur et se pose à la fourche. */
+    const pose = doux(borne(arrivee / 0.45));
+    message.m.visible = lendemain && arrivee > 0;
+    message.m.position.set(va(0.5, -0.02, pose), va(0.9, 0.012, pose), -va(s0 + 1.4, POINTE + 0.95 + JOUR, pose));
+    message.m.rotation.set(-7 * RAD, va(-24, 0, pose) * RAD, 0, "YXZ");
+    message.etat.z = Math.sin(Math.PI * borne((arrivee - 0.28) / 0.4));
+
+    for (const i of series) i.instanceMatrix.needsUpdate = true;
+    if (s0 < PORTE_1) partages.uPasse.value.set(0.16 + 0.84 * ouvert, 1);
     return null;
   }
 
-  return { groupe, charger, placer };
+  return { groupe, charger, placer, libre: 24 };
 }
