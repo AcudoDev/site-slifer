@@ -5,7 +5,7 @@ import { borne, creerFilm, creerHorloge, doux, instances, lisse, police, RAD, to
 import type { Etat } from "../vues";
 
 /*
-  Qui paie quoi : devant la porte, la ligne se sépare en deux voies, une par payeur. Le modèle de juin envoie les six dossiers à gauche.
+  Qui paie quoi : devant la porte, la ligne se sépare en deux voies, une par payeur. Le logiciel envoie les six dossiers à gauche.
   Les accords lus, deux dossiers changent de voie, un se coupe en deux, un manque de tomber. Le dernier reste à la fourche, devant la porte
   du milieu, avec la part que personne ne paie encore. Elle s'ouvre une fois la décision prise.
 */
@@ -17,7 +17,7 @@ interface Dossier {
   montants: [string, string];
   /** Ce qui va de chaque côté, en pour cent. */
   parts: [number, number];
-  /** Le modèle le mettait à gauche, l'accord l'envoie à droite. */
+  /** Le logiciel le mettait à gauche, l'accord l'envoie à droite. */
   change?: boolean;
   limite?: string;
   /** La pièce que le financeur réclame, sortie du dossier. */
@@ -521,7 +521,7 @@ export default function creer(leger: boolean): Scene {
           s = va(s, REJOINT, rejoint);
           dx *= doux(rejoint);
         } else if (q.fourche) {
-          /* Ces heures n'ont pas été suivies : la part se couche, personne ne la doit. */
+          /* Ces heures n'ont pas été suivies : la part se couche, elle ne se facture pas. */
           const revient = choix === 2 ? borne((a - 0.36) / 0.34) : 1;
           c = va(1, 0, revient);
           s = va(REJOINT, s, revient);

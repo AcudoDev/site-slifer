@@ -1,6 +1,6 @@
 ---
 /*
-  Qui paie quoi. Six dossiers au milieu, deux sorties : le financeur à gauche, l'entreprise à droite. Le modèle de juin met tout à gauche.
+  Qui paie quoi. Six dossiers au milieu, deux sorties : le financeur à gauche, l'entreprise à droite. Le logiciel met tout à gauche.
   Les accords lus, deux factures traversent, une se partage en deux, et la dernière laisse 294,00 € entre les deux sorties.
 */
 import type { CollectionEntry } from "astro:content";
@@ -13,7 +13,7 @@ interface Props {
 }
 interface Part {
   montant: string;
-  /** Le montant de l'accord, tant que la feuille de présence n'est pas lue. */
+  /** Le montant de l'accord, tant que la feuille d'émargement n'est pas lue. */
   avant?: string;
   payeur: string;
   mini?: string;
@@ -45,7 +45,7 @@ const sommes = arrive ? totaux_fin : totaux;
 /** Qui paie, combien, jusqu'à quand : chaque étape ajoute une réponse sur les mêmes factures. */
 const REGLES = `vrac:0-0 range:1 lus:2 montants:3 delais:4-4 fini:${fin}`;
 const COTES = ["gauche", "droite"] as const;
-/** Une part de droite part toujours de la gauche, là où le modèle de juin l'avait mise. */
+/** Une part de droite part toujours de la gauche, là où le logiciel l'avait mise. */
 const regle = (p: Part, cote: (typeof COTES)[number]) =>
   [
     p.de ? `vu:${p.de}` : "vu:1 prevu:1-1",
@@ -328,7 +328,7 @@ const vrac = (i: number) => {
   .part :is(.montant, .avant, .delai) {
     display: none;
   }
-  /* Le modèle de juin : tout à l'OPCO. Ce n'est qu'une prévision, elle reste en creux. */
+  /* Le logiciel : tout à l'OPCO. Ce n'est qu'une prévision, elle reste en creux. */
   .part.prevu {
     background: var(--nuit);
     box-shadow: inset 0 0 0 1px #5d6a74;
