@@ -114,7 +114,6 @@ export const collections = {
           aucune: z.string(),
           une: z.string(),
           plusieurs: z.string(),
-          reste: z.string(),
           liste: z.string(),
         }),
         telecharger: z.string(),
@@ -389,7 +388,14 @@ export const collections = {
           relecture: z.string(),
           /** Le lot retraité, avec les règles ajoutées ou des pièces plus sales. Une nouvelle mesure, à l'aveugle elle aussi. */
           second: z
-            .object({ titre: z.string(), temps: z.string().regex(/\d/, "La durée se mesure"), texte: z.string(), erreurs: z.array(z.object({ nom: z.string(), erreur: z.string() })) })
+            .object({
+              titre: z.string(),
+              temps: z.string().regex(/\d/, "La durée se mesure"),
+              /** Ce que ce passage a rendu, s'il n'a pas rendu autant de lignes que la liste affichée. */
+              n: z.number().int().positive().optional(),
+              texte: z.string(),
+              erreurs: z.array(z.object({ nom: z.string(), erreur: z.string() })),
+            })
             .optional(),
         })
         .optional(),

@@ -15,19 +15,18 @@ const { volume } = Astro.props;
 const { volume: mots } = (await getEntry("commun", "commun"))!.data.cas;
 const { lot, unite, tete, second } = volume;
 const n = lot.length;
-const dire = (t: string, duree = volume.temps, e = 0) =>
-  typo(t.replace("{n}", String(n)).replace("{unite}", unite).replace("{duree}", duree).replace("{e}", String(e)));
+const dire = (t: string, { duree = volume.temps, e = 0, sur = n } = {}) =>
+  typo(t.replace("{n}", String(sur)).replace("{unite}", unite).replace("{duree}", duree).replace("{e}", String(e)));
 const { nombres, nommer } = compterLot(volume);
 const comptes = (["pret", "question", "ecarte"] as const).map((e) => ({ e, mot: nommer(e), n: nombres[e]! })).filter((c) => c.n && c.mot);
-const bilan = (e: number) => dire(e === 0 ? mots.aucune : e === 1 ? mots.une : mots.plusieurs, "", e);
+const bilan = (e: number, sur = n) => dire(e === 0 ? mots.aucune : e === 1 ? mots.une : mots.plusieurs, { e, sur });
 const erreurs = lot.flatMap((l) => (l.erreur ? [{ nom: l.nom, erreur: l.erreur }] : []));
-/* Ce qui attend le visiteur se lit tout de suite. Ce qui est mis de côté s'ouvre juste en dessous. */
-const retour = lot.filter((l) => l.etat === "question");
-const cote = lot.filter((l) => l.etat === "ecarte" && l.motif);
+/* Tout le lot reste sur la page, rangé par état. Ce qui attend le visiteur s'ouvre tout seul s'il n'est pas déjà dit plus haut. */
+const listes = (["question", "ecarte"] as const)
+  .map((e) => ({ titre: nommer(e), lignes: lot.filter((l) => l.etat === e && (e === "question" || l.motif)), ouvert: e === "question" && !tete }))
+  .filter((l) => l.lignes.length);
 /** Le reste : ce que la page n'a pas encore nommé. */
-const prets = lot.filter((l) => !retour.includes(l) && !cote.includes(l));
-/** Au-delà, la liste serait plus longue que la page. */
-const montres = retour.length > 7 ? 5 : retour.length;
+const prets = lot.filter((l) => !listes.some((g) => g.lignes.includes(l)));
 /** Des rangées de même longueur : jamais deux dossiers seuls sur la dernière. */
 const parRangee = (max: number) => Math.ceil(n / Math.ceil(n / max));
 /* Un nombre s'élargit avec la quantité : c'est l'effet de signature de la police. */
@@ -72,38 +71,14 @@ const largeur = (k: number) => Math.round(75 + 50 * Math.min(1, k / n));
     }
     <div class="detail">
       <div>
-        <h3>{typo(nommer("question"))}</h3>
-        <ul>
-          {retour.slice(0, montres).map((l) => (
-            <li>
-              <b>{typo(l.nom)}</b>
-              <span>{typo(l.motif)}</span>
-            </li>
-          ))}
-        </ul>
         {
-          retour.length > montres && (
-            <details>
-              <summary>{typo(mots.reste.replace("{n}", String(retour.length - montres)))}</summary>
-              <ul>
-                {retour.slice(montres).map((l) => (
-                  <li>
-                    <b>{typo(l.nom)}</b>
-                    <span>{typo(l.motif)}</span>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          )
-        }
-        {
-          cote.length > 0 && (
-            <details>
+          listes.map((g) => (
+            <details open={g.ouvert}>
               <summary>
-                {typo(nommer("ecarte"))} ({cote.length})
+                {typo(g.titre)} ({g.lignes.length})
               </summary>
               <ul>
-                {cote.map((l) => (
+                {g.lignes.map((l) => (
                   <li>
                     <b>{typo(l.nom)}</b>
                     <span>{typo(l.motif)}</span>
@@ -111,8 +86,22 @@ const largeur = (k: number) => Math.round(75 + 50 * Math.min(1, k / n));
                 ))}
               </ul>
             </details>
-          )
+          ))
         }
+        <details class="tout">
+          <summary>
+            {typo(nommer("pret"))} ({prets.length})
+          </summary>
+          <ol>
+            {prets.map((l) => (
+              <li>
+                <b>{typo(l.nom)}</b>
+                {(l.motif || l.etat !== "pret") && <span>{typo(l.motif || nommer(l.etat))}</span>}
+              </li>
+            ))}
+          </ol>
+        </details>
+        <p><a class="fichier" href="liste.csv" download>{typo(mots.liste)}</a></p>
       </div>
       <div class="relecture">
         <h3>{typo(mots.relecture)}</h3>
@@ -121,31 +110,21 @@ const largeur = (k: number) => Math.round(75 + 50 * Math.min(1, k / n));
         <p class="dit">{typo(volume.relecture)}</p>
         {
           second && (
-            <div class="second">
-              <h3>{typo(second.titre)}</h3>
-              <p class="bilan">{bilan(second.erreurs.length)}</p>
+            <details class="second">
+              <summary>
+                <span>
+                  {typo(second.titre)}
+                  <span class="combien">{bilan(second.erreurs.length, second.n)}</span>
+                </span>
+              </summary>
               <Erreurs liste={second.erreurs} />
               <p class="dit">{typo(second.texte)}</p>
-              <p class="dit">{dire(mots.temps, second.temps)}</p>
-            </div>
+              <p class="dit">{dire(mots.temps, { duree: second.temps, sur: second.n })}</p>
+            </details>
           )
         }
       </div>
     </div>
-    <details class="tout">
-      <summary>
-        {typo(nommer("pret"))} ({prets.length})
-      </summary>
-      <ol>
-        {prets.map((l) => (
-          <li>
-            <b>{typo(l.nom)}</b>
-            {(l.motif || l.etat !== "pret") && <span>{typo(l.motif || nommer(l.etat))}</span>}
-          </li>
-        ))}
-      </ol>
-    </details>
-    <p><a class="fichier" href="liste.csv" download>{typo(mots.liste)}</a></p>
   </div>
 </section>
 
@@ -267,7 +246,12 @@ const largeur = (k: number) => Math.round(75 + 50 * Math.min(1, k / n));
     border-top: 0;
   }
   .second {
-    margin-top: 2.5rem;
+    margin-top: 1rem;
+  }
+  .combien {
+    display: block;
+    color: var(--discret);
+    font-weight: 400;
   }
   /* Le meilleur du lot : le titre à gauche, ce qui s'ouvre à droite. */
   .tete {
@@ -292,16 +276,10 @@ const largeur = (k: number) => Math.round(75 + 50 * Math.min(1, k / n));
   details + details {
     border-top: 0;
   }
-  .tout {
-    margin-top: 2.5rem;
-  }
   .tout ol {
-    columns: 2 22rem;
-    column-gap: clamp(2.5rem, 6vw, 5rem);
     padding-bottom: 1.2rem;
   }
   .tout li {
-    break-inside: avoid;
     padding-block: 0.45rem;
     border-top: 0;
     font-size: 0.9375rem;
@@ -310,8 +288,27 @@ const largeur = (k: number) => Math.round(75 + 50 * Math.min(1, k / n));
     display: flex;
     align-items: center;
     min-height: 3.25rem;
+    padding-block: 0.5rem;
     font-weight: 560;
     cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: "";
+    flex: none;
+    width: 0.6rem;
+    height: 0.6rem;
+    margin: 0 0.3rem 0 auto;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    rotate: 45deg;
+    transition: rotate 0.4s var(--pose);
+  }
+  [open] > summary::after {
+    rotate: 225deg;
   }
   @media (max-width: 52rem) {
     .rang {

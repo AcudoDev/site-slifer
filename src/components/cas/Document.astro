@@ -68,9 +68,10 @@ const groupes: { titre: string; lignes: Ligne[]; total?: string[] }[] = doc.etat
       </dl>
     )
   }
+  {doc.telecharger && <p><a class="fichier" href={doc.telecharger} download>{typo(mots.telecharger)}</a></p>}
   {
     doc.tableau && (
-      <table role="table">
+      <table role="table" class:list={{ codes: doc.tableau.lignes.every((l) => l[0]!.length < 12) }}>
         <thead role="rowgroup">
           <tr role="row">
             {doc.tableau.colonnes.map((c) => (
@@ -92,7 +93,6 @@ const groupes: { titre: string; lignes: Ligne[]; total?: string[] }[] = doc.etat
       </table>
     )
   }
-  {doc.telecharger && <p><a class="fichier" href={doc.telecharger} download>{typo(mots.telecharger)}</a></p>}
   {
     groupes.map((g) => (
       <div class="groupe">
@@ -149,7 +149,6 @@ const groupes: { titre: string; lignes: Ligne[]; total?: string[] }[] = doc.etat
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
-    margin-top: 0.6rem;
   }
   .objet {
     margin-block: 0.35rem 1rem;
@@ -227,7 +226,7 @@ const groupes: { titre: string; lignes: Ligne[]; total?: string[] }[] = doc.etat
   }
   th,
   td {
-    padding: 0.55rem 0.9rem 0.55rem 0;
+    padding: 0.55rem 0.75rem 0.55rem 0;
     border-bottom: 1px solid var(--filet-papier);
     text-align: left;
     vertical-align: top;
@@ -238,6 +237,12 @@ const groupes: { titre: string; lignes: Ligne[]; total?: string[] }[] = doc.etat
   }
   td:first-child {
     font-weight: 600;
+  }
+  :is(th, td):last-child {
+    padding-right: 0;
+  }
+  .codes td:first-child {
+    white-space: nowrap;
   }
   /* Sur une feuille étroite, chaque ligne devient un bloc : le nom, puis chaque colonne avec son titre. */
   @container (max-width: 34rem) {
