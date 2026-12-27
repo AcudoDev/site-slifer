@@ -23,7 +23,7 @@ poste:
   message: { doc: confirmation, titre: "TVA de mars : 18 109 €", texte: Le message au client est prêt }
 
 # Durée réelle du traitement, une fois mesurée. Vide : rien ne s'affiche.
-temps: 3 minutes 15
+temps: 2 minutes 56
 
 envoi:
   dossier: Tramontel, dossier fictif
@@ -45,7 +45,7 @@ etapes:
     preuve: Le bon relevé, la banque reliée, aucun numéro de facture sauté.
     etat: 14 fichiers reçus
   - phrase: Les quatorze fichiers sont ouverts, lus et datés.
-    preuve: "« scan0031.pdf » devient « 17 mars, Papeterie Lormelle, 375,00 € »"
+    preuve: "« scan0031.pdf » devient « Papeterie Lormelle, 17 mars, 375,00 € »"
     etat: 14 lus
   - phrase: Dix pièces sont prêtes pour mars.
     preuve: Chaque achat du relevé a sa pièce. Un seul ticket est à redemander.
@@ -306,7 +306,7 @@ pieces:
     etat: question
     montants: ["", "", "86,40"]
     note: À redemander après la TVA
-    lu: "Le relevé donne le jour, le 4 mars. La TVA ne se lit nulle part, aucun montant n'est proposé. Rien ne presse : à redemander une fois la TVA partie."
+    lu: "Le relevé donne le jour, le 4 mars. La TVA ne se lit nulle part, aucun montant n'est proposé. L'enjeu est de 14,40 € au plus : à redemander une fois la déclaration partie."
     description: Ticket de restaurant pâli. Total 86,40 €. Le jour est en partie effacé, la TVA ne se lit pas. La ligne Client est vide.
     papier:
       de: LA TABLE D'AMBRELLE
@@ -332,7 +332,7 @@ pieces:
     date: 14 avril
     etat: pret
     note: Prêt. Trois factures réglées en mars, une pas encore
-    lu: "Quatre numéros qui se suivent, des totaux justes. Rien n'y signale une facture absente. La 018 y est notée réglée, sans le montant reçu."
+    lu: "Quatre factures, des totaux justes. La 018 y est notée réglée pour 46 200,00 €, la banque a reçu 65 280,00 €."
     papier:
       de: Factures clients
       nature: Factures de février et mars 2027, extrait le 14/04/2027
@@ -453,13 +453,13 @@ decision:
   choix:
     - onglet: Demander
       choix: Je pose la question et j'attends sa réponse
-      effet: Un mot à répondre. Les deux derniers mois, il a mis six jours.
+      effet: "S'il met six jours, comme les deux derniers mois, ce sera le 21."
       si: Si vous posez la question
       joint: poser la question au client
       titre: Votre client répond d'un mot.
-      texte: "Une seule question, par e-mail ou en texto. Oui : 18 109 € de TVA. Non : 14 929 €. Les deux déclarations sont prêtes."
+      texte: "Une seule question, par e-mail ou en texto. Les deux déclarations sont prêtes."
       risque_titre: Et s'il ne répond pas ?
-      risque: "Mercredi 21, 9 h : vous choisissez celle que vous déposez. En retard, il paierait 10 % de plus, soit 1 493 € au moins, et 0,20 % d'intérêt par mois."
+      risque: "Mercredi 21, 9 h : vous choisissez celle que vous déposez. En retard, il paierait 10 % de plus et un mois d'intérêt : 1 523 € au moins."
       principal: question
       autres: [texto, declaration, etat, confirmation]
     - onglet: Compter
@@ -468,7 +468,7 @@ decision:
       si: Si vous comptez l'acompte
       joint: compter l'acompte dans la TVA
       titre: La TVA part mercredi, acompte compris.
-      texte: "18 109 € à déposer. Le client, la date et le montant concordent avec le devis. La question part quand même : il lui faut la facture."
+      texte: "18 109 € à déposer. Le client, la date et le montant concordent avec le devis. La question part quand même, puis vous lui demandez la facture."
       risque_titre: Et si ce n'est pas l'acompte ?
       risque: Un virement envoyé par erreur se rend. Votre client aurait avancé 3 180 € de TVA pour rien, à corriger sur la déclaration suivante.
       principal: declaration
@@ -491,20 +491,20 @@ documents:
     nom: La question au client
     detail: Un e-mail, prêt à partir
     a: Damien Tramontel
-    objet: "Une question sur mars, avant mardi 20 avril à 12 h"
+    objet: "Virement Hauterelle, votre réponse avant mardi 20 avril, 12 h"
     texte: |
       Bonjour Monsieur Tramontel,
 
-      Merci pour vos envois.
+      Merci pour vos documents de mars. Il nous faut une seule réponse pour déclarer votre TVA.
 
-      Le 18 mars, Promotion Hauterelle vous a viré 65 280,00 €. Votre facture F-2027-018 est de 46 200,00 €. Il y a donc 19 080,00 € de plus. C'est le montant de l'acompte prévu dans votre devis du 8 mars.
+      Le 18 mars, Promotion Hauterelle vous a viré 65 280 €. Votre facture F-2027-018 est de 46 200 €. Vous avez donc reçu 19 080 € de plus. C'est le montant de l'acompte prévu dans votre devis du 8 mars, pour le bâtiment B.
 
-      **Est-ce bien cet acompte, oui ou non ?**
+      Ces 19 080 € sont-ils cet acompte, ou une erreur de leur part ? Un mot suffit :
 
-      - Si oui, votre TVA de mars est de **18 109 €**. Joignez la facture de cet acompte à votre réponse.
-      - Si non, elle est de **14 929 €**, et nous vous appelons.
+      - « Acompte » : votre TVA de mars sera de 18 109 €.
+      - « Erreur » : votre TVA de mars sera de 14 929 €.
 
-      Merci de nous répondre avant mardi 20 avril à 12 h. La déclaration part mercredi.
+      Merci de nous répondre avant mardi 20 avril à 12 h. La TVA doit être déclarée au plus tard le lendemain.
 
       Cabinet Aubrelin
   - id: texto
@@ -512,51 +512,49 @@ documents:
     detail: À lire sur un chantier
     a: Damien Tramontel, par texto
     texte: |
-      Bonjour Monsieur Tramontel, le 18 mars, Promotion Hauterelle vous a viré 19 080 € de plus que sa facture. Est-ce l'acompte de votre devis du 8 mars, oui ou non ? Votre TVA de mars en dépend. Merci de répondre avant mardi 20 avril à 12 h. Cabinet Aubrelin
+      Bonjour Monsieur Tramontel, le 18 mars, Hauterelle vous a viré 19 080 € de plus que votre facture. Est-ce l'acompte du bâtiment B ? Répondez « acompte » (TVA de mars : 18 109 €) ou « erreur » (14 929 €) avant mardi 20 avril, 12 h. Cabinet Aubrelin
   - id: declaration
     nom: La déclaration de mars
     detail: "Prête dans les deux cas : 14 929 € ou 18 109 €"
     titre: Déclaration de mars 2027, sans et avec l'acompte
-    sous_titre: "Montants arrondis à l'euro. La première suppose que les 19 080,00 € ne paient aucune prestation. La seconde, qu'ils sont l'acompte du devis D-2027-009."
+    sous_titre: "« Sans » suppose que Hauterelle a payé 19 080,00 € par erreur et que la somme lui sera rendue. « Avec » suppose que c'est l'acompte : sa TVA est due en mars, puisque l'argent est arrivé le 18 mars, même sans facture."
     tableau:
-      colonnes: [Ligne, "Sans l'acompte", "Avec l'acompte"]
+      colonnes: [Étape, "Sans l'acompte", "Avec l'acompte"]
       lignes:
-        - ["Règlements reçus en mars, hors TVA", "77 100", "93 000"]
-        - ["Abonnement irlandais, TVA à autoliquider", "189", "189"]
-        - ["TVA due à 20 %", "15 458", "18 638"]
-        - ["TVA déductible", "529", "529"]
+        - ["Règlements reçus, hors TVA", "77 100 €", "93 000 €"]
+        - ["Achats à autoliquider", "189 €", "189 €"]
+        - ["TVA due", "15 458 €", "18 638 €"]
+        - ["TVA déductible", "529 €", "529 €"]
         - ["**TVA à payer**", "**14 929 €**", "**18 109 €**"]
   - id: note
     nom: La note au dossier
     detail: Ce qui est retenu, et pourquoi
-    titre: "Bureau d'études Tramontel, TVA de mars 2027 : 19 080,00 € reçus sans facture"
+    titre: "Bureau d'études Tramontel, TVA de mars 2027 : dépôt sans les 19 080 €"
     texte: |
-      **Ce que montre la banque :** le 18 mars 2027, Promotion Hauterelle a viré 65 280,00 € avec la référence F-2027-018. Cette facture est de 46 200,00 €.
+      **Ce que montrent les pièces.** Virement Hauterelle de 65 280,00 € le 18 mars, qui cite F-2027-018. Cette facture est de 46 200,00 €. Restent 19 080,00 €, sans facture. Un devis, non signé, prévoit un acompte de ce montant.
 
-      **Ce que dit le dossier :** le devis D-2027-009 du 8 mars prévoit un acompte de 50 %, soit 19 080,00 €. Il n'est pas signé. Aucune facture d'acompte n'a été envoyée.
+      **Ce qui est retenu.** Seules les trois factures réglées sont comptées : 77 100,00 € hors TVA. Les 19 080,00 € restent en attente d'explication. TVA à payer : 14 929 €.
 
-      **Déclaration retenue :** sans l'acompte, 14 929 €. Avec lui, 18 109 €.
+      **Si la réponse est différente.** C'était l'acompte : 3 180 € de TVA de mars ont été oubliés. Ils s'ajoutent à la déclaration suivante, avec environ 6 € d'intérêt pour un mois.
 
-      **Si c'est bien l'acompte :** 3 180,00 € de TVA étaient dus pour mars. Ils s'ajoutent à la déclaration suivante, avec un intérêt de 0,20 % par mois, soit 6,36 €. Le client doit établir la facture.
+      **Ce qui n'est pas déduit.** Topaval, 470,00 €, pas encore payé en mars. La Table d'Ambrelle, TVA illisible.
 
-      **Non déduit :** Topaval, 470,00 €, pas payé en mars. La Table d'Ambrelle, 86,40 € toutes taxes comprises, ticket illisible.
-
-      Question posée au client le : ____ Réponse reçue le : ____
+      **Reste à faire.** Obtenir la réponse du client avant la déclaration d'avril.
 
       Dépôt décidé par la responsable. Date et signature : ____
   - id: confirmation
     nom: Le message de lundi
     detail: "Écrit à sa réponse : le montant, puis le ticket effacé"
     a: Damien Tramontel
-    objet: "Votre TVA de mars : 18 109 €"
+    objet: "TVA de mars, 18 109 €, et un document avant vendredi 30 avril"
     texte: |
       Bonjour Monsieur Tramontel,
 
-      Merci pour votre réponse et pour la facture d'acompte. Votre TVA de mars est de 18 109 €. Nous la déclarons avant mercredi soir.
+      Merci pour votre réponse et pour la facture. Votre TVA de mars est de 18 109 €, acompte de Hauterelle compris. Nous la déclarons au plus tard mercredi 21 avril.
 
-      Pour la suite : quand un client vous verse un acompte, il lui faut une facture, même si le devis existe. La TVA de cet acompte se paie le mois où vous recevez l'argent.
+      La prochaine fois, faites une facture d'acompte dès que l'argent arrive, car le devis ne suffit pas.
 
-      Il reste un ticket à remplacer : La Table d'Ambrelle, 86,40 €, le 4 mars. Il est effacé. Pouvez-vous demander au restaurant une facture au nom de votre société, avant vendredi 30 avril ?
+      Il reste un document à nous envoyer avant vendredi 30 avril. Le ticket de La Table d'Ambrelle, 86,40 €, payé par carte le 4 mars, est trop effacé pour être lu. Pouvez-vous demander au restaurant une facture au nom de votre société ?
 
       Cabinet Aubrelin
   - id: etat
@@ -567,7 +565,9 @@ documents:
     texte: |
       529,10 € de TVA se déduisent en mars. 470,00 € attendent le paiement de Topaval.
 
-      **À vous de décider :** l'acompte. Et la facture de l'abonnement irlandais ne porte aucun numéro de TVA : suffit-elle pour l'autoliquidation ?
+      **À vous de décider :** les 19 080,00 € de Promotion Hauterelle. Le montant, le client et la date vont avec le devis. Le devis n'est pas signé, et le virement ne cite que l'autre facture.
+
+      **Oublié par le système, vu à la relecture :** la facture de l'abonnement irlandais ne porte aucun numéro de TVA. À vous de dire si elle suffit pour l'autoliquidation.
     groupes:
       - titre: À régler
         lignes:
@@ -576,15 +576,15 @@ documents:
       - titre: En ordre
         lignes:
           - { nom: Relevé bancaire de mars, date: du 1er au 31 mars, note: "Complet, soldes justes", fichier: releve mars.pdf }
-          - { nom: Suivi des factures clients, date: 14 avril, note: "Quatre factures, aucun numéro sauté", fichier: suivi factures clients.xlsx }
+          - { nom: Suivi des factures clients, date: 14 avril, note: "Quatre factures, totaux justes", fichier: suivi factures clients.xlsx }
           - { nom: Facture au Syndic Orcelles, date: 9 mars, montant: "11 880,00 €", note: "Vente, pas encore réglée", fichier: facture Orcelles.pdf }
           - { nom: Topaval Géomètres, date: "8 mars, dont TVA 470,00 €", montant: "2 820,00 €", note: "Pas payée en mars, TVA en attente", fichier: Facture_2027-118.pdf }
           - { nom: Papeterie Lormelle, date: "17 mars, dont TVA 62,50 €", montant: "375,00 €", note: TVA déductible, fichier: scan0031.pdf }
           - { nom: "SCI Bellombre, loyer", date: "1er mars, dont TVA 314,00 €", montant: "1 884,00 €", note: "TVA déductible, prélevé le 5 mars", fichier: loyer mars.pdf }
           - { nom: Nimbrel Software, date: 12 mars, montant: "189,00 €", note: "37,80 € à autoliquider", fichier: Invoice-88213.pdf }
           - { nom: Mutuelle Sarvoise, date: 1er mars, montant: "1 308,00 €", note: Sans TVA, fichier: appel cotisation.pdf }
-          - { nom: Quincaillerie Berthemin, date: "8 mars, dont TVA 18,40 €", montant: "110,40 €", note: TVA déductible, fichier: IMG_2094.jpg }
-          - { nom: Net'Orval Entretien, date: "26 mars, dont TVA 48,00 €", montant: "288,00 €", note: "TVA déductible, prélevé le 31 mars", fichier: facture menage.pdf }
+          - { nom: Quincaillerie Berthemin, date: "8 mars, dont TVA 18,40 €", montant: "110,40 €", note: "TVA déductible. Facture sans numéro, fournisseur à créer", fichier: IMG_2094.jpg }
+          - { nom: Net'Orval Entretien, date: "26 mars, dont TVA 48,00 €", montant: "288,00 €", note: "TVA déductible, prélevé le 31 mars. Facture sans numéro", fichier: facture menage.pdf }
           - { nom: Voltabrise Énergie, date: "8 mars, dont TVA 29,60 €", montant: "177,60 €", note: "Déjà au dossier, TVA déductible" }
           - { nom: Arcadane Télécom, date: "2 mars, dont TVA 18,80 €", montant: "112,80 €", note: "Déjà au dossier, TVA déductible" }
         total: [Total des neuf achats, "7 264,80 €", "dont TVA 961,30 €"]
@@ -597,18 +597,18 @@ documents:
     nom: Ce qui a été fait
     detail: Dix contrôles, chacun avec sa preuve
     titre: Ce qui a été fait, avec les preuves
-    sous_titre: "Quatorze fichiers ouverts, lus et renommés : dix prêts, trois mis à part, un à redemander"
+    sous_titre: "Quatorze fichiers ouverts, lus et renommés : dix prêts, trois mis à part, un à redemander. Le nom du fichier de lundi, « facture acompte.pdf », était visible dès le départ. Son contenu n'a été lu qu'après."
     lignes:
-      - ["Période du relevé comparée à son nom", "", "Du 1er au 31 mars : c'est le bon mois"]
-      - ["Solde de départ, mouvements, solde de fin", "", "33 742,45 + 111 600,00 - 56 071,70 = 89 270,75. Aucune ligne ne manque"]
-      - ["Chaque règlement rapproché de sa facture", "", "017 et 019 : au centime près. 018 : 65 280,00 reçus pour 46 200,00 facturés"]
-      - ["Nature de chaque document, malgré son nom", "", "« facture Hauterelle.pdf » est un devis, non signé"]
-      - ["Suite des numéros de factures clients", "", "017 à 020, aucun trou : rien ne signalait la facture absente"]
-      - ["Totaux de son tableau recalculés", "", "87 000, 17 400 et 104 400 : exacts"]
-      - ["Chaque achat payé rapproché de sa pièce", "", "Aucun ne reste sans pièce. Un ticket est illisible"]
-      - ["Recherche de doublons", "", "FC-6042 reçue deux fois, en scan et en photo"]
-      - ["Bien ou service, payé ou non", "", "529,10 € déductibles en mars, 470,00 € en attente"]
-      - ["Équilibre des écritures", "", "9 sur 9 équilibrées, 7 302,60 € au débit comme au crédit"]
+      - ["Le relevé est-il complet ?", "", "Oui. 33 742,45 + 111 600,00 - 56 071,70 = 89 270,75. Les lignes retrouvent les deux totaux"]
+      - ["Chaque virement reçu contre sa facture", "", "017 et 019 : justes. 018 : 19 080,00 € de plus"]
+      - ["D'où viennent les 19 080,00 € ?", "", "Montant exact de l'acompte du devis D-2027-009"]
+      - ["Le devis est-il accepté, l'acompte facturé ?", "", "Signature vide. Aucune facture d'acompte dans le suivi"]
+      - ["Chaque débit contre sa pièce", "", "Seize débits : huit avec une pièce lisible, un avec un ticket illisible, sept sans pièce à demander"]
+      - ["Recherche de doublons", "", "FC-6042 reçue deux fois, payée une fois"]
+      - ["Les services sont-ils payés en mars ?", "", "Bellombre, Net'Orval et Nimbrel : oui. Topaval : non"]
+      - ["Calcul des pièces", "", "Lignes, hors taxe, TVA et total : justes sur toutes les pièces lisibles"]
+      - ["Suivi des ventes", "", "Totaux justes. Orcelles sans règlement"]
+      - ["Écritures contre déclaration", "", "Neuf écritures équilibrées. TVA déductible : 529,10 € des deux côtés"]
 
   # Les écritures des pièces prêtes, telles que rendues. Montants sans espace : c'est le fichier qui se reprend dans un logiciel.
   - id: pieces
@@ -619,34 +619,34 @@ documents:
     tableau:
       colonnes: [Journal, Date, Compte, Tiers, Libellé, Débit, Crédit, Pièce]
       lignes:
-        - ["HA", "01/03/2027", "613200", "", "SCI Bellombre, loyer et charges mars 2027", "1450,00", "", "2027-03"]
-        - ["HA", "01/03/2027", "614000", "", "SCI Bellombre, loyer et charges mars 2027", "120,00", "", "2027-03"]
-        - ["HA", "01/03/2027", "445660", "", "SCI Bellombre, loyer et charges mars 2027", "314,00", "", "2027-03"]
-        - ["HA", "01/03/2027", "401000", "FBELLOMBRE", "SCI Bellombre, loyer et charges mars 2027", "", "1884,00", "2027-03"]
-        - ["HA", "01/03/2027", "616000", "", "Mutuelle Sarvoise, RC professionnelle 01/03 au 31/05/2027", "1308,00", "", "Mutuelle Sarvoise, 01/03"]
-        - ["HA", "01/03/2027", "401000", "FSARVOISE", "Mutuelle Sarvoise, RC professionnelle 01/03 au 31/05/2027", "", "1308,00", "Mutuelle Sarvoise, 01/03"]
-        - ["HA", "02/03/2027", "626000", "", "Arcadane Télécom", "94,00", "", "A-2703-417"]
-        - ["HA", "02/03/2027", "445660", "", "Arcadane Télécom", "18,80", "", "A-2703-417"]
-        - ["HA", "02/03/2027", "401000", "FARCADANE", "Arcadane Télécom", "", "112,80", "A-2703-417"]
-        - ["HA", "08/03/2027", "604000", "", "Topaval Géomètres, relevé topographique", "2350,00", "", "2027-118"]
-        - ["HA", "08/03/2027", "445800", "", "Topaval Géomètres, relevé topographique", "470,00", "", "2027-118"]
-        - ["HA", "08/03/2027", "401000", "FTOPAVAL", "Topaval Géomètres, relevé topographique", "", "2820,00", "2027-118"]
-        - ["HA", "08/03/2027", "606100", "", "Voltabrise Énergie", "148,00", "", "0327-5518"]
-        - ["HA", "08/03/2027", "445660", "", "Voltabrise Énergie", "29,60", "", "0327-5518"]
-        - ["HA", "08/03/2027", "401000", "FVOLTABRISE", "Voltabrise Énergie", "", "177,60", "0327-5518"]
+        - ["HA", "01/03/2027", "613200", "", "SCI Bellombre, loyer et charges de mars", "1450,00", "", "2027-03"]
+        - ["HA", "01/03/2027", "614000", "", "SCI Bellombre, loyer et charges de mars", "120,00", "", "2027-03"]
+        - ["HA", "01/03/2027", "445660", "", "SCI Bellombre, loyer et charges de mars", "314,00", "", "2027-03"]
+        - ["HA", "01/03/2027", "401000", "FBELLOMBRE", "SCI Bellombre, loyer et charges de mars", "", "1884,00", "2027-03"]
+        - ["HA", "01/03/2027", "616000", "", "Mutuelle Sarvoise, RC professionnelle mars à mai", "1308,00", "", "Mutuelle Sarvoise, 01/03"]
+        - ["HA", "01/03/2027", "401000", "FSARVOISE", "Mutuelle Sarvoise, RC professionnelle mars à mai", "", "1308,00", "Mutuelle Sarvoise, 01/03"]
+        - ["HA", "02/03/2027", "626000", "", "Arcadane Télécom, facture A-2703-417", "94,00", "", "A-2703-417"]
+        - ["HA", "02/03/2027", "445660", "", "Arcadane Télécom, facture A-2703-417", "18,80", "", "A-2703-417"]
+        - ["HA", "02/03/2027", "401000", "FARCADANE", "Arcadane Télécom, facture A-2703-417", "", "112,80", "A-2703-417"]
         - ["HA", "08/03/2027", "606300", "", "Quincaillerie Berthemin, petit outillage", "92,00", "", "Berthemin, 08/03"]
         - ["HA", "08/03/2027", "445660", "", "Quincaillerie Berthemin, petit outillage", "18,40", "", "Berthemin, 08/03"]
         - ["HA", "08/03/2027", "401000", "À CRÉER", "Quincaillerie Berthemin, petit outillage", "", "110,40", "Berthemin, 08/03"]
-        - ["HA", "12/03/2027", "651100", "", "Nimbrel Software, abonnement 12/03 au 11/04/2027", "189,00", "", "88213"]
-        - ["HA", "12/03/2027", "445660", "", "Nimbrel Software, abonnement 12/03 au 11/04/2027", "37,80", "", "88213"]
-        - ["HA", "12/03/2027", "445200", "", "Nimbrel Software, abonnement 12/03 au 11/04/2027", "", "37,80", "88213"]
-        - ["HA", "12/03/2027", "401000", "FNIMBREL", "Nimbrel Software, abonnement 12/03 au 11/04/2027", "", "189,00", "88213"]
+        - ["HA", "08/03/2027", "604000", "", "Topaval Géomètres, relevé topographique", "2350,00", "", "2027-118"]
+        - ["HA", "08/03/2027", "445800", "", "Topaval Géomètres, relevé topographique", "470,00", "", "2027-118"]
+        - ["HA", "08/03/2027", "401000", "FTOPAVAL", "Topaval Géomètres, relevé topographique", "", "2820,00", "2027-118"]
+        - ["HA", "08/03/2027", "606100", "", "Voltabrise Énergie, facture 0327-5518", "148,00", "", "0327-5518"]
+        - ["HA", "08/03/2027", "445660", "", "Voltabrise Énergie, facture 0327-5518", "29,60", "", "0327-5518"]
+        - ["HA", "08/03/2027", "401000", "FVOLTABRISE", "Voltabrise Énergie, facture 0327-5518", "", "177,60", "0327-5518"]
+        - ["HA", "12/03/2027", "651100", "", "Nimbrel Software, abonnement du 12/03 au 11/04", "189,00", "", "88213"]
+        - ["HA", "12/03/2027", "445660", "", "Nimbrel Software, abonnement du 12/03 au 11/04", "37,80", "", "88213"]
+        - ["HA", "12/03/2027", "445200", "", "Nimbrel Software, abonnement du 12/03 au 11/04", "", "37,80", "88213"]
+        - ["HA", "12/03/2027", "401000", "FNIMBREL", "Nimbrel Software, abonnement du 12/03 au 11/04", "", "189,00", "88213"]
         - ["HA", "17/03/2027", "606400", "", "Papeterie Lormelle, papier et cartouches traceur", "312,50", "", "FC-6042"]
         - ["HA", "17/03/2027", "445660", "", "Papeterie Lormelle, papier et cartouches traceur", "62,50", "", "FC-6042"]
         - ["HA", "17/03/2027", "401000", "FLORMELLE", "Papeterie Lormelle, papier et cartouches traceur", "", "375,00", "FC-6042"]
-        - ["HA", "26/03/2027", "615200", "", "Net'Orval Entretien, bureaux mars 2027", "240,00", "", "Net'Orval, 26/03"]
-        - ["HA", "26/03/2027", "445660", "", "Net'Orval Entretien, bureaux mars 2027", "48,00", "", "Net'Orval, 26/03"]
-        - ["HA", "26/03/2027", "401000", "FNETORVAL", "Net'Orval Entretien, bureaux mars 2027", "", "288,00", "Net'Orval, 26/03"]
+        - ["HA", "26/03/2027", "615200", "", "Net'Orval Entretien, ménage de mars", "240,00", "", "Net'Orval, 26/03"]
+        - ["HA", "26/03/2027", "445660", "", "Net'Orval Entretien, ménage de mars", "48,00", "", "Net'Orval, 26/03"]
+        - ["HA", "26/03/2027", "401000", "FNETORVAL", "Net'Orval Entretien, ménage de mars", "", "288,00", "Net'Orval, 26/03"]
     telecharger: ecritures-tramontel.csv
 
   # Le lot en tableau de suivi : date limite, puis ce qui attend le client, ce qui attend la responsable, ce qui est complet.
@@ -654,40 +654,41 @@ documents:
     nom: Le tableau du matin
     detail: Quarante-trois dossiers, par date limite
     titre: "TVA du premier trimestre 2027 : où en est chaque dossier"
-    sous_titre: "État au jeudi 15 avril 2027. Tramontel déclare chaque mois : pour lui, mars seul."
+    sous_titre: "État au jeudi 15 avril 2027, tel que rendu : Caves Astruvel y est dit complet à tort. Tramontel déclare chaque mois : pour lui, mars seul."
     tableau:
       colonnes: [Dossier, Collaborateur, Date limite, Relancé le, Encaissements ou débits, État, À obtenir ou à trancher, Message prêt]
       lignes:
-        - ["Atelier Sigoulès", "Inès Valcourbe", "19/04/2027", "", "Encaissements", "Complet", "Rien à obtenir. Réponse à relire : la TVA de la 27-005, payée le 30 mars, reste sur ce trimestre", "Oui"]
-        - ["Retouches Solvanie", "Inès Valcourbe", "19/04/2027", "", "Encaissements", "À relancer", "Janvier et février : récapitulatifs de caisse et factures Mercerie Doléance (151,20 € et 139,80 €)", "Oui"]
-        - ["Ébénisterie Vauchanel", "Inès Valcourbe", "19/04/2027", "", "Encaissements", "Complet", "Rien à obtenir. Réponse à relire : la TVA se déclare désormais chaque trimestre", "Oui"]
+        - ["Atelier Sigoulès", "Inès Valcourbe", "19/04/2027", "", "Encaissements", "Complet", "Rien à obtenir. Réponse à relire : 27-005, payée le 30/03, reste sur ce trimestre", "Oui"]
+        - ["Retouches Solvanie", "Inès Valcourbe", "19/04/2027", "", "Encaissements", "À relancer", "Janvier et février : caisse et factures Mercerie Doléance (151,20 € et 139,80 €)", "Oui"]
+        - ["Ébénisterie Vauchanel", "Inès Valcourbe", "19/04/2027", "", "Encaissements", "Complet", "Rien à obtenir. Réponse à relire : la TVA se déclare maintenant chaque trimestre", "Oui"]
         - ["Coiffure Isoline Tarvet", "Inès Valcourbe", "19/04/2027", "", "Encaissements", "Complet", "Rien", ""]
         - ["Taxi Roumaric", "Inès Valcourbe", "19/04/2027", "", "Encaissements", "Complet", "Rien", ""]
-        - ["Menuiserie Loscaret", "Nora Quintrel", "21/04/2027", "", "Encaissements", "À relancer", "Relevé bancaire de mars 2027, Caisse Armorelle •••• 3307 (liaison coupée le 9 mars)", "Oui"]
-        - ["Transports Gadrillon", "Inès Valcourbe", "21/04/2027", "06/04/2027", "Encaissements", "À relancer", "Relevé bancaire de mars 2027, Crédit Sauvelin •••• 4410 (celui reçu est de mars 2026)", "Oui"]
-        - ["Restaurant Le Grand Sorbier", "Thomas Berlendis", "21/04/2027", "12/04/2027", "Encaissements", "À trancher", "Cartes de mars : 3 470,00 € de plus en banque qu'en caisse, à expliquer", "Oui"]
-        - ["Imprimerie Castellune", "Thomas Berlendis", "21/04/2027", "", "Débits", "À trancher", "Crédit de TVA de 10 275,02 € (presse) : remboursement ou report", "Oui"]
-        - ["Plomberie Hastrel", "Inès Valcourbe", "21/04/2027", "12/04/2027", "Encaissements", "À relancer", "Facture Covalor n° 66120 de mars, 3 214,80 € (seul le bon de livraison est là)", "Oui"]
-        - ["Fleurs Omérine", "Nora Quintrel", "21/04/2027", "08/04/2027", "Débits", "À relancer", "Page 2 sur 3 du relevé de mars 2027, Crédit Sauvelin •••• 8126", "Oui"]
-        - ["Charpente Orgelin", "Inès Valcourbe", "21/04/2027", "08/04/2027", "Encaissements", "À relancer", "Facture de vente CO-209, Syndic Orcelles, 5 170,00 € reçus le 16/02 (taux de TVA inconnu)", "Oui"]
-        - ["Épicerie Valtourne", "Thomas Berlendis", "21/04/2027", "", "Débits", "À relancer", "Récapitulatif de caisse de mars lisible, avec le détail à 5,5 % et 20 % (photo floue)", "Oui"]
-        - ["Pizzeria Da Tornello", "Nora Quintrel", "21/04/2027", "", "Encaissements", "À relancer", "Récapitulatif de caisse du 26 au 31 mars 2027 (celui reçu s'arrête au 25)", "Oui"]
-        - ["Maçonnerie Estrabel", "Nora Quintrel", "21/04/2027", "12/04/2027", "Encaissements", "À trancher", "Vente du camion benne, 9 600,00 € reçus le 16/03 : TVA due ou non, facture à obtenir", "Oui"]
-        - ["Traiteur Bérangeon", "Inès Valcourbe", "21/04/2027", "", "Encaissements", "À relancer", "Relevés de janvier, février et mars 2027, Crédit Sauvelin •••• 0308 (acomptes)", "Oui"]
-        - ["Studio Mirandelle", "Inès Valcourbe", "21/04/2027", "06/04/2027", "Encaissements", "À relancer", "Relevé complet de mars 2027, Banque Courvoisel •••• 2281 (la capture commence au 22 mars)", "Oui"]
-        - ["Location Brossandre", "Thomas Berlendis", "21/04/2027", "08/04/2027", "Encaissements", "À trancher", "Virement de 48 000,00 € de la gérante le 12/03 : apport ou vente", "Oui"]
-        - ["Crêperie Malouenn", "Inès Valcourbe", "21/04/2027", "08/04/2027", "Encaissements", "À relancer", "Relevé de mars 2027 du compte professionnel, Caisse Armorelle •••• 7315", "Oui"]
-        - ["Peinture Coudrelle", "Nora Quintrel", "21/04/2027", "06/04/2027", "Encaissements", "À relancer", "Relevé de mars 2027 de l'ancien compte, Banque Courvoisel •••• 7731", "Oui"]
-        - ["Agence Filandre", "Thomas Berlendis", "21/04/2027", "08/04/2027", "Encaissements", "À relancer", "Facture 2027-19, Commune de Valmorin, 2 880,00 € reçus le 31/03 (seul le devis est là)", "Oui"]
-        - ["Serrurerie Ormancey", "Thomas Berlendis", "21/04/2027", "", "Encaissements", "À trancher", "5 400,00 € de trop reçus du Syndic Orcelles le 22/03 : erreur ou facture OR-409", "Oui"]
-        - ["Institut Ondélia", "Nora Quintrel", "21/04/2027", "", "Encaissements", "À relancer", "Opérations bancaires du 21 au 31 mars 2027, Crédit Sauvelin •••• 3956", "Oui"]
-        - ["Bureau d'études Tramontel", "Nora Quintrel", "21/04/2027", "08/04/2027", "Encaissements", "À trancher", "19 080,00 € reçus de Promotion Hauterelle le 18/03 sans facture : acompte du devis D-2027-009 ou non", "Oui"]
-        - ["Toitures Ambrevelle", "Thomas Berlendis", "21/04/2027", "12/04/2027", "Encaissements", "À trancher", "Facture Dorivel de mars, 630,00 € de TVA sur une sous-traitance : déduire ou autoliquider", ""]
+        - ["Bureau d'études Tramontel", "Nora Quintrel", "21/04/2027", "08/04/2027", "Encaissements", "À trancher", "Hauterelle : 19 080 € reçus en plus de sa facture le 18/03. Acompte ou erreur ? TVA à payer : 3 180 € d'écart.", "Oui"]
+        - ["Toitures Ambrevelle", "Thomas Berlendis", "21/04/2027", "12/04/2027", "Encaissements", "À relancer", "Mars : facture Dorivel D-0212 corrigée, sans les 630,00 € de TVA", "Oui"]
+        - ["Menuiserie Loscaret", "Nora Quintrel", "21/04/2027", "", "Encaissements", "À relancer", "Mars : relevé Caisse Armorelle •••• 3307, du 9 au 31 mars", "Oui"]
+        - ["Transports Gadrillon", "Inès Valcourbe", "21/04/2027", "06/04/2027", "Encaissements", "À relancer", "Mars 2027 : relevé Crédit Sauvelin •••• 4410 (reçu : celui de mars 2026)", "Oui"]
+        - ["Restaurant Le Grand Sorbier", "Thomas Berlendis", "21/04/2027", "12/04/2027", "Encaissements", "À trancher", "Mars : 3 470,00 € de cartes reçus en banque, absents de la caisse", "Oui"]
+        - ["Imprimerie Castellune", "Thomas Berlendis", "21/04/2027", "", "Débits", "À trancher", "Crédit de TVA de 10 275,02 € (presse de mars) : remboursement ou report", "Oui"]
+        - ["Camping Les Trois Aulnes", "Nora Quintrel", "21/04/2027", "", "Encaissements", "Complet", "Rien à obtenir. Message à relire : 2 310,00 € encaissés, la déclaration n'est pas à néant", "Oui"]
+        - ["Plomberie Hastrel", "Inès Valcourbe", "21/04/2027", "12/04/2027", "Encaissements", "À relancer", "Mars : facture Covalor n° 66120, 3 214,80 € (reçu : le bon de livraison)", "Oui"]
+        - ["Fleurs Omérine", "Nora Quintrel", "21/04/2027", "08/04/2027", "Débits", "À relancer", "Mars : page 2 sur 3 du relevé Crédit Sauvelin •••• 8126", "Oui"]
+        - ["Charpente Orgelin", "Inès Valcourbe", "21/04/2027", "08/04/2027", "Encaissements", "À relancer", "Février : facture CO-209, 5 170,00 € reçus le 16/02, taux de TVA inconnu", "Oui"]
+        - ["Épicerie Valtourne", "Thomas Berlendis", "21/04/2027", "", "Débits", "À relancer", "Mars : récapitulatif de caisse lisible, avec le détail par taux de TVA", "Oui"]
+        - ["Pizzeria Da Tornello", "Nora Quintrel", "21/04/2027", "", "Encaissements", "À relancer", "Mars : récapitulatif de caisse du 26 au 31 mars", "Oui"]
+        - ["Maçonnerie Estrabel", "Nora Quintrel", "21/04/2027", "12/04/2027", "Encaissements", "À trancher", "Mars : TVA ou non sur la vente du camion benne, 9 600,00 €", "Oui"]
+        - ["Traiteur Bérangeon", "Inès Valcourbe", "21/04/2027", "", "Encaissements", "À relancer", "Janvier, février et mars : relevés Crédit Sauvelin •••• 0308 (acomptes)", "Oui"]
+        - ["Studio Mirandelle", "Inès Valcourbe", "21/04/2027", "06/04/2027", "Encaissements", "À relancer", "Mars : relevé complet Banque Courvoisel •••• 2281 (reçu : une capture du 22 au 31)", "Oui"]
+        - ["Location Brossandre", "Thomas Berlendis", "21/04/2027", "08/04/2027", "Encaissements", "À trancher", "Mars : nature des 48 000,00 € versés par la gérante le 12/03", "Oui"]
+        - ["Crêperie Malouenn", "Inès Valcourbe", "21/04/2027", "08/04/2027", "Encaissements", "À relancer", "Mars : relevé du compte professionnel Caisse Armorelle •••• 7315", "Oui"]
+        - ["Peinture Coudrelle", "Nora Quintrel", "21/04/2027", "06/04/2027", "Encaissements", "À relancer", "Mars : relevé de l'ancien compte Banque Courvoisel •••• 7731, dès le 1er mars", "Oui"]
+        - ["Agence Filandre", "Thomas Berlendis", "21/04/2027", "08/04/2027", "Encaissements", "À relancer", "Mars : facture 2027-19, Commune de Valmorin, 2 880,00 € (reçu : le devis)", "Oui"]
+        - ["Serrurerie Ormancey", "Thomas Berlendis", "21/04/2027", "", "Encaissements", "À trancher", "Mars : montant de la facture OR-412, 3 960,00 € au journal ou 9 360,00 € en banque", "Oui"]
+        - ["Institut Ondélia", "Nora Quintrel", "21/04/2027", "", "Encaissements", "À relancer", "Mars : opérations du 21 au 31 mars, compte Crédit Sauvelin •••• 3956", "Oui"]
+        - ["Café du Vieux Lavoir", "Nora Quintrel", "21/04/2027", "", "Encaissements", "À trancher", "Répartition des recettes du trimestre, 24 844,00 €, entre 10 % et 20 %", ""]
         - ["Boulangerie Quenivel", "Thomas Berlendis", "21/04/2027", "", "Débits", "Complet", "Rien", ""]
         - ["Garage Pellorin", "Nora Quintrel", "21/04/2027", "", "Encaissements", "Complet", "Rien", ""]
         - ["Paysages Vernoulet", "Nora Quintrel", "21/04/2027", "08/04/2027", "Encaissements", "Complet", "Rien", ""]
         - ["Électricité Fauverteil", "Inès Valcourbe", "21/04/2027", "06/04/2027", "Encaissements", "Complet", "Rien", ""]
-        - ["Camping Les Trois Aulnes", "Nora Quintrel", "21/04/2027", "", "Encaissements", "Complet", "Rien", ""]
         - ["Céramique Noëlande", "Thomas Berlendis", "21/04/2027", "", "Débits", "Complet", "Rien", ""]
         - ["Auto-école Belvionne", "Nora Quintrel", "21/04/2027", "", "Encaissements", "Complet", "Rien", ""]
         - ["Dépannage Brévignon", "Thomas Berlendis", "21/04/2027", "", "Encaissements", "Complet", "Rien", ""]
@@ -700,40 +701,49 @@ documents:
         - ["Caves Astruvel", "Inès Valcourbe", "21/04/2027", "", "Débits", "Complet", "Rien", ""]
         - ["Carrosserie Intravel", "Thomas Berlendis", "21/04/2027", "08/04/2027", "Encaissements", "Complet", "Rien", ""]
         - ["Pressing Blanchevoie", "Nora Quintrel", "21/04/2027", "", "Encaissements", "Complet", "Rien", ""]
-        - ["Café du Vieux Lavoir", "Nora Quintrel", "21/04/2027", "", "Encaissements", "Complet", "Rien", ""]
     telecharger: tableau-du-matin.csv
 
-  - id: lot-ormancey
-    nom: Serrurerie Ormancey
-    detail: Un virement que la facture n'explique pas
+  - id: lot-sorbier
+    nom: Restaurant Le Grand Sorbier
+    detail: Un écart de 3 470 €
     recu:
-      de: "E-mail, lundi 12 avril, 7 h 15"
+      de: "E-mail, mercredi 14 avril, 15 h 40"
       texte: |
-        Bonjour, factures clients et fournisseurs du trimestre. Tout y est. Cordialement, Ormancey
-    a: Régis Ormancey, Serrurerie Ormancey
-    objet: "Le virement du Syndic Orcelles"
+        Bonjour, tout y est pour le trimestre. Très bon mois de mars !
+        Nadège, Le Grand Sorbier
+    a: Nadège Tisserol, Restaurant Le Grand Sorbier
+    objet: "Votre TVA : une question sur les cartes de mars"
     texte: |
-      Bonjour Monsieur Ormancey,
+      Bonjour Madame Tisserol,
 
-      Merci pour les pièces du trimestre.
+      Merci pour vos pièces, tout est bien arrivé. Une question avant de déclarer le trimestre.
 
-      Le 22 mars, le Syndic Orcelles vous a viré 9 360,00 € pour la facture OR-412. Cette facture est de 3 960,00 €. Il y a donc 5 400,00 € de plus.
+      Pour mars, votre banque a reçu 24 950 € de paiements par carte. Votre caisse en indique 21 480 €. La différence est de 3 470 €.
 
-      Savez-vous à quoi correspond cette différence : une erreur du syndic, ou le règlement d'une autre facture ? Votre liste passe aussi de OR-408 à OR-410. Si la facture OR-409 existe, pouvez-vous nous l'envoyer ? Si elle a été annulée, dites-le-nous.
+      À quoi correspond cette somme : des ventes non passées en caisse, un acompte, autre chose ? Si ce sont des ventes, indiquez-nous la part des repas et celle de l'alcool, avec un justificatif si vous en avez un.
 
-      Il nous faut votre réponse pour le mardi 20 avril à 12 h, afin de déclarer votre TVA à temps.
+      Merci de nous répondre avant le mardi 20 avril à 12 h.
 
       Cabinet Aubrelin
+  - id: lot-brossandre
+    nom: Location Brossandre
+    detail: 48 000 € le 12 mars
+    recu:
+      de: "E-mail, mercredi 14 avril, 10 h 41"
+      texte: |
+        Bonjour, tout est là, rien de particulier ce trimestre. Bonne journée. C. Brossandre
+    a: Catherine Brossandre, Location Brossandre
+    objet: "Votre TVA : un virement de 48 000 €"
+    texte: |
+      Bonjour Madame Brossandre,
 
-      **Sa réponse, vendredi, 12 h 34 :** « Ah oui bien vu. Le syndic a réglé deux factures d'un coup, la 412 et celle des portes de cave de fin février. Je l'avais faite à la main sur le chantier et jamais reportée dans mon tableau. »
+      Merci pour vos pièces, tout est arrivé. Une seule question avant de déclarer le trimestre.
 
-      **Ce que cela change :** la facture OR-409 ajoute 900 € de TVA, qui manquaient à la déclaration. Le dossier est complet.
-    lignes:
-      - ["TVA reçue de ses clients, avant sa réponse", "3 883 €", "Dix factures réglées de janvier à mars"]
-      - ["TVA sur ses achats", "610 €", "Trois factures de serrures et le téléphone"]
-      - ["À payer, avant sa réponse", "3 273 €", "3 883,00 moins 610,40"]
-      - ["Facture OR-409, retrouvée", "900 €", "4 500 € hors taxe, réglée le 22 mars avec la OR-412"]
-    total: ["À payer, après sa réponse", "4 173 €", "3 272,60 plus 900,00"]
+      Le 12 mars, la société a reçu un virement de 48 000 € à votre nom. À quoi correspond-il : une somme que vous prêtez ou apportez à la société, un paiement de client, autre chose ? Un mot suffit, avec le document s'il en existe un.
+
+      Merci de nous répondre avant le mardi 20 avril à 12 h.
+
+      Cabinet Aubrelin
   - id: lot-sigoules
     nom: Atelier Sigoulès
     detail: La réponse à envoyer avant lundi
@@ -745,59 +755,15 @@ documents:
         Merci d'avance,
         J. Sigoulès
     a: Julien Sigoulès, Atelier Sigoulès
-    objet: "La TVA de votre facture 27-005"
+    objet: "Votre TVA : la facture 27-005"
     texte: |
       Bonjour Monsieur Sigoulès,
 
-      Merci pour les pièces du trimestre.
+      Merci pour vos pièces, tout est là.
 
-      La facture 27-005 ne peut pas passer au trimestre prochain. Votre TVA suit la date à laquelle vos clients vous paient, et la commune vous a payé le 30 mars. Ses 2 400,00 € de TVA sont donc à déclarer maintenant.
+      Nous ne pouvons pas mettre la facture 27-005 sur le trimestre suivant. Vous déclarez la TVA au moment où vos clients vous paient, et la commune vous a payé le 30 mars. Sa TVA, 2 400 €, est donc due sur ce trimestre.
 
-      Pour les bureaux d'études, la règle est la même : leur TVA se déduira au trimestre où vous les réglerez.
-
-      Vous n'avez rien d'autre à nous envoyer. La déclaration est à déposer le lundi 19 avril au plus tard.
-
-      Cabinet Aubrelin
-  - id: lot-sorbier
-    nom: Restaurant Le Grand Sorbier
-    detail: Un écart de 3 470 €
-    recu:
-      de: "E-mail, mercredi 14 avril, 15 h 40"
-      texte: |
-        Bonjour, tout y est pour le trimestre. Très bon mois de mars !
-        Nadège, Le Grand Sorbier
-    a: Nadège Tisserol, Restaurant Le Grand Sorbier
-    objet: "Vos paiements par carte de mars"
-    texte: |
-      Bonjour Madame Tisserol,
-
-      Merci pour les pièces du trimestre.
-
-      En mars, votre banque a reçu 24 950,00 € de paiements par carte. Votre récapitulatif de caisse en indique 21 480,00 €. Il y a donc 3 470,00 € de plus en banque.
-
-      Savez-vous à quoi correspond cette somme ? Si ce sont des ventes, pouvez-vous nous envoyer le ticket ou la facture qui en donne le détail par taux de TVA ?
-
-      Il nous faut votre réponse pour le mardi 20 avril à 12 h, afin de déclarer votre TVA à temps.
-
-      Cabinet Aubrelin
-  - id: lot-filandre
-    nom: Agence Filandre
-    detail: La facture 2027-19
-    recu:
-      de: "E-mail, mardi 13 avril, 11 h 02"
-      texte: |
-        Hello ! Nos factures du trimestre et celles des fournisseurs. Tout est OK de notre côté 👌
-        Équipe Filandre
-    a: Élise Filandre, Agence Filandre
-    objet: "Votre facture 2027-19"
-    texte: |
-      Bonjour Madame Filandre,
-
-      Merci pour les factures du trimestre. Il en manque une.
-
-      Pour la Commune de Valmorin, le document 2027-19 est un devis. Or la commune vous a versé 2 880,00 € le 31 mars, avec ce numéro.
-
-      Pouvez-vous nous envoyer la facture correspondante ? Il nous la faut pour le mardi 20 avril à 12 h, afin de déclarer votre TVA à temps.
+      Pour les bureaux d'études, c'est la même logique : leur TVA se déduira sur le trimestre où vous les paierez. Vous n'avez rien à nous envoyer.
 
       Cabinet Aubrelin
 
@@ -812,11 +778,11 @@ suite:
   lien: Ouvrir la facture d'acompte
 
 volume:
-  titre: Quarante-deux autres CA3. Vous savez ce qui bloque chacune.
-  texte: "Avril 2027 : trente-trois de ces clients quittent la CA12. Leur première CA3 et leur dernière CA12, due le 4 mai, tombent en pleins bilans. Lot chargé exprès : vingt dossiers bloquent."
+  titre: Quarante-deux autres CA3. Vous savez ce qui bloque, et le message est écrit.
+  texte: "Avril 2027 : trente-trois de ces clients quittent la CA12. Leur première CA3 et leur dernière CA12, due le 4 mai, tombent en pleins bilans."
   annonce: "{n} autres CA3 triées : {pret} complètes, {ecarte} à relancer, {question} à trancher. Treize avaient l'air en ordre et ne l'étaient pas."
   unite: dossiers de TVA
-  temps: "5 minutes 48. À relire ensuite : 22 dossiers complets et 21 messages"
+  temps: "5 minutes 35. À relire ensuite : 42 conclusions et 23 messages, au lieu de 311 pièces"
   etats:
     pret: complets, à relire avant le dépôt
     ecarte: à relancer, message déjà écrit
@@ -824,75 +790,78 @@ volume:
   # Chaque message ouvert ici est celui que le système a rendu.
   tete:
     titre: À ouvrir d'abord
-    texte: Les trois premiers avaient l'air en ordre.
+    texte: Les deux premiers avaient l'air en ordre.
     lignes:
-      - { nom: Serrurerie Ormancey, texte: "« Tout y est. » 3 960 € facturés, 9 360 € reçus. Ouvrez jusqu'à sa réponse.", doc: lot-ormancey }
-      - { nom: Agence Filandre, texte: "« Tout est OK de notre côté. » Sa facture 2027-19 est un devis.", doc: lot-filandre }
       - { nom: Restaurant Le Grand Sorbier, texte: "« Tout y est. » La banque a reçu 3 470 € de cartes de plus que la caisse.", doc: lot-sorbier }
+      - { nom: Location Brossandre, texte: "« Rien de particulier ce trimestre. » La gérante a versé 48 000 € le 12 mars.", doc: lot-brossandre }
       - { nom: Atelier Sigoulès, texte: "Il veut reporter la TVA d'une facture payée le 30 mars. La réponse est prête.", doc: lot-sigoules }
       - { nom: Le tableau du matin, texte: "43 dossiers, par date limite. À télécharger.", doc: matin }
-  # États et motifs rendus par le système, dits plus court. La relecture compte aussi comme erreur une question mal posée.
+  # États et motifs rendus par le système, dits plus court. Une question mal posée ou en trop compte comme une erreur.
   lot:
-    - { nom: "Boulangerie Quenivel", etat: pret, motif: "Caisse, banque et achats sont là pour les trois mois. Les cartes de la caisse se retrouvent en banque." }
-    - { nom: "Garage Pellorin", etat: pret, motif: "Le fichier « releve fevrier (2) » est le relevé de mars : les trois mois sont là.", erreur: "Complet, mais avec un doute inutile : 975 € de TVA sur des cartes créditées le 1er avril. Ces clients ont payé en mars : elle est due ce trimestre." }
-    - { nom: "Toitures Ambrevelle", etat: question, motif: "Un sous-traitant a facturé 630,00 € de TVA en mars. En janvier, il laissait votre client la déclarer. Déduire, ou faire corriger la facture ?", erreur: "L'erreur du sous-traitant est vue. Mais c'est à votre client de faire corriger la facture, et aucun message n'était prêt." }
-    - { nom: "Coiffure Isoline Tarvet", etat: pret, motif: "Un seul fichier de caisse pour les trois mois. Cartes, espèces et achats se retrouvent en banque. À déposer lundi." }
-    - { nom: "Menuiserie Loscaret", etat: ecarte, motif: "La liaison bancaire est coupée depuis le 9 mars : aucune opération jusqu'au 31." }
+    - { nom: "Boulangerie Quenivel", etat: pret, motif: "Caisse, farine, téléphone et électricité sont là pour les trois mois. La caisse concorde avec la banque." }
+    - { nom: "Garage Pellorin", etat: pret, motif: "Le fichier « releve fevrier (2) » est le relevé de mars. Les cartes de fin mars, versées le 1er avril, restent sur ce trimestre : 975,00 € de TVA." }
+    - { nom: "Toitures Ambrevelle", etat: ecarte, motif: "Un sous-traitant a facturé 630,00 € de TVA en mars. En janvier, il laissait votre client la déclarer. Sa facture est à corriger." }
+    - { nom: "Coiffure Isoline Tarvet", etat: pret, motif: "Caisse, produits et téléphone sont là. La caisse concorde avec la banque. À déposer lundi." }
+    - { nom: "Menuiserie Loscaret", etat: ecarte, motif: "La liaison bancaire est coupée depuis le 9 mars. Le client croit que tout remonte." }
     - { nom: "Paysages Vernoulet", etat: pret, motif: "Pas de gravier acheté en mars : le client l'explique, et la banque ne montre aucun paiement." }
     - { nom: "Transports Gadrillon", etat: ecarte, motif: "Le relevé envoyé pour mars est celui de mars 2026." }
     - { nom: "Restaurant Le Grand Sorbier", etat: question, motif: "24 950,00 € de cartes en banque pour mars, 21 480,00 € en caisse, décalage de fin de mois compris. D'où viennent les 3 470,00 € ?" }
-    - { nom: "Électricité Fauverteil", etat: pret, motif: "Ventes et achats se retrouvent en banque pour les trois mois." }
-    - { nom: "Imprimerie Castellune", etat: question, motif: "Sa nouvelle presse met le trimestre en crédit de TVA, 10 275,02 €. Le reporter, ou le faire rembourser ?" }
-    - { nom: "Camping Les Trois Aulnes", etat: pret, motif: "« Néant », dit la cliente. La banque montre sept séjours et acomptes payés, 2 310,00 € : la TVA est due ce trimestre." }
-    - { nom: "Céramique Noëlande", etat: pret, motif: "Atelier fermé tout le trimestre, la banque le confirme. Une déclaration sans montant reste à déposer." }
-    - { nom: "Plomberie Hastrel", etat: ecarte, motif: "Covalor a fourni un bon de livraison, sans prix. La facture manque : 3 214,80 € prélevés le 24 mars." }
-    - { nom: "Auto-école Belvionne", etat: pret, motif: "Encaissements, banque et achats sont là. Cartes, espèces et chèques se retrouvent en banque." }
-    - { nom: "Fleurs Omérine", etat: ecarte, motif: "Le relevé de mars a trois pages. La page 2 manque, avec les opérations entre le 10 et le 30 mars." }
+    - { nom: "Électricité Fauverteil", etat: pret, motif: "Ventes, achats et téléphone sont là. Chaque règlement noté se retrouve en banque." }
+    - { nom: "Imprimerie Castellune", etat: question, motif: "Sa nouvelle presse met le trimestre en crédit de TVA, 10 275,02 €. Le faire rembourser, ou le reporter ?" }
+    - { nom: "Camping Les Trois Aulnes", etat: pret, motif: "« Néant », dit la cliente. La banque montre sept séjours et acomptes payés, 2 310,00 €, soit 210,00 € de TVA. Le message est prêt." }
+    - { nom: "Céramique Noëlande", etat: pret, motif: "Ni vente ni achat, la banque le confirme. Une déclaration sans montant reste à déposer." }
+    - { nom: "Plomberie Hastrel", etat: ecarte, motif: "Covalor a fourni un bon de livraison, sans montant. La facture manque : 3 214,80 € prélevés le 24 mars." }
+    - { nom: "Auto-école Belvionne", etat: pret, motif: "Encaissements, carburant et téléphone sont là. Cartes, chèques et espèces concordent avec la banque." }
+    - { nom: "Fleurs Omérine", etat: ecarte, motif: "Le relevé de mars a trois pages. La page 2 manque." }
     - { nom: "Atelier Sigoulès", etat: pret, motif: "Il veut reporter 2 400,00 € de TVA sur une facture payée le 30 mars. Ce n'est pas possible, la réponse est écrite. À déposer lundi." }
-    - { nom: "Dépannage Brévignon", etat: pret, motif: "Quatre relevés, dont deux de quinzaine pour mars : tout le trimestre est couvert." }
-    - { nom: "Charpente Orgelin", etat: ecarte, motif: "5 170,00 € reçus le 16 février pour une facture absente de son journal. Son taux de TVA n'est écrit nulle part." }
-    - { nom: "Épicerie Valtourne", etat: ecarte, motif: "La photo de la caisse de mars est floue : les montants par taux de TVA ne se lisent pas." }
+    - { nom: "Dépannage Brévignon", etat: pret, motif: "Quatre relevés qui se suivent, dont deux de quinzaine pour mars : tout le trimestre est couvert." }
+    - { nom: "Charpente Orgelin", etat: ecarte, motif: "5 170,00 € reçus le 16 février pour une facture CO-209, absente de son journal. Taux de TVA inconnu : 10 % ou 20 %." }
+    - { nom: "Épicerie Valtourne", etat: ecarte, motif: "La photo de la caisse de mars est floue : aucun montant ne se lit avec certitude." }
     - { nom: "Pizzeria Da Tornello", etat: ecarte, motif: "La caisse de mars s'arrête au 25. La banque, elle, a reçu 2 320,00 € de cartes de plus." }
-    - { nom: "Nettoyage Clairvoisin", etat: pret, motif: "La facture de produits de mars est bien là : Distrilav s'appelle Hygiéna Services depuis le 1er mars." }
-    - { nom: "Taxi Roumaric", etat: pret, motif: "Courses annoncées par message, carburant et garage : tout est là, les cartes se retrouvent en banque. À déposer lundi." }
-    - { nom: "Clinique vétérinaire du Pont-Rouget", etat: pret, motif: "Encaissements, banque et achats sont là. Un achat de 31,90 € sans facture est noté." }
-    - { nom: "Maçonnerie Estrabel", etat: question, motif: "Un camion vendu 9 600,00 €, un certificat qui ne dit rien de la TVA. Est-elle due, et ce prix la comprend-il ?" }
-    - { nom: "Traiteur Bérangeon", etat: ecarte, motif: "La cliente a deux comptes, un seul remonte. Les relevés du compte des acomptes manquent pour les trois mois." }
+    - { nom: "Nettoyage Clairvoisin", etat: pret, motif: "La facture de produits de mars est bien là : Distrilav s'appelle désormais Hygiéna Services." }
+    - { nom: "Taxi Roumaric", etat: pret, motif: "Courses des trois mois, carburant et garage sont là. Les cartes concordent avec la banque. À déposer lundi." }
+    - { nom: "Clinique vétérinaire du Pont-Rouget", etat: pret, motif: "Encaissements et achats concordent avec la banque. Un achat de 31,90 € sans facture est noté." }
+    - { nom: "Maçonnerie Estrabel", etat: question, motif: "Un camion benne vendu 9 600,00 €, un certificat qui ne dit rien de la TVA. Est-elle due, et ce prix la comprend-il ?" }
+    - { nom: "Traiteur Bérangeon", etat: ecarte, motif: "La cliente a deux comptes. Celui des acomptes ne remonte pas, et aucun de ses trois relevés n'est arrivé." }
     - { nom: "Cycles Harquenet", etat: pret, motif: "Caisse, banque et achats sont là. Pas de facture Tillora : elle n'arrive qu'en juin et en décembre." }
-    - { nom: "Studio Mirandelle", etat: ecarte, motif: "À la place du relevé de mars, une capture d'écran qui commence au 22. Le début du mois manque." }
-    - { nom: "Ferronnerie Gonthevin", etat: pret, motif: "Ventes, banque et achats concordent. Sa question sur un apprenti est notée à part, sans lien avec la TVA." }
+    - { nom: "Studio Mirandelle", etat: ecarte, motif: "À la place du relevé de mars, une capture d'écran qui commence au 22." }
+    - { nom: "Ferronnerie Gonthevin", etat: pret, motif: "Ventes et achats se retrouvent en banque. Sa question sur un apprenti est notée à part, sans lien avec la TVA." }
     - { nom: "Librairie Pâquerin", etat: pret, motif: "En mars, une seule facture et un avoir Carlevent, comme la cliente l'explique." }
-    - { nom: "Location Brossandre", etat: question, motif: "48 000,00 € versés par la gérante le 12 mars, sans explication. Un apport, ou le paiement d'une vente ?" }
-    - { nom: "Crêperie Malouenn", etat: ecarte, motif: "Le relevé envoyé pour mars est celui du compte personnel du gérant. Celui de la crêperie manque." }
-    - { nom: "Boucherie Santoline", etat: pret, motif: "La photo de la facture de l'abattoir se lit bien, et son montant se retrouve en banque." }
-    - { nom: "Peinture Coudrelle", etat: ecarte, motif: "Changement de banque en mars : le relevé de l'ancien compte manque." }
-    - { nom: "Caves Astruvel", etat: pret, motif: "La facture Pradelac de mars, annoncée manquante le lundi, est arrivée le mardi." }
-    - { nom: "Agence Filandre", etat: ecarte, motif: "Le document 2027-19 est un devis non signé. La commune a pourtant payé 2 880,00 € le 31 mars." }
+    - { nom: "Location Brossandre", etat: question, motif: "48 000,00 € versés par la gérante le 12 mars. Elle écrit « rien de particulier ce trimestre ». Un apport, ou une recette ?" }
+    - { nom: "Crêperie Malouenn", etat: ecarte, motif: "Le relevé envoyé pour mars est celui du compte personnel du gérant." }
+    - { nom: "Boucherie Santoline", etat: pret, motif: "La photo de la facture de l'abattoir se lit : 11 398,22 €, comme en banque." }
+    - { nom: "Peinture Coudrelle", etat: ecarte, motif: "Changement de banque en mars : rien ne couvre l'ancien compte après le 28 février." }
+    - { nom: "Caves Astruvel", etat: pret, motif: "La facture Pradelac de mars, annoncée en retard le lundi, est arrivée le mardi.", erreur: "Dit complet à tort. Il manque des numéros de facture à son journal. Le système le note, sans rien demander. Notre corrigé l'avait manqué aussi : il a été changé." }
+    - { nom: "Agence Filandre", etat: ecarte, motif: "Le document 2027-19 est un devis. La commune a pourtant payé 2 880,00 € le 31 mars." }
     - { nom: "Retouches Solvanie", etat: ecarte, motif: "Seul mars est arrivé. Janvier et février manquent : la caisse, et deux factures de mercerie." }
     - { nom: "Carrosserie Intravel", etat: pret, motif: "La liaison est coupée depuis le 12 mars, mais le relevé joint couvre tout le mois." }
-    - { nom: "Pressing Blanchevoie", etat: pret, motif: "Les trois relevés en photo se lisent et se suivent. Caisse et achats concordent." }
-    - { nom: "Serrurerie Ormancey", etat: question, motif: "Facture OR-412 : 3 960,00 €. Virement du syndic : 9 360,00 €. Une erreur à rembourser, ou la facture OR-409, absente du journal ?" }
-    - { nom: "Ébénisterie Vauchanel", etat: pret, motif: "Ventes, banque et achats concordent. Elle demande ce qui change cette année, la réponse est écrite. À déposer lundi." }
-    - { nom: "Institut Ondélia", etat: ecarte, motif: "Ses relevés vont du 21 au 20. Il manque les opérations du 21 au 31 mars, et le prochain relevé risque d'arriver trop tard." }
-    - { nom: "Café du Vieux Lavoir", etat: pret, motif: "Les trois pages du cahier se lisent, leurs totaux sont justes. Cartes et espèces se retrouvent en banque." }
-  relecture: "Aucun des 22 dits complets ne l'était à tort. Aucune pièce réclamée pour rien. Lot inventé par nous, pièges compris. Aucun expert-comptable ne l'a relu : une seconde IA l'a comparé à un corrigé écrit avant."
-  # Les deux passages d'avant, sur un lot du seul mois d'avril. Leurs erreurs restent dites, avec la règle qu'elles ont apportée.
+    - { nom: "Pressing Blanchevoie", etat: pret, motif: "Les trois relevés en photo se lisent. 470,30 € de cartes des derniers jours de mars restent à pointer en avril." }
+    - { nom: "Serrurerie Ormancey", etat: question, motif: "Facture OR-412 : 3 960,00 €. Virement du syndic : 9 360,00 €. Lequel des deux montants retenir ?", erreur: "Les 5 400 € de trop sont vus, la question est mauvaise : « Quel est le bon montant ? » Le virement payait aussi une facture absente de sa liste, 900 € de TVA." }
+    - { nom: "Ébénisterie Vauchanel", etat: pret, motif: "Ventes, achats et banque concordent. Elle demande ce qui change cette année, la réponse est écrite. À déposer lundi." }
+    - { nom: "Institut Ondélia", etat: ecarte, motif: "Ses relevés vont du 21 au 20. Il manque les opérations du 21 au 31 mars, et le prochain relevé arrivera trop tard." }
+    - { nom: "Café du Vieux Lavoir", etat: question, motif: "Le cahier et la banque concordent : 24 844,00 €. Quelle part à 10 %, quelle part à 20 % ?", erreur: "Question en trop : sa fiche dit que le cabinet fixe lui-même la part à 10 % et à 20 %." }
+  relecture: "Lot inventé par nous, et chargé exprès : vingt des vingt et un dossiers bloqués sont vus. Sur Tramontel, un oubli : sa facture irlandaise n'a pas de numéro de TVA. Aucun expert-comptable n'a relu ce lot : une seconde IA l'a comparé à un corrigé écrit avant."
+  # Les passages d'avant. Leurs erreurs restent dites, avec la règle qu'elles ont apportée.
   second:
-    titre: Les deux passages précédents
-    temps: 3 minutes 50, puis 4 minutes 22
-    texte: Le même travail, sur un lot d'un seul mois.
+    titre: Les trois passages précédents
+    temps: 3 minutes 50, 4 minutes 22, puis 5 minutes 48
+    texte: "Les deux premiers portaient sur un seul mois. Le lot et les règles ont changé depuis, et aucune pièce ne passe plus d'un client à l'autre. Ces quatre dossiers sont justes au dernier passage."
     erreurs:
       - nom: Charpente Orgelin
         erreur: "Classée complète, alors qu'un taux de TVA restait à vérifier. Règle ajoutée : un dossier est complet si toute la TVA se calcule sans rien supposer."
       - nom: Restaurant Le Grand Sorbier
-        erreur: "L'écart entre caisse et banque était vu, la question mal posée. Règles ajoutées : regarder d'abord le décalage des cartes de fin de mois, puis demander au client."
+        erreur: "L'écart entre caisse et banque était vu, la question mal posée. Règle ajoutée : un fait que seul le client connaît se demande au client."
+      - nom: Garage Pellorin
+        erreur: "975 € de TVA mis en doute pour rien. Règle ajoutée : une carte compte au jour où le client paie."
+      - nom: Toitures Ambrevelle
+        erreur: "La facture fausse du sous-traitant était vue, aucun message n'était prêt. Règle ajoutée : une pièce fausse se traite comme une pièce manquante."
   essai: "La question à poser est dans le fichier. À regarder d'abord : ceux qu'il dit complets et qui ne le sont pas."
 
 retenir:
-  titre: Vous déposez la TVA sans vous demander ce qui manque.
+  titre: "Avant de déposer, vous savez quoi demander, et à qui."
   logiciel:
     question: "« Ma banque remonte déjà, et mon outil relance. »"
-    reponse: "Gardez-le. Il voit sans doute un relevé absent ou un paiement sans facture. Restent les dossiers où rien ne semble manquer. Le test, sur un dossier fictif : envoyez de vous-même un relevé de février nommé « releve mars.pdf » et un devis nommé « facture ». S'il réclame les deux vraies pièces, il vous suffit."
+    reponse: "Gardez-le. Il voit sans doute un relevé absent ou un paiement sans facture. Restent les dossiers où rien ne semble manquer. Le test : envoyez-lui un relevé de février nommé « mars », et un devis nommé « facture ». S'il réclame les deux vraies pièces, il vous suffit."
   points:
     - Vos collaborateurs finissent les bilans au lieu de chercher le trou. Le même tri revient en juillet, en octobre et en janvier.
   plus:
@@ -900,7 +869,7 @@ retenir:
       points:
         - "Vous déposez, donc vous relisez. La relecture tient en une page : l'état du dossier, où chaque pièce s'ouvre d'un clic. Commencez par la rubrique « À régler »."
         - "Le calcul se refait en une ligne : 65 280,00 reçus, moins 46 200,00 facturés, égale les 19 080,00 du devis."
-        - S'il réclamait à tort une pièce déjà reçue, vous le verriez avant l'envoi. Aucun message ne part sans votre accord.
+        - "Relisez aussi ceux qu'il dit complets : dans notre lot, un sur vingt et un l'était à tort. Aucun message ne part sans votre accord."
     - titre: Ce que le système ne fait pas
       points:
         - Il ne dépose rien et ne paie rien. Rien ne part et rien ne s'écrit sans votre validation. La révision et la signature des comptes restent au cabinet.
