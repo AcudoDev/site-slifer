@@ -22,7 +22,11 @@ const dire = (t: string, { duree = volume.temps, e = 0, sur = n } = {}) =>
 const { nombres, nommer } = compterLot(volume);
 const comptes = (["pret", "question", "ecarte"] as const).map((e) => ({ e, mot: nommer(e), n: nombres[e]! })).filter((c) => c.n && c.mot);
 const bilan = (e: number, sur = n) => dire(e === 0 ? mots.aucune : e === 1 ? mots.une : mots.plusieurs, { e, sur });
-const erreurs = lot.flatMap((l) => (l.erreur ? [{ nom: l.nom, erreur: l.erreur }] : []));
+/* D'abord ce qui était donné comme prêt et qui ne l'était pas. */
+const erreurs = lot
+  .filter((l) => l.erreur)
+  .sort((a, b) => Number(b.etat === "pret") - Number(a.etat === "pret"))
+  .map((l) => ({ nom: l.nom, erreur: l.erreur! }));
 /* Tout le lot reste sur la page, rangé par état. Ce qui attend le visiteur s'ouvre tout seul s'il n'est pas déjà dit plus haut. */
 const listes = (["question", "ecarte"] as const)
   .map((e) => ({ titre: nommer(e), lignes: lot.filter((l) => l.etat === e && (e === "question" || l.motif)), ouvert: e === "question" && !tete }))
@@ -111,7 +115,15 @@ const largeur = (k: number) => Math.round(75 + 50 * Math.min(1, k / n));
       <div class="relecture">
         <h3>{typo(mots.relecture)}</h3>
         <p class="bilan">{bilan(erreurs.length)}</p>
-        <Erreurs liste={erreurs} />
+        <Erreurs liste={erreurs.slice(0, 2)} />
+        {
+          erreurs.length > 2 && (
+            <details class="autres">
+              <summary>{typo(erreurs.length === 3 ? mots.autre_erreur : mots.autres_erreurs.replace("{n}", String(erreurs.length - 2)))}</summary>
+              <Erreurs liste={erreurs.slice(2)} />
+            </details>
+          )
+        }
         <p class="dit">{typo(volume.relecture)}</p>
         {
           second && (
