@@ -6,7 +6,7 @@ import type { Etat } from "../vues";
 
 /*
   L'acompte sans facture : un mur de casiers dans la porte du hall clair. Chaque pièce rangée ferme une fenêtre de jour :
-  quand tout est rangé, la lumière ne passe plus que par la place de la facture que personne ne réclamait.
+  quand tout est rangé, la lumière ne passe plus que par la place de la facture qui n'a jamais été faite.
   Un devis nommé « facture » occupe d'abord cette place. Lu, il s'en retire.
 */
 

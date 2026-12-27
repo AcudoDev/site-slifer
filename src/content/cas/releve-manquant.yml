@@ -4,16 +4,16 @@ ordre: 2
 nom: L'acompte sans facture
 
 seo:
-  titre: "« Tout y est » : ce qui manque avant de déposer la CA3"
-  description: "Le relevé est là, la banque est reliée, le client a tout envoyé. Il manque pourtant une facture que rien ne réclame. Ouvrez ses quatorze fichiers et décidez."
+  titre: "« Tout y est » : d'où vient l'écart avant de déposer la CA3"
+  description: "Au lettrage, un client reste créditeur de 19 080 €. Le logiciel le montre, un devis l'explique. Ouvrez les quatorze fichiers reçus et décidez."
 partage:
-  titre: "« Tout y est. » Ce n'est pas vrai, et vous le savez avant de déposer la TVA."
-  description: "Le bon relevé, la banque reliée, aucun numéro sauté. Il manque pourtant une facture. Ouvrez les quatorze fichiers de ce client, puis décidez. Exemple fictif."
+  titre: "« Tout y est. » Sauf 19 080 €. Vous savez d'où ils viennent, et quoi demander."
+  description: "Le bon relevé, la banque reliée, aucun numéro sauté. Un compte client reste pourtant créditeur. Ouvrez les quatorze fichiers, puis décidez. Exemple fictif."
 
 hero:
-  titre: "« Tout y est. » Ce n'est pas vrai, et vous le savez avant de déposer la TVA."
-  texte: "Jeudi 15 avril 2027, en pleins bilans : quarante-trois dossiers de TVA à déposer d'ici mercredi. Tramontel a tout envoyé, même le bon relevé."
-  texte_court: "En pleins bilans, quarante-trois dossiers de TVA. Tramontel a tout envoyé, même le bon relevé."
+  titre: "« Tout y est. » Sauf 19 080 €. Vous savez d'où ils viennent, et quoi demander."
+  texte: "Jeudi 15 avril 2027, en pleins bilans. Un compte client reste créditeur : votre logiciel le montre, sans dire pourquoi. L'explication est dans un fichier mal nommé."
+  texte_court: "En pleins bilans, un compte client reste créditeur. Votre logiciel le montre, sans dire pourquoi."
   bouton: Ouvrir les fichiers
   mention: Exemple fictif, inventé pour la démonstration
 
@@ -27,10 +27,10 @@ temps: 2 minutes 56
 
 envoi:
   dossier: Tramontel, dossier fictif
-  decor: Une rangée de casiers. Un seul reste vide, celui d'une facture que personne ne réclamait.
+  decor: Une rangée de casiers. Un seul reste vide, celui d'une facture d'acompte jamais faite.
   lien_messages: Les e-mails
   titre_messages: Les trois e-mails du client
-  client: "Bureau d'études Tramontel, 11 personnes, 1,2 million d'euros de chiffre d'affaires : une CA3 chaque mois, sur les encaissements, au plus tard le 21. Sa banque est reliée au cabinet : toutes les opérations de mars sont arrivées. Ses factures de février sont déjà au dossier."
+  client: "Bureau d'études Tramontel, 11 personnes, 1,2 million d'euros de chiffre d'affaires : une CA3 chaque mois, sur les encaissements, au plus tard le 21. Sa banque est reliée au cabinet : toutes les opérations de mars sont arrivées. Ses autres factures de vente sont déjà au dossier."
   messages:
     - quand: Mercredi 14 avril, 21 h 12
       texte: Bonjour, voici mars. Je vous envoie ça en plusieurs fois, c'est lourd.
@@ -50,14 +50,14 @@ etapes:
   - phrase: Dix pièces sont prêtes pour mars.
     preuve: Chaque achat du relevé a sa pièce. Un seul ticket est à redemander.
     etat: 10 prêtes
-  - phrase: Hauterelle a viré 19 080 € de plus que sa facture.
-    preuve: "Reçu le 18 mars : 65 280,00 €. Facture F-2027-018 : 46 200,00 €."
+  - phrase: Au lettrage, il reste 19 080 € au crédit de Hauterelle.
+    preuve: Votre logiciel le montre. Il ne dit pas pourquoi.
     etat: 10 prêtes
-  - phrase: « facture Hauterelle.pdf » est un devis.
+  - phrase: « facture Hauterelle.pdf » est un devis signé.
     preuve: "Il prévoit un acompte de 50 % à la commande : 19 080,00 €."
     etat: 10 prêtes
-  - phrase: La facture de cet acompte manque. Rien ne la réclamait.
-    preuve: "Si c'est bien l'acompte, 3 180 € de TVA s'ajoutent en mars."
+  - phrase: La facture de cet acompte n'a jamais été faite.
+    preuve: "Le suivi ne la porte pas. Si c'est l'acompte, 3 180 € de TVA en mars."
     etat: 10 prêtes, 1 manque
 bouton_lancer: Voir ce qui manque
 bouton_decider: Passer à la décision
@@ -71,11 +71,11 @@ arrivee:
   annonce: La facture d'acompte est arrivée. La TVA de mars est de 18 109 €, le message au client est prêt.
   papier:
     de: BUREAU D'ÉTUDES TRAMONTEL
-    nature: "Facture d'acompte n° F-2027-021"
+    nature: "Facture d'acompte n° F-2027-027"
     infos:
       - "Date : 19/04/2027"
-      - "Client : Promotion Hauterelle, 00000 Valmorin"
-      - "Devis D-2027-009 du 08/03/2027, structure du bâtiment B"
+      - "Client : Hauterelle Bâtiment, 00000 Valmorin"
+      - "Devis D-2027-009 du 08/03/2027, études du bâtiment B"
       - "**Acompte encaissé le 18/03/2027 par virement**"
     colonnes: [Désignation, Total HT]
     lignes:
@@ -120,7 +120,7 @@ pieces:
         - ["15/03", PRLV DGFIP PAS FEVRIER, "1 214,00", ""]
         - ["15/03", PRLV MUTUELLE SARVOISE, "1 308,00", ""]
         - ["17/03", CB PAPETERIE LORMELLE, "375,00", ""]
-        - ["**18/03**", "**VIR PROMOTION HAUTERELLE F-2027-018**", "", "**65 280,00**"]
+        - ["**18/03**", "**VIR HAUTERELLE BATIMENT F-2027-018**", "", "**65 280,00**"]
         - ["22/03", PRLV DGFIP TVA FEVRIER, "6 940,00", ""]
         - ["22/03", PRLV VOLTABRISE ENERGIE, "177,60", ""]
         - ["25/03", PRLV RETRAITE COMPLEMENTAIRE, "3 744,00", ""]
@@ -325,25 +325,28 @@ pieces:
         - [CB, "86,40"]
       pied: "Client : ____________________"
   - fichier: suivi factures clients.xlsx
-    case: { place: 4, nom: Suivi clients, detail: 4 factures }
+    case: { place: 4, nom: Suivi clients, detail: 7 factures }
     envoi: 3
     genre: tableur
     propre: Suivi des factures clients
     date: 14 avril
     etat: pret
-    note: Prêt. Trois factures réglées en mars, une pas encore
-    lu: "Quatre factures, des totaux justes. La 018 y est notée réglée pour 46 200,00 €, la banque a reçu 65 280,00 €."
+    note: Prêt. Trois factures réglées en mars, quatre pas encore
+    lu: "Sept factures, de 017 à 023, et aucune facture d'acompte. La 018 y est notée réglée pour 46 200,00 €, la banque a reçu 65 280,00 €."
     papier:
       de: Factures clients
       nature: Factures de février et mars 2027, extrait le 14/04/2027
       colonnes: [N°, Date, Client, HT, TVA 20 %, TTC, Échéance, "Réglé ?"]
       lignes:
         - [F-2027-017, "12/02/2027", Commune de Valmorin, "22 400,00", "4 480,00", "26 880,00", "14/03/2027", "oui, 11/03"]
-        - [F-2027-018, "19/02/2027", Promotion Hauterelle, "38 500,00", "7 700,00", "**46 200,00**", "21/03/2027", "oui, 18/03"]
+        - [F-2027-018, "19/02/2027", Hauterelle Bâtiment, "38 500,00", "7 700,00", "**46 200,00**", "21/03/2027", "oui, 18/03"]
         - [F-2027-019, "26/02/2027", Architectes Brissonval, "16 200,00", "3 240,00", "19 440,00", "28/03/2027", "oui, 31/03"]
         - [F-2027-020, "09/03/2027", Syndic Orcelles, "9 900,00", "1 980,00", "11 880,00", "08/04/2027", ""]
+        - [F-2027-021, "15/03/2027", Commune de Valmorin, "28 600,00", "5 720,00", "34 320,00", "14/04/2027", ""]
+        - [F-2027-022, "24/03/2027", Architectes Brissonval, "24 300,00", "4 860,00", "29 160,00", "23/04/2027", ""]
+        - [F-2027-023, "31/03/2027", Coopérative Sarmentel, "31 500,00", "6 300,00", "37 800,00", "30/04/2027", ""]
       totaux:
-        - [Total, "", "", "87 000,00", "17 400,00", "104 400,00", "", ""]
+        - [Total, "", "", "171 400,00", "34 280,00", "205 680,00", "", ""]
   - fichier: facture Orcelles.pdf
     case: { place: 10, nom: Orcelles, detail: "11 880,00 €" }
     envoi: 3
@@ -371,21 +374,21 @@ pieces:
         - [Total TTC, "11 880,00"]
       pied: "Règlement par virement. **Échéance : 08/04/2027**"
   - fichier: facture Hauterelle.pdf
-    case: { place: 6, nom: Hauterelle, detail: Un devis, doute: "une facture ?", apart: 1, des: 4 }
+    case: { place: 6, nom: Hauterelle, detail: Devis signé, doute: "une facture ?", apart: 1, des: 4 }
     envoi: 3
     genre: feuille
-    propre: Devis à Promotion Hauterelle, D-2027-009
+    propre: Devis à Hauterelle Bâtiment, D-2027-009
     date: 8 mars
     etat: ecarte
-    note: "Un devis. Il prévoit un acompte de 19 080,00 €"
-    lu: "Le nom dit facture, le document dit devis. Son acompte de 50 % est exactement ce que la banque a reçu en trop le 18 mars."
+    note: "Un devis signé. Il prévoit un acompte de 19 080,00 €"
+    lu: "Le nom dit facture, le document dit devis, signé le 15 mars. Son acompte de 50 % est exactement ce que la banque a reçu en plus le 18 mars."
     papier:
       de: BUREAU D'ÉTUDES TRAMONTEL
       nature: "**Devis n° D-2027-009**"
       infos:
         - "Date : 08/03/2027"
-        - "Client : Promotion Hauterelle, 00000 Valmorin"
-        - "Objet : structure du bâtiment B, 14 logements (fictif)"
+        - "Client : Hauterelle Bâtiment, 00000 Valmorin"
+        - "Objet : études d'exécution du bâtiment B, 14 logements (fictif)"
       colonnes: [Désignation, Total HT]
       lignes:
         - [Études de structure, "24 600,00"]
@@ -394,7 +397,8 @@ pieces:
         - [Total HT, "31 800,00"]
         - [TVA 20 %, "6 360,00"]
         - [Total TTC, "38 160,00"]
-      pied: "**Acompte de 50 % à la commande, soit 19 080,00 € TTC.** Bon pour accord, date et signature : ____________________"
+      pied: "**Acompte de 50 % à la commande, soit 19 080,00 € TTC.** Bon pour accord, date et signature :"
+      stylo: Bon pour accord, le 15/03/2027. L. Hauterelle
   - fichier: facture menage.pdf
     case: { place: 11, nom: Entretien, detail: "288,00 €" }
     envoi: 3
@@ -438,7 +442,7 @@ pieces:
 
 decision:
   titre: La TVA de mars attend votre décision.
-  texte: "Il manque la facture d'une somme que la banque montre depuis le 18 mars. Le devis dit pourquoi, aucun écrit ne le confirme."
+  texte: "La banque montre cette somme depuis le 18 mars. Un devis signé prévoit un acompte du même montant. Mais le virement ne cite que l'autre facture."
   doutes:
     - texte: Reçus en plus de la facture
       montant: "19 080,00 €"
@@ -456,8 +460,8 @@ decision:
       effet: "S'il met six jours, comme les deux derniers mois, ce sera le 21."
       si: Si vous posez la question
       joint: poser la question au client
-      titre: Votre client répond d'un mot.
-      texte: "Une seule question, par e-mail ou en texto. Les deux déclarations sont prêtes."
+      titre: Votre client sait quoi répondre, et quoi envoyer.
+      texte: "Une seule question, par e-mail ou en texto, sans lui dire quelle réponse lui coûte moins. Les deux déclarations sont prêtes."
       risque_titre: Et s'il ne répond pas ?
       risque: "Mercredi 21, 9 h : vous choisissez celle que vous déposez. En retard, il paierait 10 % de plus et un mois d'intérêt : 1 523 € au moins."
       principal: question
@@ -468,7 +472,7 @@ decision:
       si: Si vous comptez l'acompte
       joint: compter l'acompte dans la TVA
       titre: La TVA part mercredi, acompte compris.
-      texte: "18 109 € à déposer. Le client, la date et le montant concordent avec le devis. La question part quand même, puis vous lui demandez la facture."
+      texte: "18 109 € à déposer. Le client, la date et le montant concordent avec le devis signé. La question part quand même, et la facture reste à faire."
       risque_titre: Et si ce n'est pas l'acompte ?
       risque: Un virement envoyé par erreur se rend. Votre client aurait avancé 3 180 € de TVA pour rien, à corriger sur la déclaration suivante.
       principal: declaration
@@ -479,9 +483,9 @@ decision:
       si: Si vous déposez sans l'acompte
       joint: déposer sans l'acompte, avec une note
       titre: Votre client n'avance rien, et le doute est écrit.
-      texte: "14 929 € à déposer. La note dit ce que la banque montre, ce qui manque, et ce que vous avez retenu. La question part quand même."
+      texte: "14 929 € à déposer. La note dit ce que la banque montre et ce que vous avez retenu. Elle se colle dans le dossier de révision. La question part quand même."
       risque_titre: Et si c'était l'acompte ?
-      risque: "Sa TVA était due en mars. Les 3 180 € s'ajoutent à la déclaration suivante, avec l'intérêt de retard : 6,36 € par mois."
+      risque: "Sa TVA était due en mars : 3 180 €, plus 6,36 € d'intérêt par mois. Pour des travaux immobiliers, sans contrat ni facture, une somme reçue est réputée être un acompte, sauf preuve contraire. Ce texte ne vise pas un bureau d'études, il invite à la prudence."
       principal: note
       autres: [question, declaration, etat, traitement]
 
@@ -491,18 +495,18 @@ documents:
     nom: La question au client
     detail: Un e-mail, prêt à partir
     a: Damien Tramontel
-    objet: "Virement Hauterelle, votre réponse avant mardi 20 avril, 12 h"
+    objet: "19 080 € reçus de Hauterelle, votre réponse avant mardi 20 avril, 12 h"
     texte: |
       Bonjour Monsieur Tramontel,
 
       Merci pour vos documents de mars. Il nous faut une seule réponse pour déclarer votre TVA.
 
-      Le 18 mars, Promotion Hauterelle vous a viré 65 280 €. Votre facture F-2027-018 est de 46 200 €. Vous avez donc reçu 19 080 € de plus. C'est le montant de l'acompte prévu dans votre devis du 8 mars, pour le bâtiment B.
+      Le 18 mars, Hauterelle Bâtiment vous a viré 65 280 €. Votre facture F-2027-018 est de 46 200 €. Vous avez donc reçu 19 080 € de plus. C'est le montant de l'acompte prévu dans votre devis du 8 mars, pour le bâtiment B.
 
-      Ces 19 080 € sont-ils cet acompte, ou une erreur de leur part ? Un mot suffit :
+      Ces 19 080 € sont-ils cet acompte ?
 
-      - « Acompte » : votre TVA de mars sera de 18 109 €.
-      - « Erreur » : votre TVA de mars sera de 14 929 €.
+      - Si c'est un acompte, envoyez-nous la facture d'acompte.
+      - Si c'est une erreur, envoyez-nous la preuve du remboursement.
 
       Merci de nous répondre avant mardi 20 avril à 12 h. La TVA doit être déclarée au plus tard le lendemain.
 
@@ -512,7 +516,7 @@ documents:
     detail: À lire sur un chantier
     a: Damien Tramontel, par texto
     texte: |
-      Bonjour Monsieur Tramontel, le 18 mars, Hauterelle vous a viré 19 080 € de plus que votre facture. Est-ce l'acompte du bâtiment B ? Répondez « acompte » (TVA de mars : 18 109 €) ou « erreur » (14 929 €) avant mardi 20 avril, 12 h. Cabinet Aubrelin
+      Bonjour Monsieur Tramontel, le 18 mars, Hauterelle vous a viré 19 080 € de plus que votre facture. Si c'est l'acompte du bâtiment B, envoyez-nous la facture d'acompte. Si c'est une erreur, la preuve du remboursement. Avant mardi 20 avril, 12 h. Cabinet Aubrelin
   - id: declaration
     nom: La déclaration de mars
     detail: "Prête dans les deux cas : 14 929 € ou 18 109 €"
@@ -531,17 +535,17 @@ documents:
     detail: Ce qui est retenu, et pourquoi
     titre: "Bureau d'études Tramontel, TVA de mars 2027 : dépôt sans les 19 080 €"
     texte: |
-      **Ce que montrent les pièces.** Virement Hauterelle de 65 280,00 € le 18 mars, qui cite F-2027-018. Cette facture est de 46 200,00 €. Restent 19 080,00 €, sans facture. Un devis, non signé, prévoit un acompte de ce montant.
+      **À coller dans le dossier de révision.** Décision : déposer sans les 19 080,00 € de Hauterelle, TVA à payer 14 929 €. Par : ____ Le : ____
 
-      **Ce qui est retenu.** Seules les trois factures réglées sont comptées : 77 100,00 € hors TVA. Les 19 080,00 € restent en attente d'explication. TVA à payer : 14 929 €.
+      **Ce que montrent les pièces.** Virement de Hauterelle Bâtiment de 65 280,00 € le 18 mars, qui cite F-2027-018. Cette facture est de 46 200,00 €. Restent 19 080,00 €, sans facture. Un devis signé le 15 mars prévoit un acompte de ce montant.
+
+      **Ce qui est retenu.** Seules les trois factures réglées sont comptées : 77 100,00 € hors TVA. Les 19 080,00 € restent en attente d'explication.
 
       **Si la réponse est différente.** C'était l'acompte : 3 180 € de TVA de mars ont été oubliés. Ils s'ajoutent à la déclaration suivante, avec environ 6 € d'intérêt pour un mois.
 
       **Ce qui n'est pas déduit.** Topaval, 470,00 €, pas encore payé en mars. La Table d'Ambrelle, TVA illisible.
 
       **Reste à faire.** Obtenir la réponse du client avant la déclaration d'avril.
-
-      Dépôt décidé par la responsable. Date et signature : ____
   - id: confirmation
     nom: Le message de lundi
     detail: "Écrit à sa réponse : le montant, puis le ticket effacé"
@@ -565,18 +569,18 @@ documents:
     texte: |
       529,10 € de TVA se déduisent en mars. 470,00 € attendent le paiement de Topaval.
 
-      **À vous de décider :** les 19 080,00 € de Promotion Hauterelle. Le montant, le client et la date vont avec le devis. Le devis n'est pas signé, et le virement ne cite que l'autre facture.
+      **À vous de décider :** les 19 080,00 € de Hauterelle Bâtiment. Le montant, le client et la date vont avec le devis signé. Le virement, lui, ne cite que l'autre facture.
 
       **Oublié par le système, vu à la relecture :** la facture de l'abonnement irlandais ne porte aucun numéro de TVA. À vous de dire si elle suffit pour l'autoliquidation.
     groupes:
       - titre: À régler
         lignes:
-          - { nom: Facture de l'acompte, date: rien reçu, montant: "19 080,00 €", note: "Payé par Promotion Hauterelle le 18 mars. Le client doit l'établir" }
+          - { nom: Facture de l'acompte, date: rien reçu, montant: "19 080,00 €", note: "Payé par Hauterelle Bâtiment le 18 mars. Le client doit l'établir" }
           - { nom: La Table d'Ambrelle, date: "4 mars, d'après la banque", montant: "86,40 €", note: "Ticket effacé, à redemander après la TVA", fichier: IMG_2098.jpg }
       - titre: En ordre
         lignes:
           - { nom: Relevé bancaire de mars, date: du 1er au 31 mars, note: "Complet, soldes justes", fichier: releve mars.pdf }
-          - { nom: Suivi des factures clients, date: 14 avril, note: "Quatre factures, totaux justes", fichier: suivi factures clients.xlsx }
+          - { nom: Suivi des factures clients, date: 14 avril, note: "Sept factures, totaux justes", fichier: suivi factures clients.xlsx }
           - { nom: Facture au Syndic Orcelles, date: 9 mars, montant: "11 880,00 €", note: "Vente, pas encore réglée", fichier: facture Orcelles.pdf }
           - { nom: Topaval Géomètres, date: "8 mars, dont TVA 470,00 €", montant: "2 820,00 €", note: "Pas payée en mars, TVA en attente", fichier: Facture_2027-118.pdf }
           - { nom: Papeterie Lormelle, date: "17 mars, dont TVA 62,50 €", montant: "375,00 €", note: TVA déductible, fichier: scan0031.pdf }
@@ -590,7 +594,7 @@ documents:
         total: [Total des neuf achats, "7 264,80 €", "dont TVA 961,30 €"]
       - titre: Mis à part
         lignes:
-          - { nom: "Devis à Promotion Hauterelle, D-2027-009", date: 8 mars, montant: "38 160,00 €", note: "Reçu sous le nom « facture ». Non signé", fichier: facture Hauterelle.pdf }
+          - { nom: "Devis à Hauterelle Bâtiment, D-2027-009", date: 8 mars, montant: "38 160,00 €", note: "Reçu sous le nom « facture ». Signé le 15 mars", fichier: facture Hauterelle.pdf }
           - { nom: "Papeterie Lormelle, photo", date: 17 mars, note: "Doublon, gardé", fichier: IMG_2097.jpg }
           - { nom: Contrat du copieur, date: 22 mars, note: Dossier permanent, fichier: contrat copieur signé.pdf }
   - id: traitement
@@ -602,12 +606,12 @@ documents:
       - ["Le relevé est-il complet ?", "", "Oui. 33 742,45 + 111 600,00 - 56 071,70 = 89 270,75. Les lignes retrouvent les deux totaux"]
       - ["Chaque virement reçu contre sa facture", "", "017 et 019 : justes. 018 : 19 080,00 € de plus"]
       - ["D'où viennent les 19 080,00 € ?", "", "Montant exact de l'acompte du devis D-2027-009"]
-      - ["Le devis est-il accepté, l'acompte facturé ?", "", "Signature vide. Aucune facture d'acompte dans le suivi"]
+      - ["Le devis est-il accepté, l'acompte facturé ?", "", "Signé le 15 mars. Aucune facture d'acompte dans le suivi"]
       - ["Chaque débit contre sa pièce", "", "Seize débits : huit avec une pièce lisible, un avec un ticket illisible, sept sans pièce à demander"]
       - ["Recherche de doublons", "", "FC-6042 reçue deux fois, payée une fois"]
       - ["Les services sont-ils payés en mars ?", "", "Bellombre, Net'Orval et Nimbrel : oui. Topaval : non"]
       - ["Calcul des pièces", "", "Lignes, hors taxe, TVA et total : justes sur toutes les pièces lisibles"]
-      - ["Suivi des ventes", "", "Totaux justes. Orcelles sans règlement"]
+      - ["Suivi des ventes", "", "Totaux justes. Quatre factures de mars sans règlement"]
       - ["Écritures contre déclaration", "", "Neuf écritures équilibrées. TVA déductible : 529,10 € des deux côtés"]
 
   # Les écritures des pièces prêtes, telles que rendues. Montants sans espace : c'est le fichier qui se reprend dans un logiciel.
@@ -703,6 +707,45 @@ documents:
         - ["Pressing Blanchevoie", "Nora Quintrel", "21/04/2027", "", "Encaissements", "Complet", "Rien", ""]
     telecharger: tableau-du-matin.csv
 
+  # Les blocages du lot de 42, comptés d'après la correction : ce qui se voit sans ouvrir de pièce, et ce qui demande de la lire.
+  - id: quarante-deux
+    nom: Quarante-deux petits dossiers
+    detail: "Ce qui bloque, et ce que votre logiciel montre déjà"
+    titre: "Quarante-deux petits dossiers, vingt et un bloqués"
+    sous_titre: "Quatorze blocages se voient au lettrage, au cadrage de TVA ou parce qu'une pièce manque. Sept demandent d'ouvrir la pièce et de la lire. Dans le doute, nous avons compté le blocage comme visible."
+    tableau:
+      colonnes: [Dossier, Ce qui bloque, "Se voit sans ouvrir de pièce ?"]
+      lignes:
+        - ["Transports Gadrillon", "Le relevé envoyé pour mars est celui de mars 2026", "Non. À lire : l'année écrite sur le relevé"]
+        - ["Crêperie Malouenn", "Le relevé de mars est celui du compte personnel du gérant", "Non. À lire : le titulaire du relevé"]
+        - ["Peinture Coudrelle", "Le relevé de mars vient de la nouvelle banque, l'ancien compte n'est plus couvert", "Non. À lire : la banque du relevé"]
+        - ["Institut Ondélia", "Le relevé de mars s'arrête au 20", "Non. À lire : les dates du relevé"]
+        - ["Fleurs Omérine", "Il manque la page 2 du relevé de mars", "Non. À lire : le numéro des pages"]
+        - ["Épicerie Valtourne", "La photo de la caisse de mars est illisible", "Non. À lire : la photo"]
+        - ["Toitures Ambrevelle", "Un sous-traitant a facturé 630,00 € de TVA qu'il ne devait pas facturer", "Non. À lire : la TVA de la facture"]
+        - ["Menuiserie Loscaret", "La liaison bancaire est coupée depuis le 9 mars", "Oui. Présence"]
+        - ["Traiteur Bérangeon", "Les relevés du second compte ne sont pas arrivés", "Oui. Présence"]
+        - ["Studio Mirandelle", "Une capture d'écran à la place du relevé de mars", "Oui. Présence"]
+        - ["Retouches Solvanie", "Janvier et février ne sont pas arrivés", "Oui. Présence"]
+        - ["Caves Astruvel", "Le journal des ventes saute des numéros de facture", "Oui. Suite des numéros"]
+        - ["Restaurant Le Grand Sorbier", "3 470,00 € de cartes en banque, absents de la caisse", "Oui. Cadrage"]
+        - ["Pizzeria Da Tornello", "2 320,00 € de cartes de plus que la caisse, arrêtée au 25 mars", "Oui. Cadrage"]
+        - ["Imprimerie Castellune", "Un crédit de TVA de 10 275,02 €, à reporter ou à rembourser", "Oui. Calcul de la TVA"]
+        - ["Plomberie Hastrel", "3 214,80 € payés à un fournisseur, sans facture", "Oui. Lettrage"]
+        - ["Charpente Orgelin", "5 170,00 € reçus pour une facture absente du journal", "Oui. Lettrage"]
+        - ["Maçonnerie Estrabel", "9 600,00 € reçus pour la vente d'un camion", "Oui. Lettrage"]
+        - ["Location Brossandre", "48 000,00 € versés par la gérante", "Oui. Lettrage"]
+        - ["Agence Filandre", "2 880,00 € reçus de la commune. La facture envoyée est un devis", "Oui. Lettrage"]
+        - ["Serrurerie Ormancey", "9 360,00 € reçus pour une facture de 3 960,00 €", "Oui. Lettrage"]
+    groupes:
+      - titre: Cinq dossiers complets, faciles à relancer pour rien
+        lignes:
+          - { nom: Camping Les Trois Aulnes, note: "« Néant », dit la cliente. La banque montre 2 310,00 € encaissés, soit 210,00 € de TVA" }
+          - { nom: Garage Pellorin, note: "Le fichier « releve fevrier (2) » est le relevé de mars" }
+          - { nom: Nettoyage Clairvoisin, note: "La facture de mars est bien là : le fournisseur a changé de nom" }
+          - { nom: Cycles Harquenet, note: "Pas de facture Tillora : elle n'arrive qu'en juin et en décembre" }
+          - { nom: Carrosserie Intravel, note: "La liaison est coupée depuis le 12 mars, mais le relevé joint couvre tout le mois" }
+
   - id: lot-sorbier
     nom: Restaurant Le Grand Sorbier
     detail: Un écart de 3 470 €
@@ -773,7 +816,7 @@ apres_resultat:
 
 suite:
   titre: "Lundi, 8 h 05. « Oui. Je pensais que le devis suffisait. »"
-  texte: "Sa facture arrive avec : 15 900,00 € hors taxe, 3 180,00 € de TVA. Personne ne la voyait manquer, elle n'avait jamais été faite."
+  texte: "Sa facture arrive avec : 15 900,00 € hors taxe, 3 180,00 € de TVA. L'écart se voyait. Son explication était dans le devis : la facture n'avait jamais été faite."
   fin: "TVA de mars : 18 109 €. Sans la question, il manquait 3 180 €. Il vous reste à relire et à déposer."
   lien: Ouvrir la facture d'acompte
 
@@ -796,6 +839,7 @@ volume:
       - { nom: Location Brossandre, texte: "« Rien de particulier ce trimestre. » La gérante a versé 48 000 € le 12 mars.", doc: lot-brossandre }
       - { nom: Atelier Sigoulès, texte: "Il veut reporter la TVA d'une facture payée le 30 mars. La réponse est prête.", doc: lot-sigoules }
       - { nom: Le tableau du matin, texte: "43 dossiers, par date limite. À télécharger.", doc: matin }
+      - { nom: Les vingt et un blocages, texte: "14 se voient au lettrage, au cadrage ou parce qu'une pièce manque. 7 demandent de lire la pièce.", doc: quarante-deux }
   # États et motifs rendus par le système, dits plus court. Une question mal posée ou en trop compte comme une erreur.
   lot:
     - { nom: "Boulangerie Quenivel", etat: pret, motif: "Caisse, farine, téléphone et électricité sont là pour les trois mois. La caisse concorde avec la banque." }
@@ -840,36 +884,23 @@ volume:
     - { nom: "Ébénisterie Vauchanel", etat: pret, motif: "Ventes, achats et banque concordent. Elle demande ce qui change cette année, la réponse est écrite. À déposer lundi." }
     - { nom: "Institut Ondélia", etat: ecarte, motif: "Ses relevés vont du 21 au 20. Il manque les opérations du 21 au 31 mars, et le prochain relevé arrivera trop tard." }
     - { nom: "Café du Vieux Lavoir", etat: question, motif: "Le cahier et la banque concordent : 24 844,00 €. Quelle part à 10 %, quelle part à 20 % ?", erreur: "Question en trop : sa fiche dit que le cabinet fixe lui-même la part à 10 % et à 20 %." }
-  relecture: "Lot inventé par nous, et chargé exprès : vingt des vingt et un dossiers bloqués sont vus. Sur Tramontel, un oubli : sa facture irlandaise n'a pas de numéro de TVA. Aucun expert-comptable n'a relu ce lot : une seconde IA l'a comparé à un corrigé écrit avant."
-  # Les passages d'avant. Leurs erreurs restent dites, avec la règle qu'elles ont apportée.
-  second:
-    titre: Les trois passages précédents
-    temps: 3 minutes 50, 4 minutes 22, puis 5 minutes 48
-    texte: "Les deux premiers portaient sur un seul mois. Le lot et les règles ont changé depuis, et aucune pièce ne passe plus d'un client à l'autre. Ces quatre dossiers sont justes au dernier passage."
-    erreurs:
-      - nom: Charpente Orgelin
-        erreur: "Classée complète, alors qu'un taux de TVA restait à vérifier. Règle ajoutée : un dossier est complet si toute la TVA se calcule sans rien supposer."
-      - nom: Restaurant Le Grand Sorbier
-        erreur: "L'écart entre caisse et banque était vu, la question mal posée. Règle ajoutée : un fait que seul le client connaît se demande au client."
-      - nom: Garage Pellorin
-        erreur: "975 € de TVA mis en doute pour rien. Règle ajoutée : une carte compte au jour où le client paie."
-      - nom: Toitures Ambrevelle
-        erreur: "La facture fausse du sous-traitant était vue, aucun message n'était prêt. Règle ajoutée : une pièce fausse se traite comme une pièce manquante."
+  relecture: "Lot inventé par nous, et chargé exprès : vingt des vingt et un dossiers bloqués sont vus. Dans ce lot, une fiche par client dit ce qui est attendu ; au démarrage, elle se prépare avec vous. Sur Tramontel, un oubli : sa facture irlandaise n'a pas de numéro de TVA. Aucun expert-comptable n'a relu ce lot : une seconde IA l'a comparé à un corrigé écrit avant."
   essai: "La question à poser est dans le fichier. À regarder d'abord : ceux qu'il dit complets et qui ne le sont pas."
 
 retenir:
   titre: "Avant de déposer, vous savez quoi demander, et à qui."
   logiciel:
     question: "« Ma banque remonte déjà, et mon outil relance. »"
-    reponse: "Gardez-le. Il voit sans doute un relevé absent ou un paiement sans facture. Restent les dossiers où rien ne semble manquer. Le test : envoyez-lui un relevé de février nommé « mars », et un devis nommé « facture ». S'il réclame les deux vraies pièces, il vous suffit."
+    reponse: "Gardez-les : ils coûtent bien moins cher, et ils montrent l'écart. Dans notre lot de quarante-deux petits dossiers, 14 blocages sur 21 se voient au lettrage, au cadrage ou parce qu'une pièce manque. Sept demandent d'ouvrir la pièce : un relevé de l'an dernier, le compte personnel du gérant. Dans tous les cas, il reste à dire pourquoi et à écrire la question. Le test : prenez un compte client créditeur, donnez le dossier à votre outil et demandez d'où vient l'écart. S'il trouve le devis et écrit la question, il vous suffit."
   points:
     - Vos collaborateurs finissent les bilans au lieu de chercher le trou. Le même tri revient en juillet, en octobre et en janvier.
   plus:
     - titre: Qui répond si le chiffre est faux ?
       points:
         - "Vous déposez, donc vous relisez. La relecture tient en une page : l'état du dossier, où chaque pièce s'ouvre d'un clic. Commencez par la rubrique « À régler »."
+        - "La demande datée reste au dossier. C'est votre preuve d'avoir réclamé la pièce."
         - "Le calcul se refait en une ligne : 65 280,00 reçus, moins 46 200,00 facturés, égale les 19 080,00 du devis."
-        - "Relisez aussi ceux qu'il dit complets : dans notre lot, un sur vingt et un l'était à tort. Aucun message ne part sans votre accord."
+        - "Relisez aussi ceux qu'il dit complets : dans notre lot de quarante-deux dossiers, un sur vingt et un l'était à tort. Aucun message ne part sans votre accord."
     - titre: Ce que le système ne fait pas
       points:
         - Il ne dépose rien et ne paie rien. Rien ne part et rien ne s'écrit sans votre validation. La révision et la signature des comptes restent au cabinet.
@@ -879,6 +910,7 @@ retenir:
       points:
         - "La TVA d'une prestation est due quand l'acompte est encaissé. Pour un virement, c'est le jour où il arrive sur le compte."
         - "Un acompte reçu se facture, comme le reste."
+        - "Pour des travaux immobiliers, sans contrat ni facture, les sommes versées à l'entrepreneur sont réputées être des acomptes, sauf preuve contraire, et taxées tout de suite (Conseil d'État, 3 novembre 1978, n° 03081, cité par BOI-TVA-BASE-20-20). Ce texte ne vise pas les bureaux d'études : il invite à la prudence, sans rien trancher."
         - "Une recette oubliée s'ajoute au mois où vous la découvrez, avec une mention sur la déclaration. L'intérêt de retard reste dû. Si l'exercice est clos et que ses oublis dépassent 4 000 € de TVA, il faut une déclaration rectificative."
         - "Un client paie par carte le 31 mars, la banque verse la somme en avril : le texte sur les encaissements parle du chèque, du virement et de la traite, pas de la carte. Votre cabinet fixe sa règle, elle s'applique à tous ses dossiers."
         - "Textes : Bulletin officiel des finances publiques, BOI-TVA-BASE-20-20, BOI-TVA-DECLA-30-20-10-10, BOI-TVA-DECLA-20-20-20-10 et, pour la majoration, BOI-CF-INF-10-20-10."
