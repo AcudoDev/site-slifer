@@ -323,6 +323,10 @@ test("l'estimation se calcule et se joint à la demande", async ({ page }) => {
   await expect(page.locator("[data-heures]")).toHaveText("38");
   await expect(page.locator("[data-avis]")).toContainText("plus cher");
   await expect(page.locator("[data-seuil-atteint]")).toHaveText("");
+  // La première année ne se rembourse pas, les suivantes oui : la page le dit.
+  await page.locator("#estimation-minutes").fill("25");
+  await expect(page.locator("[data-seuil-atteint]")).toHaveText(/^Les années suivantes se remboursent si relire prend moins de 2 minutes au lieu de 25/);
+  await page.locator("#estimation-minutes").fill("10");
   await page.locator("[data-joindre]").click();
   await expect(page.locator("[data-jointe=Estimation]")).toContainText("38 heures par an");
 });
