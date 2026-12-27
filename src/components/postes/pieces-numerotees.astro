@@ -2,7 +2,7 @@
 /*
   La pièce qui dessert. Trente fichiers debout, dans le désordre de l'envoi. L'un d'eux, le « dossier complet », en cache neuf : il s'ouvre.
   Puis une ligne de temps, où l'écart entre deux chemises suit les jours qui les séparent. Deux rangées sur ordinateur, quatre sur téléphone.
-  Un pied noir marque ce que l'adversaire a déjà. Les numéros ne viennent qu'à la fin, une fois l'assignation écrite, sur les seules pièces
+  Un pied noir marque ce que l'adversaire a déjà, un pied gris ce qu'il a sans doute. Les numéros ne viennent qu'à la fin, une fois l'assignation écrite, sur les seules pièces
   qu'elle invoque.
   Toutes les places sont calculées ici ; le script ne change que des classes (data-classes), et les chemises glissent.
 */
@@ -16,6 +16,8 @@ interface Props {
 interface Donnees {
   jours: string[];
   absents: number[];
+  /** Parmi les absents : ce qu'il a sans doute, sans qu'aucune pièce le montre. */
+  probables: number[];
   acte: number[];
   gardees: number[];
   suites: number[];
@@ -29,6 +31,8 @@ interface Donnees {
   doute_jour: string;
   vu: string;
   vu_dit: string;
+  probable: string;
+  probable_dit: string;
   tardive: { jour: string; mois: string; nom: string; mot: string };
   liste: string;
   numero: string;
@@ -157,7 +161,8 @@ const chemises = [...file, ...ecartes].map((x) => {
     couverture: bloc && i === 0,
     /* Place sur la ligne de temps, puis place dans l'envoi : dix-neuf par rangée, ou dix sur téléphone. */
     style: [poser(x), `--v:${i % 19}`, `--vl:${Math.floor(i / 19)}`, `--ve:${i % 10}`, `--vle:${Math.floor(i / 10)}`, `--i:${i}`, `--p:${file.indexOf(x)}`].join(";"),
-    vu: !arrive && !apart && !d.absents.includes(x.p.case!.place!),
+    vu: !arrive && !apart && !d.absents.includes(x.p.case!.place!) && { mot: d.vu, dit: d.vu_dit },
+    probable: !arrive && !apart && d.probables.includes(x.p.case!.place!) && { mot: d.probable, dit: d.probable_dit },
     numeros: arrive && !apart && invoquee(x) ? cas2.map(({ classe, n }) => ({ classe, v: suite(x) ? 0 : n.get(i)! })) : [],
   };
 });
@@ -210,12 +215,12 @@ const mois = premiers.map((x) => ({
               <span class="court">{c.mois}</span>
             </span>
             <span class="nom">{c.nom}</span>
-            {c.vu && (
-              <span class="pied vu">
-                <span aria-hidden="true">{d.vu}</span>
-                <span class="visuellement-cache">, {d.vu_dit}</span>
+            {[c.vu, c.probable].map((v) => v && (
+              <span class:list={["pied", "vu", { probable: v === c.probable }]}>
+                <span aria-hidden="true">{v.mot}</span>
+                <span class="visuellement-cache">, {v.dit}</span>
               </span>
-            )}
+            ))}
             {c.fixes.dehors && <span class="visuellement-cache">, {d.dehors}</span>}
             {c.numeros.length > 0 && (
               <span class="pied num">
@@ -353,6 +358,10 @@ const mois = premiers.map((x) => ({
     font-weight: 620;
     font-stretch: 90%;
     text-align: center;
+  }
+  /* Aucune pièce ne montre qu'il l'a, mais il s'en est servi. */
+  .probable {
+    background: #5d6a74;
   }
   /* Le nom des mois, au-dessus de la première chemise de chacun. */
   .mois li {

@@ -1,17 +1,18 @@
-# Trente fichiers reçus dans la nuit. Une pièce gêne : le visiteur décide ce qu'il en fait.
+# Trente fichiers reçus dans la nuit. Trois phrases desservent le client, l'adversaire en a déjà deux. La plus dure est dans une seule pièce :
+# le visiteur décide ce qu'il en fait.
 metier: avocats
 ordre: 2
 nom: La pièce qui dessert
 
 seo:
   titre: "Pièce défavorable au client : la voir le premier jour"
-  description: Un client envoie trente fichiers en vrac. Une phrase le dessert. Voyez laquelle, si l'adversaire l'a déjà, puis décidez ce que vous en faites.
+  description: Un client envoie trente fichiers en vrac. Trois phrases le desservent, l'adversaire en a déjà deux. Voyez la pièce qui le montre, puis décidez.
 partage:
-  titre: Trente fichiers. Une phrase dessert votre client.
-  description: Il arrive à 14 h et demandera si son dossier est bon. Ouvrez ses fichiers, puis décidez de la pièce qui gêne. Exemple fictif.
+  titre: Trois phrases desservent votre client. L'adversaire en a déjà deux.
+  description: Il arrive à 14 h. Ouvrez ses trente fichiers, voyez ce que l'adversaire a déjà, puis décidez de la pièce qui gêne. Exemple fictif.
 
 hero:
-  titre: La pièce qui dessert votre client, vous la voyez le premier jour.
+  titre: Trois phrases desservent votre client. L'adversaire en a déjà deux.
   texte: "Lundi 18 janvier 2027, 9 h. Trente fichiers sont arrivés dans la nuit, dont un « dossier complet » scanné d'un bloc. Votre client sera là à 14 h. Il vous demandera si son dossier est bon."
   texte_court: Trente fichiers reçus dans la nuit. À 14 h, votre client demandera si son dossier est bon.
   bouton: Ouvrir les fichiers
@@ -47,7 +48,7 @@ etapes:
   - phrase: Dix-huit sont déjà chez l'adversaire.
     preuve: "« Vu » au pied : Kinélune l'a écrit, signé ou reçu."
     etat: 18 chez l'adversaire
-  - phrase: Une pièce dessert votre client.
+  - phrase: "La plus gênante : rien ne montre qu'il l'ait."
     preuve: "Compte rendu n° 3, sur le risque : « Je ne le lui ai pas dit clairement »."
     etat: 1 pièce à trancher
 bouton_lancer: Voir ce qui gêne
@@ -59,6 +60,8 @@ poste:
   jours: &jours ["2026-05-12", "2026-05-19", "2026-05-26", "2026-05-27", "2026-06-02", "2026-06-03", "2026-06-09", "2026-07-07", "2026-08-20", "2026-08-24", "2026-08-25", "2026-08-28", "2026-09-01", "2026-09-01", "2026-09-01", "2026-09-02", "2026-09-09", "2026-09-11", "2026-09-14", "2026-09-15", "2026-09-16", "2026-09-17", "2026-09-18", "2026-09-29", "2026-10-05", "2026-10-13", "2026-10-21", "2026-11-04", "2026-11-09", "2026-11-23", "2026-11-25", "2027-01-12", "2026-03"]
   # Les places que l'adversaire n'a pas, à ce que disent les pièces. Il a écrit, signé ou reçu toutes les autres.
   absents: &absents [2, 6, 7, 9, 10, 11, 12, 13, 17, 23, 24, 27, 31, 32, 33]
+  # Parmi elles, celles qu'il a sans doute : aucune pièce ne le montre, mais il s'en est servi. Leur chemise porte « vu ? ».
+  probables: &probables []
   # Les places que l'assignation invoque : elles seules prennent un numéro.
   acte: &acte [1, 2, 3, 6, 7, 13, 14, 15, 16, 17, 18, 19, 22, 23, 25, 26, 27, 28, 29, 30, 31, 33]
   # Celles qui n'en ont pas si la pièce qui gêne reste au dossier : elle, et la fiche technique qui donne le seuil.
@@ -79,6 +82,8 @@ poste:
   doute_jour: "1?"
   vu: vu
   vu_dit: déjà chez l'adversaire
+  probable: vu ?
+  probable_dit: sans doute chez l'adversaire
   # La pièce arrivée après l'assignation : son jour, son nom, et ce qui s'écrit au-dessus d'elle.
   tardive: { jour: "17", mois: sept., nom: Chantier 5, mot: reçue le 18 février }
   liste: Documents reçus
@@ -90,6 +95,7 @@ scene:
   doute: 22
   jours: *jours
   absents: *absents
+  probables: *probables
   acte: *acte
   gardees: *gardees
   suites: *suites
@@ -97,6 +103,7 @@ scene:
   # Les neuf premiers documents arrivent dans un seul fichier.
   bloc: 9
   vu: vu
+  probable: vu ?
   jour_illisible: 1? sept.
   # La phrase qui se lit sur la pièce quand elle sort du rang.
   titre: Compte rendu n° 3
@@ -766,8 +773,8 @@ decision:
   question: Que faites-vous de cette pièce ?
   refus:
     choix: Et la lettre où l'avocat adverse propose 8 000 € ?
-    raison: "C'est une lettre entre avocats : le secret professionnel la couvre (article 66-5 de la loi du 31 décembre 1971), elle ne peut pas être produite. La mention « officielle » ne suffirait pas. Depuis la décision de juin 2026, il faut deux conditions : la lettre ne fait référence à rien de confidentiel, et elle vaut acte de procédure ou donne la position du client (règlement intérieur national, article 3.2). L'offre, elle, est à dire à votre client de vive voix."
-  note: La fiche de 14 h est prête. Le bordereau vient plus tard, quand votre assignation est écrite.
+    raison: "C'est une lettre entre avocats : le secret professionnel la couvre (article 66-5 de la loi du 31 décembre 1971), elle ne peut pas être produite. La mention « officielle » ne suffirait pas. Depuis la décision du Conseil national des barreaux du 12 juin 2026, publiée au Journal officiel du 28 octobre 2026, la lettre ne doit faire référence à rien de confidentiel. Elle doit aussi valoir acte de procédure ou donner la position du client (règlement intérieur national, article 3.2). Votre client vous l'a transmise : il connaît l'offre. À 14 h, demandez-lui si une réponse est partie, et laquelle. Dites-lui de ne la montrer à personne, et de ne pas y répondre lui-même."
+  note: La fiche de 14 h est prête. Le bordereau suivra votre assignation. Rien ne part sans votre accord.
   voir: Voir ce qui est prêt
   revenir: Revenir à la décision
   choix:
@@ -788,22 +795,22 @@ decision:
       si: Si vous la produisez, une fois l'assignation écrite
       joint: produire la pièce et l'expliquer
       titre: Le juge la lira avec votre explication.
-      texte: "Votre assignation est écrite : le bordereau et le jeu suivent, 19 pièces. Le compte rendu porte le n° 6. Comparée aux pièces, elle tait la bulle signalée le 15 septembre, et la réponse « rien d'anormal ». Kinélune a les deux."
+      texte: "Votre assignation est écrite : le bordereau suit, 19 pièces. Le compte rendu porte le n° 6. Comparée aux pièces, elle tait la bulle signalée le 15 septembre, et la réponse « rien d'anormal ». Kinélune a les deux."
       risque_titre: Avant de communiquer
       risque: Vous versez vous-même la phrase qui gêne. Il vous faut l'accord de votre client.
       principal: note_a
-      autres: [bordereau_a, jeu_a, avant14, relecture]
+      autres: [bordereau_a, avant14, relecture]
     - onglet: Garder
       choix: Après 14 h, je la garde au dossier
       effet: Le bordereau se fait sans elle. Vos écritures ne la contrediront pas.
       si: Si vous la gardez au dossier, une fois l'assignation écrite
       joint: garder la pièce au dossier
       titre: Elle reste au dossier, et vous savez où elle se devine.
-      texte: "Votre assignation est écrite : le bordereau et le jeu suivent, 17 pièces. Trois d'entre elles laissent deviner celle que vous gardez : les n° 3, 6 et 8."
+      texte: "Votre assignation est écrite : le bordereau suit, 17 pièces. Trois d'entre elles laissent deviner celle que vous gardez : les n° 3, 6 et 8."
       risque_titre: Ce qui peut revenir
       risque: L'adversaire peut demander au juge d'en ordonner la production (articles 11 et 142 du Code de procédure civile).
       principal: note_b
-      autres: [bordereau_b, jeu_b, avant14, relecture]
+      autres: [bordereau_b, avant14, relecture]
 
 # Une ligne vide sépare deux paragraphes. « - » ou « 1. » : une liste. Quatre traits bas : un blanc à remplir.
 documents:
@@ -1058,21 +1065,6 @@ documents:
           - { nom: "La pièce n° 14 annonce trois photos", note: "Elles n'ont pas suivi : la pièce part incomplète.", fichier: "sol qui se decolle.msg" }
           - { nom: "Fait à Montcéleste, le ________" }
           - { nom: Signature de l'avocat }
-  - id: jeu_a
-    nom: Le jeu de pièces
-    detail: "19 PDF numérotés, à votre cachet, en un envoi"
-    titre: Le jeu de pièces à communiquer
-    sous_titre: "19 pièces, 31 pages, 8,87 Mo"
-    texte: |
-      Un PDF par pièce. En haut de la première page : votre cachet et le numéro. Le nom suit le bordereau : « Pièce 03 - 26-05-2026 - Devis D-2026-118 accepté.pdf ».
-
-      Rien n'est envoyé sans votre signature au bordereau.
-    tableau:
-      colonnes: [Envoi, Pièces, Pages, Taille]
-      lignes:
-        - ["En un envoi", "N° 1 à 19", "31", "8,87 Mo"]
-        - ["En deux, si la messagerie refuse : le premier", "N° 1 à 8", "10", "4,29 Mo"]
-        - ["Le second", "N° 9 à 19", "21", "4,58 Mo"]
   - id: note_b
     nom: La note pour relire votre assignation
     detail: "Interne. Ce qui laisse deviner la pièce gardée"
@@ -1137,20 +1129,7 @@ documents:
           - { nom: "La pièce n° 13 annonce trois photos", note: "Elles n'ont pas suivi : la pièce part incomplète.", fichier: "sol qui se decolle.msg" }
           - { nom: "Fait à Montcéleste, le ________" }
           - { nom: Signature de l'avocat }
-  - id: jeu_b
-    nom: Le jeu de pièces
-    detail: "17 PDF numérotés, à votre cachet, en un envoi"
-    titre: Le jeu de pièces à communiquer
-    sous_titre: "17 pièces, 22 pages, 5,26 Mo"
-    texte: |
-      Un PDF par pièce. En haut de la première page : votre cachet et le numéro. Le nom suit le bordereau : « Pièce 03 - 26-05-2026 - Devis D-2026-118 accepté.pdf ».
-
-      Rien n'est envoyé sans votre signature au bordereau.
-    tableau:
-      colonnes: [Envoi, Pièces, Pages, Taille]
-      lignes:
-        - ["En un envoi", "N° 1 à 17", "22", "5,26 Mo"]
-  # Trois documents reçus de l'autre dossier, celui des 225 fichiers. Ce qui en est dit vient de la note du second passage.
+  # Deux documents reçus de l'autre dossier, celui des 225 fichiers. Ce qui en est dit vient de la note rendue.
   - id: lot-capture
     nom: "Capture 2.png"
     detail: SMS du 20 juin 2026
@@ -1164,21 +1143,6 @@ documents:
       **Pourquoi elle gêne.** M. Orsolin répond « ok merci » : il savait le soir même. À minuit, la chambre était à 13,2 °C. Deux jours plus tard, il déclare à son assureur : « Alarme en service ? oui ».
 
       **Déjà chez Morvanne Froid ?** Rien ne le montre. Son propre bon d'intervention note pourtant l'alarme sur arrêt.
-  - id: lot-pertes
-    nom: "RE_ calcul des pertes.eml"
-    detail: E-mail du 16 juillet 2026
-    recu:
-      de: "Cabinet Estrevelle à M. Orsolin, jeudi 16 juillet 2026, 17 h 44"
-      texte: |
-        Bonjour,
-
-        Attention, les pertes de mars (1 240 €) ont déjà été réglées par l'assurance en avril. Elles sont encore dans mon total de 18 730 €. Il ne faudrait pas les demander deux fois.
-
-        J. Estrevelle
-    texte: |
-      **Pourquoi elle gêne.** La mise en demeure du 7 septembre réclame quand même 18 730 €. Sans mars : 17 490 €.
-
-      **Déjà chez Morvanne Froid ?** Rien ne le montre.
   - id: lot-panne
     nom: "RE_ RE_ encore en panne.eml"
     detail: E-mail du 24 mars 2026
@@ -1196,7 +1160,7 @@ documents:
       **Déjà chez Morvanne Froid ?** Oui, elle l'a reçu.
   - id: lot-note
     nom: La note, telle que rendue
-    detail: "Dix lignes, du second passage"
+    detail: "Dix phrases, leur pièce, et ce qui les contredit"
     titre: "Orsolin Traiteur contre Morvanne Froid : ce qui peut nous gêner"
     sous_titre: "Interne. De la plus gênante à la moins gênante"
     texte: |
@@ -1226,201 +1190,220 @@ suite:
   lien: Ouvrir le compte rendu n° 5
 
 volume:
-  titre: "225 fichiers. Une page à lire."
-  texte: "Un autre dossier fictif : un traiteur, une chambre froide, des pannes à répétition."
-  annonce: "Puis {n} fichiers d'un autre client : les dix phrases à lire en premier, et celles que l'adversaire a déjà."
+  titre: Dix phrases desservent votre client. L'adversaire en a déjà quatre.
+  texte: "Un autre dossier fictif : un traiteur, sa chambre froide, 225 fichiers."
+  annonce: "Puis {n} fichiers d'un autre client : dix phrases le desservent, l'adversaire en a déjà quatre."
   unite: fichiers
-  # Durée mesurée du passage, et ce que le système a rendu ce jour-là, erreur comprise.
-  temps: 6 minutes 53
+  # Un seul passage ici : celui qui a rendu la note, la liste et l'erreur affichées. Sa durée est mesurée.
+  temps: 8 minutes 49
   etats:
     pret: Datés, nommés et rangés
     question: "À garder, mais leur date reste ouverte"
     ecarte: "Mis de côté : doublon, illisible, secret ou autre affaire"
   # Les phrases à lire en premier, telles que la note les rend.
   tete:
-    titre: Dix phrases à lire en premier
-    texte: "Seulement cette note et la liste : ni lettres, ni chronologie. La durée ne se compare donc pas à celle des trente fichiers."
+    titre: "Pour chaque « oui », la pièce qui le montre"
+    texte: "Il vous reste dix phrases à lire, puis quatorze dates à trancher."
     lignes:
-      - { nom: "« J'ai coupé l'alarme de la chambre froide »", texte: "SMS du 20 juin. Chez l'adversaire : rien ne le montre.", doc: lot-capture }
-      - { nom: "« les pertes de mars (1 240 €) ont déjà été réglées par l'assurance »", texte: "E-mail du 16 juillet. Chez l'adversaire : rien ne le montre.", doc: lot-pertes }
-      - { nom: "« Personne ne nous a jamais parlé de nettoyer quoi que ce soit. »", texte: "E-mail du 24 mars. Chez l'adversaire : oui, elle l'a reçu.", doc: lot-panne }
-      - { nom: "La note entière, sur une page", texte: "Les dix phrases, leur pièce, et ce qui les contredit.", doc: lot-note }
+      - { nom: "« Compresseur fatigué, à changer sans attendre. »", texte: "Oui : Morvanne Froid l'a écrit, bon n° 2281 du 13 juin 2026." }
+      - { nom: "« Personne ne nous a jamais parlé de nettoyer quoi que ce soit. »", texte: "Oui : e-mail adressé à M. Morvanne, 24 mars 2026.", doc: lot-panne }
+      - { nom: "« J'ai coupé l'alarme de la chambre froide »", texte: "SMS du 20 juin 2026. Rien ne montre qu'il l'ait : à demander à votre client.", doc: lot-capture }
+      - { nom: "La note entière, sur une page", texte: "Les dix phrases, et ce qui les contredit.", doc: lot-note }
   lot:
-    - { nom: "Capture 1.png : SMS entre M. Orsolin et M. Lescouarnec, appel du 14 février 2026", etat: pret }
-    - { nom: "Capture 2.png : SMS entre Mme Imbertaud et M. Orsolin, coupure de l'alarme, 20 juin 2026", etat: pret, motif: "Pas d'année sur la capture : le relevé n° 29 donne la date. Peut gêner : « J'ai coupé l'alarme de la chambre froide, elle sonnait dans tout le quartier »." }
-    - { nom: "Capture 3.png : SMS de M. Morvanne, prise en charge du compresseur", etat: question, motif: "La capture dit « Hier 18:42 ». Aucune pièce ne donne le jour." }
-    - { nom: "Capture 4.png : SMS de M. Lescouarnec à M. Orsolin, groupe hors service, 22 juin 2026", etat: pret }
-    - { nom: "Capture 5.png : SMS entre Mme Fauvel et M. Orsolin, retard du plat froid, 18 avril 2026", etat: pret }
-    - { nom: "Capture 6.png : SMS personnel, « Maman »", etat: ecarte, motif: "Étranger au dossier : échange familial." }
+    - { nom: "conditions particulieres.pdf : conditions particulières Talissande, contrat n° 77 180 442, 28 novembre 2025", etat: pret, motif: "Peut gêner : « Condition : l'alarme de température est maintenue en service »." }
+    - { nom: "constat amiable.pdf : déclaration de sinistre, formulaire Talissande rempli par Bastien Orsolin, 22 juin 2026", etat: pret, motif: "Malgré son nom de fichier, ce n'est pas un constat amiable. Peut gêner : « Alarme en service ? oui »." }
+    - { nom: "convocation.pdf : convocation de M. Pélardon à l'expertise du 15 juillet 2026, 6 juillet 2026", etat: pret }
+    - { nom: "indemnite mars.pdf : lettre de Talissande, règlement de 1 240,00 € pour le sinistre du 21 mars 2026, 10 avril 2026", etat: pret, motif: "Peut gêner : « Nous vous réglons ce jour la somme de 1 240,00 € au titre des marchandises perdues le 21 mars 2026, franchise déduite »." }
+    - { nom: "lettre 28 aout.pdf : lettre de Talissande, 6 400,00 € retenus sur 18 730,00 €, 28 août 2026", etat: pret, motif: "Peut gêner : « Au vu du rapport, nous retenons 6 400,00 € sur les 18 730,00 € demandés. L'alarme n'était pas en service »." }
+    - { nom: "liste pieces.txt : note interne, pièces à réunir pour l'assurance", etat: question, motif: "Aucune date, aucun auteur. Aucune autre pièce ne permet de la dater sans doute." }
+    - { nom: "pre-rapport.pdf : pré-rapport d'expertise de M. Pélardon, pour observations, 31 juillet 2026", etat: pret, motif: "Peut gêner : « Le carnet d'entretien est vierge. L'exploitant n'a produit aucune trace du nettoyage trimestriel prévu par la notice. (p. 2) »." }
+    - { nom: "rapport expertise.pdf : rapport d'expertise de M. Pélardon, 12 août 2026", etat: pret, motif: "Peut gêner : « Le défaut d'entretien et la coupure de l'alarme ont aggravé la perte. (p. 2) »." }
+    - { nom: "AR.jpg : avis de réception de la mise en demeure, signé pour D. Morvanne, 9 septembre 2026", etat: pret }
+    - { nom: "constat p1.pdf : procès-verbal de constat, page 1 seule", etat: ecarte, motif: "Doublon : première page seule de « constat.pdf », qui est gardé avec ses trois pages." }
+    - { nom: "constat.pdf : procès-verbal de constat de Me Fauverlin, trois pages, 22 juin 2026", etat: pret, motif: "Peut gêner : « Le bouton de l'alarme sonore est sur la position arrêt. (p. 2) »." }
+    - { nom: "convention honoraires.pdf : convention d'honoraires", etat: ecarte, motif: "Couvert par le secret : échange entre l'avocat et son client." }
+    - { nom: "kerguenec 1.pdf : lettre officielle de Me Kerguenec, groupe tenu à disposition et élection de domicile, 15 octobre 2026", etat: pret, motif: "Porte la mention officielle, ne reprend rien de confidentiel et donne la position de Morvanne Froid : les trois conditions sont réunies." }
+    - { nom: "kerguenec 2.pdf : lettre confidentielle de Me Kerguenec", etat: ecarte, motif: "Couvert par le secret : lettre confidentielle entre avocats." }
+    - { nom: "kerguenec 3.pdf : lettre de Me Kerguenec dite officielle", etat: ecarte, motif: "Couvert par le secret : elle porte la mention officielle, mais reprend la proposition confidentielle du 12 novembre 2026." }
+    - { nom: "lissorgues.pdf : lettre de Me Lissorgues", etat: ecarte, motif: "Couvert par le secret : lettre entre avocats, sans mention officielle." }
+    - { nom: "mise en demeure.pdf : mise en demeure d'Orsolin Traiteur à Morvanne Froid, 18 730,00 €, 7 septembre 2026", etat: pret, motif: "Peut gêner : « Je vous mets en demeure de remplacer le groupe et de régler 18 730,00 € de marchandises, sous quinze jours »." }
+    - { nom: "reponse morvanne.pdf : réponse de Morvanne Froid à la mise en demeure, 18 septembre 2026", etat: pret, motif: "Peut gêner : « Vous avez reçu la notice et le carnet d'entretien le jour de la mise en service »." }
+    - { nom: "valtorin conseil.pdf : lettre de Me Valtorin à son client", etat: ecarte, motif: "Couvert par le secret : conseil de l'avocat à son client." }
+    - { nom: "Capture 1.png : SMS entre Bastien Orsolin et Kévin Lescouarnec, appel au dépannage, 14 février 2026", etat: pret }
+    - { nom: "Capture 2.png : SMS de Clarisse Imbertaud à Bastien Orsolin, alarme coupée, 20 juin 2026", etat: pret, motif: "L'écran indique « sam. 20 juin 22:31 » sans année. L'année vient du relevé n° 29 (alarme coupée le 20/06/2026 à 22:14) et de l'attestation de Clarisse Imbertaud. Peut gêner : « J'ai coupé l'alarme de la chambre froide, elle sonnait dans tout le quartier. On voit demain / ok merci »." }
+    - { nom: "Capture 3.png : SMS de Didier Morvanne, prise en charge du compresseur", etat: question, motif: "L'écran indique seulement « Hier 18:42 ». Aucune autre pièce ne reprend ce message." }
+    - { nom: "Capture 4.png : SMS de Kévin Lescouarnec, groupe mort et trop petit dès le départ, 22 juin 2026", etat: pret }
+    - { nom: "Capture 5.png : SMS entre Solène Fauvel et Bastien Orsolin, plat froid attendu au mariage, 18 avril 2026", etat: pret }
+    - { nom: "Capture 6.png : SMS privé", etat: ecarte, motif: "Étranger au dossier : échange familial." }
     - { nom: "FA-2025-231.pdf : facture FA-2025-231, acompte de 30 %, 9 504,00 € TTC, 7 octobre 2025", etat: pret }
     - { nom: "FA-2025-268.pdf : facture FA-2025-268, situation à la livraison, 12 672,00 € TTC, 18 novembre 2025", etat: pret }
-    - { nom: "FA-2025-291 R.pdf : facture FA-2025-291 R, solde, annule et remplace la FA-2025-291, 9 504,00 € TTC, 11 décembre 2025", etat: pret }
-    - { nom: "FA-2025-291.pdf : facture FA-2025-291, solde et fournitures, 9 768,00 € TTC, annulée, 5 décembre 2025", etat: pret }
+    - { nom: "FA-2025-291 R.pdf : facture FA-2025-291 R, solde, 9 504,00 € TTC (annule et remplace FA-2025-291), 11 décembre 2025", etat: pret }
+    - { nom: "FA-2025-291.pdf : facture FA-2025-291, solde et fournitures diverses, 9 768,00 € TTC (remplacée par FA-2025-291 R), 5 décembre 2025", etat: pret }
     - { nom: "FA-2026-038.pdf : facture FA-2026-038, dépannage du 14 février, 408,00 € TTC, 20 février 2026", etat: pret }
-    - { nom: "FA-2026-058.pdf : facture FA-2026-058, dépannage du 21 mars, 468,00 € TTC, 25 mars 2026", etat: pret, motif: "Peut gêner : « Dépannage du samedi 21 mars, tarif week-end, nettoyage condenseur »." }
-    - { nom: "FA-2026-077.pdf : facture, dépannage du 18 avril, 732,00 € TTC", etat: question, motif: "Datée du 31 avril 2026, un jour qui n'existe pas. Aucune pièce ne donne la vraie date." }
-    - { nom: "FA-2026-095.pdf : facture, dépannage du 16 mai, 504,00 € TTC", etat: question, motif: "Datée du 11 mai 2026, elle facture un dépannage du 16 mai. Rien ne tranche." }
-    - { nom: "avis-0120.pdf : avis de virement à Morvanne Froid, facture FA-2026-012, 94,80 €, 20 janvier 2026", etat: pret }
-    - { nom: "avis-0220.pdf : avis de virement à Morvanne Froid, facture FA-2026-031, 94,80 €, 20 février 2026", etat: pret }
-    - { nom: "avis-0306.pdf : avis de virement à Morvanne Froid, facture FA-2026-038, 408,00 €, 6 mars 2026", etat: pret }
-    - { nom: "avis-0320.pdf : avis de virement à Morvanne Froid, facture FA-2026-049, 94,80 €, 20 mars 2026", etat: pret }
-    - { nom: "avis-0413.pdf : avis de virement à Morvanne Froid, facture FA-2026-058, 468,00 €, 13 avril 2026", etat: pret }
-    - { nom: "avis-0420.pdf : avis de virement à Morvanne Froid, facture FA-2026-066, 94,80 €, 20 avril 2026", etat: pret }
-    - { nom: "duplicata.pdf : facture FA-2026-066, duplicata", etat: ecarte, motif: "Doublon de « entretien 04-2026.pdf ». Seul le tampon « Duplicata » s'ajoute." }
-    - { nom: "entretien 01-2026.pdf : facture FA-2026-012, contrat d'entretien, janvier 2026, 94,80 € TTC, 5 janvier 2026", etat: pret }
-    - { nom: "entretien 02-2026.pdf : facture FA-2026-031, contrat d'entretien, février 2026, 94,80 € TTC, 5 février 2026", etat: pret }
-    - { nom: "entretien 03-2026.pdf : facture FA-2026-049, contrat d'entretien, mars 2026, 94,80 € TTC, 5 mars 2026", etat: pret }
-    - { nom: "entretien 04-2026.pdf : facture FA-2026-066, contrat d'entretien, avril 2026, 94,80 € TTC, 5 avril 2026", etat: pret }
-    - { nom: "entretien 05-2026.pdf : facture FA-2026-088, contrat d'entretien, mai 2026, 94,80 € TTC, 5 mai 2026", etat: pret }
-    - { nom: "entretien 06-2026.pdf : facture FA-2026-107, contrat d'entretien, juin 2026, 94,80 € TTC, 5 juin 2026", etat: pret }
-    - { nom: "relance.pdf : seconde relance de Morvanne Froid, facture FA-2026-077, 732,00 €, 29 juin 2026", etat: pret }
-    - { nom: "virement 1.pdf : avis de virement à Morvanne Froid, facture FA-2025-231, 9 504,00 €, 9 octobre 2025", etat: pret }
-    - { nom: "virement 2.pdf : avis de virement à Morvanne Froid, facture FA-2025-268, 12 672,00 €, 26 novembre 2025", etat: pret }
-    - { nom: "virement 3.pdf : avis de virement à Morvanne Froid, facture FA-2025-291 R, 9 504,00 €, 18 décembre 2025", etat: pret }
-    - { nom: "BL 8841.pdf : bon de livraison n° 8841, 17 novembre 2025", etat: pret }
-    - { nom: "BL_evaporateur.pdf : bon de livraison n° 8867, évaporateur de la chambre négative, 24 novembre 2025", etat: pret, motif: "Date restée en blanc. L'e-mail du jour dit « livré ce matin », avec le même numéro." }
-    - { nom: "CGV Morvanne.pdf : conditions générales de vente de Morvanne Froid, édition de janvier 2025", etat: pret, motif: "Peut gêner : « Le client maintient le condenseur dégagé et le fait nettoyer »." }
-    - { nom: "DV-25-0412-B.pdf : devis DV-25-0412-B, 26 400,00 € HT, non signé, 2 octobre 2025", etat: pret }
-    - { nom: "DV-25-0412.pdf : devis DV-25-0412, 28 900,00 € HT, 24 septembre 2025", etat: pret }
-    - { nom: "Notice_N340_FR.pdf : notice d'utilisation Nordelys N-340, n° 7142-FR, juin 2024", etat: pret, motif: "Peut gêner : « Nettoyer le condenseur tous les trois mois »." }
+    - { nom: "FA-2026-058.pdf : facture FA-2026-058, dépannage du 21 mars et nettoyage du condenseur, 468,00 € TTC, 25 mars 2026", etat: pret, motif: "Peut gêner : « Dépannage du samedi 21 mars, tarif week-end, nettoyage condenseur »." }
+    - { nom: "FA-2026-077.pdf : facture FA-2026-077, dépannage du 18 avril, carte électronique, 732,00 € TTC", etat: question, motif: "Datée du 31/04/2026, un jour qui n'existe pas. Aucune autre pièce ne donne sa vraie date." }
+    - { nom: "FA-2026-095.pdf : facture FA-2026-095, dépannage du 16 mai, compresseur, 504,00 € TTC", etat: question, motif: "Datée du 11/05/2026, mais elle facture un dépannage du 16/05/2026. Rien ne tranche." }
+    - { nom: "avis-0120.pdf : avis de virement à Morvanne Froid, FA-2026-012, 94,80 €, 20 janvier 2026", etat: pret }
+    - { nom: "avis-0220.pdf : avis de virement à Morvanne Froid, FA-2026-031, 94,80 €, 20 février 2026", etat: pret }
+    - { nom: "avis-0306.pdf : avis de virement à Morvanne Froid, FA-2026-038, 408,00 €, 6 mars 2026", etat: pret }
+    - { nom: "avis-0320.pdf : avis de virement à Morvanne Froid, FA-2026-049, 94,80 €, 20 mars 2026", etat: pret }
+    - { nom: "avis-0413.pdf : avis de virement à Morvanne Froid, FA-2026-058, 468,00 €, 13 avril 2026", etat: pret }
+    - { nom: "avis-0420.pdf : avis de virement à Morvanne Froid, FA-2026-066, 94,80 €, 20 avril 2026", etat: pret }
+    - { nom: "duplicata.pdf : facture FA-2026-066, duplicata", etat: ecarte, motif: "Doublon de « entretien 04-2026.pdf », qui est gardé : même numéro, même date, même montant. Seul le tampon DUPLICATA s'ajoute, et il dit lui-même que c'est une copie." }
+    - { nom: "entretien 01-2026.pdf : facture FA-2026-012, contrat d'entretien CE-118, janvier 2026, 94,80 € TTC, 5 janvier 2026", etat: pret }
+    - { nom: "entretien 02-2026.pdf : facture FA-2026-031, contrat d'entretien CE-118, février 2026, 94,80 € TTC, 5 février 2026", etat: pret }
+    - { nom: "entretien 03-2026.pdf : facture FA-2026-049, contrat d'entretien CE-118, mars 2026, 94,80 € TTC, 5 mars 2026", etat: pret }
+    - { nom: "entretien 04-2026.pdf : facture FA-2026-066, contrat d'entretien CE-118, avril 2026, 94,80 € TTC, 5 avril 2026", etat: pret }
+    - { nom: "entretien 05-2026.pdf : facture FA-2026-088, contrat d'entretien CE-118, mai 2026, 94,80 € TTC, 5 mai 2026", etat: pret }
+    - { nom: "entretien 06-2026.pdf : facture FA-2026-107, contrat d'entretien CE-118, juin 2026, 94,80 € TTC, 5 juin 2026", etat: pret }
+    - { nom: "relance.pdf : seconde relance de Morvanne Froid, facture FA-2026-077, 732,00 €, 29 juin 2026", etat: pret, motif: "Peut gêner : « Malgré notre message du 4 juin, la somme de 732,00 € reste due »." }
+    - { nom: "virement 1.pdf : avis de virement à Morvanne Froid, FA-2025-231, 9 504,00 €, 9 octobre 2025", etat: pret }
+    - { nom: "virement 2.pdf : avis de virement à Morvanne Froid, FA-2025-268, 12 672,00 €, 26 novembre 2025", etat: pret }
+    - { nom: "virement 3.pdf : avis de virement à Morvanne Froid, FA-2025-291 R, 9 504,00 €, 18 décembre 2025", etat: pret }
+    - { nom: "BL 8841.pdf : bon de livraison n° 8841, panneaux, groupe, évaporateurs et portes, 17 novembre 2025", etat: pret }
+    - { nom: "BL_evaporateur.pdf : bon de livraison n° 8867, évaporateur de la chambre négative, 24 novembre 2025", etat: pret, motif: "La date du bon est vide. L'e-mail de Morvanne Froid du 24/11/2025 dit : livré ce matin, bon n° 8867." }
+    - { nom: "CGV Morvanne.pdf : conditions générales de vente de Morvanne Froid, janvier 2025", etat: pret, motif: "Peut gêner : « Elle ne couvre ni la main-d'œuvre hors jours ouvrés, ni les marchandises entreposées. / Le client maintient le condenseur dégagé et le fait nettoyer »." }
+    - { nom: "DV-25-0412-B.pdf : devis DV-25-0412-B, porte battante, 26 400,00 € HT, 2 octobre 2025", etat: pret }
+    - { nom: "DV-25-0412.pdf : devis DV-25-0412, porte coulissante, 28 900,00 € HT, 24 septembre 2025", etat: pret }
+    - { nom: "Notice_N340_FR.pdf : notice d'utilisation Nordelys N-340, n° 7142-FR, juin 2024", etat: pret, motif: "Peut gêner : « Nettoyer le condenseur tous les trois mois. Laisser 50 cm libres devant la grille. / Ne pas la mettre hors service »." }
     - { nom: "PV mise en service.pdf : procès-verbal de mise en service, signé des deux parties, 2 décembre 2025", etat: pret, motif: "Peut gêner : « Notice et carnet d'entretien remis au client : oui »." }
-    - { nom: "contrat d'entretien.pdf : contrat d'entretien n° CE-118, signé, 79,00 € HT par mois, 15 décembre 2025", etat: pret, motif: "Peut gêner : « Le nettoyage du condenseur entre deux visites reste à la charge du client »." }
+    - { nom: "contrat d'entretien.pdf : contrat d'entretien n° CE-118, signé par Bastien Orsolin, 15 décembre 2025", etat: pret, motif: "Peut gêner : « Le nettoyage du condenseur entre deux visites reste à la charge du client »." }
     - { nom: "devis signé.pdf : devis DV-25-0412-B signé « bon pour accord », 26 400,00 € HT, 6 octobre 2025", etat: pret }
     - { nom: "garantie nordelys.pdf : certificat de garantie Nordelys, groupe N-340 n° N340-55127, 9 décembre 2025", etat: pret }
     - { nom: "plan indice B.pdf : plan d'implantation, indice B, porte battante, 26 septembre 2025", etat: pret }
-    - { nom: "plan.pdf : plan d'implantation, première version", etat: question, motif: "Aucune date. Il précède sans doute l'indice B du 26 septembre 2025, sans preuve." }
-    - { nom: "codes alarme.txt : note pour couper le son de l'alarme", etat: question, motif: "Aucune date. Peut gêner : « appuyer 3 sec sur OFF pour couper le son »." }
-    - { nom: "menu ete.docx : menu d'été 2026", etat: ecarte, motif: "Étranger au dossier : la carte du traiteur." }
-    - { nom: "planning juin.xlsx : planning de l'équipe, semaine du 15 au 21 juin 2026", etat: pret }
-    - { nom: "recit pour avocat.docx : récit de M. Orsolin pour Me Valtorin, 21 septembre 2026", etat: ecarte, motif: "Secret : écrit du client à son avocat. Peut gêner : « Je ne sais pas s'il faut le dire »." }
-    - { nom: "(sans objet).eml : e-mail de M. Orsolin à Mme Imbertaud, porte restée ouverte, 15 juin 2026", etat: pret, motif: "Peut gêner : « On n'en parle pas au dépanneur, ça va encore nous retomber dessus »." }
-    - { nom: "5e.eml : e-mail de Mme Imbertaud à Morvanne Froid, cinquième panne, 13 juin 2026", etat: pret }
+    - { nom: "plan.pdf : plan d'implantation, première version", etat: question, motif: "Aucune date. On sait seulement que l'indice B est du 26/09/2025." }
+    - { nom: "codes alarme.txt : note de Clarisse Imbertaud, couper le son de l'alarme", etat: question, motif: "Aucune date. Rien ne dit si elle est d'avant ou d'après le 20 juin 2026." }
+    - { nom: "menu ete.docx : menu d'été 2026", etat: ecarte, motif: "Étranger au dossier : carte du traiteur, sans lien avec les pannes." }
+    - { nom: "planning juin.xlsx : planning du personnel, semaine du 15 au 21 juin 2026, 15 juin 2026", etat: pret }
+    - { nom: "recit pour avocat.docx : récit de Bastien Orsolin pour Me Valtorin", etat: ecarte, motif: "Couvert par le secret : écrit du client pour son avocat." }
+    - { nom: "(sans objet).eml : e-mail de Bastien Orsolin à Clarisse Imbertaud, porte de la chambre restée ouverte, 15 juin 2026", etat: pret, motif: "Peut gêner : « Entre nous, samedi la porte de la chambre est restée ouverte toute la nuit après le chargement, j'ai vu en arrivant. On n'en parle pas au […] ».", erreur: "« samedi la porte de la chambre est restée ouverte toute la nuit ». La note rassure, sur une seule nuit. L'autre finit à 14,6 °C, matin d'une panne." }
+    - { nom: "5e.eml : e-mail de Clarisse Imbertaud à Morvanne Froid, cinquième panne, 13 juin 2026", etat: pret }
     - { nom: "Annulation 16 mai.eml : e-mail de la mairie de Tréhaudet, annulation du vin d'honneur, 16 mai 2026", etat: pret }
-    - { nom: "Demande de devis.eml : e-mail de M. Orsolin à Morvanne Froid, demande de devis, 8 septembre 2025", etat: pret }
-    - { nom: "Evaporateur manquant.eml : e-mail de M. Orsolin à Morvanne Froid, évaporateur manquant, 19 novembre 2025", etat: pret }
-    - { nom: "RE_ Demande de devis.eml : e-mail de M. Morvanne, rendez-vous du 18 septembre 2025, 10 septembre 2025", etat: pret }
-    - { nom: "RE_ Devis DV-25-0412.eml : e-mail de M. Orsolin à M. Morvanne, demande d'une porte battante, 29 septembre 2025", etat: pret }
-    - { nom: "RE_ Dossier 26-S-10934.eml : e-mail de Mme Ravanel à Talissande, envoi des factures, 1er juillet 2026", etat: pret }
-    - { nom: "RE_ Déclaration de sinistre.eml : e-mail de Mme Quintrec, accusé de réception de la déclaration, 24 juin 2026", etat: pret }
-    - { nom: "RE_ Evaporateur manquant.eml : e-mail de Morvanne Froid, évaporateur livré, bon n° 8867, 24 novembre 2025", etat: pret }
-    - { nom: "RE_ RE_ Devis DV-25-0412.eml : e-mail de M. Morvanne, envoi du devis version B, 2 octobre 2025", etat: pret }
-    - { nom: "RE_ RE_ encore en panne.eml : e-mail de M. Orsolin à M. Morvanne, nettoyage et cartons, 24 mars 2026", etat: pret, motif: "Peut gêner : « Personne ne nous a jamais parlé de nettoyer quoi que ce soit »." }
-    - { nom: "RE_ URGENT.eml : e-mail de M. Morvanne, remise en route et pressostat à changer, 16 février 2026", etat: pret }
-    - { nom: "RE_ calcul des pertes.eml : e-mail du cabinet Estrevelle, pertes de mars déjà indemnisées, 16 juillet 2026", etat: pret, motif: "Peut gêner : « Il ne faudrait pas les demander deux fois »." }
-    - { nom: "RE_ commande festival.eml : e-mail de Maravelle Primeurs, confirmation de la commande du festival, 17 juin 2026", etat: pret }
-    - { nom: "RE_ encore en panne.eml : e-mail de M. Morvanne, condenseur bouché, 23 mars 2026", etat: pret, motif: "Peut gêner : « Il faut le laisser dégagé et le nettoyer tous les trois mois, c'est dans la notice »." }
-    - { nom: "RE_ mariage.eml : e-mail de M. Orsolin à Mme Fauvel, remboursement de 600 €, 21 avril 2026", etat: pret }
-    - { nom: "RE_ position assurance.eml : e-mail de M. Orsolin à Talissande, contestation, 2 septembre 2026", etat: pret, motif: "Peut gêner : « Le festival représente à lui seul 9 000 € »." }
-    - { nom: "RE_ prise en charge.eml : e-mail de M. Morvanne, refus de prise en charge, 4 mai 2026", etat: pret }
-    - { nom: "RE_ proposition.eml : e-mail de M. Orsolin à M. Morvanne, refus du compresseur proposé, 26 mai 2026", etat: pret, motif: "Peut gêner : « Je ne vais pas payer deux fois un compresseur »." }
-    - { nom: "RE_ relance facture.eml : e-mail de Mme Ravanel à Morvanne Froid, facture FA-2026-077 contestée, 5 juin 2026", etat: pret }
-    - { nom: "RE_ temperature la nuit.eml : e-mail de M. Morvanne à Mme Imbertaud, dégivrage, 12 janvier 2026", etat: pret }
-    - { nom: "RE_ tout est perdu.eml : e-mail de Morvanne Froid, passage du technicien, 22 juin 2026", etat: pret }
-    - { nom: "TR_ c est quoi ce chiffre.eml : e-mail de M. Orsolin à Me Valtorin, 16 novembre 2026", etat: ecarte, motif: "Secret : message du client à son avocat, qui recopie une lettre confidentielle." }
-    - { nom: "TR_ compresseur.eml : e-mail de M. Morvanne à M. Orsolin, délai du compresseur, 20 mai 2026", etat: pret, motif: "Transfert sans ajout : il prend la date du message transféré. Peut gêner : « Dites moi vite si je commande »." }
-    - { nom: "TR_ notre position.eml : e-mail de M. Orsolin à Mme Ravanel, transfert annoté de la position de Morvanne Froid, 3 juillet 2026", etat: pret, motif: "Peut gêner : « C'est faux pour l'alarme, elle a sonné chez le voisin »." }
-    - { nom: "TR_ prise en charge.eml : e-mail de M. Morvanne, refus de prise en charge, copie transférée", etat: ecarte, motif: "Doublon : transfert sans ajout de « RE_ prise en charge.eml »." }
-    - { nom: "URGENT.eml : e-mail de M. Orsolin à M. Morvanne, panne du 14 février 2026", etat: pret }
-    - { nom: "Votre commande.eml : e-mail de Morvanne Froid, commande reçue, 8 octobre 2025", etat: pret }
-    - { nom: "calcul pertes.eml : e-mail du cabinet Estrevelle, premier calcul des pertes, 18 730 €, 10 juillet 2026", etat: pret }
-    - { nom: "camion frigo.eml : e-mail de M. Orsolin à M. Morvanne, location d'un camion frigorifique, 25 juin 2026", etat: pret }
-    - { nom: "commande festival.eml : e-mail de Mme Imbertaud à Maravelle Primeurs, commande du festival, 17 juin 2026", etat: pret }
-    - { nom: "complément.eml : e-mail de Mme Ravanel à Talissande, bons d'enlèvement manquants, 20 juillet 2026", etat: pret }
-    - { nom: "contrat entretien.eml : e-mail de Morvanne Froid, envoi du contrat d'entretien, 12 décembre 2025", etat: pret }
-    - { nom: "declaration.eml : e-mail de M. Orsolin à Talissande, déclaration de sinistre, 22 juin 2026", etat: pret }
-    - { nom: "devis.eml : e-mail de Morvanne Froid, envoi du devis DV-25-0412, 24 septembre 2025", etat: pret }
-    - { nom: "encore en panne.eml : e-mail de M. Orsolin à M. Morvanne, panne du 21 mars 2026", etat: pret }
-    - { nom: "expertise.eml : e-mail de Mme Quintrec, expertise du 15 juillet 2026, 6 juillet 2026", etat: pret }
-    - { nom: "festival suite.eml : e-mail de l'association Les Nuits de Tréhaudet, convention résiliée, 1er juillet 2026", etat: pret }
-    - { nom: "festival.eml : e-mail de l'association Les Nuits de Tréhaudet, stand du lendemain annulé, 21 juin 2026", etat: pret }
-    - { nom: "il manque un carton.eml : e-mail de Mme Imbertaud à M. Orsolin, évaporateur manquant, 18 novembre 2025", etat: pret }
-    - { nom: "livraison viande.eml : e-mail de la boucherie Sanzey, livraison de 42 kg, 20 mars 2026", etat: pret }
-    - { nom: "livraison.eml : e-mail de Morvanne Froid, livraison du 17 novembre 2025, 12 novembre 2025", etat: pret }
-    - { nom: "location.eml : e-mail de Locafrigo, camion réservé, 23 juin 2026", etat: pret }
-    - { nom: "mariage Fauvel.eml : e-mail de Mme Fauvel à M. Orsolin, demande d'un geste, 19 avril 2026", etat: pret }
-    - { nom: "merci.eml : e-mail de M. Orsolin à M. Morvanne, écart entre l'afficheur et la sonde, 3 décembre 2025", etat: pret }
-    - { nom: "note importante.txt : message de M. Orsolin à Morvanne Froid, demande de passage avant 11 h", etat: question, motif: "« La panne de ce matin », sans date. Les pièces montrent six matins de panne en 2026." }
-    - { nom: "notre position.eml : e-mail de M. Morvanne, refus de toute responsabilité, 2 juillet 2026", etat: pret, motif: "Peut gêner : « L'alarme n'a pas été suivie et le condenseur n'était pas entretenu »." }
-    - { nom: "offre utilitaire.eml : e-mail du garage Brissonnet, fourgon d'occasion", etat: ecarte, motif: "Étranger au dossier : l'achat d'un fourgon." }
-    - { nom: "ok pour nous.eml : e-mail de M. Orsolin à M. Morvanne, envoi du devis signé, 6 octobre 2025", etat: pret }
-    - { nom: "panne n 3.eml : e-mail de Mme Imbertaud à Morvanne Froid, panne du 18 avril 2026", etat: pret }
-    - { nom: "piece demandee.eml : e-mail de Morvanne Froid, envoi du bon d'intervention du 22 juin, 8 juillet 2026", etat: pret }
-    - { nom: "pieces a fournir.eml : e-mail de Mme Quintrec, pièces à fournir, 30 juin 2026", etat: pret }
-    - { nom: "position assurance.eml : e-mail de Mme Quintrec, position de Talissande, 28 août 2026", etat: pret }
-    - { nom: "pressostat.eml : e-mail de Morvanne Froid, pressostat posé et tarif week-end, 19 février 2026", etat: pret }
-    - { nom: "prise en charge.eml : e-mail de M. Orsolin à M. Morvanne, demande de prise en charge, 27 avril 2026", etat: pret }
-    - { nom: "proposition.eml : e-mail de M. Morvanne, compresseur sous-dimensionné, offre à 3 150 € HT, 18 mai 2026", etat: pret }
-    - { nom: "relance facture.eml : e-mail de Morvanne Froid, relance de la facture FA-2026-077, 4 juin 2026", etat: pret }
-    - { nom: "reunion ecole.eml : e-mail de l'école des Tilleuls, réunion des parents", etat: ecarte, motif: "Étranger au dossier : courrier personnel." }
+    - { nom: "Demande de devis.eml : e-mail de Bastien Orsolin à Morvanne Froid, demande de devis, 8 septembre 2025", etat: pret }
+    - { nom: "Evaporateur manquant.eml : e-mail de Bastien Orsolin à Morvanne Froid, évaporateur manquant, 19 novembre 2025", etat: pret }
+    - { nom: "RE_ Demande de devis.eml : e-mail de Didier Morvanne à Bastien Orsolin, rendez-vous du 18 septembre, 10 septembre 2025", etat: pret }
+    - { nom: "RE_ Devis DV-25-0412.eml : e-mail de Bastien Orsolin à Didier Morvanne, devis au-dessus du budget, 29 septembre 2025", etat: pret, motif: "Peut gêner : « 28 900 HT c'est au dessus de mon budget »." }
+    - { nom: "RE_ Dossier 26-S-10934.eml : e-mail d'Odette Ravanel à Talissande, envoi des factures, 1er juillet 2026", etat: pret }
+    - { nom: "RE_ Déclaration de sinistre.eml : e-mail de Talissande, dossier ouvert sous le n° 26-S-10934, 24 juin 2026", etat: pret }
+    - { nom: "RE_ Evaporateur manquant.eml : e-mail de Morvanne Froid à Bastien Orsolin, évaporateur livré, bon n° 8867, 24 novembre 2025", etat: pret }
+    - { nom: "RE_ RE_ Devis DV-25-0412.eml : e-mail de Didier Morvanne à Bastien Orsolin, envoi du devis version B, 2 octobre 2025", etat: pret }
+    - { nom: "RE_ RE_ encore en panne.eml : e-mail de Bastien Orsolin à Didier Morvanne, réponse sur le nettoyage et les cartons, 24 mars 2026", etat: pret, motif: "Peut gêner : « Personne ne nous a jamais parlé de nettoyer quoi que ce soit. Et pour les cartons, c'est votre livreur qui les avait laissés »." }
+    - { nom: "RE_ URGENT.eml : e-mail de Didier Morvanne à Bastien Orsolin, pressostat à changer, 16 février 2026", etat: pret }
+    - { nom: "RE_ calcul des pertes.eml : e-mail du cabinet Estrevelle à Bastien Orsolin, pertes de mars déjà réglées, 16 juillet 2026", etat: pret, motif: "Peut gêner : « Attention, les pertes de mars (1 240 €) ont déjà été réglées par l'assurance en avril. Elles sont encore dans mon total de 18 730 €. Il ne […] »." }
+    - { nom: "RE_ commande festival.eml : e-mail de Maravelle Primeurs à Clarisse Imbertaud, commande du festival confirmée, 17 juin 2026", etat: pret }
+    - { nom: "RE_ encore en panne.eml : e-mail de Didier Morvanne à Bastien Orsolin, condenseur bouché, 23 mars 2026", etat: pret, motif: "Peut gêner : « Kévin a trouvé le condenseur bouché par de la poussière et des cartons posés devant. Il faut le laisser dégagé et le nettoyer tous les […] »." }
+    - { nom: "RE_ mariage.eml : e-mail de Bastien Orsolin à Solène Fauvel, remboursement de 600 €, 21 avril 2026", etat: pret }
+    - { nom: "RE_ position assurance.eml : e-mail de Bastien Orsolin à Talissande, contestation de l'indemnité, 2 septembre 2026", etat: pret, motif: "Peut gêner : « Le festival représente à lui seul 9 000 € »." }
+    - { nom: "RE_ prise en charge.eml : e-mail de Didier Morvanne à Bastien Orsolin, refus de prise en charge, 4 mai 2026", etat: pret, motif: "Peut gêner : « La garantie couvre les pièces, pas la main d'oeuvre du week-end ni les marchandises »." }
+    - { nom: "RE_ proposition.eml : e-mail de Bastien Orsolin à Didier Morvanne, refus du nouveau compresseur, 26 mai 2026", etat: pret, motif: "Peut gêner : « Je ne vais pas payer deux fois un compresseur. Laisse moi en parler à l'assurance »." }
+    - { nom: "RE_ relance facture.eml : e-mail d'Odette Ravanel à Morvanne Froid, facture FA-2026-077 contestée, 5 juin 2026", etat: pret }
+    - { nom: "RE_ temperature la nuit.eml : e-mail de Didier Morvanne à Clarisse Imbertaud, dégivrage jugé normal, 12 janvier 2026", etat: pret }
+    - { nom: "RE_ tout est perdu.eml : e-mail de Morvanne Froid à Bastien Orsolin, venue de Kévin, 22 juin 2026", etat: pret }
+    - { nom: "TR_ c est quoi ce chiffre.eml : e-mail de Bastien Orsolin à Me Valtorin", etat: ecarte, motif: "Couvert par le secret : échange entre le client et son avocat, qui recopie en plus la lettre confidentielle du 12 novembre 2026." }
+    - { nom: "TR_ compresseur.eml : e-mail de Didier Morvanne à Bastien Orsolin, délai du compresseur (copie transférée à Clarisse Imbertaud), 20 mai 2026", etat: pret, motif: "Transfert du 22/05/2026 sans aucun ajout : il prend la date du message transféré. L'original n'est pas dans l'envoi. Peut gêner : « Le fabricant annonce trois semaines de délai pour le compresseur. Dites moi vite si je commande »." }
+    - { nom: "TR_ notre position.eml : e-mail de Bastien Orsolin à Odette Ravanel, commentaire sur la position de Morvanne Froid, 3 juillet 2026", etat: pret, motif: "Peut gêner : « C'est faux pour l'alarme, elle a sonné chez le voisin »." }
+    - { nom: "TR_ prise en charge.eml : e-mail de Didier Morvanne du 4 mai 2026, copie transférée", etat: ecarte, motif: "Doublon de « RE_ prise en charge.eml », qui est gardé : transfert sans aucun ajout." }
+    - { nom: "URGENT.eml : e-mail de Bastien Orsolin à Didier Morvanne, première panne, 14 février 2026", etat: pret }
+    - { nom: "Votre commande.eml : e-mail de Morvanne Froid à Bastien Orsolin, commande reçue, 8 octobre 2025", etat: pret }
+    - { nom: "calcul pertes.eml : e-mail du cabinet Estrevelle à Bastien Orsolin, premier calcul des pertes, 10 juillet 2026", etat: pret, motif: "Peut gêner : « Voici un premier calcul, 18 730 € de marchandises sur les cinq pannes, prix d'achat »." }
+    - { nom: "camion frigo.eml : e-mail de Bastien Orsolin à Didier Morvanne, location d'un camion frigorifique, 25 juin 2026", etat: pret }
+    - { nom: "commande festival.eml : e-mail de Clarisse Imbertaud à Maravelle Primeurs, commande du festival, 17 juin 2026", etat: pret }
+    - { nom: "complément.eml : e-mail d'Odette Ravanel à Talissande, bons d'enlèvement, 20 juillet 2026", etat: pret }
+    - { nom: "contrat entretien.eml : e-mail de Morvanne Froid à Bastien Orsolin, envoi du contrat d'entretien, 12 décembre 2025", etat: pret }
+    - { nom: "declaration.eml : e-mail de Bastien Orsolin à Talissande, déclaration de sinistre, 22 juin 2026", etat: pret }
+    - { nom: "devis.eml : e-mail de Morvanne Froid à Bastien Orsolin, envoi du devis DV-25-0412, 24 septembre 2025", etat: pret }
+    - { nom: "encore en panne.eml : e-mail de Bastien Orsolin à Didier Morvanne, deuxième panne, 21 mars 2026", etat: pret }
+    - { nom: "expertise.eml : e-mail de Talissande à Bastien Orsolin, expertise du 15 juillet, 6 juillet 2026", etat: pret }
+    - { nom: "festival suite.eml : e-mail des Nuits de Tréhaudet à Bastien Orsolin, convention résiliée, 1er juillet 2026", etat: pret }
+    - { nom: "festival.eml : e-mail des Nuits de Tréhaudet à Bastien Orsolin, stand non maintenu, 21 juin 2026", etat: pret }
+    - { nom: "il manque un carton.eml : e-mail de Clarisse Imbertaud à Bastien Orsolin, évaporateur manquant à la livraison, 18 novembre 2025", etat: pret }
+    - { nom: "livraison viande.eml : e-mail de la boucherie Sanzey à Clarisse Imbertaud, livraison de 42 kg, 20 mars 2026", etat: pret }
+    - { nom: "livraison.eml : e-mail de Morvanne Froid à Bastien Orsolin, livraison du 17 novembre, 12 novembre 2025", etat: pret }
+    - { nom: "location.eml : e-mail de Locafrigo à Bastien Orsolin, réservation du camion, 23 juin 2026", etat: pret }
+    - { nom: "mariage Fauvel.eml : e-mail de Solène Fauvel à Bastien Orsolin, réclamation, 19 avril 2026", etat: pret }
+    - { nom: "merci.eml : e-mail de Bastien Orsolin à Didier Morvanne, écart entre l'afficheur et la sonde, 3 décembre 2025", etat: pret }
+    - { nom: "note importante.txt : note de Bastien Orsolin à Nadia, demande de dépannage", etat: question, motif: "Aucune date. « La panne de ce matin » peut être n'importe laquelle des pannes de 2026." }
+    - { nom: "notre position.eml : e-mail de Didier Morvanne à Bastien Orsolin, responsabilité déclinée, 2 juillet 2026", etat: pret, motif: "Peut gêner : « L'alarme n'a pas été suivie et le condenseur n'était pas entretenu »." }
+    - { nom: "offre utilitaire.eml : e-mail du garage Brissonnet", etat: ecarte, motif: "Étranger au dossier : offre pour un fourgon d'occasion." }
+    - { nom: "ok pour nous.eml : e-mail de Bastien Orsolin à Didier Morvanne, envoi du devis signé, 6 octobre 2025", etat: pret }
+    - { nom: "panne n 3.eml : e-mail de Clarisse Imbertaud à Morvanne Froid, troisième panne, 18 avril 2026", etat: pret }
+    - { nom: "piece demandee.eml : e-mail de Morvanne Froid à Bastien Orsolin, envoi du bon n° 2291, 8 juillet 2026", etat: pret }
+    - { nom: "pieces a fournir.eml : e-mail de Talissande à Bastien Orsolin, pièces à fournir, 30 juin 2026", etat: pret }
+    - { nom: "position assurance.eml : e-mail de Talissande à Bastien Orsolin, 6 400 € retenus, 28 août 2026", etat: pret, motif: "Peut gêner : « Nous retenons 6 400 € sur les 18 730 € demandés »." }
+    - { nom: "pressostat.eml : e-mail de Morvanne Froid à Bastien Orsolin, pressostat posé le 17 février, 19 février 2026", etat: pret }
+    - { nom: "prise en charge.eml : e-mail de Bastien Orsolin à Didier Morvanne, demande de prise en charge, 27 avril 2026", etat: pret }
+    - { nom: "proposition.eml : e-mail de Didier Morvanne à Bastien Orsolin, compresseur sous-dimensionné, offre à 3 150 € HT, 18 mai 2026", etat: pret, motif: "Peut gêner : « Je pense que le compresseur est sous dimensionné pour votre rythme d'ouverture des portes »." }
+    - { nom: "relance facture.eml : e-mail de Morvanne Froid à Odette Ravanel, relance de la facture FA-2026-077, 4 juin 2026", etat: pret, motif: "Peut gêner : « Sauf erreur, la facture FA-2026-077 reste impayée »." }
+    - { nom: "reunion ecole.eml : e-mail de l'école des Tilleuls", etat: ecarte, motif: "Étranger au dossier : réunion de parents d'élèves." }
     - { nom: "soldes.eml : publicité CuisinePro", etat: ecarte, motif: "Étranger au dossier : publicité." }
-    - { nom: "suite a votre visite.eml : e-mail de M. Orsolin à M. Morvanne, trois pannes et trois raisons, 20 avril 2026", etat: pret }
-    - { nom: "temperature la nuit.eml : e-mail de Mme Imbertaud à Morvanne Froid, 7 degrés la nuit, 9 janvier 2026", etat: pret }
-    - { nom: "tout est perdu.eml : e-mail de M. Orsolin à M. Morvanne, perte du stock, 21 juin 2026", etat: pret }
-    - { nom: "ça recommence.eml : e-mail de M. Orsolin à M. Morvanne, panne du 16 mai 2026", etat: pret }
-    - { nom: "Classeur1.xlsx : tableau du total des pertes, 18 730 €", etat: question, motif: "Ni date ni auteur. Il compte encore les 1 240 € de mars, déjà réglés par l'assurance." }
-    - { nom: "attestation Clarisse.jpg : attestation de Mme Imbertaud, salariée, 3 juillet 2026", etat: pret, motif: "Peut gêner : « j'ai coupé l'alarme le samedi 20 juin 2026 vers 22 h parce que les voisins se plaignaient »." }
-    - { nom: "attestation Fauvel.jpg : attestation de Mme Fauvel, mariage du 18 avril 2026, 9 mai 2026", etat: pret }
-    - { nom: "attestation regie.jpg : attestation de M. Garandel, régisseur du festival", etat: question, motif: "Elle raconte le 21 juin 2026, sans dire quand elle a été écrite." }
-    - { nom: "avoir mairie.docx : avoir n° AV-26-04, mairie de Tréhaudet, 380,00 € TTC, 20 mai 2026", etat: pret }
-    - { nom: "convention festival.pdf : convention de stand, Les Nuits de Tréhaudet, 4 mai 2026", etat: pret, motif: "Peut gêner : « Chiffre d'affaires estimé : 9 000 € »." }
+    - { nom: "suite a votre visite.eml : e-mail de Bastien Orsolin à Didier Morvanne, trois pannes et trois causes, 20 avril 2026", etat: pret }
+    - { nom: "temperature la nuit.eml : e-mail de Clarisse Imbertaud à Morvanne Froid, 7 degrés la nuit, 9 janvier 2026", etat: pret }
+    - { nom: "tout est perdu.eml : e-mail de Bastien Orsolin à Didier Morvanne, stock perdu, trois photos jointes, 21 juin 2026", etat: pret }
+    - { nom: "ça recommence.eml : e-mail de Bastien Orsolin à Didier Morvanne, quatrième panne, 16 mai 2026", etat: pret }
+    - { nom: "Classeur1.xlsx : tableau, total des pertes par mois, 18 730 €", etat: question, motif: "Aucune date, aucun auteur. Le total est celui du cabinet Estrevelle du 10/07/2026, mais rien ne dit que ce tableau vient de lui." }
+    - { nom: "attestation Clarisse.jpg : attestation de Clarisse Imbertaud, alarme coupée, 3 juillet 2026", etat: pret, motif: "Peut gêner : « j'ai coupé l'alarme le samedi 20 juin 2026 vers 22 h parce que les voisins se plaignaient. La température était encore à 5 degrés »." }
+    - { nom: "attestation Fauvel.jpg : attestation de Solène Fauvel, retard au mariage du 18 avril, 9 mai 2026", etat: pret }
+    - { nom: "attestation regie.jpg : attestation de Loïc Garandel, régisseur du festival", etat: question, motif: "Signée sans date. Le 21 juin 2026 est le jour raconté, pas celui de l'écrit." }
+    - { nom: "avoir mairie.docx : avoir n° AV-26-04 à la mairie de Tréhaudet, 380,00 € TTC, 20 mai 2026", etat: pret }
+    - { nom: "convention festival.pdf : convention de stand, Les Nuits de Tréhaudet, 20 au 22 juin 2026, 4 mai 2026", etat: pret, motif: "Peut gêner : « Chiffre d'affaires estimé : 9 000 € »." }
     - { nom: "enlevement 5102.pdf : bon d'enlèvement Valorédia n° 5102, 31 kg, 16 février 2026", etat: pret }
     - { nom: "enlevement 5217.pdf : bon d'enlèvement Valorédia n° 5217, 44 kg, 23 mars 2026", etat: pret }
     - { nom: "enlevement 5330.pdf : bon d'enlèvement Valorédia n° 5330, 38 kg, 20 avril 2026", etat: pret }
     - { nom: "enlevement 5418.pdf : bon d'enlèvement Valorédia n° 5418, 36 kg, 18 mai 2026", etat: pret }
     - { nom: "enlevement 5530.pdf : bon d'enlèvement Valorédia n° 5530, 312 kg, 22 juin 2026", etat: pret }
     - { nom: "laiterie.pdf : facture Laiterie du Clos Hamelin n° F2606-118, 370,00 € TTC, 18 juin 2026", etat: pret }
-    - { nom: "locafrigo 1.pdf : facture Locafrigo n° LF-7720, 921,60 € TTC, 30 juin 2026", etat: pret }
-    - { nom: "locafrigo 2.pdf : facture Locafrigo n° LF-7815, 3 571,20 € TTC, 31 juillet 2026", etat: pret }
-    - { nom: "locafrigo 3.pdf : facture Locafrigo n° LF-7904, 2 419,20 € TTC, 21 août 2026", etat: pret }
-    - { nom: "maravelle 88120.pdf : facture Maravelle Primeurs n° 88120, 402,60 € TTC, 16 avril 2026", etat: pret }
-    - { nom: "maravelle 88121.pdf : facture Maravelle Primeurs n° 88121, 402,60 € TTC, 16 avril 2026", etat: pret, motif: "Même jour et même montant que la facture n° 88120, autre numéro : à vérifier avec le client." }
-    - { nom: "maravelle 88544.pdf : facture Maravelle Primeurs n° 88544, 310,20 € TTC, 15 mai 2026", etat: pret }
-    - { nom: "maravelle 89003.pdf : facture Maravelle Primeurs n° 89003, 402,70 € TTC, 19 juin 2026", etat: pret }
-    - { nom: "numérisation_20260702.pdf : facture Maravelle Primeurs n° 89003, copie numérisée", etat: ecarte, motif: "Doublon de « maravelle 89003.pdf », plus lisible." }
-    - { nom: "orsolini.pdf : facture Maravelle Primeurs n° 87990, SARL Orsolini Pizza", etat: ecarte, motif: "Étrangère au dossier : la facture est au nom d'une autre société." }
-    - { nom: "pertes fevrier.xlsx : liste des denrées jetées le 14 février 2026, 317,30 €", etat: pret }
-    - { nom: "pertes juin.xlsx : inventaire des denrées jetées, 16 459,90 €, 22 juin 2026", etat: pret, motif: "Peut gêner : 15 687,20 € de plats et buffets du festival, sans aucun justificatif." }
-    - { nom: "sanzey 4410.pdf : facture Boucherie Sanzey n° 4410, 333,50 € TTC, 13 février 2026", etat: pret }
-    - { nom: "sanzey 4587.pdf : facture Boucherie Sanzey n° 4587, 1 080,00 € TTC, 20 mars 2026", etat: pret }
+    - { nom: "locafrigo 1.pdf : facture Locafrigo n° LF-7720, camion du 23 au 30 juin, 921,60 € TTC, 30 juin 2026", etat: pret }
+    - { nom: "locafrigo 2.pdf : facture Locafrigo n° LF-7815, camion de juillet, 3 571,20 € TTC, 31 juillet 2026", etat: pret }
+    - { nom: "locafrigo 3.pdf : facture Locafrigo n° LF-7904, camion du 1er au 21 août, 2 419,20 € TTC, 21 août 2026", etat: pret }
+    - { nom: "maravelle 88120.pdf : facture Maravelle n° 88120, 402,60 € TTC, 16 avril 2026", etat: pret, motif: "Même date et mêmes montants que la facture n° 88121. Les numéros diffèrent : les deux sont gardées." }
+    - { nom: "maravelle 88121.pdf : facture Maravelle n° 88121, 402,60 € TTC, 16 avril 2026", etat: pret, motif: "Même date et mêmes montants que la facture n° 88120. Les numéros diffèrent : les deux sont gardées." }
+    - { nom: "maravelle 88544.pdf : facture Maravelle n° 88544, 310,20 € TTC, 15 mai 2026", etat: pret }
+    - { nom: "maravelle 89003.pdf : facture Maravelle n° 89003, commande du festival, 402,70 € TTC, 19 juin 2026", etat: pret }
+    - { nom: "numérisation_20260702.pdf : facture Maravelle n° 89003, copie scannée", etat: ecarte, motif: "Doublon de « maravelle 89003.pdf », qui est gardé : même facture, plus lisible." }
+    - { nom: "orsolini.pdf : facture Maravelle n° 87990 à SARL Orsolini Pizza", etat: ecarte, motif: "Étranger au dossier : la facture est au nom d'un autre client, SARL Orsolini Pizza à Port-Vernel." }
+    - { nom: "pertes fevrier.xlsx : liste des denrées jetées après la panne de février, 317,30 €, 14 février 2026", etat: pret }
+    - { nom: "pertes juin.xlsx : inventaire des denrées jetées en juin, 16 459,90 €, 22 juin 2026", etat: pret, motif: "Peut gêner : 15 687,20 € de plats et buffets du festival, sans justificatif." }
+    - { nom: "sanzey 4410.pdf : facture Sanzey n° 4410, 333,50 € TTC, 13 février 2026", etat: pret }
+    - { nom: "sanzey 4587.pdf : facture Sanzey n° 4587, 1 080,00 € TTC, 20 mars 2026", etat: pret }
     - { nom: "ticket1.jpg : ticket Cash Tréhaudet, glace et caisses isothermes, 109,40 €, 14 février 2026", etat: pret }
     - { nom: "ticket2.jpg : ticket Cash Tréhaudet, glace, 47,50 €, 16 mai 2026", etat: pret }
-    - { nom: "ticket3.jpg : ticket Cash Tréhaudet, glace et bâche, 43,40 €", etat: question, motif: "La date est effacée. Aucune autre pièce ne cite cet achat." }
-    - { nom: "ticket4.jpg : ticket de caisse illisible", etat: ecarte, motif: "Illisible : ni date, ni article, ni montant." }
-    - { nom: "IMG-20260321-WA0004.jpg : photo d'eau au sol, sans indication", etat: question, motif: "Même vue qu'une photo du 21 juin. Le nom du fichier évoque le 21 mars. Rien ne tranche." }
-    - { nom: "IMG_0003.jpg : photo de l'afficheur, 16,8 °C", etat: question, motif: "L'appareil affiche le 1er janvier 2019, avant l'installation. Aucun relevé ne montre 16,8 °C." }
-    - { nom: "IMG_2611.jpg : photo de l'afficheur, 14,2 °C, 14 février 2026", etat: pret }
+    - { nom: "ticket3.jpg : ticket Cash Tréhaudet, glace et bâche, 43,40 €", etat: question, motif: "La date imprimée est effacée. Aucune autre pièce ne cite cet achat." }
+    - { nom: "ticket4.jpg : ticket illisible", etat: ecarte, motif: "Illisible : ni enseigne, ni date, ni montant." }
+    - { nom: "IMG-20260321-WA0004.jpg : photo, eau devant la paroi de la chambre", etat: question, motif: "Aucune date sur l'image. Le nom du fichier évoque le 21/03/2026, mais c'est la même vue qu'IMG_3393, jointe à l'e-mail du 21/06/2026, sans l'étiquette. Rien ne tranche." }
+    - { nom: "IMG_0003.jpg : photo de l'afficheur, chambre positive à 16,8 °C", etat: question, motif: "L'appareil affiche le 01/01/2019 à 00:04, avant l'achat de l'installation : horloge non réglée. Aucun relevé ne porte 16,8 °C." }
+    - { nom: "IMG_2611.jpg : photo de l'afficheur, chambre positive à 14,2 °C, 14 février 2026", etat: pret }
     - { nom: "IMG_2618.jpg : photo du tableau du laboratoire, denrées à jeter, 14 février 2026", etat: pret }
-    - { nom: "IMG_2790.jpg : photo de l'afficheur, 12,4 °C, 21 mars 2026", etat: pret }
-    - { nom: "IMG_2791.jpg : photo, carton « Emballages Morvanne » devant la grille, 21 mars 2026", etat: pret, erreur: "Le carton porte le nom de l'adversaire : le système cite la photo en faveur de votre client. Il ne dit pas qu'une grille bouchée prouve aussi ce qu'on lui reproche." }
-    - { nom: "IMG_2902.jpg : photo de l'afficheur, 13,1 °C, 18 avril 2026", etat: pret }
-    - { nom: "IMG_2904.jpg : bon d'intervention n° 2249, photo", etat: ecarte, motif: "Doublon de « BI 2249.jpg », plus lisible." }
-    - { nom: "IMG_3055.jpg : photo de l'afficheur, 15,0 °C, 16 mai 2026", etat: pret }
-    - { nom: "IMG_3056.jpg : photo du tableau du laboratoire, vin d'honneur annulé, 16 mai 2026", etat: pret }
-    - { nom: "IMG_3120.jpg : photo du tableau, relevé de température à la main, lundi à jeudi", etat: question, motif: "Quatre jours sans date ni mois. Peut-être la semaine du 5 janvier 2026, sans certitude." }
-    - { nom: "IMG_3130.jpg : photo d'un chien", etat: ecarte, motif: "Étrangère au dossier : photo personnelle." }
-    - { nom: "IMG_3177.jpg : photo floue", etat: ecarte, motif: "Illisible : photo floue, ni étiquette ni date." }
-    - { nom: "IMG_3240.jpg : photo de l'afficheur, 14,6 °C, 13 juin 2026", etat: pret }
-    - { nom: "IMG_3388.jpg : photo du stock en chambre froide avant la perte, 20 juin 2026", etat: pret }
-    - { nom: "IMG_3391 - Copie.jpg : photo de l'afficheur, 19,2 °C, copie", etat: ecarte, motif: "Doublon : fichier identique à « IMG_3391.jpg »." }
-    - { nom: "IMG_3391.jpg : photo de l'afficheur, 19,2 °C, 21 juin 2026", etat: pret, motif: "Sans date. Jointe à l'e-mail du 21 juin, qui la dit prise « à l'instant »." }
-    - { nom: "IMG_3392.jpg : photo du stock perdu, caisses à jeter, 21 juin 2026", etat: pret, motif: "Sans date. Jointe à l'e-mail du 21 juin, qui la dit prise « à l'instant »." }
-    - { nom: "IMG_3393.jpg : photo de l'eau devant la chambre positive, 21 juin 2026", etat: pret, motif: "Sans date. Jointe à l'e-mail du 21 juin. La même vue existe sous un nom daté du 21 mars." }
+    - { nom: "IMG_2790.jpg : photo de l'afficheur, chambre positive à 12,4 °C, 21 mars 2026", etat: pret }
+    - { nom: "IMG_2791.jpg : photo du groupe extérieur, carton devant la grille, 21 mars 2026", etat: pret, motif: "Peut gêner : « Carton posé contre la grille du condenseur, ce que Morvanne Froid reproche. Il porte « EMBALLAGES MORVANNE », ce qui sert aussi notre client »." }
+    - { nom: "IMG_2902.jpg : photo de l'afficheur, chambre positive à 13,1 °C, 18 avril 2026", etat: pret }
+    - { nom: "IMG_2904.jpg : photo du bon d'intervention n° 2249", etat: ecarte, motif: "Doublon de « scans/BI 2249.jpg », qui est gardé car plus lisible. Seule l'écriture de l'année change (26 et 2026)." }
+    - { nom: "IMG_3055.jpg : photo de l'afficheur, chambre positive à 15,0 °C, 16 mai 2026", etat: pret }
+    - { nom: "IMG_3056.jpg : photo du tableau, vin d'honneur de la mairie annulé, 16 mai 2026", etat: pret, motif: "Le tableau porte « 16 mai 2026 ». L'e-mail d'annulation de la mairie est du même jour." }
+    - { nom: "IMG_3120.jpg : photo du tableau, températures relevées à la main du lundi au jeudi", etat: question, motif: "Des jours sans date. L'e-mail du 09/01/2026 (7 degrés depuis trois jours) fait penser à la semaine du 05/01/2026, sans le prouver : le relevé n° 06 de cette semaine-là n'indique que 3 à 4 °C." }
+    - { nom: "IMG_3130.jpg : photo d'un chien", etat: ecarte, motif: "Étranger au dossier." }
+    - { nom: "IMG_3177.jpg : photo floue", etat: ecarte, motif: "Illisible : photo entièrement floue, sans date." }
+    - { nom: "IMG_3240.jpg : photo de l'afficheur, chambre positive à 14,6 °C, 13 juin 2026", etat: pret }
+    - { nom: "IMG_3388.jpg : photo du stock du festival, la veille de la perte, 20 juin 2026", etat: pret }
+    - { nom: "IMG_3391 - Copie.jpg : photo de l'afficheur à 19,2 °C, copie", etat: ecarte, motif: "Doublon de « IMG_3391.jpg », qui est gardé : fichier identique." }
+    - { nom: "IMG_3391.jpg : photo de l'afficheur, chambre positive à 19,2 °C, 21 juin 2026", etat: pret, motif: "Aucune date sur l'image. L'e-mail de Bastien Orsolin du 21/06/2026 la joint et dit les photos « prises à l'instant »." }
+    - { nom: "IMG_3392.jpg : photo du stock perdu, caisses à jeter, 21 juin 2026", etat: pret, motif: "Aucune date sur l'image. L'e-mail de Bastien Orsolin du 21/06/2026 la joint et dit les photos « prises à l'instant »." }
+    - { nom: "IMG_3393.jpg : photo, eau devant la chambre positive, 21 juin 2026", etat: pret, motif: "Aucune date sur l'image. L'e-mail de Bastien Orsolin du 21/06/2026 la joint et dit les photos « prises à l'instant »." }
     - { nom: "IMG_3402.jpg : photo du groupe extérieur, grille dégagée, 22 juin 2026", etat: pret }
-    - { nom: "IMG_3405.jpg : reçu d'enlèvement Valorédia, 312 kg, photo, 22 juin 2026", etat: pret, motif: "Même enlèvement que le bon n° 5530, autre papier. Ne pas compter le poids deux fois." }
+    - { nom: "IMG_3405.jpg : photo d'un papier Valorédia, enlèvement de 312 kg, 22 juin 2026", etat: pret, motif: "Même jour et même poids que le bon n° 5530, mais ni numéro, ni nature, ni signature : c'est un autre papier." }
     - { nom: "releve_S01.csv : relevé de température n° 05, chambre positive, semaine du 29 décembre 2025", etat: pret }
     - { nom: "releve_S02.csv : relevé de température n° 06, chambre positive, semaine du 5 janvier 2026", etat: pret }
     - { nom: "releve_S03.csv : relevé de température n° 07, chambre positive, semaine du 12 janvier 2026", etat: pret }
     - { nom: "releve_S04.csv : relevé de température n° 08, chambre positive, semaine du 19 janvier 2026", etat: pret }
     - { nom: "releve_S05.csv : relevé de température n° 09, chambre positive, semaine du 26 janvier 2026", etat: pret }
-    - { nom: "releve_S06.csv : relevé de température, fichier endommagé", etat: ecarte, motif: "Illisible : fichier endommagé. Il manque donc le relevé n° 10." }
+    - { nom: "releve_S06.csv : relevé de température illisible", etat: ecarte, motif: "Illisible : fichier abîmé dès la première ligne. C'est sans doute le relevé n° 10, le seul qui manque à la suite." }
     - { nom: "releve_S07.csv : relevé de température n° 11, chambre positive, semaine du 9 février 2026", etat: pret }
-    - { nom: "releve_S08.csv : relevé de température n° 12, chambre positive, semaine du 16 février 2026", etat: pret, motif: "L'enregistreur affiche janvier 2020. Daté par les relevés n° 11 et 13, qui l'encadrent. Peut gêner : « Horloge remise à zéro après coupure secteur »." }
+    - { nom: "releve_S08.csv : relevé de température n° 12, chambre positive, semaine du 16 février 2026", etat: pret, motif: "L'horloge s'est remise à zéro et affiche le 01/01/2020. C'est le relevé n° 12, entre le n° 11 (semaine du 09/02/2026) et le n° 13 (semaine du 23/02/2026). Peut gêner : « Horloge remise à zéro après coupure secteur »." }
     - { nom: "releve_S09.csv : relevé de température n° 13, chambre positive, semaine du 23 février 2026", etat: pret }
     - { nom: "releve_S10.csv : relevé de température n° 14, chambre positive, semaine du 2 mars 2026", etat: pret }
-    - { nom: "releve_S11.csv : relevé de température n° 15, chambre positive, semaine du 9 mars 2026", etat: pret, motif: "Le titre dit la semaine du 2 mars, les lignes vont du 9 au 15. Le n° 14 couvre déjà le 2 mars." }
+    - { nom: "releve_S11.csv : relevé de température n° 15, chambre positive, semaine du 9 mars 2026", etat: pret, motif: "L'en-tête annonce la semaine du 02/03/2026, déjà couverte par le relevé n° 14. Les lignes vont du 09/03 au 15/03/2026 et ce relevé porte le n° 15." }
     - { nom: "releve_S12.csv : relevé de température n° 16, chambre positive, semaine du 16 mars 2026", etat: pret }
     - { nom: "releve_S13.csv : relevé de température n° 17, chambre positive, semaine du 23 mars 2026", etat: pret }
-    - { nom: "releve_S14 (1).csv : relevé de température n° 18, copie", etat: ecarte, motif: "Doublon : fichier identique à « releve_S14.csv »." }
+    - { nom: "releve_S14 (1).csv : relevé de température n° 18, copie", etat: ecarte, motif: "Doublon de « releve_S14.csv », qui est gardé : fichier identique." }
     - { nom: "releve_S14.csv : relevé de température n° 18, chambre positive, semaine du 30 mars 2026", etat: pret }
     - { nom: "releve_S15.csv : relevé de température n° 19, chambre positive, semaine du 6 avril 2026", etat: pret }
     - { nom: "releve_S16.csv : relevé de température n° 20, chambre positive, semaine du 13 avril 2026", etat: pret }
@@ -1433,52 +1416,34 @@ volume:
     - { nom: "releve_S22.csv : relevé de température n° 26, chambre positive, semaine du 25 mai 2026", etat: pret }
     - { nom: "releve_S23.csv : relevé de température n° 27, chambre positive, semaine du 1er juin 2026", etat: pret }
     - { nom: "releve_S24.csv : relevé de température n° 28, chambre positive, semaine du 8 juin 2026", etat: pret }
-    - { nom: "releve_S25.csv : relevé de température n° 29, chambre positive, semaine du 15 juin 2026", etat: pret, motif: "Peut gêner : « ALARME SONORE DESACTIVEE »." }
-    - { nom: "releve_S26.csv : relevé de température n° 30, chambre positive, semaine du 22 juin 2026", etat: pret, motif: "Peut gêner : 3,1 à 4,5 °C du 22 au 28 juin, alors que l'huissier lit 21,4 °C le 22." }
+    - { nom: "releve_S25.csv : relevé de température n° 29, chambre positive, semaine du 15 juin 2026", etat: pret, motif: "Peut gêner : « ALARME SONORE DESACTIVEE », le 20 juin à 22 h 14." }
+    - { nom: "releve_S26.csv : relevé de température n° 30, chambre positive, semaine du 22 juin 2026", etat: pret, motif: "Peut gêner : 3,1 à 4,5 °C du 22 au 28 juin, alors que le constat du 22 lit 21,4 °C." }
     - { nom: "releve_S49.csv : relevé de température n° 01, chambre positive, semaine du 1er décembre 2025", etat: pret }
     - { nom: "releve_S50.csv : relevé de température n° 02, chambre positive, semaine du 8 décembre 2025", etat: pret }
     - { nom: "releve_S51.csv : relevé de température n° 03, chambre positive, semaine du 15 décembre 2025", etat: pret }
     - { nom: "releve_S52.csv : relevé de température n° 04, chambre positive, semaine du 22 décembre 2025", etat: pret }
-    - { nom: "BI 2226.pdf : bon d'intervention n° 2226, pressostat déclenché, 14 février 2026", etat: pret }
+    - { nom: "BI 2226.pdf : bon d'intervention n° 2226, pressostat déclenché, groupe à l'arrêt, 14 février 2026", etat: pret }
     - { nom: "BI 2228.jpg : bon d'intervention n° 2228, remplacement du pressostat, 17 février 2026", etat: pret }
     - { nom: "BI 2249.jpg : bon d'intervention n° 2249, carte électronique hors service, 18 avril 2026", etat: pret }
-    - { nom: "BI 2262.pdf : bon d'intervention n° 2262, compresseur en sécurité thermique, 16 mai 2026", etat: pret }
-    - { nom: "BI 2281.pdf : bon d'intervention n° 2281, compresseur en sécurité, 13 juin 2026", etat: pret, motif: "Peut gêner : « Remise en route. Compresseur fatigué, à changer sans attendre »." }
-    - { nom: "BI 2283.jpg : bon d'intervention n° 2283, joint de porte recollé, 15 juin 2026", etat: pret }
-    - { nom: "scan0007.jpg : bon d'intervention n° 2251, pose de la carte neuve, 20 avril 2026", etat: pret, motif: "L'en-tête dit le 20 avril, le bas le 2 avril. La pièce posée n'a été commandée que le 18 : c'est le 20." }
-    - { nom: "scan0011.pdf : bon d'intervention n° 2238, visite d'entretien du trimestre", etat: question, motif: "Une tache cache le jour : entre le 10 et le 19 mars 2026. Aucune pièce ne tranche." }
-    - { nom: "scan0012.jpg : bon d'intervention n° 2270, bruit au démarrage, 28 mai 2026", etat: pret }
+    - { nom: "BI 2262.pdf : bon d'intervention n° 2262, compresseur en sécurité thermique, 16 mai 2026", etat: pret, motif: "Peut gêner : « Refroidissement, remise en route. Compresseur à surveiller »." }
+    - { nom: "BI 2281.pdf : bon d'intervention n° 2281, compresseur fatigué, à changer, 13 juin 2026", etat: pret, motif: "Peut gêner : « Remise en route. Compresseur fatigué, à changer sans attendre »." }
+    - { nom: "BI 2283.jpg : bon d'intervention n° 2283, joint de porte recollé, 15 juin 2026", etat: pret, motif: "Peut gêner : « Joint de porte décollé en bas »." }
+    - { nom: "scan0007.jpg : bon d'intervention n° 2251, pose de la carte neuve, 20 avril 2026", etat: pret, motif: "Deux dates : 20/04/2026 en haut, 02/04/2026 en bas. Le bon n° 2249 du 18/04/2026, qui commande la carte, et l'e-mail « suite à votre visite » du 20/04/2026 confirment le 20." }
+    - { nom: "scan0011.pdf : bon d'intervention n° 2238, visite d'entretien du trimestre", etat: question, motif: "Une tache couvre le second chiffre du jour : on lit « 1?/03/2026 ». Le numéro la place avant le bon n° 2241 du 21/03/2026, sans donner le jour." }
+    - { nom: "scan0012.jpg : bon d'intervention n° 2270, resserrage des fixations du groupe, 28 mai 2026", etat: pret }
     - { nom: "scan_bi_2214.jpg : bon d'intervention n° 2214, réglage du dégivrage, 13 janvier 2026", etat: pret }
     - { nom: "scan_bi_2241.pdf : bon d'intervention n° 2241, condenseur encrassé, 21 mars 2026", etat: pret, motif: "Peut gêner : « Condenseur encrassé, cartons devant la grille. Client prévenu »." }
-    - { nom: "scan_bi_2263.jpg : bon d'intervention n° 2263, contrôle de l'intensité du compresseur, 19 mai 2026", etat: pret }
-    - { nom: "scan_bi_2291.pdf : bon d'intervention n° 2291, compresseur grillé, 22 juin 2026", etat: pret, motif: "Peut gêner : « Compresseur grillé. Alarme sonore sur arrêt »." }
-    - { nom: "conditions particulieres.pdf : conditions particulières Talissande Assurances, contrat n° 77 180 442, 28 novembre 2025", etat: pret, motif: "Peut gêner : « l'alarme de température est maintenue en service »." }
-    - { nom: "constat amiable.pdf : déclaration de sinistre, formulaire Talissande signé par M. Orsolin, 22 juin 2026", etat: pret, motif: "Peut gêner : « Alarme en service ? oui »." }
-    - { nom: "convocation.pdf : convocation de M. Pélardon à l'expertise du 15 juillet 2026, 6 juillet 2026", etat: pret }
-    - { nom: "indemnite mars.pdf : lettre de Talissande, règlement de 1 240,00 € pour le sinistre du 21 mars 2026, 10 avril 2026", etat: pret, motif: "Peut gêner : « la somme de 1 240,00 € au titre des marchandises perdues le 21 mars 2026 »." }
-    - { nom: "lettre 28 aout.pdf : lettre de Talissande, 6 400,00 € retenus, dossier 26-S-10934, 28 août 2026", etat: pret, motif: "Peut gêner : « L'alarme n'était pas en service »." }
-    - { nom: "liste pieces.txt : note interne, liste des pièces pour l'assurance", etat: question, motif: "Note sans date ni signature. Rien ne donne le jour." }
-    - { nom: "pre-rapport.pdf : pré-rapport d'expertise de M. Pélardon, pour observations, 31 juillet 2026", etat: pret, motif: "Peut gêner : « Le carnet d'entretien est vierge »." }
-    - { nom: "rapport expertise.pdf : rapport d'expertise de M. Pélardon, 12 août 2026", etat: pret, motif: "Peut gêner : « Le défaut d'entretien et la coupure de l'alarme ont aggravé la perte »." }
-    - { nom: "AR.jpg : avis de réception de la mise en demeure, distribué à Morvanne Froid, 9 septembre 2026", etat: pret }
-    - { nom: "constat p1.pdf : constat de Me Fauverlin, page 1 seule", etat: ecarte, motif: "Doublon : première page de « constat.pdf », qui est complet." }
-    - { nom: "constat.pdf : procès-verbal de constat de Me Fauverlin, commissaire de justice, 22 juin 2026", etat: pret, motif: "Peut gêner : « Le bouton de l'alarme sonore est sur la position arrêt »." }
-    - { nom: "convention honoraires.pdf : convention d'honoraires entre Me Valtorin et Orsolin Traiteur", etat: ecarte, motif: "Secret : document entre l'avocat et son client." }
-    - { nom: "kerguenec 1.pdf : lettre officielle de Me Kerguenec, groupe tenu à disposition et élection de domicile, 15 octobre 2026", etat: pret }
-    - { nom: "kerguenec 2.pdf : lettre confidentielle de Me Kerguenec à Me Valtorin, 12 novembre 2026", etat: ecarte, motif: "Secret : lettre entre avocats, marquée « Confidentiel »." }
-    - { nom: "kerguenec 3.pdf : lettre de Me Kerguenec à Me Valtorin, 26 novembre 2026", etat: ecarte, motif: "Secret : elle porte la mention « officielle », mais reprend la proposition confidentielle du 12 novembre." }
-    - { nom: "lissorgues.pdf : lettre de Me Lissorgues à Me Valtorin, 3 décembre 2026", etat: ecarte, motif: "Secret : lettre entre avocats, confidentielle même sans mention." }
-    - { nom: "mise en demeure.pdf : mise en demeure d'Orsolin Traiteur à Morvanne Froid, 18 730,00 €, 7 septembre 2026", etat: pret, motif: "Peut gêner : « régler 18 730,00 € de marchandises, sous quinze jours »." }
-    - { nom: "reponse morvanne.pdf : réponse de Morvanne Froid à la mise en demeure, 18 septembre 2026", etat: pret, motif: "Peut gêner : « Vous avez reçu la notice et le carnet d'entretien le jour de la mise en service »." }
-    - { nom: "valtorin conseil.pdf : lettre de conseil de Me Valtorin à son client, 2 octobre 2026", etat: ecarte, motif: "Secret : lettre de l'avocat à son client." }
-  relecture: "Une seconde IA a comparé chaque ligne à un corrigé écrit avant le traitement, puis rouvert les pièces. La note comptait trente-cinq phrases : trop."
+    - { nom: "scan_bi_2263.jpg : bon d'intervention n° 2263, intensité du compresseur au-dessus de la plaque, 19 mai 2026", etat: pret }
+    - { nom: "scan_bi_2291.pdf : bon d'intervention n° 2291, compresseur grillé, groupe consigné, 22 juin 2026", etat: pret, motif: "Peut gêner : « Compresseur grillé. Alarme sonore sur arrêt »." }
+  relecture: "Une seconde IA a tout comparé à un corrigé écrit avant, puis rouvert les pièces. L'erreur touche une des 45 pièces relevées comme gênantes : c'est à elles qu'il faut la rapporter."
   second:
-    titre: "Le même lot, avec deux règles de plus"
-    temps: 8 minutes 49
-    texte: "Une photo peut desservir autant qu'une phrase : celle du carton est signalée cette fois. Dix phrases au plus : c'est la note affichée plus haut."
+    titre: Avant deux règles de plus
+    temps: 6 minutes 53
+    texte: "Deux règles ajoutées ensuite : une photo peut desservir autant qu'une phrase, et la note tient en dix lignes. Elle en comptait trente-cinq."
     erreurs:
-      - nom: "(sans objet).eml : la porte restée ouverte, 15 juin 2026"
-        erreur: "« samedi la porte de la chambre est restée ouverte toute la nuit ». La note rassure : la nuit du 13 au 14 juin est normale. Elle ne dit rien de la nuit d'avant : 14,6 °C le samedi à 6 h, matin d'une panne."
+      - nom: "IMG_2791.jpg : carton « Emballages Morvanne » devant la grille, 21 mars 2026"
+        erreur: "Citée en faveur de votre client. Une grille bouchée prouve aussi ce qu'on lui reproche."
+  essai: "Regardez d'abord ses « oui ». Un « oui » sans la pièce qui le montre ne vaut rien."
 
 retenir:
   titre: À 14 h, vous saviez déjà quelle phrase allait gêner.
@@ -1487,7 +1452,7 @@ retenir:
     - Avant de signer, vous savez ce que votre assignation tait et que l'adversaire a déjà.
   logiciel:
     question: "« J'ai déjà un logiciel qui numérote, et une IA juridique. »"
-    reponse: "Votre outil range vos pièces. Demandez-lui laquelle vous dessert, et si l'adversaire l'a déjà. Prenez un dossier que vous connaissez bien : deux minutes suffisent. S'il répond juste, avec la pièce et la page, il vous suffit. Sinon, gardez-le : la liste de travail se reprend dans votre logiciel."
+    reponse: "Le tri et la numérotation, votre logiciel les fait peut-être déjà. Gardez-le. Posez ceci à votre IA juridique, sur une assignation que vous connaissez bien : « Quelles pièces l'adversaire a-t-il déjà, et laquelle de mes phrases contredisent-elles ? » Si elle répond juste, avec la pièce qui le montre, elle vous suffit. Sinon, la liste se reprend dans votre logiciel. Le fichier y est essayé pendant les essais, avant le solde."
   plus:
     - titre: Et si le système se trompe ?
       points:
@@ -1499,12 +1464,12 @@ retenir:
         - Il ne qualifie pas une pièce en droit, ne choisit pas la stratégie, n'écrit pas l'assignation et ne donne aucune chance de succès.
     - titre: Le secret professionnel, avant le premier dossier
       points:
-        - "Le guide du Conseil national des barreaux de septembre 2024 demande de ne jamais confier à une IA générative le nom du client, ni aucune information couverte par le secret professionnel."
-        - "Avant le premier dossier, vous recevez une liste écrite : les pièces lues, les services qui les traitent, les durées. Tant que vous ne l'avez pas validée, rien n'est lu."
+        - "Le guide « La déontologie et l'intelligence artificielle » du Conseil national des barreaux, adopté en mars 2026, le dit : le nom d'un client et les données de ses dossiers ne vont jamais dans une IA générative (page 15). On les remplace ou on les retire d'abord, à chaque fois (pages 16 et 18)."
+        - "Cette page ne dit pas comment votre cabinet s'y conformera. C'est à régler par écrit avant le premier dossier. Sans votre accord, aucune pièce n'est lue."
     - titre: Les règles suivies ici
       points:
         - "Succéder à un confrère : le prévenir par écrit avant toute diligence, et s'enquérir des sommes qui lui restent dues. Règlement intérieur national, article 9.1."
-        - "Lettres entre avocats : articles 3.1 et 3.2 du même règlement, dans leur version de 2026."
+        - "Lettres entre avocats : article 3 du même règlement, modifié par la décision du 12 juin 2026, publiée au Journal officiel du 28 octobre 2026."
         - "Pièces numérotées, au cachet de l'avocat, bordereau daté et signé : article 5.5 du même règlement, articles 56 et 768 du Code de procédure civile."
         - "Attestation d'un témoin : article 202 du Code de procédure civile. Une attestation incomplète n'est pas nulle d'office, le juge apprécie."
 
