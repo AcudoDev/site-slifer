@@ -12,7 +12,7 @@ partage:
 
 hero:
   titre: Votre client répond en vrac. Lundi, il reste quatre points.
-  texte: "Lundi 15 mars 2027, 8 h 40. Trente-deux paiements sans justificatif bloquent un dossier. Hier soir, sa réponse : « la 4 c'est l'essence, la 7 je sais plus », et vingt photos. Par le montant seul, 19 retrouvent une pièce. En lisant, 27 sont expliqués, et 689,18 € de TVA se débloquent."
+  texte: "Trente-deux paiements sans justificatif bloquent un dossier. Dimanche soir, sa réponse : « la 4 c'est l'essence, la 7 je sais plus », et vingt photos. Par le montant seul, 19 retrouvent une pièce. En lisant, 27 sont expliqués, et 689,18 € de TVA se débloquent."
   texte_court: "Trente-deux paiements bloquent un dossier. Sa réponse : « la 7 je sais plus », et vingt photos. Par le montant seul, 19 retrouvent une pièce. En lisant, 27 sont expliqués."
   bouton: Ouvrir ses réponses
   mention: Exemple fictif, inventé pour la démonstration
@@ -719,15 +719,15 @@ pieces:
 
 decision:
   titre: Quatre lignes ouvertes. L'une d'elles change le bilan.
-  texte: "Votre client a acheté un robot de tonte « pour le boulot », à tester avant d'en proposer. La facture est au nom de l'entreprise. La livraison et la pose sont chez lui."
+  texte: "Un robot de tonte « pour le boulot », dit votre client, à tester avant d'en proposer. Facturé à l'entreprise, livré et posé chez lui."
   doutes:
-    - texte: "Ligne 19 : un robot livré chez le gérant"
+    - texte: "Ligne 19 : le robot de tonte"
       montant: "2 388,00 €"
       fichier: IMG_3311.jpg
     - texte: "Ligne 24 : 282,00 € payés, 182,00 € facturés"
       montant: "100,00 €"
       fichier: IMG_3314.jpg
-    - texte: "Ligne 25 : deux jours de Yanis, ni facture ni bulletin à ce nom"
+    - texte: "Ligne 25 : deux jours de Yanis, sans facture ni bulletin"
       montant: "480,00 €"
       fichier: liste 471.xlsx
     - texte: "Ligne 30 : La Toupie, le cadeau du neveu ?"
@@ -737,30 +737,30 @@ decision:
   refus:
     choix: Et tout passer en charge, pour en finir ?
     raison: "Il dit lui-même que quatre de ces paiements sont pour lui. Et 100,00 € n'ont encore aucune explication. Aucun des trois choix ne passe tout en charge."
-  note: "Son message est prêt pour chaque choix. Une ligne est à vérifier avant : la 32, 57,00 € sans explication, classée à part sous votre seuil de 60 €. C'est peut-être elle, le cadeau du neveu."
+  note: "Ligne 32, 57,00 € sans explication : classée à part, sous votre seuil de 60 €. C'est peut-être elle, le cadeau du neveu."
   voir: Voir ce qui est prêt
   revenir: Revenir à la décision
   choix:
     - onglet: Demander
       choix: Je lui pose la question par écrit
-      effet: "Sa réponse restera au dossier. D'ici là, la ligne reste au 471."
+      effet: "Sa réponse restera au dossier. La ligne attend au 471."
       si: Si vous posez la question par écrit
       joint: poser la question par écrit
       titre: Votre client reçoit un seul message, en quatre points.
-      texte: "La question part datée et reste au dossier avec la réponse. En cas de litige, c'est au cabinet de montrer qu'il a réclamé la pièce."
+      texte: "La question part datée. En cas de litige, c'est au cabinet de montrer qu'il a réclamé la pièce."
       risque_titre: S'il ne répond qu'à moitié
-      risque: "Sa relance et votre feuille pour jeudi sont prêtes. S'il répond à tout, le 471 est vide."
-      principal: message-demander
-      autres: [message-court, partielle, ecritures, tableau, tva, traitement]
+      risque: "Sa relance est prête. S'il répond à tout, le 471 est vide."
+      principal: message-court
+      autres: [message-demander, partielle, ecritures, tableau, tva, traitement]
     - onglet: Son compte
       choix: "Je lui propose son compte courant d'associé"
-      effet: "S'il accepte, l'entreprise ne porte plus l'achat. Rien sans son accord."
+      effet: "S'il accepte, l'entreprise ne porte plus l'achat."
       si: Si vous proposez son compte courant d'associé
       joint: proposer de passer l'achat sur son compte courant d'associé
       titre: "S'il est d'accord, l'entreprise ne porte plus le doute."
       texte: "2 388,00 € passeraient sur son compte courant, sans charge ni reprise de TVA. Ce compte resterait en sa faveur : 1 102,53 €. Le message lui demande son accord, puis les trois autres points."
       risque_titre: Si le robot sert vraiment aux chantiers
-      risque: "Votre client vous le dira en répondant. L'achat s'inscrit alors en immobilisation. Ses 398,00 € de TVA attendent une preuve d'usage."
+      risque: "L'achat s'inscrit alors en immobilisation. Ses 398,00 € de TVA attendent une preuve d'usage."
       principal: message-compte
       autres: [compte, note, partielle, ecritures, tableau, tva]
     - onglet: Garder
@@ -778,8 +778,8 @@ decision:
 # Une ligne vide sépare deux paragraphes. « - » ou « 1. » : une liste. Quatre traits bas : un blanc à remplir.
 documents:
   - id: message-demander
-    nom: Le message, en quatre points
-    detail: Un e-mail, prêt à partir
+    nom: Le même message, par e-mail
+    detail: Avec les dates et ce qu'il doit envoyer
     a: Loïc Courtebise
     objet: "Vos paiements de 2026, quatre points avant mercredi 18 h"
     texte: |
@@ -802,7 +802,7 @@ documents:
         lignes:
           - { nom: "Leroynel, avant l'envoi", montant: "642,00 €", note: "À vérifier en banque : le système ne l'avait pas. Sans second paiement, écrivez « demandez un avoir à Leroynel »" }
   - id: message-court
-    nom: Le même message, pour son téléphone
+    nom: Le message, pour son téléphone
     detail: Quatre points, en quelques mots
     a: Loïc Courtebise
     texte: |
@@ -818,7 +818,10 @@ documents:
       Réponse avant mercredi 17 mars, 18 h, s'il vous plaît.
 
       Cabinet Aubrelin
-    groupes: *avant_envoi
+    groupes:
+      - titre: Ajouté en relisant
+        lignes:
+          - { nom: "Leroynel, avant l'envoi", note: "Vérifiez en banque si elle est payée. Le système n'avait que la liste du 471" }
   - id: message-compte
     nom: Le message, avec votre proposition
     detail: Il lui demande son accord pour le robot
@@ -863,7 +866,7 @@ documents:
     groupes: *avant_envoi
   - id: ecritures
     nom: Le fichier d'écritures
-    detail: "44 écritures équilibrées, à importer une fois validées"
+    detail: "44 écritures, à importer une fois validées"
     titre: Courtebise Paysage, écritures à importer
     sous_titre: "Débit 13 311,17 €, crédit 13 311,17 €. Au 471 restent les quatre lignes ouvertes, 3 224,90 €. Deux choix de ce cabinet, à remplacer par les vôtres. Toute facture passe au 401 ou au 404, même un achat isolé : quatre fournisseurs sont à créer, FJLMAFF, FTILLEU, FVERDIP et FARCADE. Le vôtre peut le reclasser directement du 471. Et tout est daté du 31 décembre, au lieu de la date de la pièce."
     telecharger: ecritures-a-importer.csv
@@ -977,7 +980,7 @@ documents:
   - id: tableau
     nom: Les trente-deux lignes
     # À relire de près : un montant à recomposer (6, 8, 12, 24), une dépense peut-être personnelle (19, 30), une immobilisation (22). Les quinze autres ont leur pièce, au même montant.
-    detail: "Le compte à changer, ligne par ligne. Sept à relire de près"
+    detail: "Le compte à changer, sept à relire de près"
     telecharger: trente-deux-lignes.csv
     titre: Courtebise Paysage, compte 471 au 31 décembre 2026
     sous_titre: "Propositions au 15 mars 2027, à valider. 7 277,77 € expliqués, 57,00 € classés, 3 224,90 € ouverts. À relire de près : lignes 6, 8, 12, 19, 22, 24 et 30. Sur sa seule parole : 4, 5, 10, 13, 18, 20, 21 et 28. Si votre logiciel ne prend pas de fichier, cette liste suffit."
@@ -1019,7 +1022,7 @@ documents:
   # Le mardi : deux points sur quatre. La réponse complète vient en second, à la fin.
   - id: partielle
     nom: Sa relance, et votre feuille pour jeudi
-    detail: Le mardi, il répond à deux points sur quatre
+    detail: S'il répond à deux points sur quatre
     recu:
       de: "Loïc Courtebise, mardi 16 mars, 12 h 41, avec une photo et un PDF"
       texte: |
@@ -1063,7 +1066,7 @@ documents:
         total: ["Au 471", "0,00 €", "Son compte courant reste en sa faveur, à 1 027,63 €"]
   - id: tva
     nom: La TVA à reprendre
-    detail: "689,18 €, ligne 21 de la prochaine déclaration"
+    detail: "689,18 € sur la prochaine déclaration"
     titre: TVA de 2026 à reprendre
     sous_titre: "Elle n'a pas été déduite, faute de pièce. Elle se reprend sur la prochaine CA3, ligne 21, « autre TVA à déduire ». Pour un client encore au régime simplifié en 2026, elle va sur sa dernière CA12, à déposer au plus tard le 4 mai 2027."
     lignes:
@@ -1127,7 +1130,7 @@ documents:
       Validé par : ____ le : ____
   - id: traitement
     nom: Ce qui a été fait
-    detail: "Douze contrôles, deux oublis, une question à vérifier"
+    detail: "Et deux oublis, dont Leroynel dans la relance"
     titre: Ce qui a été fait, avec les preuves
     lignes:
       - ["Un e-mail et vingt-quatre fichiers lus", "", "Date, montant et commerçant relevés sur chaque pièce"]
@@ -1240,30 +1243,30 @@ apres_resultat:
 
 suite:
   titre: Mardi 16 mars, 12 h 41. Il répond à moitié, votre dossier avance.
-  texte: "Le ticket du Lavoir et la facture de Yanis sont là : 762,00 € de plus sont expliqués. Rien sur le robot ni sur La Toupie. Sa relance est écrite."
-  fin: "Trente lignes sur trente-deux sont en ordre, et 736,18 € de TVA sont à reprendre. Pour les deux autres, votre feuille de jeudi est prête."
+  texte: "Le ticket du Lavoir et la facture de Yanis sont là. Rien sur le robot ni sur La Toupie : sa relance est écrite."
+  fin: "Trente lignes sur trente-deux sont en ordre, et 736,18 € de TVA sont à reprendre. Votre feuille pour jeudi est prête."
   lien: Ouvrir sa réponse
 
 volume:
   titre: Huit clients répondent la même semaine. Lundi, huit messages sont prêts.
-  texte: "Soixante-six réponses inventées, photos floues comprises. Au bout, 61 lignes réglées sur 76 et 2 325,85 € de TVA à reprendre. Ce cabinet a fixé sa règle : jusqu'à 150 €, la parole du client suffit, sans TVA. Vous fixez la vôtre : sans pièce, la charge peut être refusée lors d'un contrôle."
-  annonce: "La même semaine, {n} réponses de huit clients : {pret} rattachées, 2 325,85 € de TVA à reprendre, un message prêt pour chacun."
+  texte: "Soixante-six réponses inventées, photos floues comprises. Au bout, 61 lignes réglées sur 76 et 2 325,85 € de TVA à reprendre."
+  annonce: "La même semaine, {n} réponses de huit clients : {pret} rattachées, un message prêt pour chacun."
   unite: réponses
   temps: 5 minutes 40
   etats:
-    pret: Rattachées, prêtes à relire
-    question: "À éclaircir, la question est écrite"
+    pret: Rattachées, à relire
+    question: "À éclaircir, question écrite"
     ecarte: Sans ligne à expliquer
   # Deux des huit messages rendus sur ce lot, puis la suite, une semaine après. Chacun s'ouvre.
   tete:
     titre: Un message par client, avec tout ce qui manque
-    texte: Rien ne part sans vous. Deux des huit s'ouvrent ici, puis la suite.
+    texte: Rien ne part sans vous.
     lignes:
       - { nom: Boulangerie Dormelac, doc: client-dormelac, texte: "186,00 € payés, une facture de 168,00 €." }
       - { nom: Librairie Quatrepage, doc: client-quatrepage, texte: "Une facture au nom de la gérante." }
       - { nom: Une semaine après, doc: semaine-suivante, texte: "Huit réponses de plus, lues en 1 minute 15 : sept lignes fermées, huit qui restent." }
-  essai: "Comptez deux choses : les lignes qu'il donne pour sûres à tort, et les questions qu'il pose pour rien."
-  relecture: "Lignes données pour sûres à tort : une sur 61. Questions en trop : zéro, pour 15 à poser. À relire de près : 6 sur ces 61. À part, 19 tiennent à la seule parole du client. Cinq reçus sans nom : 77,23 € de TVA attendent votre décision. Quatre messages redemandaient ce nom, ce cabinet ne le fait plus. Une seconde IA a comparé avec un corrigé écrit avant. Aucun expert-comptable n'a relu."
+  essai: "Comptez les lignes données pour sûres à tort, et les questions posées pour rien."
+  relecture: "C'est la seule ligne donnée pour sûre à tort, sur 61. Questions en trop : zéro. À relire de près : 6 de ces lignes. Une seconde IA a comparé avec un corrigé écrit avant. Aucun expert-comptable n'a relu."
   lot:
     # Parmi les réponses rattachées, les dix plus difficiles viennent d'abord.
     - { nom: "Palançon : photo d'une facture, un doigt sur le total", etat: pret, motif: "Ligne 2. Total calculé, 520,80 €. Moins l'avoir : 412,80 €, le montant payé." }
@@ -1337,30 +1340,30 @@ retenir:
   titre: Vous savez ce qui manque encore, et c'est déjà demandé.
   logiciel:
     question: Mon logiciel relance et rapproche déjà.
-    reponse: "Oui. Certains lisent la réponse, rangent la pièce et préparent même un message. Demandez-leur à quel paiement va chaque phrase : « la 8 c'est l'hôtel » parle de la 9, et la facture du robot ne dit pas qu'il tond un jardin privé. Faites le test sur la dernière réponse en vrac d'un client. Si votre outil explique toutes les lignes, il vous suffit."
+    reponse: "Oui. Certains lisent la réponse, rangent la pièce et préparent même un message. Mais à quel paiement va chaque phrase ? « La 8 c'est l'hôtel » parle de la 9. Faites le test sur la dernière réponse en vrac d'un client : si votre outil explique toutes les lignes, il vous suffit."
   points:
-    - "Jeudi, deux lignes restent ouvertes sur trente-deux, et vous savez ce que chaque réponse change."
-    - "Puis vous montrez à votre client ce que ses pièces en retard retenaient : 736,18 € de TVA."
+    - "Vous montrez à votre client ce que ses pièces en retard retenaient : 736,18 € de TVA."
   plus:
     - titre: Et si le système se trompe ?
       points:
-        - "Vous signez le bilan, donc vous contrôlez avant d'importer. Ici, sept lignes sur trente-deux sont à relire de près : un montant à recomposer, une dépense peut-être personnelle, une immobilisation. Huit autres tiennent à sa seule parole. Quinze ont leur pièce, au même montant."
-        - "Ici, il a oublié deux choses. Sa relance du mardi ne reparle pas de la seconde facture Leroynel, qui est pourtant sur votre feuille pour jeudi. Et il ne signale pas que la note du restaurant ne nomme pas le client invité. Son message demande aussi si la facture Leroynel est déjà payée : votre banque le montre."
+        - "Vous signez le bilan, donc vous contrôlez avant d'importer. Pour ce client, sept lignes sur trente-deux sont à relire de près : un montant à recomposer, une dépense peut-être personnelle, une immobilisation. Huit autres tiennent à sa seule parole. Quinze ont leur pièce, au même montant."
+        - "Le système a oublié deux choses. Sa relance du mardi ne reparle pas de la seconde facture Leroynel, qui est pourtant sur votre feuille pour jeudi. Et il ne signale pas que la note du restaurant ne nomme pas le client invité. Son message demande aussi si la facture Leroynel est déjà payée : votre banque le montre."
+        - Le système ne vérifie pas qu'une réponse est vraie. Il montre ce qui la confirme, et ce qui la contredit.
+    - titre: Qui fixe les règles ?
+      points:
+        - "Vous. Pour les huit clients, ce cabinet a choisi : jusqu'à 150 €, la parole du client suffit, sans TVA. Sur 61 lignes réglées, 19 tiennent à cette seule parole. Sans pièce, la charge peut être refusée lors d'un contrôle."
+        - "Cinq reçus ne portent pas le nom de l'entreprise : 77,23 € de TVA attendent votre décision. Quatre messages redemandaient ce nom au client, ce cabinet ne le fait plus."
     - titre: Une fois validé, qui saisit ?
       points:
+        - "Personne ne retape. Vous recevez un fichier à importer, ou la liste des comptes à changer, selon votre logiciel. Rien ne part et rien ne s'écrit sans votre validation. Le fichier est essayé dans votre logiciel pendant les essais, avant le solde."
         - "Au départ, il faut l'export de votre 471 : numéro, date, libellé, montant. Et les réponses, même reçues sur un portable ou écrites par un secrétariat, comme dans le lot : leur chemin se fixe au diagnostic."
-        - "À l'arrivée, le format suit votre logiciel : un fichier à importer, ou la liste des comptes à changer. Personne ne retape."
-        - "Rien ne part et rien ne s'écrit sans votre validation. Le fichier est essayé dans votre logiciel pendant les essais, avant le solde."
-        - Le système ne vérifie pas qu'une réponse est vraie. Il montre ce qui la confirme, et ce qui la contredit.
-    - titre: "Le bilan, c'est une fois par an. Et le reste de l'année ?"
+    - titre: Et le reste de l'année ?
       points:
         - "Chaque mois a ses lignes : une à trois pour ce client, jusqu'à treize pour les huit du lot. « La 7 je sais plus » date du 5 mars 2026, un an avant sa réponse."
         - "La même tâche, chaque mois, trouve un client qui se souvient. La TVA du gravier, 107,00 €, pouvait partir dès la déclaration de juin."
-    - titre: "Mes clients répondent déjà dans l'application, paiement par paiement."
+    - titre: Quand n'en ai-je pas besoin ?
       points:
-        - "Alors ce cas ne les concerne pas. Il sert pour ceux qui répondent encore par e-mail, par photo ou en vocal."
-    - titre: Et après le 1er septembre 2027 ?
-      points:
-        - "Avec la facture électronique, une partie de ces pièces arrivera seule. Pas une phrase au téléphone, ni un retrait, ni une note de restaurant sans facture."
+        - "Quand vos clients répondent déjà dans l'application, paiement par paiement. Ce cas sert pour ceux qui répondent encore par e-mail, par photo ou en vocal."
+        - "À partir du 1er septembre 2027, avec la facture électronique, une partie de ces pièces arrivera seule. Pas une phrase au téléphone, ni un retrait, ni une note de restaurant sans facture."
 
 appel: Combien de lignes attendent une réponse dans vos dossiers ?
