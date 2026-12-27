@@ -46,17 +46,17 @@ gains:
   titre: Ce que votre cabinet y gagne
   liste:
     - resultat: Dès le premier rendez-vous, vous connaissez les faiblesses du dossier.
-      texte: Chaque phrase gênante est signalée avec sa page, et avec la pièce qui montre que l'adversaire l'a déjà.
+      texte: Les phrases gênantes ressortent avec leur page. Quand l'adversaire a déjà la pièce, vous voyez ce qui le montre.
       tache: Lire, dater et nommer les pièces reçues
     - resultat: Une demande oubliée, un renvoi faux, vous le savez avant l'envoi.
       texte: Chaque montant de la discussion est cherché dans le dispositif. Chaque pièce citée est ouverte et comparée à votre phrase.
       tache: Vérifier les renvois aux pièces
     - resultat: Vous savez ce que les pièces d'en face ne prouvent pas.
-      texte: Le même contrôle s'applique aux conclusions reçues. L'affirmation sans pièce et la citation coupée ressortent.
+      texte: Le même contrôle s'applique aux conclusions reçues. L'affirmation sans pièce, la citation coupée et la pièce annoncée qui n'est pas la bonne ressortent.
       tache: Contrôler les conclusions et les pièces adverses
-    - resultat: Une pièce tardive ne vous coûte plus la soirée.
-      texte: Avant la communication, le bordereau et la chronologie suivent chaque ajout. Dès que vous le décidez, la numérotation est figée.
-      tache: Tenir le bordereau et la chronologie
+    - resultat: Une pièce arrive tard. Vous savez ce qu'elle change.
+      texte: Elle est lue avec toutes les autres. La date qu'elle contredit et la phrase de vos conclusions à reprendre vous sont montrées.
+      tache: Relire le dossier à chaque nouvelle pièce
 logiciel:
   titre: Votre outil range vos pièces. Vous dit-il ce que l'adversaire a déjà ?
   texte: Gardez-le pour le bordereau, le cachet et la recherche juridique. Nous prenons la relecture qu'il vous laisse, dans vos dossiers habituels et avec vos règles.
@@ -65,8 +65,8 @@ logiciel:
       nous: Ce qui dessert votre client et que l'adversaire a déjà, preuve à l'appui.
     - lui: Il signale une pièce citée qui n'existe pas.
       nous: Tous les renvois ouverts, sans question à poser, et comparés à ce que vous leur faites dire.
-    - lui: Il résume les conclusions adverses et propose des réponses.
-      nous: Leurs renvois ouverts un par un, avec ceux qui ne prouvent rien.
+    - lui: Il résume les conclusions adverses, y cherche des incohérences et propose des réponses.
+      nous: Leurs renvois ouverts un par un. La citation coupée, la pièce qui ne prouve rien.
   suffit: "Faites le test sur vos dernières conclusions. Prenez vos cinq phrases les plus fortes, celles où vous écrivez « a reconnu » ou « ne conteste pas », et ouvrez leur pièce. Si chacune le dit vraiment, gardez votre outil seul."
 crainte:
   titre: Rien n'est lu avant votre accord écrit
@@ -76,7 +76,7 @@ estimateur:
   frequence: 6
   minutes: 120
   cout: 60
-  curseur: { libelle: Envois de pièces par mois, max: 60, pas: 1, par_an: 11, dit: "{n} envois de pièces par mois", minutes_min: 15, minutes_max: 480, minutes_pas: 15 }
+  curseur: { libelle: Envois de pièces par mois, max: 60, pas: 1, par_an: 11, periode: onze mois, dit: "{n} envois de pièces par mois", minutes_min: 15, minutes_max: 480, minutes_pas: 15 }
 outils: Votre messagerie, vos dossiers et votre logiciel de cabinet restent en place. Les essais se font sur des dossiers que vous choisissez.
 appel: Quelle tâche vous garde au cabinet le soir ?
 exemple: "Exemple : avant chaque clôture, un collaborateur rouvre toutes les pièces pour vérifier nos renvois."
@@ -84,11 +84,13 @@ questions:
   - question: Nos dossiers ne se ressemblent pas. Est-ce un obstacle ?
     reponse: Les règles de nommage, d'ordre et de numérotation sont les vôtres, écrites avec vous. Une pièce qui n'entre dans aucune est mise de côté et signalée.
   - question: Aujourd'hui, personne ne vérifie tous nos renvois. Qu'est-ce que j'y gagne ?
-    reponse: "Pas des heures : un contrôle qui n'existait pas. Vous relisez les renvois signalés au lieu de les ouvrir tous, et votre confrère n'est plus le premier à voir l'erreur."
+    reponse: Un contrôle que personne n'a le temps de faire. Vous relisez les renvois signalés au lieu de les ouvrir tous, et votre confrère n'est plus le premier à voir l'erreur. Les pièces d'en face, vous les ouvrez déjà. Là, vous savez par lesquelles commencer.
   - question: Le système rédige-t-il les actes ?
-    reponse: Ce n'est pas son rôle ici. Il lit, vérifie et prépare. L'analyse et la rédaction restent les vôtres.
+    reponse: Non. Il prépare des phrases à relire, tirées des pièces, avec leur page. Il ne choisit ni les moyens ni la stratégie, et il n'écrit pas l'acte à votre place.
   - question: Suit-il les délais de procédure ?
     reponse: Non, gardez votre agenda. Une date trouvée dans une pièce vous est signalée, jamais inscrite à votre place.
+  - question: Dois-je le dire à mon client ?
+    reponse: Vous en décidez, au regard de votre déontologie. Le plus simple est une phrase dans la convention d'honoraires. Elle dit quels documents sont lus, avec quel type d'outil, et que vous relisez tout.
   - question: Vérifie-t-il la jurisprudence citée ?
     reponse: Non. Il compare vos phrases à vos pièces et à celles d'en face. Pour les décisions, gardez votre outil de recherche.
   - question: Et s'il laisse passer une erreur ?
