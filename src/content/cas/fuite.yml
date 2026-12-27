@@ -262,13 +262,14 @@ pieces:
       infos:
         - Mise à jour le mardi 5 janvier 2027
         - "**Eau près d'une installation électrique : personne n'entre. Enedis dépannage prévenu d'abord, puis électricien et plombier demandés le jour même.**"
-        - "**On n'annonce un passage que si l'entreprise l'a confirmé.** Sinon, on promet son heure dès qu'elle est confirmée, et un point le soir même au plus tard."
+        - "**On n'annonce un passage que si l'entreprise l'a confirmé.** Sinon, on promet son heure dès qu'elle est confirmée. Un point promis pour le soir se valide avant l'envoi."
         - "Colonne électrique et compteurs : réseau public. Enedis dépannage, jour et nuit : 09 72 67 50, puis les deux chiffres du département."
         - "Éclairage, prises et portes de l'immeuble : Électricité Valmorine (société fictive)."
         - "Plomberie : contrat Plomberie Ondrelle, en cours jusqu'au 31 décembre 2027. Tarifs ci-dessous."
         - "Après une visite : compte rendu par téléphone et photos par SMS le jour même, rapport écrit sous cinq jours."
         - "Commandes sans devis : jusqu'à 800,00 € HT par intervention."
         - "**De 800,00 € à 3 000,00 € HT, pour réparer un équipement commun ou le remplacer à l'identique :** devis, avis écrit du conseil syndical, accord du gestionnaire, dépense prise sur le budget d'entretien, compte rendu à la prochaine assemblée. Au-delà, l'assemblée vote."
+        - "Travaux urgents, nécessaires à la sauvegarde de l'immeuble : commandés sans attendre. Tous les copropriétaires sont informés, une assemblée est convoquée aussitôt."
         - "Prochaine assemblée : juin 2027."
         - "**Président du conseil syndical : M. Oscar Belhomme, escalier A, 3e droite.** Téléphone connu du cabinet."
         - "Eau, escalier A, côté gauche : vanne au sous-sol, panneau de droite, étiquette verte."
@@ -304,8 +305,8 @@ pieces:
 
 decision:
   titre: Le tuyau était signalé depuis quatorze mois. Jusqu'où va-t-on aujourd'hui ?
-  texte: "En 2025, le plombier a trouvé deux défauts : un joint de douche au 4e, privé, et un tuyau commun corrodé. Il conseillait de remplacer ce tuyau. Rien ne dit que l'un ou l'autre a été réparé, et le 4e est fermé jusqu'au 5 février."
-  avant: "Dans les trois cas, Enedis et le président du conseil syndical sont prévenus, le local est interdit, la vanne se ferme si le sous-sol est sec."
+  texte: "En 2025, le plombier a trouvé deux défauts : un joint de douche au 4e, privé, et un tuyau commun, à remplacer. Rien ne dit qu'ils ont été réparés. Le 4e est fermé jusqu'au 5 février : personne n'y entre sans l'accord de l'occupant."
+  avant: "Dans les trois cas, vous relisez deux feuilles avant 9 h : les appels et l'ordre du plombier. Le reste attend l'après-midi, sauf la question au 4e."
   doutes:
     - texte: Le rapport du plombier
       montant: novembre 2025
@@ -318,8 +319,8 @@ decision:
       fichier: RC_extrait_art5-6.pdf
   question: Le plombier demande jusqu'où aller. Que lui dites-vous ?
   refus:
-    choix: Faire ouvrir le 4e tout de suite
-    raison: "Une fois l'eau coupée, rien ne justifie d'entrer sans l'accord de l'occupant. Il lit ses courriels : la demande d'accès est écrite dans les trois cas."
+    choix: Et si le collier ne tient pas ?
+    raison: "La colonne est coupée de nouveau. Si le remplacement devient urgent pour sauvegarder l'immeuble, vous le commandez sans attendre l'avis ni le vote. Vous informez alors tous les copropriétaires et convoquez aussitôt une assemblée."
   note: Les documents des trois réponses sont déjà écrits.
   voir: Voir ce qui est prêt
   revenir: Revenir à la décision
@@ -334,7 +335,7 @@ decision:
       risque_titre: Qui paie, ce que vous risquez
       risque: "La copropriété paie 378,00 € HT. L'eau se voit au rez-de-chaussée, la fuite est peut-être plus haut. Si elle revient, il faudra chercher quand même : 898,00 € HT en tout, au lieu de 520,00 €."
       principal: plombier-reparer
-      autres: [appel, reponses, electricien, declaration, constats, assurance, suivi, demarches, traitement]
+      autres: [appel, reponses, electricien, constats, declaration, suivi, demarches, traitement]
     - onglet: Chercher
       choix: Chercher avec un rapport, puis réparer
       effet: "Ce qui est trouvé est écrit. Le tuyau usé, lui, reste en place."
@@ -345,7 +346,7 @@ decision:
       risque_titre: Qui paie, ce que vous risquez
       risque: "La copropriété avance 520,00 € HT. Qui prend en charge la recherche, 290,00 €, dépend de l'origine et des contrats : la question est posée au courtier. Si le 4e reste fermé, le rapport peut être incomplet. Et un collier ne guérit pas un tuyau corrodé."
       principal: plombier-chercher
-      autres: [appel, reponses, electricien, declaration, constats, assurance, suivi, demarches, traitement]
+      autres: [appel, reponses, electricien, constats, declaration, suivi, demarches, traitement]
     - onglet: Remplacer
       choix: Chercher, et programmer le remplacement
       effet: "Devis vendredi, avis du conseil syndical, budget d'entretien."
@@ -356,13 +357,13 @@ decision:
       risque_titre: Qui paie, ce que vous risquez
       risque: "La copropriété paie 2 000,00 € HT, recherche comprise, plus le coffrage, pas encore chiffré. Si la fuite vient d'ailleurs, il faudra aussi la réparer. Au-delà de 3 000,00 € HT, l'assemblée vote : le texte est prêt."
       principal: conseil-syndical
-      autres: [plombier-remplacer, assemblee, appel, reponses, electricien, declaration, constats, assurance, suivi, demarches, traitement]
+      autres: [appel, plombier-remplacer, reponses, electricien, constats, declaration, suivi, assemblee, demarches, traitement]
 
 # Une ligne vide sépare deux paragraphes. « - » ou « 1. » : une liste. Quatre traits bas : un blanc à remplir.
 documents:
   - id: appel
-    nom: Quatre appels avant 9 h, le reste dans la matinée
-    detail: Qui appelle, et la phrase à dire
+    nom: Vos quatre appels, dans l'ordre
+    detail: Avant 9 h. Qui appelle, et la phrase à dire
     titre: Quatre appels avant 9 h
     sous_titre: Vous passez ceux dont dépend la sécurité. Votre assistante et le dirigeant se partagent les autres avec vous.
     texte: |
@@ -397,7 +398,7 @@ documents:
       - **Le dirigeant, avant midi :** chercher dans les archives la suite donnée au rapport de 2025.
   - id: electricien
     nom: L'ordre de service pour l'électricien
-    detail: Ce qui est à l'immeuble, rien du réseau public
+    detail: Dès l'accord d'Enedis. Rien du réseau public
     titre: Ordre de service OS-2027-018
     sous_titre: "Électricité Valmorine. Lundi 18 janvier 2027. Numéro fictif."
     texte: |
@@ -416,7 +417,7 @@ documents:
       - &donneur ["Payé par", "", "Le syndicat des copropriétaires, sans rien dire de l'origine. Facture au Cabinet Bordelune, avec ce numéro"]
   - id: plombier-reparer
     nom: L'ordre de service pour le plombier
-    detail: Fermer la colonne, réparer ce qui se voit
+    detail: Avant 9 h. Fermer la colonne, réparer ce qui se voit
     titre: Ordre de service OS-2027-019
     sous_titre: &ondrelle "Plomberie Ondrelle, contrat en cours. Lundi 18 janvier 2027. Numéro fictif."
     texte: |
@@ -437,7 +438,7 @@ documents:
       - *donneur
   - id: plombier-chercher
     nom: L'ordre de service pour le plombier
-    detail: Chercher avec un rapport, réparer si c'est commun
+    detail: Avant 9 h. Chercher avec un rapport, réparer si c'est commun
     titre: Ordre de service OS-2027-019
     sous_titre: *ondrelle
     texte: |
@@ -460,7 +461,7 @@ documents:
       - *donneur
   - id: plombier-remplacer
     nom: L'ordre de service pour le plombier
-    detail: Chercher aujourd'hui, chiffrer le tuyau pour vendredi
+    detail: Avant 9 h. Chercher, puis chiffrer le tuyau pour vendredi
     titre: Ordre de service OS-2027-019
     sous_titre: *ondrelle
     texte: |
@@ -496,7 +497,7 @@ documents:
     texte: |
       Bonjour Monsieur,
 
-      **Ce qui s'est passé.** Le lundi 18 janvier, de l'eau a été signalée dans le local des compteurs de l'escalier A et dans des logements du côté gauche. L'origine est ____. Le 18 novembre 2025, un plombier avait relevé des piqûres de corrosion sur la colonne d'eau de ce côté, entre le 3e et le 4e étage, et conseillé d'en remplacer ce tronçon. La suite donnée à ce rapport : ____.
+      **Ce qui s'est passé.** Le lundi 18 janvier, de l'eau a été signalée dans le local des compteurs de l'escalier A et dans des logements du côté gauche. L'origine est ____. Le 18 novembre 2025, un plombier avait relevé des piqûres de corrosion sur la colonne d'eau de ce côté, entre le 3e et le 4e étage, et conseillé de remplacer ce tronçon. La suite donnée à ce rapport : ____.
 
       **Ce qui est proposé.** Remplacer ce tronçon à l'identique et reprendre le coffrage.
 
@@ -532,9 +533,9 @@ documents:
       - Le solde du budget d'entretien n'est pas au dossier.
   - id: reponses
     nom: Dix messages, et l'affiche du hall
-    detail: Le président du conseil syndical en premier
+    detail: L'après-midi. La question au 4e, ce matin
     titre: Dix messages prêts à partir
-    sous_titre: Chacun part après l'appel. Aucun ne nomme un voisin.
+    sous_titre: "Chacun part après l'appel. Aucun ne nomme un voisin. Entre crochets, ce qui vous engage : à garder ou à enlever."
     texte: |
       **À : M. Belhomme, président du conseil syndical**
       **Objet : eau dans le local des compteurs, escalier A**
@@ -545,9 +546,9 @@ documents:
 
       Enedis dépannage a été appelé à ____. Personne n'entre dans le local avant son accord. Un électricien et un plombier sont demandés pour aujourd'hui. Leur heure n'est pas encore confirmée. L'eau du côté gauche est ____.
 
-      L'origine n'est pas connue. Un rapport du 18 novembre 2025 signalait des piqûres de corrosion sur la colonne d'eau de ce côté et conseillait d'en remplacer un tronçon. Nous vérifions la suite qui lui a été donnée et vous répondrons par écrit au plus tard le vendredi 22 janvier.
+      L'origine n'est pas connue. Un rapport du 18 novembre 2025 signalait des piqûres de corrosion sur la colonne d'eau de ce côté et conseillait d'en remplacer un tronçon. Nous vérifions la suite qui lui a été donnée. [Nous vous répondrons par écrit au plus tard le vendredi 22 janvier.]
 
-      Si des travaux sur cette colonne sont proposés, je vous écrirai pour demander l'avis du conseil syndical. Vous recevrez un point écrit ce soir au plus tard.
+      Si des travaux sur cette colonne sont proposés, je vous écrirai pour demander l'avis du conseil syndical. [Vous recevrez un point écrit ce soir au plus tard.]
 
       Merci de ne pas entrer dans le local et de ne pas descendre au sous-sol sans m'avoir eu au téléphone.
 
@@ -560,7 +561,7 @@ documents:
 
       Merci de votre message. Vous avez bien fait d'écrire : une auréole qui grandit doit être vue rapidement.
 
-      Nous demandons un plombier pour aujourd'hui. Son heure n'est pas confirmée. Nous vous la donnons dès qu'elle l'est, et nous vous écrivons ce soir au plus tard dans tous les cas.
+      Nous demandons un plombier pour aujourd'hui. Son heure n'est pas confirmée. Nous vous la donnons dès qu'elle l'est. [Nous vous écrivons ce soir au plus tard dans tous les cas.]
 
       - Ne percez pas la cloque et évitez de rester dessous.
       - Si l'auréole approche d'un éclairage, ne l'allumez plus et appelez-nous.
@@ -586,7 +587,7 @@ documents:
 
       Vous pensez à la VMC. Nous le notons, sans écarter ni retenir une cause à ce stade. Nous faisons d'abord vérifier l'eau autour de ce coffrage. Si la VMC est à voir ensuite, nous vous l'écrirons.
 
-      Nous demandons un plombier pour aujourd'hui. Son heure n'est pas confirmée. Nous vous la donnons dès qu'elle l'est, et nous vous écrivons ce soir au plus tard dans tous les cas.
+      Nous demandons un plombier pour aujourd'hui. Son heure n'est pas confirmée. Nous vous la donnons dès qu'elle l'est. [Nous vous écrivons ce soir au plus tard dans tous les cas.]
 
       - N'utilisez pas une prise ou un interrupteur proche du mur mouillé.
       - Écartez les meubles, laissez le papier peint en place et prenez des photos datées.
@@ -610,7 +611,7 @@ documents:
 
       L'eau de votre logement peut être coupée aujourd'hui, pour des raisons de sécurité. Si cela vous pose une difficulté particulière, appelez-nous.
 
-      Un plombier est demandé pour aujourd'hui. Acceptez-vous qu'il entre chez vous si c'est utile ? Nous vous donnerons son heure dès qu'elle sera confirmée, et un point écrit ce soir au plus tard.
+      Un plombier est demandé pour aujourd'hui. Acceptez-vous qu'il entre chez vous si c'est utile ? Nous vous donnerons son heure dès qu'elle sera confirmée. [Vous aurez un point écrit ce soir au plus tard.]
 
       Merci de ne pas entrer dans le local des compteurs, au rez-de-chaussée.
 
@@ -632,7 +633,7 @@ documents:
 
       Une autre question, à laquelle nous vous demandons une réponse écrite d'ici le vendredi 22 janvier. Le 18 novembre 2025, un plombier a relevé chez vous un joint de receveur de douche décollé, à refaire par vos soins. A-t-il été refait ? Si oui, à quelle date, et avez-vous la facture ?
 
-      Merci aussi de nous indiquer votre assureur et votre numéro de contrat. L'eau de votre logement peut être coupée depuis le sous-sol aujourd'hui. Nous vous écrivons ce soir au plus tard.
+      Merci aussi de nous indiquer votre assureur et votre numéro de contrat. L'eau de votre logement peut être coupée depuis le sous-sol aujourd'hui. [Nous vous écrivons ce soir au plus tard.]
 
       Cabinet Bordelune
 
@@ -649,7 +650,7 @@ documents:
       2. si ce plafond a été réparé depuis novembre 2025, date à laquelle une auréole y avait déjà été relevée ;
       3. si une déclaration avait alors été faite à un assureur.
 
-      Nous vous tenons au courant par écrit, ce soir au plus tard.
+      [Nous vous tenons au courant par écrit, ce soir au plus tard.]
 
       Cabinet Bordelune
 
@@ -660,7 +661,7 @@ documents:
 
       Il pleut de nouveau dans votre chambre, et vous nous dites attendre toujours le couvreur. Nous reprenons votre dossier ce matin.
 
-      Nous demandons au couvreur deux choses : confirmer par écrit le jour et l'heure de son passage, et dire s'il peut poser une protection avant. Nous vous donnons la date dès qu'il la confirme. Vous aurez un point écrit ce soir au plus tard, même s'il n'a pas répondu.
+      Nous demandons au couvreur deux choses : confirmer par écrit le jour et l'heure de son passage, et dire s'il peut poser une protection avant. Nous vous donnons la date dès qu'il la confirme. [Vous aurez un point écrit ce soir au plus tard, même s'il n'a pas répondu.]
 
       - Si l'eau approche d'un éclairage ou d'une prise, ne vous en servez plus et appelez-nous.
       - Protégez ou déplacez ce qui peut l'être, et posez un récipient.
@@ -672,7 +673,7 @@ documents:
 
       **À : Mme Lormeau, par SMS, copie à la société Clairvallon**
 
-      Bonjour Madame, merci de votre message de ce matin, il était très utile. Merci de ne plus entrer dans le local des compteurs de l'escalier A, ni mercredi 20 janvier, tant que nous ne vous avons pas donné notre accord écrit. Ne pas éponger, même un peu d'eau. Si vous avez senti la moindre décharge, voyez un médecin et dites-le-nous. Nous vous écrivons demain mardi pour mercredi. Cabinet Bordelune
+      Bonjour Madame, merci de votre message de ce matin, il était très utile. Merci de ne plus entrer dans le local des compteurs de l'escalier A, ni mercredi 20 janvier, tant que nous ne vous avons pas donné notre accord écrit. Ne pas éponger, même un peu d'eau. Si vous avez senti la moindre décharge, voyez un médecin et dites-le-nous. [Nous vous écrivons demain mardi pour mercredi.] Cabinet Bordelune
 
       **Au couvreur, dossier OS-2026-311**
 
@@ -691,9 +692,9 @@ documents:
       - Une coupure d'électricité est possible. Si un appareil de santé en dépend chez vous, appelez-nous tout de suite.
       - De l'eau ou une tache chez vous ? Dites-le-nous.
 
-      Fumée, étincelle, personne blessée : sortez et appelez le 18 ou le 112. Un nouveau point sera affiché ici ce soir. Cabinet Bordelune, téléphone : ____.
+      Fumée, étincelle, personne blessée : sortez et appelez le 18 ou le 112. [Un nouveau point sera affiché ici ce soir.] Cabinet Bordelune, téléphone : ____.
 
-      **Le point de ce soir, un envoi par personne**
+      **Le point de ce soir, si vous l'avez promis**
 
       Bonjour ____,
 
@@ -714,7 +715,7 @@ documents:
       Bonjour Monsieur, voici le point promis. Le couvreur : ____. Protection provisoire : ____. Notre prochain message : le ____ au plus tard. Cabinet Bordelune
   - id: constats
     nom: Deux constats amiables, préremplis
-    detail: Il manque l'assureur, le contrat et la signature
+    detail: L'après-midi. À signer par l'occupant
     titre: Constats amiables de dégât des eaux
     sous_titre: "Un par logement touché. Un troisième est prêt pour le 1er gauche, à n'envoyer que si un dégât y est vu."
     tableau:
@@ -731,29 +732,9 @@ documents:
         - [Autres dégâts et mobilier, À compléter, À compléter]
         - [Signatures, À compléter, À compléter]
         - [À envoyer à son assureur, "Au plus tard le vendredi 22 janvier", "Au plus tard le vendredi 22 janvier"]
-  - id: assurance
-    nom: Qui assure qui, qui paie quoi
-    detail: Avant même que l'origine soit connue
-    titre: Qui assure qui, qui paie quoi
-    sous_titre: Usage interne. Rien de ceci ne se dit aux occupants tant que l'origine n'est pas écrite.
-    texte: |
-      **Entre assureurs (convention IRSI) :** jusqu'à 1 600 € HT de dommages par logement, pas de recours, sauf second sinistre du même responsable en moins de vingt-quatre mois. De 1 600 € à 5 000 € HT, chaque assureur règle les biens de son assuré et un recours est possible. Au-delà, la convention ne s'applique plus. Aucun montant n'est connu : aucun logement n'est placé dans une tranche.
-    tableau:
-      colonnes: [Quoi, Qui assure ou paie, Reste à savoir]
-      lignes:
-        - [Dégâts au 3e gauche, "L'assureur de Mme Varenchon, locataire. Si elle n'est pas assurée, celui de la SCI Pellerval", "Assureur, montant"]
-        - [Dégâts au 2e gauche, L'assureur de M. Delestang, "Assureur, montant"]
-        - [1er et 4e gauche, "L'assureur de Mme Tessandier, celui de M. Courtemanche", S'il y a des dégâts]
-        - ["Local des compteurs, coffrages, murs communs", "L'assureur de l'immeuble, par Quintrelle Courtage. Franchise de 500,00 € au syndicat", "Montant, accord de l'assureur"]
-        - ["Recherche de fuite, 290,00 € HT", "Le syndicat avance. Ensuite, selon l'origine : l'assureur de l'immeuble si elle est commune, celui du copropriétaire si elle est dans son logement", "**Franchise et plafond : question posée au courtier.** Aucune refacturation avant sa réponse"]
-        - ["Coupure et collier, 230,00 € HT", "Pas d'assurance : c'est la réparation de la cause. Le syndicat si le tuyau est commun", Origine]
-        - ["Tronçon de colonne, 1 480,00 € HT", "Pas d'assurance. Le syndicat, sur le budget d'entretien", "Devis, coffrage, TVA"]
-        - ["Joint de douche du 4e gauche", "Pas d'assurance. Le copropriétaire du logement", S'il a été refait]
-        - ["Mise en sécurité électrique, 165,00 € HT", Le syndicat avance, Prise en charge à demander au courtier]
-        - [Compteurs et colonne électrique, "Enedis, réseau public", Dégâts éventuels]
   - id: declaration
-    nom: La déclaration, et la note au dirigeant
-    detail: "Dernier jour : lundi 25 janvier"
+    nom: La déclaration, et qui paie quoi
+    detail: "Pour le vendredi 22, dernier jour le lundi 25"
     titre: À relire par le dirigeant avant l'envoi
     sous_titre: "Envoi conseillé : vendredi 22 janvier. Compté depuis le message de dimanche soir, le délai finit ce jour-là."
     texte: |
@@ -797,9 +778,28 @@ documents:
       **Pièces jointes.** Les trois messages reçus, le rapport du 18 novembre 2025, l'extrait du règlement de copropriété, les ordres de service.
 
       Cabinet Bordelune
+
+      **Qui assure qui, qui paie quoi. À ne pas envoyer**
+
+      Rien de ceci ne se dit aux occupants tant que l'origine n'est pas écrite.
+
+      **Entre assureurs (convention IRSI) :** jusqu'à 1 600 € HT de dommages par logement, pas de recours, sauf second sinistre du même responsable en moins de vingt-quatre mois. De 1 600 € à 5 000 € HT, chaque assureur règle les biens de son assuré et un recours est possible. Au-delà, la convention ne s'applique plus. Aucun montant n'est connu : aucun logement n'est placé dans une tranche.
+    tableau:
+      colonnes: [Quoi, Qui assure ou paie, Reste à savoir]
+      lignes:
+        - [Dégâts au 3e gauche, "L'assureur de Mme Varenchon, locataire. Si elle n'est pas assurée, celui de la SCI Pellerval", "Assureur, montant"]
+        - [Dégâts au 2e gauche, L'assureur de M. Delestang, "Assureur, montant"]
+        - [1er et 4e gauche, "L'assureur de Mme Tessandier, celui de M. Courtemanche", S'il y a des dégâts]
+        - ["Local des compteurs, coffrages, murs communs", "L'assureur de l'immeuble, par Quintrelle Courtage. Franchise de 500,00 € au syndicat", "Montant, accord de l'assureur"]
+        - ["Recherche de fuite, 290,00 € HT", "Le syndicat avance. Ensuite, selon l'origine : l'assureur de l'immeuble si elle est commune, celui du copropriétaire si elle est dans son logement", "**Franchise et plafond : question posée au courtier.** Aucune refacturation avant sa réponse"]
+        - ["Coupure et collier, 230,00 € HT", "Pas d'assurance : c'est la réparation de la cause. Le syndicat si le tuyau est commun", Origine]
+        - ["Tronçon de colonne, 1 480,00 € HT", "Pas d'assurance. Le syndicat, sur le budget d'entretien", "Devis, coffrage, TVA"]
+        - ["Joint de douche du 4e gauche", "Pas d'assurance. Le copropriétaire du logement", S'il a été refait]
+        - ["Mise en sécurité électrique, 165,00 € HT", Le syndicat avance, Prise en charge à demander au courtier]
+        - [Compteurs et colonne électrique, "Enedis, réseau public", Dégâts éventuels]
   - id: suivi
     nom: Le suivi, et les relances déjà écrites
-    detail: Qui doit quoi, pour quand, sinon quoi
+    detail: "Dès mardi. Qui doit quoi, pour quand"
     titre: Fiche de suivi, escalier A, côté gauche
     sous_titre: Les relances d'abord, le calendrier ensuite. Le jour même, la relance est un appel. À partir de demain, elle est déjà écrite, et part avec votre accord si rien n'est revenu.
     texte: |
@@ -830,7 +830,7 @@ documents:
       **Si vous programmez le remplacement**
 
       - **Lundi 25 janvier, Plomberie Ondrelle :** « Le devis pour le tronçon entre le 3e et le 4e était attendu vendredi. Merci de l'envoyer aujourd'hui, coffrage et TVA compris, ou de nous dire quel jour nous l'aurons. »
-      - **Lundi 1er février, M. Belhomme :** « Nous attendions pour vendredi l'avis écrit du conseil syndical. Sans cet avis, nous ne pouvons pas commander les travaux. Pouvez-vous nous répondre d'ici le mercredi 3 février ? »
+      - **Lundi 1er février, M. Belhomme :** « Nous attendions pour vendredi l'avis écrit du conseil syndical. Sauf urgence, nous attendons cet avis pour commander les travaux. Pouvez-vous nous répondre d'ici le mercredi 3 février ? »
     telecharger: suivi-escalier-a.csv
     tableau:
       colonnes: [Quand, Ce qui est attendu, De qui, Si rien ne vient]
@@ -842,7 +842,7 @@ documents:
         - ["Lundi 18, 17 h", "Accord et moyen d'entrer, arrivée d'eau", M. Courtemanche, "Relance le mardi 19, 9 h"]
         - ["Lundi 18, 17 h", Date confirmée par écrit, Le couvreur, "Relance le mardi 19, 9 h"]
         - ["Lundi 18, 18 h", Compte rendu par téléphone et photos, Ondrelle, Appeler le soir même]
-        - ["Lundi 18, 18 h", "**Le point écrit à chacun, et l'affiche**", Le cabinet, "Il part même sans nouvelle"]
+        - ["Lundi 18, 18 h", "**Le point écrit à chacun, et l'affiche**", Le cabinet, "Si vous avez gardé la promesse, il part même sans nouvelle"]
         - ["Mardi 19, 12 h", "Compte rendu écrit, réouverture du local ou non", Valmorine, "Relance à 14 h"]
         - ["Mardi 19, 16 h", Dire à Mme Lormeau si elle peut entrer mercredi, Le cabinet, "Sans accord écrit, l'interdiction reste"]
         - [Jeudi 21, Copie des constats, "Mme Varenchon, M. Delestang", "Relance le vendredi 22 au matin"]
@@ -859,7 +859,7 @@ documents:
         - [Juin 2027, "Compte rendu à l'assemblée, si le tronçon est remplacé", Le cabinet, Les lignes sont prêtes]
   - id: demarches
     nom: Le relevé des démarches du sinistre
-    detail: Pour facturer le suivi, si c'est au contrat
+    detail: Se remplit au fil des jours
     titre: Relevé des démarches, escalier A, côté gauche
     sous_titre: Ouvert avec ce qui a déjà eu lieu. Chacun note l'heure et le temps passé.
     texte: |
@@ -923,9 +923,11 @@ documents:
         Il y a une drôle d'odeur près de la porte de la chaufferie depuis hier soir, un peu comme des œufs pourris. C'est sûrement les poubelles qui n'ont pas été sorties. Si vous pouviez le dire à la personne du ménage lundi.
 
         Merci, bon week-end
-    titre: "Premier appel : l'urgence gaz"
+    titre: "Premier appel : l'urgence gaz, 0 800 47 33 33"
     texte: |
       « Une odeur d'œufs pourris est signalée depuis vendredi soir près de la porte de la chaufferie collective au gaz, rez-de-chaussée sur cour, 27 quai des Tanneurs à Saint-Orlain. Personne n'a contrôlé à notre connaissance. Que doivent faire les occupants en vous attendant ? »
+
+      Le numéro est national et gratuit. Il répond jour et nuit.
 
       **Ensuite, Thermique Valdagnon**, l'astreinte de la chaufferie.
 
@@ -1044,7 +1046,7 @@ suite:
 # Le même travail sur toute la messagerie du week-end, fait deux fois par des IA qui ne connaissaient pas les réponses. La page montre le second passage. Les erreurs des deux sont laissées telles quelles.
 volume:
   titre: Lundi, vous savez où commencer.
-  texte: "Du vendredi, 17 h 42, au lundi, 8 h 11, tout ce que douze immeubles ont envoyé. Aujourd'hui, vous en relisez vingt-neuf au lieu de soixante-quatre."
+  texte: "Un lot chargé exprès, sept dangers en un week-end, pour vérifier qu'aucun ne passe. Aujourd'hui, vous en relisez vingt-neuf sur soixante-quatre : les dangers, et les messages pour la journée."
   annonce: "Ce lundi, {n} messages. Le plus grave accuse les poubelles : l'odeur est devant la chaufferie au gaz."
   unite: messages
   temps: 5 minutes 14
@@ -1054,7 +1056,7 @@ volume:
     ecarte: Immeuble introuvable
   tete:
     titre: Dix messages passent devant. Aucun ne dit « urgent ».
-    texte: "Aucun danger manqué sur sept, trois alertes en trop. Ici, la boîte est lue le lundi. L'odeur attendait depuis samedi. L'alerte à votre astreinte, le week-end, se règle avec vous avant de commencer."
+    texte: "Aucun danger manqué sur sept, trois alertes en trop. Dix-neuf messages suivent dans la journée, treize dans la semaine, vingt-deux sont sans urgence. Ici, la boîte est lue le lundi. L'odeur attendait depuis samedi. L'alerte à votre astreinte, le week-end, se règle avec vous avant de commencer."
     lignes:
       - { nom: "Odeur", doc: lot-odeur, texte: "Chaufferie, œufs pourris : l'urgence gaz" }
       - { nom: "SMS de 8 h 02, et deux voisins", doc: appel, texte: "L'eau près des compteurs : Enedis" }
@@ -1128,8 +1130,8 @@ volume:
     - { nom: "Porte du hall", etat: ecarte, motif: "La porte du hall ouverte la nuit. Message anonyme, sans adresse" }
     - { nom: "Clés", etat: question, motif: "Une clé pour sa mère. Deux Rabourdin, au Parc Aubrelle et aux Jardins d'Orsanne" }
     - { nom: "URGENT !!! FUITE !!! 3e MESSAGE", etat: pret, motif: "Le toit de l'escalier B, dossier déjà ouvert. Passage du couvreur à confirmer" }
-  relecture: "Deux points donnés comme sûrs ne l'étaient pas. Une autre IA a compté, contre un corrigé écrit d'avance. Vos messages en donneront d'autres : rien ne part sans vous."
-  essai: "Sept dangers, cinq travaux sans suite, deux voisins qui n'ont pas écrit. Les trouve-t-il ?"
+  relecture: "Deux points donnés comme sûrs ne l'étaient pas. Une autre IA a compté, contre un corrigé écrit d'avance. Rien ne part sans vous."
+  essai: "Sept dangers ici, un seul dans le lundi ordinaire joint. Les trouve-t-il ?"
   second:
     titre: Avant deux règles de plus
     temps: 4 minutes 53
@@ -1142,16 +1144,17 @@ volume:
 retenir:
   titre: Le bon appel ce matin, et le rapport oublié enfin retrouvé.
   logiciel:
-    question: Un agent IA trie déjà ma messagerie.
-    reponse: "Il trie, signale l'urgence et prépare la réponse. S'il suffit, gardez-le. Sur votre dernière fuite, sans rien nous envoyer, demandez-lui quel voisin de la colonne n'a pas écrit, et quel rapport du plombier est resté sans suite. S'il l'ignore, c'est ce que nous ajoutons, avec la relance à la date prévue."
+    question: Mon logiciel trie déjà ma messagerie.
+    reponse: "Certains réunissent les messages d'une même fuite et alertent jour et nuit. Gardez-le. Sur votre dernière fuite, demandez-lui le voisin qui n'a pas écrit, le rapport resté sans suite et la date où la question revient. S'il les ignore, c'est ce que nous ajoutons."
+  perimetre: "Ce cas enchaîne trois tâches : trier les messages, préparer les réponses, suivre les artisans. Le prix de départ en couvre une."
   points:
     - Un rapport qui demande des travaux revient à une date fixée. Avec un rappel à un mois, celui de 2025 serait revenu dès décembre.
     - "Le 12 mars 2026, la Cour de cassation (n° 24-14.340) a laissé sans garantie une copropriété qui connaissait le défaut et ne l'avait pas réparé. Son contrat excluait ce cas."
-    - "Chaque démarche est datée. De quoi répondre en assemblée, et facturer le suivi du sinistre si votre contrat le prévoit."
+    - "Chaque démarche est datée, pour répondre en assemblée. Et pour facturer le suivi, si votre contrat le prévoit."
   plus:
     - titre: Ce que vous relisez
       points:
-        - "Une page suffit pour commencer : ce qui presse, vos quatre appels d'avant 9 h, la décision à prendre. Un message sans immeuble certain a déjà sa question, à renvoyer."
+        - "Avant 9 h, deux feuilles : vos appels et l'ordre du plombier. Un message sans immeuble certain a déjà sa question, à renvoyer."
         - "Rien ne part et rien ne s'écrit sans votre validation. Chaque rattachement porte sa raison : une erreur d'immeuble ou de priorité se corrige avant l'envoi."
         - Chaque réponse parle du logement de celui qui la reçoit. Aucun voisin n'est nommé, aucun passage n'est promis trop tôt.
         - "Chaque document est prêt à être repris dans votre logiciel : l'ordre de service, les réponses, les dates de suivi. Le fichier est essayé dans votre logiciel pendant les essais, avant le solde."
@@ -1161,8 +1164,8 @@ retenir:
         - Il ne voit pas la fuite, il rapproche des écrits. Il ne tranche pas entre partie commune et partie privative.
     - titre: Ce qu'il lui faut
       points:
-        - "Votre liste des lots : l'escalier, l'étage, le côté. Sans le côté, il ne voit pas la colonne."
-        - "Vos règles d'urgence, les mêmes pour tous vos immeubles. Une fiche par immeuble les précise quand elle existe : la vanne, les clés, le numéro d'Enedis dans le département. Les 64 messages ont été triés sans cette fiche."
+        - "Votre liste des lots : l'escalier, l'étage, le côté. S'il en manque, la réponse le demande à l'occupant."
+        - "Vos règles d'urgence, les mêmes pour tous vos immeubles. Une fiche par immeuble les précise quand elle existe : la vanne, les clés, le numéro d'Enedis. Les 64 messages ont été triés sans elle."
         - Les anciens rapports, là où ils sont, y compris dans la boîte d'un gestionnaire parti si vous l'ouvrez.
 
 appel: Combien de messages avez-vous reçus ce week-end ?
