@@ -1,6 +1,6 @@
 ---
 /*
-  L'audit. Un tiroir à dossiers vu de face : un intercalaire pour la procédure, un par stagiaire présent. Ce que l'auditrice demande en sort,
+  L'audit. Un tiroir à dossiers vu de face : un intercalaire pour la procédure, un par stagiaire présent. Les preuves attendues en sortent,
   fiche par fiche. La dernière se présente, puis passe en retrait : l'intercalaire reste vide. Chaque rangée cache le bas de la précédente.
 */
 import type { CollectionEntry } from "astro:content";
@@ -50,7 +50,7 @@ const fiches = poste.fiches
   })
   .filter(({ f }) => !arrive || !f.apart);
 const etiquettes = poste.etiquettes.map((e, k) => ({ e, k, i: rang(e.fichier) }));
-/** Ce que le dossier garde sans que l'auditrice l'ait demandé : visible dans l'envoi seulement. */
+/** Ce que le dossier garde sans qu'il réponde à l'indicateur : visible dans l'envoi seulement. */
 const autres = arrive ? [] : cas.pieces.map((p, i) => ({ p, i })).filter(({ p }) => !vus.has(p.fichier) && !poste.etiquettes.some((e) => e.fichier === p.fichier));
 const place = (i: number) => `--vl:${Math.floor(i / 3) + 1};--vc:${(i % 3) + 1}`;
 const bouts = (fichier: string) => fichier.split(/(?<=_)|(?=\.)/);
