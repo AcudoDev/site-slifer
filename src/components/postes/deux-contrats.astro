@@ -25,7 +25,8 @@ interface Cote {
 interface Ligne {
   quoi: string;
   mini?: string;
-  vu?: number;
+  /** Les étapes où la ligne s'éclaire. */
+  vu?: number[];
   besoin?: { montant: string; part: number };
   gauche: Cote;
   droite: Cote;
@@ -42,18 +43,19 @@ const fin = cas.etapes.length - 1;
 const [JOINT, FRANCHISE, MONTANT] = [2, 3, 4];
 const pose = "joint:" + JOINT + " montants:" + MONTANT;
 
-/** Le groupe d'une pièce, sa place dans le groupe, et sa colonne : deux pour les notes, trois pour chaque contrat. */
+/** Le groupe d'une pièce, et sa place au-dessus de son contrat : deux colonnes pour les notes, douze par contrat, partagées entre ses pièces. */
 const place = (n: number) => {
   const [groupe, rangs] = Object.entries(groupes).find(([, r]) => r.includes(n))!;
-  return { groupe, colonne: { noms: 1, gauche: 3, droite: 6 }[groupe as "noms" | "gauche" | "droite"] + rangs.indexOf(n) };
+  const large = groupe === "noms" ? 1 : 12 / rangs.length;
+  return { groupe, large, colonne: { noms: 1, gauche: 3, droite: 15 }[groupe as "noms" | "gauche" | "droite"] + rangs.indexOf(n) * large };
 };
 const feuille = (i: number) =>
   ["lu:1", ...lues[i]!.split(" ").filter(Boolean).map((l, k) => `${k ? "relue" : "lecture"}:${l}`), cas.pieces[i]!.etat === "ecarte" ? "gris:1" : ""].filter(Boolean).join(" ");
 
 const regle = (l: Ligne) =>
   [
-    l.vu || l.gauche.franchise ? `vue:${l.vu ?? FRANCHISE}-${l.gauche.franchise ? FRANCHISE : l.vu}` : "",
-    l.gauche.franchise ? `franchises:${FRANCHISE}-${FRANCHISE}` : "",
+    ...(l.vu ?? []).map((v) => `vue:${v}-${v}`),
+    l.gauche.franchise ? `vue:${FRANCHISE}-${FRANCHISE} franchises:${FRANCHISE}-${FRANCHISE}` : "",
     l.droite.exclu ? `jour:${fin}` : "",
   ]
     .filter(Boolean)
@@ -66,13 +68,13 @@ const COTES = ["gauche", "droite"] as const;
     !arrive && (
       <ul class:list={["recus", classesA("range:1", fin)]} aria-label={recus} data-classes="vrac:0-0 range:1">
         {cas.pieces.map((p, i) => {
-          const { groupe, colonne } = place(i + 1);
+          const { groupe, colonne, large } = place(i + 1);
           return (
             <li
               class:list={[groupe, { seconde: !principales.includes(i + 1) }, classesA(feuille(i), fin)]}
               data-classes={feuille(i)}
               data-bouge
-              style={`--c:${colonne}`}
+              style={`--c:${colonne};--l:${large}`}
             >
               <a class="piece" href={`#piece-${i + 1}`} data-ouvrir>
                 <span class="visuellement-cache">Ouvrir </span>
@@ -92,7 +94,7 @@ const COTES = ["gauche", "droite"] as const;
     {
       lignes.map((l, i) => (
         <li
-          class:list={[{ prix: l.vu === 1, besoin: l.besoin }, arrive ? (l.droite.exclu ? "jour" : "") : classesA(regle(l), fin)]}
+          class:list={[{ prix: l.vu?.includes(1), besoin: l.besoin }, arrive ? (l.droite.exclu ? "jour" : "") : classesA(regle(l), fin)]}
           data-classes={arrive ? undefined : regle(l)}
           style={`--i:${i}${l.besoin ? `;--besoin:${l.besoin.part}%` : ""}`}
         >
@@ -187,15 +189,15 @@ const COTES = ["gauche", "droite"] as const;
   .vrac {
     z-index: 1;
     grid-row: 1 / -1;
-    grid-template: repeat(2, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr));
-    gap: 1.1rem 0.9rem;
+    grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
+    gap: 1rem 0.9rem;
     padding: 0.6rem 0.4rem;
   }
   .range {
-    grid-template-columns: repeat(2, calc(var(--noms) / 2)) repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(2, calc(var(--noms) / 2)) repeat(24, minmax(0, 1fr));
   }
   .range li {
-    grid-area: 1 / var(--c);
+    grid-area: 1 / var(--c) / auto / span var(--l);
     padding-right: 0.25rem;
   }
   .recus .piece {
@@ -539,9 +541,17 @@ const COTES = ["gauche", "droite"] as const;
       display: inline;
     }
     .vrac {
-      grid-template: repeat(4, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
-      gap: 0.5rem;
+      grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
+      gap: 0.6rem;
       padding: 0.3rem;
+    }
+    .vrac li:nth-child(odd) .piece {
+      rotate: -1.1deg;
+      translate: -1px 3px;
+    }
+    .vrac li:nth-child(3n + 2) .piece {
+      rotate: 1.3deg;
+      translate: 1px -3px;
     }
     .range {
       grid-template-columns: var(--noms) repeat(2, minmax(0, 1fr));
