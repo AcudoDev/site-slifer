@@ -185,14 +185,14 @@ export default function creer(leger: boolean): Scene {
   const lus = instances(filet(), allume(), 4);
   const forces = Array.from({ length: ATTENTES }, () => ({ value: 0 }));
   const attentes = forces.map((f) => new Mesh(filet(), allume(f)));
-  /* L'occupation : un trait en travers du passage, au ras du sol, tant que le bail n'est pas entier. */
-  const trait = new Mesh(piece(new BoxGeometry(JOUR_L, 0.012, 0.036), 0), allume({ value: 0.55 }));
+  /* La surface et l'occupation : un trait en travers du passage, au ras du sol, tant que le client n'a pas précisé. */
+  const traits = Array.from({ length: 2 }, () => new Mesh(piece(new BoxGeometry(JOUR_L, 0.012, 0.036), 0), allume({ value: 0.55 })));
 
   /* Le tarif indicatif, qui arrive le jeudi. */
   const papier = toile(CASE, HAUT * 1.4, leger ? 0.75 : 1);
   const tarif = new Mesh(piece(new PlaneGeometry(0.62, (0.62 * HAUT * 1.4) / CASE).translate(0, (0.31 * HAUT * 1.4) / CASE, 0), 0), papierClair(papier.texture));
   tarif.castShadow = true;
-  groupe.add(cadres, panneaux, nappe, voiles, bouchon, lus, ...attentes, trait, tarif);
+  groupe.add(cadres, panneaux, nappe, voiles, bouchon, lus, ...attentes, ...traits, tarif);
   groupe.traverse((m) => (m.frustumCulled = false));
 
   const M = new Matrix4();
@@ -325,9 +325,12 @@ export default function creer(leger: boolean): Scene {
       m.matrixAutoUpdate = false;
       m.matrixWorldNeedsUpdate = true;
     });
-    const incomplet = d!.cadres.findIndex((q) => q.completer);
-    trait.visible = !apres && incomplet >= 0 && ouvert[incomplet]! > 0.8;
-    if (trait.visible) trait.position.set(x, JOUR_H * (1 - ouvert[incomplet]! * 1.01) + 0.006, -place[incomplet]!);
+    const incomplets = d!.cadres.flatMap((q, i) => (q.completer ? [i] : []));
+    traits.forEach((trait, k) => {
+      const i = incomplets[k];
+      trait.visible = !apres && i !== undefined && ouvert[i]! > 0.8;
+      if (trait.visible) trait.position.set(x, JOUR_H * (1 - ouvert[i!]! * 1.01) + 0.006, -place[i!]!);
+    });
 
     nappe.visible = voiles.visible = bouchon.visible = !apres;
     nappe.position.set(x, 0.008, -(PORTE_1 - 0.1 - longueur / 2));

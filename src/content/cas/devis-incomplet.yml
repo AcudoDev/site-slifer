@@ -18,7 +18,7 @@ hero:
   mention: Exemple fictif, inventé pour la démonstration
 
 # Durée réelle du traitement, une fois mesurée. Vide : rien ne s'affiche.
-temps: 4 minutes 55
+temps: 5 minutes 18
 
 envoi:
   dossier: Rayonville, dossier fictif
@@ -40,7 +40,7 @@ etapes:
     etat: 4 points sur 12
   - phrase: Il déclare 120 m². Son bail en dit 183.
     preuve: "Article 2, sous-sol compris. Les articles 6 et 7 manquent, à demander."
-    etat: 7 dont 1 à compléter
+    etat: 7 dont 2 à préciser
   - phrase: Ses comptes sont ceux de son autre boutique.
     preuve: "Chiffre d'affaires 412 386,20 €, marge 206 520,05 €. Et la nouvelle ?"
     etat: 7 sur 12, 2 vides
@@ -52,7 +52,7 @@ etapes:
     etat: 1 question pour vous
 bouton_lancer: Lire ses fichiers
 bouton_decider: Passer à la décision
-annonce_fin: Lecture terminée. Sept points renseignés, dont un à compléter, quatre vides, un en suspens. Une décision vous attend.
+annonce_fin: Lecture terminée. Sept points renseignés, dont deux à préciser, quatre vides, un en suspens. Une décision vous attend.
 
 # Les douze points que la compagnie demande. « des » : l'étape où le point se remplit, ou celle où il se montre vide. « piece » : son rang dans « pieces », pour l'ouvrir.
 # « mini » et « courte » : le nom et la valeur sur téléphone. « reserve » : ce que dit encore le point le jeudi, quand le tarif arrive.
@@ -64,7 +64,7 @@ poste:
   points:
     - { nom: Client et activité, mini: Activité, valeur: "Vélos, 6 postes de charge", courte: "Vélos, atelier", piece: 1, source: Questionnaire, des: 1 }
     - { nom: Adresse, valeur: 14 rue des Trois Moulinets, courte: Trois Moulinets, piece: 2, source: "Bail, article 1", des: 2 }
-    - { nom: Surface, valeur: "183,00 m², sous-sol compris", courte: "183 m²", piece: 2, source: "Bail, article 2", des: 2 }
+    - { nom: Surface, valeur: "183,00 m², sous-sol compris", courte: "183 m²", fin_valeur: "183,00 m², confirmés", fin_courte: "183 m²", piece: 2, source: "Bail, article 2", des: 2, etat: preciser }
     - { nom: Occupation, valeur: "Locataire, bail à compléter", courte: À compléter, fin_valeur: "Locataire, renonciation à recours", fin_courte: Locataire, piece: 2, source: "Bail, article 9", des: 2, etat: preciser }
     - { nom: Chiffre d'affaires, mini: CA hors taxes, fin_valeur: "240 000 €, sa prévision", fin_courte: "240 000 €", fin_source: Client, piece: 3, des: 3, etat: vide }
     - { nom: Perte d'exploitation, mini: Marge brute, fin_valeur: "Marge 120 000 €, prévue", fin_courte: "120 000 €", fin_source: Comptes, piece: 3, des: 3, etat: vide }
@@ -97,7 +97,7 @@ scene:
     - { n: 11, mot: Résiliation, des: 1 }
     - { n: 12, mot: Date d'effet, des: 1 }
     - { n: 2, mot: Adresse, des: 2 }
-    - { n: 3, mot: Surface, des: 2 }
+    - { n: 3, mot: Surface, des: 2, completer: true }
     - { n: 4, mot: Occupation, des: 2, completer: true }
     - { n: 9, mot: Sinistres, etat: suspens, reserve: true }
     - { n: 5, mot: Chiffre d'affaires, etat: vide, des: 3 }
@@ -282,7 +282,7 @@ pieces:
 decision:
   titre: La surface se corrige en une phrase. Les sinistres demandent votre avis.
   texte: "Ses comptes montrent 6 840,00 € d'indemnités d'assurance : un sinistre récent, un ancien réglé tard, ou un autre contrat. À Paris, un courtier a payé pour avoir inscrit 2 sinistres quand le relevé en portait 9. C'était de l'assurance auto."
-  avant: "La demande à Aubépine est écrite. Pour les extranets de Sarcelle et d'Ajonc, 25 réponses sur 38 sont prêtes à reporter."
+  avant: "La demande à Aubépine est écrite. Pour les extranets de Sarcelle et d'Ajonc, 23 réponses sur 38 sont prêtes à reporter."
   doutes:
     - texte: Surface déclarée
       montant: "120 m²"
@@ -314,7 +314,7 @@ decision:
       risque_titre: Et s'il ne répond pas ?
       risque: "La demande part quand même à midi : c'est la réponse C. Votre client garde ses chances d'avoir un prix jeudi."
       principal: appel
-      autres: [demande-appel, tarif-appel, extranets, fiche, note-appel, traitement]
+      autres: [demande-appel, tarif-appel, extranets, fiche, note-appel, pieces-renommees, traitement]
     - onglet: Demander
       choix: "Je demande le tarif aujourd'hui, sous réserve"
       effet: "La demande part ce matin. Aubépine lit aussi les 6 840 €, à expliquer."
@@ -325,7 +325,7 @@ decision:
       risque_titre: Avant d'envoyer
       risque: "La compagnie lira la somme avant que votre client l'ait expliquée. Elle la lira avec votre question, pas seule dans un relevé."
       principal: reserve
-      autres: [demande, extranets, fiche, note-reserve, traitement]
+      autres: [demande, extranets, fiche, note-reserve, pieces-renommees, traitement]
     - onglet: Injoignable
       choix: Je n'arrive pas à le joindre avant midi
       effet: "La demande part à midi, sous réserve. Le montant est cité."
@@ -335,256 +335,293 @@ decision:
       texte: "Aubépine lit zéro sinistre déclaré, et 6 840 € dans les comptes, à expliquer. Votre client reçoit la même question, avec tout ce qui manque."
       risque_titre: "S'il rappelle dans l'après-midi"
       risque: "Notez ses mots, puis demandez-lui de les écrire. La réserve sur les sinistres se lève avec son écrit et le relevé."
-      principal: reserve
-      autres: [demande, extranets, fiche, note-reserve, traitement]
+      principal: message-court
+      autres: [reserve, demande, appel, extranets, fiche, note-midi, pieces-renommees, traitement]
 
 # Une ligne vide sépare deux paragraphes. « - » ou « 1. » : une liste. Quatre traits bas : un blanc à remplir.
 documents:
   - id: appel
-    nom: La fiche d'appel
+    nom: "La fiche d'appel"
     detail: "Trois lignes à garder sous les yeux"
-    titre: "Appel à Camille Rayonville, mardi 19 janvier"
-    sous_titre: "Avant d'envoyer la demande de tarif"
+    titre: "Appel à Camille Rayonville"
+    sous_titre: "06 39 98 41 27. Mardi 19 janvier, avant la demande de tarif"
     texte: |
-      1. **À savoir.** Le client a signé « 0 sinistre, 0 € » (questionnaire, question 11). Ses comptes portent 6 840,00 € d'indemnités d'assurance entre octobre 2025 et septembre 2026 (compte 7587). Aucune pièce ne dit pourquoi.
-      2. **Comment demander.** « Je prépare votre tarif. Je vois 6 840 € d'indemnités d'assurance dans vos comptes. Pouvez-vous me dire à quoi cela correspond ? » Puis : « Avez-vous déclaré un sinistre à un assureur depuis janvier 2024 ? »
-      3. **À noter.** L'heure, ses mots exacts, puis la date, la nature, le montant, l'assureur, dossier clos ou non. Si la réponse vient facilement, le chiffre d'affaires et la marge brute prévus pour la nouvelle boutique.
+      1. **À savoir.** Les comptes portent 6 840,00 € d'indemnités d'assurance (compte 7587), le questionnaire dit 0 sinistre (question 11). Le bail dit 183 m², le questionnaire 120. Les ventes prévues manquent.
+      2. **À demander.** « Vos comptes montrent 6 840 € d'indemnités d'assurance. À quoi cela correspond-il ? Combien pensez-vous vendre en un an dans la nouvelle boutique, hors taxes ? Et avec le sous-sol, c'est bien 183 m² ? »
+      3. **À noter.** Ce qui s'est passé, la date, le lieu, le montant, l'assureur, d'autres sinistres ou non. Les ventes prévues. 183 m², oui ou non. « Je ne sais pas » se note tel quel.
 
       Sa réponse : ____
-
-      Son numéro : 06 39 98 41 27 (questionnaire, question 2).
   - id: demande
-    nom: Le message au client
+    nom: "Le message au client"
     detail: "Un seul e-mail, pour les trois compagnies"
     a: "Camille Rayonville, camille@cycles-rayonville.example"
-    objet: "Votre nouvelle boutique : ce qu'il nous faut pour votre tarif et votre attestation"
+    objet: "Votre nouvelle boutique : trois réponses d'ici mercredi midi, le reste d'ici lundi"
     texte: |
       Bonjour,
 
-      Merci pour vos pièces. Nous demandons aujourd'hui un premier tarif pour votre nouvelle boutique. Il sera indicatif, et nous vous l'envoyons dès que nous l'avons. Il deviendra ferme avec vos réponses. La compagnie sait que votre réponse sur les sinistres reste à confirmer.
+      Merci pour vos pièces. Nous demandons aujourd'hui un premier tarif, indicatif, à une compagnie. Nous lui disons ce qui reste à confirmer avec vous.
 
-      Pour que votre attestation soit prête le lundi 1er février, il nous manque les points ci-dessous. Répondez si possible avant le mercredi 20 janvier à midi, même en plusieurs fois. Une estimation suffit pour commencer, si vous nous dites que c'en est une.
+      **D'abord, trois réponses qui changent le tarif**
 
-      **À nous dire**
+      Il nous les faut avant mercredi 20 janvier, midi. Nous visons un tarif avant jeudi après-midi, pour que vous puissiez comparer.
 
-      1. **Les sinistres.** À quoi correspondent les 6 840,00 € d'indemnités d'assurance inscrits dans vos comptes au 30 septembre 2026 (compte 7587) ? Votre questionnaire indique 0 sinistre et 0 € sur 36 mois (question 11). Avez-vous déclaré un sinistre à un assureur depuis janvier 2024, pour un local professionnel ? Si oui : la date, la nature, le montant. Si non, une phrase de votre part suffit.
-      2. **Le chiffre d'affaires hors taxes prévu** pour la nouvelle boutique, sur un an. Vos comptes donnent celui de l'activité avant cette ouverture.
-      3. **La marge brute prévue** pour la nouvelle boutique, sur un an. C'est le chiffre d'affaires hors taxes, moins les achats de marchandises, corrigés de la variation des stocks. Elle sert à la perte d'exploitation.
-      4. **La valeur du contenu** de la nouvelle boutique, en trois montants. Les marchandises et le matériel, au moment de l'année où il y en a le plus. Les travaux et aménagements du local que vous payez. Les vélos confiés par vos clients, au moment de l'année où il y en a le plus.
-      5. **Le nombre de salariés** qui travailleront dans la nouvelle boutique.
-      6. **La hauteur de stockage** prévue au sous-sol.
-      7. **La date de la dernière vérification des extincteurs** du local.
+      1. **L'indemnité d'assurance.** Vos comptes au 30 septembre 2026 portent 6 840,00 € d'indemnités d'assurance (compte 7587). Votre questionnaire indique 0 sinistre et 0 € sur 36 mois. À quoi correspond cette somme ? Dites-nous ce qui s'est passé, la date, le lieu, le montant et l'assureur qui a payé. Avez-vous déclaré d'autres sinistres depuis janvier 2024 ?
+      2. **La surface.** Votre bail compte 183,00 m² : 118,40 m² au rez-de-chaussée et 64,60 m² en sous-sol. Votre questionnaire indique 120 m². Les compagnies comptent le sous-sol, et notre question ne le précisait pas. Nous confirmez-vous 183 m² ?
+      3. **Vos ventes.** Combien pensez-vous vendre en un an dans cette nouvelle boutique seule, réparations comprises, hors taxes ? Les 412 000 € du questionnaire sont ceux de votre activité actuelle. Dans vos comptes, une fois les marchandises payées, il reste 50,08 % des ventes (206 520,05 € sur 412 386,20 €). Nous appliquerons ce taux à votre prévision pour assurer une interruption d'activité. Vous paraît-il juste pour la nouvelle boutique ?
 
-      **À nous envoyer**
+      **Ensuite, le reste, pour l'attestation**
 
-      - **Le bail entier.** Notre copie passe de l'article 5 à l'article 8 : il manque les articles 6 et 7.
-      - **Le relevé de sinistralité** de votre assureur actuel, Brumaire Assurances, sur les 36 derniers mois. Il se demande à Brumaire, avec le numéro de votre contrat : EXEMPLE-0001.
+      Il nous le faut avant lundi 25 janvier au soir, pour préparer l'attestation que votre propriétaire attend le 1er février.
 
-      **Ce que nous avons retenu**
+      Quatre montants, pour la nouvelle boutique seule, chacun au moment de l'année où il est le plus haut. En attendant, nous écrivons à la compagnie une hypothèse de 90 000 €, le contenu assuré rue du Moyeu.
 
-      - La surface est de 183 m², et non 120 m² : le bail compte 118,40 m² au rez-de-chaussée et 64,60 m² au sous-sol. Les compagnies demandent le total.
-      - En attendant vos montants, le tarif est demandé sur deux hypothèses de contenu : 90 000 €, comme dans votre boutique actuelle, et 220 000 €, la même valeur rapportée à la nouvelle surface.
+      - Les marchandises, boutique et réserve.
+      - Le matériel : outils, équipement de l'atelier et de charge, caisse, informatique.
+      - Les travaux que vous payez dans le local.
+      - Les vélos que vos clients vous confient, quand l'atelier est le plus plein.
 
-      **Pour comparer les prix que vous recevrez, posez ces deux questions**
+      Trois prévisions, même approximatives.
 
-      - Le prix est-il calculé sur 183 m², sous-sol compris, avec les six postes de charge de batteries ?
-      - Quelle valeur de contenu est assurée, avec quel plafond en cas de vol et quelle franchise ?
+      - Combien de salariés travailleront dans cette boutique ?
+      - Au sous-sol, jusqu'à quelle hauteur pensez-vous ranger ou empiler ?
+      - Y aura-t-il des extincteurs à l'ouverture, et à quelle date leur vérification est-elle prévue ?
+
+      Quatre documents.
+
+      - Le relevé de sinistralité de Brumaire Assurances. Vous pouvez leur écrire dès aujourd'hui : « Merci de m'envoyer le relevé de sinistralité de mon contrat EXEMPLE-0001. »
+      - Le bail entier. Notre copie passe de l'article 5 à l'article 8.
+      - Un mot sur la photo du rideau métallique : est-ce bien le 14 rue des Trois Moulinets ?
+      - Le questionnaire corrigé et signé de nouveau : question 6 (surface), question 7 (412 386,20 €, le chiffre exact de vos comptes), question 8 (vos montants), et question 11 si votre réponse sur l'indemnité la change.
+
+      **Pour comparer les prix que vous recevrez, deux questions à poser**
+
+      - Ce prix est-il calculé sur 183 m², sous-sol compris, avec vos six postes de charge de batteries ?
+      - En cas de vol, combien la compagnie paie-t-elle au plus, et quelle somme reste à ma charge ?
 
       Pluvier Courtage
   - id: demande-appel
-    nom: Le message au client
+    nom: "Le message au client"
     detail: "La trace de l'appel, et tout ce qui manque"
     a: "Camille Rayonville, camille@cycles-rayonville.example"
-    objet: "Votre nouvelle boutique : ce qu'il nous faut pour votre tarif et votre attestation"
+    objet: "Votre nouvelle boutique : trois réponses d'ici mercredi midi, le reste d'ici lundi"
     texte: |
       Bonjour,
 
-      Merci pour vos pièces et pour notre échange de ce matin. Nous demandons aujourd'hui un premier tarif pour votre nouvelle boutique. Il sera indicatif, et nous vous l'envoyons dès que nous l'avons. Il deviendra ferme avec vos réponses. La compagnie sait que votre réponse sur les sinistres reste à confirmer.
+      Merci pour vos pièces et pour votre temps au téléphone. Merci de nous confirmer par écrit ce que vous nous avez dit, en répondant aux trois premiers points. Nous demandons aujourd'hui un premier tarif, indicatif, à une compagnie. Nous lui disons ce qui reste à confirmer avec vous.
 
-      Pour que votre attestation soit prête le lundi 1er février, il nous manque les points ci-dessous. Répondez si possible avant le mercredi 20 janvier à midi, même en plusieurs fois. Une estimation suffit pour commencer, si vous nous dites que c'en est une.
+      **D'abord, trois réponses qui changent le tarif**
 
-      **À nous dire**
+      Il nous les faut avant mercredi 20 janvier, midi. Nous visons un tarif avant jeudi après-midi, pour que vous puissiez comparer.
 
-      1. **Les sinistres.** Merci de nous confirmer par écrit ce que vous nous avez dit au téléphone. À quoi correspondent les 6 840,00 € d'indemnités d'assurance inscrits dans vos comptes au 30 septembre 2026 (compte 7587) ? Votre questionnaire indique 0 sinistre et 0 € sur 36 mois (question 11). Avez-vous déclaré un sinistre à un assureur depuis janvier 2024, pour un local professionnel ? Si oui : la date, la nature, le montant. Si non, une phrase de votre part suffit.
-      2. **Le chiffre d'affaires hors taxes prévu** pour la nouvelle boutique, sur un an. Vos comptes donnent celui de l'activité avant cette ouverture.
-      3. **La marge brute prévue** pour la nouvelle boutique, sur un an. C'est le chiffre d'affaires hors taxes, moins les achats de marchandises, corrigés de la variation des stocks. Elle sert à la perte d'exploitation.
-      4. **La valeur du contenu** de la nouvelle boutique, en trois montants. Les marchandises et le matériel, au moment de l'année où il y en a le plus. Les travaux et aménagements du local que vous payez. Les vélos confiés par vos clients, au moment de l'année où il y en a le plus.
-      5. **Le nombre de salariés** qui travailleront dans la nouvelle boutique.
-      6. **La hauteur de stockage** prévue au sous-sol.
-      7. **La date de la dernière vérification des extincteurs** du local.
+      1. **L'indemnité d'assurance.** Vos comptes au 30 septembre 2026 portent 6 840,00 € d'indemnités d'assurance (compte 7587). Votre questionnaire indique 0 sinistre et 0 € sur 36 mois. À quoi correspond cette somme ? Dites-nous ce qui s'est passé, la date, le lieu, le montant et l'assureur qui a payé. Avez-vous déclaré d'autres sinistres depuis janvier 2024 ?
+      2. **La surface.** Votre bail compte 183,00 m² : 118,40 m² au rez-de-chaussée et 64,60 m² en sous-sol. Votre questionnaire indique 120 m². Les compagnies comptent le sous-sol, et notre question ne le précisait pas. Nous confirmez-vous 183 m² ?
+      3. **Vos ventes.** Combien pensez-vous vendre en un an dans cette nouvelle boutique seule, réparations comprises, hors taxes ? Les 412 000 € du questionnaire sont ceux de votre activité actuelle. Dans vos comptes, une fois les marchandises payées, il reste 50,08 % des ventes (206 520,05 € sur 412 386,20 €). Nous appliquerons ce taux à votre prévision pour assurer une interruption d'activité. Vous paraît-il juste pour la nouvelle boutique ?
 
-      **À nous envoyer**
+      **Ensuite, le reste, pour l'attestation**
 
-      - **Le bail entier.** Notre copie passe de l'article 5 à l'article 8 : il manque les articles 6 et 7.
-      - **Le relevé de sinistralité** de votre assureur actuel, Brumaire Assurances, sur les 36 derniers mois. Il se demande à Brumaire, avec le numéro de votre contrat : EXEMPLE-0001.
+      Il nous le faut avant lundi 25 janvier au soir, pour préparer l'attestation que votre propriétaire attend le 1er février.
 
-      **Ce que nous avons retenu**
+      Quatre montants, pour la nouvelle boutique seule, chacun au moment de l'année où il est le plus haut. En attendant, nous écrivons à la compagnie une hypothèse de 90 000 €, le contenu assuré rue du Moyeu.
 
-      - La surface est de 183 m², et non 120 m² : le bail compte 118,40 m² au rez-de-chaussée et 64,60 m² au sous-sol. Les compagnies demandent le total.
-      - En attendant vos montants, le tarif est demandé sur deux hypothèses de contenu : 90 000 €, comme dans votre boutique actuelle, et 220 000 €, la même valeur rapportée à la nouvelle surface.
+      - Les marchandises, boutique et réserve.
+      - Le matériel : outils, équipement de l'atelier et de charge, caisse, informatique.
+      - Les travaux que vous payez dans le local.
+      - Les vélos que vos clients vous confient, quand l'atelier est le plus plein.
 
-      **Pour comparer les prix que vous recevrez, posez ces deux questions**
+      Trois prévisions, même approximatives.
 
-      - Le prix est-il calculé sur 183 m², sous-sol compris, avec les six postes de charge de batteries ?
-      - Quelle valeur de contenu est assurée, avec quel plafond en cas de vol et quelle franchise ?
+      - Combien de salariés travailleront dans cette boutique ?
+      - Au sous-sol, jusqu'à quelle hauteur pensez-vous ranger ou empiler ?
+      - Y aura-t-il des extincteurs à l'ouverture, et à quelle date leur vérification est-elle prévue ?
+
+      Quatre documents.
+
+      - Le relevé de sinistralité de Brumaire Assurances. Vous pouvez leur écrire dès aujourd'hui : « Merci de m'envoyer le relevé de sinistralité de mon contrat EXEMPLE-0001. »
+      - Le bail entier. Notre copie passe de l'article 5 à l'article 8.
+      - Un mot sur la photo du rideau métallique : est-ce bien le 14 rue des Trois Moulinets ?
+      - Le questionnaire corrigé et signé de nouveau : question 6 (surface), question 7 (412 386,20 €, le chiffre exact de vos comptes), question 8 (vos montants), et question 11 si votre réponse sur l'indemnité la change.
+
+      **Pour comparer les prix que vous recevrez, deux questions à poser**
+
+      - Ce prix est-il calculé sur 183 m², sous-sol compris, avec vos six postes de charge de batteries ?
+      - En cas de vol, combien la compagnie paie-t-elle au plus, et quelle somme reste à ma charge ?
 
       Pluvier Courtage
+  - id: message-court
+    nom: "Le message à lui laisser"
+    detail: "Trois lignes, sans le montant"
+    a: "Camille Rayonville, 06 39 98 41 27"
+    titre: "À laisser au téléphone"
+    texte: |
+      Bonjour, Pluvier Courtage, pour l'assurance de votre nouvelle boutique.
+      La demande de tarif part à midi, et trois réponses de votre part peuvent encore le changer.
+      Elles sont dans l'e-mail que vous recevez aujourd'hui : rappelez-nous ou répondez avant mercredi midi.
+    lignes:
+      - ["Le montant", "", "Absent exprès : il est dans l'e-mail"]
   - id: reserve
-    nom: La demande de tarif
+    nom: "La demande de tarif"
     detail: "Un e-mail à Aubépine, avec six réserves"
     a: "souscription@aubepine-assurances.example"
-    objet: "Demande de tarif indicatif, multirisque commerce, SARL Cycles Rayonville, nouvelle boutique à Valbrume"
+    objet: "Demande de tarif indicatif, multirisque commerce, SARL Cycles Rayonville, effet 1er février 2027"
     texte: |
       Bonjour,
 
-      Nous vous demandons un tarif indicatif en multirisque commerce pour une nouvelle boutique. Le local a six postes de charge de batteries. Merci de l'étudier à ce titre.
+      Nous vous demandons un tarif indicatif pour un nouveau local. Il compte six postes de charge de batteries. Plusieurs réponses restent à éclaircir : elles sont écrites plus bas. Pouvez-vous nous répondre avant jeudi 21 janvier, 10 h ?
 
       **Le risque**
 
-      - Client : SARL Cycles Rayonville, représentée par Camille Rayonville, gérance.
-      - Activité : vente et réparation de vélos, vélos électriques compris.
-      - Charge de batteries : 6 postes, à l'atelier, au rez-de-chaussée.
-      - Adresse : 14 rue des Trois Moulinets, 00000 Valbrume. Immeuble en maçonnerie.
-      - Surface développée : 183,00 m², dont 118,40 m² au rez-de-chaussée et 64,60 m² de réserve au sous-sol.
-      - Occupant : locataire. Renonciation à recours réciproque entre le bailleur, le preneur et leurs assureurs (bail, article 9).
-      - Protections contre le vol : rideau métallique à lames pleines, porte vitrée, serrure 3 points. Pas d'alarme.
-      - Résiliation par un assureur : non, sur les 36 derniers mois.
-      - Chiffre d'affaires hors taxes et marge brute prévus pour ce local : en attente, demandés au client ce jour.
-      - Hauteur de stockage au sous-sol : en attente, demandée au client ce jour.
-      - Date d'effet : lundi 1er février 2027.
+      1. Client et activité : SARL Cycles Rayonville, représentée par Camille Rayonville. Vente et réparation de vélos, vélos électriques compris, avec charge de batteries.
+      2. Adresse : 14 rue des Trois Moulinets, 00000 Valbrume. Immeuble en maçonnerie.
+      3. Surface développée : 183,00 m² au bail, dont 64,60 m² en sous-sol. À confirmer, voir réserve 2.
+      4. Occupant : locataire. Renonciation à recours réciproque avec le bailleur et ses assureurs (bail, article 9).
+      5. Chiffre d'affaires prévu dans le local : pas encore connu, voir réserve 3. Activité existante : 412 386,20 € hors taxes au 30 septembre 2026.
+      6. Marge brute prévue : pas encore connue, voir réserve 3. Activité existante : 206 520,05 €, soit 50,08 % des ventes.
+      7. Contenu : 90 000 €. C'est une hypothèse, voir réserve 4.
+      8. Protections contre le vol : rideau métallique à lames pleines, porte vitrée, serrure 3 points. Pas d'alarme.
+      9. Sinistres sur 36 mois : réponse à éclaircir, voir réserve 1.
+      10. Relevé de sinistralité : demandé au client.
+      11. Résiliation par un assureur : non, sur les 36 derniers mois.
+      12. Date d'effet : 1er février 2027.
 
-      **Sinistres des 36 derniers mois**
+      **Vos deux questions**
 
-      Le client déclare 0 sinistre et 0 €. Ses comptes de l'exercice clos le 30 septembre 2026 portent 6 840,00 € d'indemnités d'assurance (compte 7587). Aucune pièce reçue ne dit d'où vient cette somme. Nous posons la question au client ce jour. D'ici là, sa réponse n'est pas confirmée.
-
-      **Contenu : deux hypothèses**
-
-      La valeur du contenu n'est pas connue à ce jour. Merci de chiffrer les deux cas. Ce sont des hypothèses de travail, pas des valeurs déclarées par le client.
-
-      - Hypothèse 1 : 90 000 €, la valeur assurée dans le local actuel du client (74 m²).
-      - Hypothèse 2 : 220 000 €, cette même valeur rapportée aux 183 m² du nouveau local, arrondie à la dizaine de milliers d'euros.
+      - Postes de charge : 6, à l'atelier, au rez-de-chaussée.
+      - Hauteur de stockage en sous-sol : pas encore connue.
 
       **Nos réserves**
 
-      1. Le relevé de sinistralité de l'assureur actuel n'est pas reçu.
-      2. La valeur du contenu au plus haut de l'année, celle des vélos confiés et celle des aménagements payés par le client ne sont pas connues.
-      3. La réponse sur les sinistres attend une confirmation écrite du client.
-      4. Le chiffre d'affaires et la marge brute prévus pour ce local attendent une réponse écrite du client.
-      5. Les articles 6 et 7 du bail manquent dans notre copie. La réponse sur les recours est donnée sous cette réserve.
-      6. La hauteur de stockage au sous-sol n'est pas connue.
+      1. **Sinistres.** Le client a écrit 0 sinistre et 0 €. Ses comptes 2025-2026 portent 6 840,00 € d'indemnités d'assurance (compte 7587). Aucune pièce ne dit à quoi correspond cette somme.
+      2. **Surface.** Le client a écrit 120 m². Le bail compte 183,00 m², soit 63,00 m² de plus. Merci de tarifer sur 183,00 m².
+      3. **Chiffre d'affaires et marge.** Le client doit nous donner ses ventes prévues sur un an. Nous en déduirons la marge au taux de 50,08 %, qu'il confirmera. Si ce chiffre vous est indispensable, merci de nous donner le tarif sans la perte d'exploitation et de nous le dire.
+      4. **Contenu.** Le client ne connaît pas encore la valeur. Les 90 000 € sont le contenu assuré dans son local actuel. Stock au bilan : 71 260,00 € au 30 septembre 2026. Les aménagements et les biens confiés restent à chiffrer.
+      5. Le relevé de sinistralité et la hauteur de stockage restent à recevoir.
+      6. Notre copie du bail ne contient pas les articles 6 et 7. Nous demandons le bail entier.
 
-      Si l'un de ces points vous empêche de donner un tarif indicatif, merci de nous dire lequel. Nous savons que le tarif ne sera ferme qu'une fois les réserves levées.
+      Nous demandons tout cela au client par écrit aujourd'hui. Vous aurez ses réponses dès leur arrivée. Merci d'indiquer dans votre tarif ce qui le ferait changer.
 
-      Le client doit remettre son attestation au bailleur le lundi 1er février 2027. Une réponse avant le jeudi 21 janvier à midi nous aiderait.
+      Pièces jointes : bail, comptes au 30 septembre 2026, contrat actuel.
 
       Pluvier Courtage
   - id: tarif-appel
-    nom: La demande de tarif
+    nom: "La demande de tarif"
     detail: "Un e-mail à Aubépine, à compléter après l'appel"
     a: "souscription@aubepine-assurances.example"
-    objet: "Demande de tarif indicatif, multirisque commerce, SARL Cycles Rayonville, nouvelle boutique à Valbrume"
+    objet: "Demande de tarif indicatif, multirisque commerce, SARL Cycles Rayonville, effet 1er février 2027"
     texte: |
       Bonjour,
 
-      Nous vous demandons un tarif indicatif en multirisque commerce pour une nouvelle boutique. Le local a six postes de charge de batteries. Merci de l'étudier à ce titre.
+      Nous vous demandons un tarif indicatif pour un nouveau local. Il compte six postes de charge de batteries. Pouvez-vous nous répondre avant jeudi 21 janvier, 10 h ?
 
       **Le risque**
 
-      - Client : SARL Cycles Rayonville, représentée par Camille Rayonville, gérance.
-      - Activité : vente et réparation de vélos, vélos électriques compris.
-      - Charge de batteries : 6 postes, à l'atelier, au rez-de-chaussée.
-      - Adresse : 14 rue des Trois Moulinets, 00000 Valbrume. Immeuble en maçonnerie.
-      - Surface développée : 183,00 m², dont 118,40 m² au rez-de-chaussée et 64,60 m² de réserve au sous-sol.
-      - Occupant : locataire. Renonciation à recours réciproque entre le bailleur, le preneur et leurs assureurs (bail, article 9).
-      - Protections contre le vol : rideau métallique à lames pleines, porte vitrée, serrure 3 points. Pas d'alarme.
-      - Résiliation par un assureur : non, sur les 36 derniers mois.
-      - Chiffre d'affaires hors taxes et marge brute prévus pour ce local : ____ (montants donnés au téléphone, à confirmer par écrit). À défaut : en attente, demandés au client ce jour.
-      - Hauteur de stockage au sous-sol : en attente, demandée au client ce jour.
-      - Date d'effet : lundi 1er février 2027.
+      1. Client et activité : SARL Cycles Rayonville, représentée par Camille Rayonville. Vente et réparation de vélos, vélos électriques compris, avec charge de batteries.
+      2. Adresse : 14 rue des Trois Moulinets, 00000 Valbrume. Immeuble en maçonnerie.
+      3. Surface développée : 183,00 m² au bail, dont 64,60 m² en sous-sol. Le client avait écrit 120 m². Au téléphone ce jour : ____.
+      4. Occupant : locataire. Renonciation à recours réciproque avec le bailleur et ses assureurs (bail, article 9).
+      5. Chiffre d'affaires prévu dans le local : ____ € hors taxes sur un an, donné au téléphone ce jour. Activité existante : 412 386,20 € au 30 septembre 2026.
+      6. Marge brute prévue : ____ €, soit 50,08 % des ventes prévues. C'est une hypothèse, au taux des comptes : 206 520,05 € sur 412 386,20 €.
+      7. Contenu : 90 000 €. C'est une hypothèse, la valeur assurée dans le local actuel. Stock au bilan : 71 260,00 € au 30 septembre 2026.
+      8. Protections contre le vol : rideau métallique à lames pleines, porte vitrée, serrure 3 points. Pas d'alarme.
+      9. Sinistres sur 36 mois : le client a écrit 0 sinistre et 0 €. Ses comptes 2025-2026 portent 6 840,00 € d'indemnités d'assurance. Au téléphone ce jour : ____ (ce qui s'est passé, date, lieu, montant, assureur, autres sinistres).
+      10. Relevé de sinistralité : demandé au client.
+      11. Résiliation par un assureur : non, sur les 36 derniers mois.
+      12. Date d'effet : 1er février 2027.
 
-      **Sinistres des 36 derniers mois**
+      **Vos deux questions**
 
-      Le client a déclaré 0 sinistre et 0 € par écrit le 18 janvier. Au téléphone ce matin, il nous a précisé : ____ (ses mots, puis le nombre, la date, la nature et le montant s'il y a lieu). Sa confirmation écrite est demandée ce jour. D'ici là, sa réponse n'est pas confirmée.
-
-      **Contenu : deux hypothèses**
-
-      La valeur du contenu n'est pas connue à ce jour. Merci de chiffrer les deux cas. Ce sont des hypothèses de travail, pas des valeurs déclarées par le client.
-
-      - Hypothèse 1 : 90 000 €, la valeur assurée dans le local actuel du client (74 m²).
-      - Hypothèse 2 : 220 000 €, cette même valeur rapportée aux 183 m² du nouveau local, arrondie à la dizaine de milliers d'euros.
+      - Postes de charge : 6, à l'atelier, au rez-de-chaussée.
+      - Hauteur de stockage en sous-sol : pas encore connue.
 
       **Nos réserves**
 
-      1. Le relevé de sinistralité de l'assureur actuel n'est pas reçu.
-      2. La valeur du contenu au plus haut de l'année, celle des vélos confiés et celle des aménagements payés par le client ne sont pas connues.
-      3. La réponse sur les sinistres attend une confirmation écrite du client.
-      4. Le chiffre d'affaires et la marge brute prévus pour ce local attendent une réponse écrite du client.
-      5. Les articles 6 et 7 du bail manquent dans notre copie. La réponse sur les recours est donnée sous cette réserve.
-      6. La hauteur de stockage au sous-sol n'est pas connue.
+      - Les réponses données au téléphone restent à confirmer par écrit : surface, chiffre d'affaires prévu, sinistres.
+      - La marge brute prévue et le taux de 50,08 % restent à confirmer par le client.
+      - La valeur du contenu, des aménagements et des biens confiés reste à donner.
+      - Le relevé de sinistralité et la hauteur de stockage restent à recevoir.
+      - Notre copie du bail ne contient pas les articles 6 et 7. Nous demandons le bail entier.
 
-      Si l'un de ces points vous empêche de donner un tarif indicatif, merci de nous dire lequel. Nous savons que le tarif ne sera ferme qu'une fois les réserves levées.
+      Nous demandons tout cela au client par écrit aujourd'hui. Vous aurez ses réponses dès leur arrivée. Merci d'indiquer dans votre tarif ce qui le ferait changer.
 
-      Le client doit remettre son attestation au bailleur le lundi 1er février 2027. Une réponse avant le jeudi 21 janvier à midi nous aiderait.
+      Pièces jointes : bail, comptes au 30 septembre 2026, contrat actuel.
 
       Pluvier Courtage
   - id: note-appel
-    nom: La note au dossier
+    nom: "La note au dossier"
     detail: "L'appel, ce qui est parti, les rappels"
     titre: "Note au dossier Cycles Rayonville"
     sous_titre: "Mardi 19 janvier 2027, pièces reçues à 8 h 47 et lues"
     texte: |
-      Réponse A : appeler d'abord.
+      Appel à Camille Rayonville au 06 39 98 41 27, à ____.
 
-      Appel à Camille Rayonville à ____. Sa réponse sur les 6 840,00 € (comptes, compte 7587), après une déclaration à 0 sinistre (questionnaire, question 11) : ____.
+      - Indemnité de 6 840,00 € (comptes, compte 7587) : ____
+      - Ventes prévues sur un an, hors taxes : ____
+      - Surface de 183,00 m² (bail, article 2) : ____
 
-      Message au client envoyé à ____, avec toutes les questions en suspens. Tarif indicatif demandé à Aubépine à ____, sur 90 000 € et 220 000 € de contenu, avec six réserves écrites.
-
-      Surface déclarée : 183,00 m² (bail, article 2), et non 120 m².
-
-      La réponse orale ne suffit pas : le point reste en suspens jusqu'à l'écrit du client et au relevé de Brumaire.
+      Tarif indicatif demandé à Aubépine à ____, réserves écrites. Message envoyé au client à ____. Réponses orales à confirmer par écrit. Rien de saisi chez Sarcelle ni Ajonc.
 
       **Rappels**
 
-      - Mardi 19 janvier, midi : client non joint, passer à la réponse B ou C pour que la demande parte aujourd'hui.
-      - Mercredi 20 janvier, midi : relancer le client sur ce qui manque, les sinistres d'abord. Transmettre sa réponse à Aubépine.
-      - Jeudi 21 janvier, matin : relancer Aubépine. Écrire au client où nous en sommes, avant le prix de l'autre courtier.
-      - Vendredi 22 janvier : relevé de Brumaire et bail entier reçus ? Sinon, relancer le client.
-      - Mardi 26 janvier : réserves levées et questionnaire corrigé, 183 m² ? Demander le tarif ferme.
-      - Vendredi 29 janvier : attestation prête. C'est le dernier jour ouvré avant les clés.
-      - Lundi 1er février : attestation remise au bailleur, contrat en vigueur ?
-      - Mercredi 1er décembre 2027 : contrat Brumaire, décider avant la date limite du 1er janvier 2028.
+      - Mardi 19 janvier, midi : si le client n'a pas été joint, passer à la réponse C.
+      - Mercredi 20 janvier, midi : trois premières réponses du client. Sinon, le rappeler au 06 39 98 41 27.
+      - Mercredi 20 janvier, 14 h : transmettre ses réponses à Aubépine.
+      - Jeudi 21 janvier, 10 h : réponse d'Aubépine. Tarif indicatif au client avant l'après-midi, avec ses réserves.
+      - Lundi 25 janvier, au soir : montants, prévisions et documents. Relancer ce qui manque.
+      - Mercredi 27 janvier : réserves levées auprès d'Aubépine, tarif ferme demandé.
+      - Vendredi 29 janvier : attestation prête, dernier jour de semaine avant les clés.
+      - Lundi 1er février : remise des clés et date d'effet.
+      - Mercredi 1er décembre 2027 : contrat Brumaire, le garder ou le résilier, au plus tard le 31 décembre 2027.
   - id: note-reserve
-    nom: La note au dossier
+    nom: "La note au dossier"
     detail: "Ce que la compagnie sait, et les rappels"
     titre: "Note au dossier Cycles Rayonville"
     sous_titre: "Mardi 19 janvier 2027, pièces reçues à 8 h 47 et lues"
     texte: |
-      Réponse B : demander tout de suite, en disant ce qui reste à éclaircir.
+      Tarif indicatif demandé à Aubépine à ____, sans appel préalable au client.
 
-      Tarif indicatif demandé à Aubépine à ____, sur 90 000 € et 220 000 € de contenu, avec six réserves écrites. La compagnie est informée des deux valeurs : 0 sinistre déclaré (questionnaire, question 11), 6 840,00 € d'indemnités (comptes, compte 7587). Aucune cause n'est avancée.
+      La compagnie connaît les réponses à éclaircir : sinistres (0 déclaré, 6 840,00 € d'indemnités aux comptes), surface (120 m² déclarés, 183,00 m² au bail), ventes et marge prévues, contenu (hypothèse de 90 000 €), relevé de sinistralité, hauteur de stockage, articles 6 et 7 du bail.
 
-      Message au client envoyé à ____, avec toutes les questions en suspens.
-
-      Surface déclarée : 183,00 m² (bail, article 2), et non 120 m².
-
-      Le point reste en suspens jusqu'à l'écrit du client et au relevé de Brumaire. Transmettre alors la réponse à Aubépine.
+      Message envoyé au client à ____, avec toutes les questions. Rien de saisi chez Sarcelle ni Ajonc.
 
       **Rappels**
 
-      - Mercredi 20 janvier, midi : relancer le client sur ce qui manque, les sinistres d'abord. Transmettre sa réponse à Aubépine.
-      - Jeudi 21 janvier, matin : relancer Aubépine. Écrire au client où nous en sommes, avant le prix de l'autre courtier.
-      - Vendredi 22 janvier : relevé de Brumaire et bail entier reçus ? Sinon, relancer le client.
-      - Mardi 26 janvier : réserves levées et questionnaire corrigé, 183 m² ? Demander le tarif ferme.
-      - Vendredi 29 janvier : attestation prête. C'est le dernier jour ouvré avant les clés.
-      - Lundi 1er février : attestation remise au bailleur, contrat en vigueur ?
-      - Mercredi 1er décembre 2027 : contrat Brumaire, décider avant la date limite du 1er janvier 2028.
+      - Mercredi 20 janvier, midi : trois premières réponses du client. Sinon, le rappeler au 06 39 98 41 27.
+      - Mercredi 20 janvier, 14 h : transmettre ses réponses à Aubépine.
+      - Jeudi 21 janvier, 10 h : réponse d'Aubépine. Tarif indicatif au client avant l'après-midi, avec ses réserves.
+      - Lundi 25 janvier, au soir : montants, prévisions et documents. Relancer ce qui manque.
+      - Mercredi 27 janvier : réserves levées auprès d'Aubépine, tarif ferme demandé.
+      - Vendredi 29 janvier : attestation prête, dernier jour de semaine avant les clés.
+      - Lundi 1er février : remise des clés et date d'effet.
+      - Mercredi 1er décembre 2027 : contrat Brumaire, le garder ou le résilier, au plus tard le 31 décembre 2027.
+  - id: note-midi
+    nom: "La note au dossier"
+    detail: "Les appels sans réponse, et les rappels"
+    titre: "Note au dossier Cycles Rayonville"
+    sous_titre: "Mardi 19 janvier 2027, pièces reçues à 8 h 47 et lues"
+    texte: |
+      Appels à Camille Rayonville au 06 39 98 41 27, sans réponse, à ____. Message de trois lignes laissé à ____.
+
+      Tarif indicatif demandé à Aubépine à midi. La compagnie connaît les réponses à éclaircir : sinistres (0 déclaré, 6 840,00 € d'indemnités aux comptes), surface (120 m² déclarés, 183,00 m² au bail), ventes et marge prévues, contenu (hypothèse de 90 000 €), relevé de sinistralité, hauteur de stockage, articles 6 et 7 du bail.
+
+      Message écrit envoyé au client à midi. Rien de saisi chez Sarcelle ni Ajonc.
+
+      **Rappels**
+
+      - Mardi 19 janvier, 17 h : rappeler le client, avec la fiche d'appel. S'il répond, envoyer aussitôt le complément à Aubépine.
+      - Mercredi 20 janvier, midi : trois premières réponses du client. Sinon, le rappeler au 06 39 98 41 27.
+      - Mercredi 20 janvier, 14 h : transmettre ses réponses à Aubépine.
+      - Jeudi 21 janvier, 10 h : réponse d'Aubépine. Tarif indicatif au client avant l'après-midi, avec ses réserves.
+      - Lundi 25 janvier, au soir : montants, prévisions et documents. Relancer ce qui manque.
+      - Mercredi 27 janvier : réserves levées auprès d'Aubépine, tarif ferme demandé.
+      - Vendredi 29 janvier : attestation prête, dernier jour de semaine avant les clés.
+      - Lundi 1er février : remise des clés et date d'effet.
+      - Mercredi 1er décembre 2027 : contrat Brumaire, le garder ou le résilier, au plus tard le 31 décembre 2027.
   - id: extranets
-    nom: Les réponses pour les extranets
+    nom: "Les réponses pour les extranets"
     detail: "Sarcelle et Ajonc, dans l'ordre de leurs écrans"
     titre: "Ce qu'il faut reporter, champ par champ"
     sous_titre: "Mardi 19 janvier 2027"
     texte: |
-      Vingt-cinq réponses sur trente-huit sont prêtes à reporter. Trois restent à confirmer, dix attendent votre client. Si vous l'appelez, complétez Sarcelle 18 et Ajonc 15 après l'appel.
+      Vingt-trois réponses sur trente-huit sont prêtes à reporter. Trois sont à confirmer, toutes sur la surface. Douze attendent votre client.
 
       Rien ne s'écrit sur un extranet sans votre validation. Pour une autre compagnie ou un grossiste, la liste de ses champs remplace celles-ci.
     tableau:
@@ -597,18 +634,18 @@ documents:
         - ["Sarcelle 5", "Adresse du risque", "14 rue des Trois Moulinets, 00000 Valbrume", "Rempli"]
         - ["Sarcelle 6", "Nature des murs", "Maçonnerie", "Rempli"]
         - ["Sarcelle 7", "Qualité de l'occupant", "Locataire", "Rempli"]
-        - ["Sarcelle 8", "Surface développée, tous niveaux", "183,00 m²", "Rempli"]
-        - ["Sarcelle 9", "Dont surface en sous-sol", "64,60 m²", "Rempli"]
-        - ["Sarcelle 10", "Chiffre d'affaires annuel hors taxes prévu", "En attente", "**En attente**"]
-        - ["Sarcelle 11", "Marge brute annuelle prévue", "En attente", "**En attente**"]
-        - ["Sarcelle 12", "Nombre de salariés dans le local", "En attente", "**En attente**"]
-        - ["Sarcelle 13", "Marchandises et matériel, au plus haut de l'année", "En attente. Tarif indicatif demandé sur deux hypothèses : 90 000 €, puis 220 000 €", "**En attente**"]
-        - ["Sarcelle 14", "Aménagements du local", "En attente", "**En attente**"]
-        - ["Sarcelle 15", "Biens confiés, à part", "En attente", "**En attente**"]
+        - ["Sarcelle 8", "Surface développée, tous niveaux", "En attente. Valeur provisoire : 183,00 m², sous-sol compris (bail, article 2). Le client a déclaré 120 m² (questionnaire, question 6), écart 63,00 m²", "**À confirmer**"]
+        - ["Sarcelle 9", "Dont surface en sous-sol", "En attente. Valeur provisoire : 64,60 m² (bail, article 2). À confirmer avec la surface totale, le client ayant déclaré 120 m² en tout", "**À confirmer**"]
+        - ["Sarcelle 10", "Chiffre d'affaires annuel hors taxes prévu", "En attente. Aucune pièce ne donne les ventes prévues dans ce local. Pour mémoire, activité existante : 412 386,20 € hors taxes, exercice clos le 30 septembre 2026 (comptes)", "**En attente**"]
+        - ["Sarcelle 11", "Marge brute annuelle prévue", "En attente. Se déduira des ventes prévues, au taux de 50,08 % des comptes, hypothèse à confirmer par le client. Pour mémoire, activité existante : 206 520,05 € (comptes 706, 707, 607 et 6037)", "**En attente**"]
+        - ["Sarcelle 12", "Nombre de salariés dans le local", "En attente. Aucune pièce ne le donne. Prévision attendue du client", "**En attente**"]
+        - ["Sarcelle 13", "Marchandises et matériel, au plus haut de l'année", "En attente. Hypothèse : 90 000 €, contenu assuré dans le local actuel du 9 rue du Moyeu (contrat Brumaire). Le client n'a pas donné de montant pour le nouveau local", "**En attente**"]
+        - ["Sarcelle 14", "Aménagements du local", "En attente. Aucune pièce ne donne le montant des travaux payés par le client", "**En attente**"]
+        - ["Sarcelle 15", "Biens confiés, à part", "En attente. Aucune pièce ne donne la valeur des vélos confiés", "**En attente**"]
         - ["Sarcelle 16", "Fermetures", "Rideau métallique à lames pleines, porte vitrée, serrure 3 points", "Rempli"]
         - ["Sarcelle 17", "Alarme", "Non", "Rempli"]
-        - ["Sarcelle 18", "Sinistres des 36 derniers mois : nombre et montant", "En attente. Valeur provisoire, déclarée par le client et non confirmée : 0 sinistre, 0 €", "**À confirmer**"]
-        - ["Sarcelle 19", "Résiliation par un assureur", "Non, sur les 36 derniers mois", "Rempli"]
+        - ["Sarcelle 18", "Sinistres des 36 derniers mois : nombre et montant", "En attente. Déclaré : 0 sinistre, 0 € (questionnaire, question 11). Comptes : 6 840,00 € d'indemnités d'assurance, exercice 2025-2026 (compte 7587). Réponse attendue du client", "**En attente**"]
+        - ["Sarcelle 19", "Résiliation par un assureur", "Non, au cours des 36 derniers mois", "Rempli"]
         - ["Sarcelle 20", "Date d'effet", "1er février 2027", "Rempli"]
         - ["Ajonc 1", "Date d'effet", "1er février 2027", "Rempli"]
         - ["Ajonc 2", "Souscripteur", "SARL Cycles Rayonville", "Rempli"]
@@ -617,78 +654,114 @@ documents:
         - ["Ajonc 5", "Activité, avec la charge de batteries", "Vente et réparation de vélos, vélos électriques compris. Charge de batteries : 6 postes, à l'atelier, au rez-de-chaussée", "Rempli"]
         - ["Ajonc 6", "Locataire ou propriétaire", "Locataire", "Rempli"]
         - ["Ajonc 7", "Loyer annuel hors taxes", "19 800,00 €", "Rempli"]
-        - ["Ajonc 8", "Renonciation à recours", "En attente. Valeur provisoire : oui, réciproque entre le bailleur, le preneur et leurs assureurs (bail, article 9)", "**À confirmer**"]
-        - ["Ajonc 9", "Superficie totale", "183,00 m²", "Rempli"]
-        - ["Ajonc 10", "Contenu, aménagements compris", "En attente. Tarif indicatif demandé sur deux hypothèses, aménagements non chiffrés : 90 000 €, puis 220 000 €", "**En attente**"]
-        - ["Ajonc 11", "Chiffre d'affaires hors taxes", "En attente", "**En attente**"]
-        - ["Ajonc 12", "Marge brute", "En attente", "**En attente**"]
+        - ["Ajonc 8", "Renonciation à recours", "Oui, réciproque : le preneur et ses assureurs envers le bailleur et ses assureurs, et l'inverse (bail, article 9)", "Rempli"]
+        - ["Ajonc 9", "Superficie totale", "En attente. Valeur provisoire : 183,00 m², sous-sol compris (bail, article 2). Le client a déclaré 120 m² (questionnaire, question 6), écart 63,00 m²", "**À confirmer**"]
+        - ["Ajonc 10", "Contenu, aménagements compris", "En attente. Hypothèse : 90 000 €, contenu assuré dans le local actuel du 9 rue du Moyeu (contrat Brumaire). Le contrat ne dit pas si les aménagements y sont compris. Le client n'a pas donné de montant pour le nouveau local", "**En attente**"]
+        - ["Ajonc 11", "Chiffre d'affaires hors taxes", "En attente. Aucune pièce ne donne les ventes prévues dans ce local. Pour mémoire, activité existante : 412 386,20 € hors taxes, exercice clos le 30 septembre 2026 (comptes)", "**En attente**"]
+        - ["Ajonc 12", "Marge brute", "En attente. Se déduira des ventes prévues, au taux de 50,08 % des comptes, hypothèse à confirmer par le client. Pour mémoire, activité existante : 206 520,05 € (comptes 706, 707, 607 et 6037)", "**En attente**"]
         - ["Ajonc 13", "Protections contre le vol", "Rideau métallique à lames pleines, porte vitrée, serrure 3 points. Pas d'alarme", "Rempli"]
-        - ["Ajonc 14", "Date de vérification des extincteurs", "En attente", "**En attente**"]
-        - ["Ajonc 15", "Sinistres des 36 derniers mois", "En attente. Valeur provisoire, déclarée par le client et non confirmée : 0 sinistre, 0 €", "**À confirmer**"]
-        - ["Ajonc 16", "Assureur actuel", "Brumaire Assurances, pour la boutique du 9 rue du Moyeu", "Rempli"]
-        - ["Ajonc 17", "Prime actuelle", "1 648,90 € toutes taxes comprises par an, au 1er mars 2026, pour la boutique du 9 rue du Moyeu", "Rempli"]
-        - ["Ajonc 18", "Contrat résilié par un assureur", "Non, sur les 36 derniers mois", "Rempli"]
+        - ["Ajonc 14", "Date de vérification des extincteurs", "En attente. Le client n'a pas encore les clés. Date prévue attendue du client", "**En attente**"]
+        - ["Ajonc 15", "Sinistres des 36 derniers mois", "En attente. Déclaré : 0 sinistre, 0 € (questionnaire, question 11). Comptes : 6 840,00 € d'indemnités d'assurance, exercice 2025-2026 (compte 7587). Réponse attendue du client", "**En attente**"]
+        - ["Ajonc 16", "Assureur actuel", "Brumaire Assurances, pour le local du 9 rue du Moyeu", "Rempli"]
+        - ["Ajonc 17", "Prime actuelle", "1 648,90 € toutes taxes comprises par an, au 1er mars 2026, pour le local du 9 rue du Moyeu", "Rempli"]
+        - ["Ajonc 18", "Contrat résilié par un assureur", "Non, au cours des 36 derniers mois", "Rempli"]
     telecharger: reponses-extranets.csv
   - id: fiche
-    nom: La fiche de risque
+    nom: "La fiche de risque"
     detail: "Douze points, chacun avec sa source"
     titre: "SARL Cycles Rayonville, multirisque commerce, deuxième boutique"
-    sous_titre: "Mardi 19 janvier 2027. Six points remplis, un à compléter, quatre qui manquent, un en suspens"
+    sous_titre: "Mardi 19 janvier 2027. Cinq points remplis, un à confirmer, un à compléter, quatre qui manquent, un en suspens"
     texte: |
       Dates à tenir : jeudi 21 janvier après-midi, prix de l'autre courtier. Lundi 1er février, remise des clés : sans attestation ce jour-là, pas de clés.
 
-      Boutique actuelle : la date limite pour résilier le contrat Brumaire à son échéance du 1er mars était le 1er janvier 2027. La prochaine est le 1er janvier 2028.
+      Boutique actuelle : le dernier jour pour résilier le contrat Brumaire à son échéance du 1er mars était le 31 décembre 2026. Le prochain est le 31 décembre 2027.
 
-      La fiche est prête à être reprise dans votre logiciel.
+      En plus des douze points, les compagnies demandent les murs (maçonnerie), le loyer (19 800,00 € hors taxes par an), la hauteur de stockage, les salariés et les extincteurs. Ces trois derniers sont demandés au client.
     tableau:
       colonnes: ["Point demandé", "Ce que disent les pièces", "Source", "État"]
       lignes:
-        - ["1. Client et activité", "SARL Cycles Rayonville. Vente et réparation de vélos, vélos électriques compris. 6 postes de charge à l'atelier, au rez-de-chaussée : la compagnie étudie le local, hors grille", "Questionnaire, 1, 2, 3 et 10. Bail, article 4", "Rempli"]
+        - ["1. Client et activité", "SARL Cycles Rayonville, Camille Rayonville, gérance. Vente et réparation de vélos, vélos électriques compris. 6 postes de charge à l'atelier, au rez-de-chaussée", "Questionnaire, 1, 2, 3 et 10. Bail, article 4", "Rempli"]
         - ["2. Adresse", "14 rue des Trois Moulinets, 00000 Valbrume", "Questionnaire, 4. Bail, article 1", "Rempli"]
-        - ["3. Surface développée", "183,00 m², dont 118,40 m² au rez-de-chaussée et 64,60 m² au sous-sol. Le client a écrit 120 m²", "Bail, article 2", "Rempli"]
-        - ["4. Occupant et recours", "Locataire. Renonciation réciproque entre bailleur, preneur et leurs assureurs. Les articles 6 et 7 du bail manquent", "Questionnaire, 5. Bail, article 9", "**À compléter**"]
-        - ["5. Chiffre d'affaires du local", "Aucune valeur pour ce local. Avant l'ouverture : 412 386,20 € hors taxes", "Questionnaire, 7. Comptes", "**Manque**"]
-        - ["6. Marge brute du local", "Aucune valeur pour ce local. Repère avant l'ouverture : 206 520,05 €, soit 412 386,20 de ventes, moins 214 806,15 d'achats, plus 8 940,00 de variation de stock", "Comptes, 706, 707, 607 et 6037", "**Manque**"]
-        - ["7. Contenu et aménagements", "Aucune valeur : « je ne sais pas, à voir ». Deux hypothèses pour le tarif : 90 000 €, puis 220 000 €, la même valeur rapportée à la surface", "Questionnaire, 8. Contrat actuel", "**Manque**"]
+        - ["3. Surface développée", "183,00 m² : 118,40 m² au rez-de-chaussée et 64,60 m² de réserve en sous-sol. Déclaré : 120 m²", "Bail, article 2. Questionnaire, 6", "**À confirmer**"]
+        - ["4. Occupant et recours", "Locataire. Renonciation réciproque entre preneur, bailleur et leurs assureurs. Les articles 6 et 7 manquent : bail entier à demander", "Questionnaire, 5. Bail, articles 8 et 9", "**À compléter**"]
+        - ["5. Chiffre d'affaires du local", "Aucun chiffre pour ce local. Activité existante : 412 386,20 € hors taxes", "Comptes, 706 et 707. Questionnaire, 7", "**Manque**"]
+        - ["6. Marge brute du local", "Aucun chiffre pour ce local. Activité existante : 206 520,05 €, soit 50,08 % des ventes. Ce taux sera appliqué aux ventes prévues, puis confirmé par le client", "Comptes, 706, 707, 607 et 6037", "**Manque**"]
+        - ["7. Contenu et aménagements", "Case vide, « je ne sais pas, à voir ». Hypothèse pour le tarif indicatif : 90 000 €, le contenu assuré rue du Moyeu. Repère : stock de 71 260,00 € au 30 septembre 2026", "Questionnaire, 8. Contrat actuel. Comptes, bilan", "**Manque**"]
         - ["8. Protections contre le vol", "Rideau métallique à lames pleines, porte vitrée, serrure 3 points. Pas d'alarme", "Questionnaire, 9", "Rempli"]
-        - ["9. Sinistres sur 36 mois", "Déclaré : 0 sinistre, 0 €. Les comptes portent 6 840,00 € d'indemnités d'assurance", "Questionnaire, 11. Comptes, 7587", "**En suspens**"]
-        - ["10. Relevé de sinistralité", "Non joint", "Questionnaire, 12", "**Manque**"]
+        - ["9. Sinistres sur 36 mois", "Déclaré : 0 et 0 €. Comptes : 6 840,00 € d'indemnités d'assurance", "Questionnaire, 11. Comptes, 7587", "**En suspens**"]
+        - ["10. Relevé de sinistralité", "Non joint. À demander à Brumaire Assurances", "Questionnaire, 12. Contrat actuel", "**Manque**"]
         - ["11. Résiliation par un assureur", "Non, sur les 36 derniers mois", "Questionnaire, 13", "Rempli"]
-        - ["12. Date d'effet", "Lundi 1er février 2027", "Questionnaire, 14. Bail, article 3", "Rempli"]
+        - ["12. Date d'effet", "1er février 2027", "Questionnaire, 14. Bail, article 3 et remise des clés", "Rempli"]
+  - id: pieces-renommees
+    nom: "Les pièces, renommées"
+    detail: "Six copies, les originaux n'ont pas changé"
+    titre: "Six fichiers reçus, six copies rangées"
+    sous_titre: "Dossier Cycles Rayonville"
+    tableau:
+      colonnes: ["Nom reçu", "Nouveau nom", "Pour la compagnie"]
+      lignes:
+        - ["questionnaire rempli.pdf", "2027-01-18 Questionnaire multirisque commerce Cycles Rayonville.pdf", "Une fois corrigé et signé de nouveau"]
+        - ["Bail signé 15-01.pdf", "2027-01-15 Bail commercial 14 rue des Trois Moulinets Cycles Rayonville.pdf", "Oui, en disant ce qui manque"]
+        - ["Comptes 30-09-2026.pdf", "2026-12-11 Comptes au 30-09-2026 Cycles Rayonville.pdf", "Oui"]
+        - ["contrat_actuel.pdf", "2026-03-01 Contrat Brumaire multirisque 9 rue du Moyeu Cycles Rayonville.pdf", "Oui, il porte les 90 000 € de l'hypothèse"]
+        - ["contrat_actuel (1).pdf", "2026-03-01 Contrat Brumaire multirisque 9 rue du Moyeu Cycles Rayonville (copie identique).pdf", "Non, double"]
+        - ["IMG_2093.jpg", "2027-01-19 (date de réception) Photo rideau métallique Cycles Rayonville.jpg", "Pas encore : lieu à confirmer par le client"]
   - id: traitement
-    nom: Ce qui a été contrôlé
+    nom: "Ce qui a été contrôlé"
     detail: "Chaque contrôle, avec sa preuve"
     titre: "Ce qui a été contrôlé, avec les preuves"
     lignes:
-      - ["La surface, recomptée au bail", "", "Question 6 : 120 m². Article 2 : 82,40, 36,00 et 64,60 m², soit 183,00 m²"]
+      - ["La surface, recomptée au bail", "", "Article 2 : 82,40, 36,00 et 64,60 m², soit 183,00 m². Le client déclare 120 m² : 63,00 m² d'écart"]
       - ["Le bail, article par article", "", "1, 2, 3, 4, 5, 8 et 9. Les articles 6 et 7 manquent : le bail entier est demandé"]
-      - ["Les sinistres, comparés aux comptes", "", "Question 11 : 0. Compte 7587 : 6 840,00 €, et 0,00 € l'année d'avant. L'exercice tient tout entier dans les 36 mois"]
-      - ["L'ancienne déclaration, écartée", "", "Le contrat actuel dit « aucun sinistre », mais pour les 36 mois d'avant mars 2022. Il ne répond pas à la question"]
-      - ["La marge brute, calculée sur les comptes", "", "412 386,20 € moins 205 866,15 €, soit 206 520,05 €. Elle vaut pour l'activité d'avant l'ouverture"]
-      - ["Les comptes, additionnés", "", "Produits, charges et résultat des deux exercices : les totaux sont justes"]
-      - ["L'hypothèse de contenu", "", "90 000 € pour 74 m², soit 222 567,57 € pour 183 m², arrondis à 220 000 €"]
-      - ["Les dates et les jours", "", "Vérifiés au calendrier, de janvier 2027 à mars 2028"]
-      - ["Une copie et une photo, mises de côté", "", "Le contrat actuel est arrivé deux fois, à l'identique. Sur la photo, aucune adresse ne se lit : rien ne prouve que c'est ce local"]
+      - ["Les sinistres, comparés aux comptes", "", "Question 11 : 0. Compte 7587 : 6 840,00 €, et 0,00 € l'année d'avant"]
+      - ["Les comptes, additionnés", "", "Produits, charges, résultat et stocks : les totaux imprimés sont justes. L'indemnité est bien hors du chiffre d'affaires"]
+      - ["La marge brute, recalculée", "", "412 386,20 € moins 205 866,15 €, soit 206 520,05 €, 50,08 % des ventes. Elle vaut pour l'activité actuelle"]
+      - ["Le préavis du contrat actuel", "", "Échéance au 1er mars, deux mois : 31 décembre au plus tard"]
+      - ["Les dates et les jours", "", "Vérifiés au calendrier. Le 1er février 2027 est la date du questionnaire, du bail et de l'e-mail"]
+      - ["Le numéro de téléphone", "", "06 39 98 41 27, relu sur l'image de la page"]
+      - ["Une copie et une photo, mises de côté", "", "Le contrat actuel est arrivé deux fois, à l'identique. Sur la photo, ni adresse ni date : rien ne prouve que c'est ce local"]
+      - ["Les copies renommées", "", "Six, chacune identique à son original"]
       - ["Le message au client", "", "Il reprend chaque point ouvert de la fiche et chaque champ en attente des extranets"]
-  # Le lot : cinq demandes qui s'ouvrent. Message et réponse tels quels, mot pour mot.
-  - id: lot-houx
-    nom: Thérèse Houx
-    detail: Ce qu'il faut savoir avant d'appeler
+  # Le lot : cinq messages qui s'ouvrent. Message reçu et réponse tels quels, mot pour mot.
+  - id: lot-sittelles
+    nom: "Librairie Aux Deux Sittelles"
+    detail: "Ce qu'il faut savoir avant d'appeler"
     recu:
-      de: "Thérèse Houx, mercredi 13 janvier 2027, 10 h 18. Objet : Re: votre devis habitation du 3 novembre. Pièce jointe : mot du voisin.jpg"
+      de: "Aux Deux Sittelles, librairie, mardi 12 janvier 2027, 9 h 05. Objet : RE: votre questionnaire. Pièces jointes : questionnaire librairie.pdf, bail rue haute.pdf, Document_12012027.pdf"
       texte: |
         Bonjour,
-        Merci encore pour le contrat, tout était très clair.
-        Cette nuit le tuyau de la machine à laver a lâché pendant que je dormais. J'ai coupé l'eau et épongé. Le voisin du dessous m'a laissé un mot ce matin, je vous le mets. Est-ce que je dois faire quelque chose de mon côté ? Je n'ai encore appelé personne.
-        Thérèse Houx
-        Contrat EXEMPLE-4471
-    titre: "Un dégât des eaux, pas un devis"
+        Voici le questionnaire complété, le bail et le relevé que mon assureur m'a envoyé hier. J'aimerais changer au 1er avril, à la date anniversaire.
+        Dites-moi s'il manque quelque chose, je suis à la boutique du mardi au samedi.
+        Marion Lorient
+    titre: "À reprendre vous-même"
     texte: |
-      **Pourquoi** : le tuyau de sa machine à laver a lâché dans la nuit du 12 au 13 janvier et elle demande quoi faire. Le voisin du dessous est touché (mot du voisin.jpg).
+      **Pourquoi** : le questionnaire indique zéro sinistre sur 36 mois, le relevé de Brumaire en montre deux. Un dégât des eaux du 18 mars 2025, 3 120 €, et un bris de vitrine du 23 novembre 2025, 1 480 €, tous deux clos.
 
-      **Date** : déclaration au plus tard le mercredi 20 janvier 2027, si le délai est celui de cinq jours ouvrés, habituel en assurance. Ce délai n'est pas dans le dossier : le vérifier au contrat.
+      **Pièces** : questionnaire librairie.pdf et Document_12012027.pdf.
 
-      **Avant d'appeler** : ouvrir le contrat EXEMPLE-4471, qui n'est pas joint, pour l'assureur et le délai. Elle a coupé l'eau et n'a encore appelé personne. Le voisin, M. Aubour, 2e étage, signale de l'eau dans la salle de bain et le couloir depuis 5 h, la peinture qui cloque et le parquet qui gondole. Il demande un constat.
+      **Manque par ailleurs** : la marge brute d'une année ou les achats, et la valeur des aménagements payés par la librairie.
+
+      **Date** : effet au 1er avril. Marion Lorient est à la boutique du mardi au samedi.
+  - id: lot-mesange
+    nom: "Salon Mésange"
+    detail: "La question prête"
+    recu:
+      de: "Salon Mésange, mercredi 13 janvier 2027, 8 h 42. Objet : assurance salon de coiffure. Pièces jointes : questionnaire Mesange.pdf, BAIL RUE DU PONT.pdf, releve sinistres mesange.pdf"
+      texte: |
+        Bonjour, je reprends un salon au 1er mars et je veux partir avec vous. J'ai rempli votre feuille hier soir, j'espère que c'est bon ! Le relevé est celui de mon salon d'avant, il couvre toutes les années. Bonne journée, Nadia
+    a: "salon.mesange@courriel.example"
+    texte: |
+      Bonjour,
+
+      Merci pour votre feuille, le bail et le relevé. Il nous reste trois points :
+
+      - La surface. Vous indiquez 64 m². Le bail ajoute une cave aménagée de 38 m², avec la réserve et le lave-linge. Cela fait 102 m² en tout. Pouvez-vous nous confirmer cette surface ?
+      - Vos achats prévus la première année, à côté des 135 000 € de ventes. Ils servent à calculer ce que vous perdriez si le salon devait fermer.
+      - La valeur des travaux que vous payez dans le salon ou dans la cave. S'il n'y en a pas, dites-le-nous simplement.
+
+      Vous pouvez répondre directement à ce message.
+
+      Pluvier Courtage
   - id: lot-orme
     nom: "Denise Orme"
     detail: "La question prête"
@@ -701,71 +774,93 @@ documents:
         Merci à vous et bon week-end,
         Denise Orme
     a: "denise.orme@courriel.example"
-    objet: "Votre Lorion Vigo, la bonne carte grise"
     texte: |
       Bonjour,
 
-      Merci pour vos documents. Il nous manque une seule pièce : la carte grise de votre Lorion Vigo, LM-733-XK. Le fichier « Carte grise Lorion.pdf » est celle d'une autre voiture, une Cardel Break 5 immatriculée EB-502-GT.
+      Merci pour vos documents. Votre permis et votre relevé sont en ordre.
 
-      Vous pouvez nous envoyer une photo nette de la bonne carte grise en réponse à ce message.
+      La carte grise jointe n'est pas celle de votre Lorion Vigo LM-733-XK. C'est celle d'une Cardel Break 5, immatriculée EB-502-GT.
+
+      Pouvez-vous nous envoyer la carte grise de la Lorion ? Une photo nette suffit. C'est la seule chose qui nous manque.
 
       Pluvier Courtage
     lignes:
-      - ["Ce qu'elle écrit", "", "Lorion Vigo, LM-733-XK"]
-      - ["Ce que dit la pièce", "", "Carte grise Lorion.pdf : Cardel Break 5, EB-502-GT, titulaire M. Fernand Orme"]
-  - id: lot-tilleul
-    nom: "Gérard Tilleul"
+      - ["Pour vous", "", "La carte grise reçue est au nom de M. Fernand Orme. Elle ne sert pas à cette demande."]
+  - id: lot-pivert
+    nom: "Léonie Pivert"
     detail: "La question prête"
     recu:
-      de: "Gérard Tilleul, lundi 11 janvier 2027, 11 h 03. Objet : Devis auto. Pièces jointes : Carte grise.pdf, Permis de conduire.pdf, Releve_information.pdf"
+      de: "Léonie Pivert, lundi 11 janvier 2027, 17 h 52. Objet : assurance salon de thé. Aucune pièce jointe."
       texte: |
-        Bonjour Madame, Monsieur,
-        Suite à l'augmentation de ma prime, je souhaite un devis pour mon véhicule. Vous trouverez ci-joint la carte grise, mon permis de conduire et mon relevé d'information.
-        Je suis retraité, usage privé uniquement, environ 7 000 km par an. Véhicule dans un garage fermé à Saint-Orle. Mon épouse ne conduit pas.
-        Je souhaiterais une prise d'effet au 15 février 2027.
-        Cordialement,
-        Gérard Tilleul
-    a: "gerard.tilleul@courriel.example"
-    objet: "Votre devis auto, un relevé plus récent"
+        Bonjour, j'ouvre un salon de thé à Montclairie en mars et il me faut une assurance. Vous pouvez me donner un prix ?
+        Léonie Pivert
+    a: "leonie.pivert@courriel.example"
     texte: |
       Bonjour,
 
-      Merci pour votre dossier. Il nous manque une seule pièce : un relevé d'information récent. Le vôtre date du 14 septembre 2026, et il doit avoir moins de trois mois.
+      Merci pour votre message. Pour vous donner un prix, envoyez-nous d'abord ces pièces :
 
-      Vous pouvez le demander dès aujourd'hui à Ajonc Assurances, avec votre numéro de contrat EXEMPLE-0452. Envoyez-le-nous dès réception.
+      - Votre bail, toutes les pages. Il nous donne l'adresse, la surface et ce que vous devez assurer.
+      - Votre prévisionnel. Il nous donne les ventes et les achats prévus sur un an.
+      - Si vous avez déjà tenu un commerce, le relevé de sinistralité de votre assureur sur les 36 derniers mois.
+
+      Le questionnaire joint couvre le reste. Indiquez-y le jour exact où l'assurance doit commencer, et si vous cuisinez sur place. Ajoutez en bas la valeur des travaux que vous payez dans le local, ou « aucun ».
+
+      Si vous avez déjà le bail, vous pouvez nous l'envoyer tout de suite, une photo de chaque page suffit.
 
       Pluvier Courtage
     lignes:
-      - ["Ce qu'il écrit", "", "« Vous trouverez ci-joint […] mon relevé d'information. »"]
-      - ["Ce que dit la pièce", "", "Releve_information.pdf : établi le 14 septembre 2026. Il en faut un de moins de trois mois"]
-  - id: lot-noisetier
-    nom: "Tom Noisetier"
-    detail: "La question prête"
+      - ["Hésitation", "", "Elle ne dit pas si elle est locataire, ni si elle a déjà eu un commerce."]
+  - id: lot-houx
+    nom: "Thérèse Houx"
+    detail: "Ce qu'il faut savoir avant d'appeler"
     recu:
-      de: "Tom Noisetier, jeudi 14 janvier 2027, 11 h 58. Objet : Assurance habitation à Brévanne. Pièces jointes : bail brevanne.pdf"
+      de: "Thérèse Houx, mercredi 13 janvier 2027, 10 h 18. Objet : Re: votre devis habitation du 3 novembre. Pièce jointe : mot du voisin.jpg"
       texte: |
         Bonjour,
-        Je prends un appartement à Brévanne le 1er février, le bail est joint. Il me faudrait une assurance locataire à ce moment-là. J'estime le mobilier à 15 000 €, aucun sinistre à déclarer.
-        Bonne journée
-        Tom Noisetier
-    a: "tom.noisetier@courriel.example"
-    objet: "Votre appartement à Brévanne, qui faut-il couvrir"
+        Merci encore pour le contrat, tout était très clair.
+        Cette nuit le tuyau de la machine à laver a lâché pendant que je dormais. J'ai coupé l'eau et épongé. Le voisin du dessous m'a laissé un mot ce matin, je vous le mets. Est-ce que je dois faire quelque chose de mon côté ? Je n'ai encore appelé personne.
+        Thérèse Houx
+        Contrat EXEMPLE-4471
+    titre: "Un dégât des eaux, pas un devis"
     texte: |
-      Bonjour,
+      **Date** : mercredi 20 janvier. Cinq jours ouvrés pour déclarer, délai à vérifier au contrat EXEMPLE-4471. Rien n'est déclaré.
 
-      Merci pour le bail. Il est au nom de trois locataires : vous, Mme Ambre Cytise et M. Malo Troène. Souhaitez-vous une assurance pour vous seul, ou pour vous trois ?
+      **Ce qui s'est passé** : le tuyau de sa machine à laver a lâché dans la nuit du 12 au 13 janvier. Elle a coupé l'eau et épongé, et n'avait appelé personne mercredi.
 
-      Si c'est pour vous trois, dites-nous aussi :
+      **Le voisin du dessous**, M. Aubour, 2e étage, écrit que l'eau coule de son plafond depuis 5 h, dans la salle de bain et le couloir, que la peinture cloque et que le parquet commence à gondoler. Il demande un constat : le remplir à deux, et garder le tuyau et des photos.
+  - id: lot-autres
+    nom: "Les vingt messages qui ne sont pas des devis"
+    detail: "Pour qui, et avant quelle date"
+    titre: "Ce qui n'est pas un devis"
+    texte: |
+      Aucune réponse n'est préparée. Aucun message n'est supprimé.
 
-      1. si les 15 000 € de mobilier comprennent leurs affaires, sinon le total pour les trois ;
-      2. si l'un d'eux a déclaré un sinistre pour un logement depuis janvier 2024.
-
-      Vous pouvez répondre à ce message après en avoir parlé avec eux. Le plus tôt sera le mieux pour être prêts le 1er février.
-
-      Pluvier Courtage
-    lignes:
-      - ["Ce qu'il écrit", "", "« Je prends un appartement »"]
-      - ["Ce que dit la pièce", "", "bail brevanne.pdf : trois locataires sur un bail unique, Tom Noisetier, Ambre Cytise et Malo Troène"]
+      Deux dates manquaient à ce passage. Elles sont ajoutées ici, et marquées.
+    tableau:
+      colonnes: ["Message", "Ce que c'est", "Pour qui", "Date à ne pas dépasser"]
+      lignes:
+        - ["Octave Genévrier", "Pare-brise fendu sur 20 cm. Il demande s'il peut appeler un garage", "Alix", "Lundi 18 janvier, il roule beaucoup. **Oublié : déclarer au plus tard le jeudi 21, si son contrat fixe cinq jours ouvrés**"]
+        - ["Thérèse Houx", "Dégât des eaux, le voisin du dessous est touché. Rien n'est encore déclaré", "Alix", "Mercredi 20 janvier, délai à vérifier au contrat"]
+        - ["Violette Amandier", "Proposition signée : le contrat est à mettre en place", "Maud", "Mercredi 20 janvier, remise des clés"]
+        - ["Cabinet Baudrier", "Expertise chez M. et Mme Lierre. Il faut les prévenir", "Alix", "Jeudi 21 janvier, 14 h"]
+        - ["Brumaire, contrat de M. Ulysse Buis", "Conditions particulières à renvoyer signées, sinon la garantie provisoire s'arrête", "Maud", "Avant le vendredi 22 janvier"]
+        - ["Colombe Sarriette", "Attestation 2027 pour son cabinet d'ostéopathie", "Maud", "Avant le lundi 25 janvier"]
+        - ["Bureautique des Halles", "Facture du photocopieur, 88,80 €", "Maud", "Prélèvement le lundi 25 janvier"]
+        - ["Colette Mélisse", "Réclamation : sa cotisation passe de 412 € à 486 €. Elle attend une explication par écrit", "Alix", "**Oublié : mardi 26 janvier, accusé de réception écrit**"]
+        - ["Félix Cornouiller", "Avenant : il déménage. Attestation demandée aussi", "Maud", "Samedi 30 janvier"]
+        - ["Adèle Fusain", "Avenant : ajouter un second conducteur", "Maud", "Lundi 1er février"]
+        - ["Ajonc, pour le Garage Églantier", "Prime impayée de 1 312,40 €. Garanties suspendues sans paiement", "Alix", "Lundi 8 février"]
+        - ["Barnabé Épine", "Peut-il prêter sa voiture à son fils, permis de novembre ?", "Alix", "Avant sa venue en février"]
+        - ["Aubépine, réseau courtage", "Franchise vol, multirisque commerce : 600 € au lieu de 400 € pour les affaires nouvelles", "Alix", "Jeudi 1er avril"]
+        - ["Anatole Huppe", "Nouveau RIB. À vérifier par un appel au numéro du dossier avant de l'enregistrer", "Maud", "Avant le prochain prélèvement"]
+        - ["Honoré Nerprun", "Voiture vendue le 9 janvier, contrat à arrêter", "Maud", ""]
+        - ["Sarcelle, commissions", "Bordereau de décembre, 1 168,20 €. Virement le 20 janvier, à pointer", "Maud", ""]
+        - ["Lila Rossignol", "Candidature, alternance de septembre 2027", "Alix", ""]
+        - ["Sarcelle, souscription", "Accusé de réception automatique", "Personne", ""]
+        - ["Académie du Courtage", "Publicité", "Personne", ""]
+        - ["Fichiers Soleil", "Publicité, vente de fichiers", "Personne", ""]
+    telecharger: autres-messages.csv
   - id: attendues
     nom: Les pièces attendues, par produit
     detail: La liste du cabinet
@@ -809,6 +904,9 @@ documents:
           - { nom: "Commerce et bureau", note: "La marge brute, pour la perte d'exploitation, et la valeur des aménagements" }
           - { nom: "Décennale", note: "Pour chaque activité, une preuve de qualification ou trois ans d'exercice" }
           - { nom: "Bail commercial", note: "S'il manque un article, le document entier est demandé. Pour un logement, la page qui donne la surface suffit" }
+          - { nom: "Demande sans pièce", note: "Le bail d'abord, en disant à quoi il sert" }
+          - { nom: "Sinistre", note: "Le délai pour déclarer, écrit chaque fois" }
+          - { nom: "Réclamation", note: "Accusé de réception écrit sous dix jours ouvrables (ACPR, recommandation 2024-R-02)" }
 
 apres_resultat:
   question: Et avec vos demandes de devis ?
@@ -816,72 +914,80 @@ apres_resultat:
 
 suite:
   titre: Jeudi 21 janvier, 9 h 10. Ici, votre client a un prix avant celui du concurrent.
-  texte: "Mercredi, il a envoyé son bail entier, ses ventes prévues et une première estimation : 70 000 € avec le stock, le matériel et les travaux. Aubépine propose 2 153 € par an, à titre indicatif. Votre client demande à l'autre courtier quelle surface il a chiffrée."
+  texte: "Mercredi, il a confirmé les 183 m² et envoyé son bail entier, ses ventes prévues et une estimation : 70 000 € avec le stock, le matériel et les travaux. Aubépine propose 2 153 € par an, à titre indicatif. Votre client demande à l'autre courtier quelle surface il a chiffrée."
   fin: "Mardi 26 janvier, après une relance, le relevé arrive : un dégât des eaux, réglé 6 840 €. Le questionnaire se corrige et se signe de nouveau, avant le prix ferme."
   lien: Ouvrir le tarif indicatif
 
-# Le même travail sur une semaine de demandes. États rendus par le vrai passage, erreurs comprises.
+# Le même travail sur une semaine de messages. États rendus par le vrai passage, erreurs comprises.
 volume:
   titre: Votre semaine est lue. Ce qui se contredit est montré, les questions sont écrites.
-  texte: "Trente-deux demandes inventées, soixante-douze pièces jointes, dont une photo floue et une lettre à la main. En service, chaque demande est lue à son arrivée. Ici, une semaine entière est passée d'un coup."
-  annonce: "{n} demandes en une semaine : {pret} prêtes, {question} avec leur question écrite, {ecarte} qui vous reviennent."
+  texte: "Cinquante-huit messages inventés et quatre-vingt-dix pièces, dont un bail photographié page par page et un appel noté à la main. Les vingt messages qui n'étaient pas des devis ont tous été écartés, dix-sept avec leur destinataire. En service, chaque demande est lue à son arrivée. Ici, la semaine est passée d'un coup."
+  annonce: "{n} demandes de devis parmi 58 messages : {pret} prêtes, {question} avec leur question écrite, {ecarte} qui vous reviennent."
   unite: demandes
-  temps: 5 minutes 02
+  temps: "6 minutes 34, les 58 messages compris"
   etats:
     pret: complètes, prêtes pour vos compagnies
     question: "à compléter, la question au client est écrite"
     ecarte: "à reprendre vous-même, avec la raison"
   tete:
-    titre: Ouvrez-en quatre, le message reçu et la réponse prête
-    texte: "Un formulaire à champs obligatoires aurait arrêté huit des 21 demandes à compléter ou à reprendre. Pour les treize autres, il fallait lire le message et ouvrir les pièces."
+    titre: Ouvrez-en cinq, le message reçu et ce qui est prêt
+    texte: "Un formulaire à champs obligatoires ne voit que ce qui manque. Ici, dans sept demandes, une pièce dit autre chose que le client. Dans deux autres, le permis ne tient pas."
     lignes:
-      - { nom: "Thérèse Houx, un dégât des eaux", texte: "Pas un devis. À son arrivée, mercredi à 10 h 18, ce message vous aurait été signalé tout de suite : le délai court.", doc: lot-houx }
+      - { nom: "Librairie Aux Deux Sittelles", texte: "Zéro sinistre déclaré. Le relevé joint en montre deux, 3 120 € et 1 480 €.", doc: lot-sittelles }
+      - { nom: "Salon Mésange, coiffure", texte: "64 m² déclarés. Son bail ajoute une cave aménagée de 38 m².", doc: lot-mesange }
       - { nom: "Denise Orme, auto", texte: "Elle veut assurer sa Lorion. La carte grise jointe est celle d'une Cardel.", doc: lot-orme }
-      - { nom: "Gérard Tilleul, auto", texte: "Tout est joint, mais son relevé d'information date du 14 septembre.", doc: lot-tilleul }
-      - { nom: "Tom Noisetier, appartement", texte: "« Je prends un appartement », écrit-il. Son bail porte trois noms.", doc: lot-noisetier }
+      - { nom: "Léonie Pivert, salon de thé", texte: "Deux lignes, aucune pièce. Le message demande le bail d'abord, et dit pourquoi.", doc: lot-pivert }
+      - { nom: "Thérèse Houx, un dégât des eaux", texte: "Pas un devis, et le délai court. En service, il est signalé dès son arrivée.", doc: lot-houx }
+      - { nom: "Les vingt messages qui ne sont pas des devis", texte: "Attestations, avenants, relances, publicités : pour qui, et avant quelle date.", doc: lot-autres }
       - { nom: "Les pièces attendues, par produit", texte: "La liste du cabinet, qui a servi au tri. Vous y mettez la vôtre.", doc: attendues }
-  relecture: "Une seconde IA a comparé chaque demande à un corrigé écrit d'avance, qui avait manqué les deux mêmes points. Aucun courtier n'a encore relu ce lot, et ses documents sont plus nets que les vôtres."
+  relecture: "Aucune demande donnée prête à tort, aucune perdue. Sur les vingt autres messages, deux dates oubliées : le délai pour déclarer un pare-brise et l'accusé de réception d'une réclamation. Les règles sont ajoutées, le lot n'a pas été refait. Il vous reste vingt messages à relire et sept dossiers à reprendre. Une seconde IA a tout comparé à un corrigé écrit d'avance, qui avait manqué la seconde date. Aucun courtier n'a relu, et vos documents seront moins nets."
   essai: "Une semaine de 58 messages, avec leurs pièces. Demandez à votre outil quels devis peuvent partir, puis comparez avec la correction. Regardez d'abord ce qu'il dit prêt à tort."
-  # Le même lot, à l'aveugle, avec les règles ajoutées. Les deux erreurs viennent d'une règle : elle a été corrigée, le lot n'a pas été refait.
   second:
-    titre: Le même lot, avec les règles ajoutées
-    temps: 5 minutes 35
-    texte: "Les deux premières ont disparu. Celles-ci viennent d'une règle ajoutée : s'il manque des articles, demander le bail entier. Utile pour un commerce, pas pour un logement : elle est corrigée depuis, sans refaire le lot. Huit demandes peuvent partir au lieu de onze : deux sont retenues à raison, une à tort."
+    titre: Les deux passages d'avant, sur 32 demandes
+    temps: "5 minutes 02, puis 5 minutes 35"
+    n: 32
+    texte: "Deux erreurs à chaque passage. Une règle a corrigé les deux premières et causé les deux autres : elle réclamait le bail entier, même pour un logement. Elle ne vaut plus que pour un local professionnel, et ces quatre erreurs ont disparu."
     erreurs:
-      - { nom: "Lina Mûrier, appartement", erreur: "Retenue à tort. Le système réclame les pages 2 à 8 du bail, la première suffisait." }
-      - { nom: "Basile Cormier, un studio", erreur: "Une question en trop, sur les pages 2 à 6 de son bail." }
+      - { nom: "Inès Genêt, auto", erreur: "Rendue prête, à tort. Son permis B porte une date d'avant ses 18 ans." }
+      - { nom: "Samira Lavande et son fils, santé", erreur: "Son contrat n'était pas demandé." }
+      - { nom: "Lina Mûrier, appartement", erreur: "Retenue à tort, pour les pages 2 à 8 d'un bail dont la première suffisait." }
+      - { nom: "Basile Cormier, un studio", erreur: "Une question en trop, sur les autres pages de son bail." }
   lot:
     - { nom: "Odile Prunier, auto", etat: pret, motif: "Voiture livrée le 1er février : le bon de commande suffit." }
     - { nom: "Basile Cormier, un studio", etat: question, motif: "Le bail arrive trois jours après. Restent le mobilier et les sinistres." }
     - { nom: "Claire Sorbier, auto", etat: ecarte, motif: "Contrat demandé à son nom. Son message dit que son fils aura la voiture toute la semaine." }
-    - { nom: "Le Fournil d'Épeautre, boulangerie", etat: question, motif: "Valeur du contenu et relevé de sinistralité à demander." }
+    - { nom: "Le Fournil d'Épeautre, boulangerie", etat: question, motif: "Valeur du contenu, relevé de sinistralité, marge brute et travaux à demander." }
     - { nom: "Marc Alisier et ses enfants, santé", etat: pret, motif: "Trois personnes. Son épouse garde la mutuelle de son employeur." }
     - { nom: "Gérard Tilleul, auto", etat: question, motif: "Son relevé d'information a plus de trois mois." }
     - { nom: "Électricité Merlebleu, décennale", etat: pret, motif: "Activités, parts et relevé concordent. Immatriculé depuis 2019." }
     - { nom: "Hélène et Paul Charmille, maison", etat: question, motif: "Ils écrivent 110 m². Leur mesurage dit 138 m², et un atelier de 45 m² en plus." }
-    - { nom: "Inès Genêt, auto", etat: pret, motif: "Usage et stationnement lus dans son contrat actuel.", erreur: "Rendue complète, à tort. Son permis B porte une date d'avant ses 18 ans, impossible en 2011. La question serait revenue de la compagnie." }
+    - { nom: "Léonie Pivert, salon de thé", etat: question, motif: "Deux lignes, aucune pièce. Son bail est demandé d'abord, et le message lui dit pourquoi." }
+    - { nom: "Inès Genêt, auto", etat: ecarte, motif: "Permis B délivré à 17 ans, en 2011. Il en fallait 18 : à éclaircir avec elle." }
     - { nom: "Librairie Aux Deux Sittelles", etat: ecarte, motif: "Zéro sinistre déclaré, deux au relevé." }
-    - { nom: "Lucien et Rose Aulne, santé", etat: question, motif: "Date de naissance de son épouse à demander. Un renseignement médical reçu, à retirer du dossier." }
+    - { nom: "Lucien et Rose Aulne, santé", etat: question, motif: "Date de naissance de son épouse et garanties actuelles à demander. Un renseignement médical reçu, à retirer du dossier." }
     - { nom: "Karim Frêne, auto", etat: ecarte, motif: "« Jamais résilié », écrit-il. Son relevé dit résilié en novembre, prime impayée." }
-    - { nom: "Zoé Viorne, appartement", etat: pret, motif: "Le message et le bail disent tout." }
-    - { nom: "Toitures Bouvreuil, décennale", etat: question, motif: "Couverture 100 %, écrit-il. Il pose aussi des panneaux solaires depuis septembre : quelle part ?" }
+    - { nom: "Zoé Viorne, appartement", etat: pret, motif: "Le message et le bail disent tout. Elle a relancé trois jours après." }
+    - { nom: "Toitures Bouvreuil, décennale", etat: question, motif: "Couverture 100 %, écrit-il. Il pose aussi des panneaux solaires depuis septembre : quelle part, quel certificat ?" }
     - { nom: "Loutre Dépannage, utilitaire", etat: question, motif: "Permis du salarié et stationnement la nuit à demander." }
-    - { nom: "Marguerite Saule, maison", etat: pret, motif: "Une lettre à la main, confirmée par l'acte du notaire." }
+    - { nom: "Cordonnerie Loriot", etat: question, motif: "Bail photographié page par page. La page 4 manque, et la page 3 ajoute une remise de 12 m²." }
+    - { nom: "Marguerite Saule, maison", etat: pret, motif: "Une lettre à la main, confirmée par l'attestation du notaire." }
     - { nom: "Salon Mésange, coiffure", etat: question, motif: "Elle déclare 64 m². Son bail ajoute une cave aménagée de 38 m²." }
     - { nom: "Paul et Lise Érable, auto", etat: pret, motif: "Quatre documents dans un seul fichier, rien ne manque." }
-    - { nom: "Thérèse Houx, dégât des eaux", etat: ecarte, motif: "Rien à chiffrer : un dégât des eaux à déclarer, et le délai court." }
-    - { nom: "Samira Lavande et son fils, santé", etat: question, motif: "Date de naissance de son fils à demander.", erreur: "Il manquait aussi son contrat : l'attestation jointe ne dit pas ses niveaux de garantie. Il aurait fallu lui écrire deux fois." }
+    - { nom: "Samira Lavande et son fils, santé", etat: question, motif: "Date de naissance de son fils et contrat à demander : l'attestation ne donne pas les niveaux." }
+    - { nom: "Rodolphe Aubier, scooter", etat: question, motif: "Une ligne, au bas d'un message sur une attestation scolaire." }
     - { nom: "Peintures Chardonneret, décennale", etat: pret, motif: "Le sinistre de 2023 est annoncé, et le relevé dit pareil." }
     - { nom: "Jules Pinson, auto", etat: question, motif: "La photo du permis est floue, les dates ne se lisent pas." }
     - { nom: "Denis Roseau, un appartement loué", etat: question, motif: "Il est propriétaire, pas locataire. Surface et sinistres à demander." }
-    - { nom: "Restaurant Chez Grive", etat: question, motif: "Le relevé ne remonte qu'à novembre 2025. Il manque celui de l'assureur précédent." }
+    - { nom: "Restaurant Chez Grive", etat: question, motif: "Le relevé ne remonte qu'à novembre 2025. Celui de l'assureur précédent manque." }
     - { nom: "Fatou Myrtille, auto", etat: pret, motif: "L'accrochage de 2025 est annoncé, et le relevé dit pareil." }
     - { nom: "Tom Noisetier, une colocation", etat: question, motif: "Trois noms au bail, un seul dans son message. Qui faut-il couvrir ?" }
-    - { nom: "Bernadette Cyprès, auto", etat: ecarte, motif: "Relevé au nom de son mari, décédé. Reprise du bonus à voir avec les compagnies." }
+    - { nom: "Bernadette Cyprès, auto", etat: ecarte, motif: "Carte grise et contrat au nom de son mari, décédé. Elle n'a jamais été assurée à son nom. Mieux vaut l'appeler." }
+    - { nom: "Garance Fauvette, maison", etat: question, motif: "Un appel noté à la main. Il manque la pièce qui donne la surface." }
     - { nom: "Maçonnerie Hérisson, décennale", etat: ecarte, motif: "Il demande une attestation à une date passée, pour un chantier déjà commencé." }
     - { nom: "Enzo Geai, moto", etat: ecarte, motif: "Permis A2, moto de 77 kW : il ne peut pas la conduire." }
     - { nom: "Lina Mûrier, appartement", etat: pret, motif: "58 m² écrits, 57,60 m² au bail : un arrondi." }
-    - { nom: "Atelier Martinet, bureaux", etat: pret, motif: "Tout concorde. Son chiffre d'affaires couvre dix-huit mois : à dire aux compagnies." }
+    - { nom: "Atelier Martinet, bureaux", etat: question, motif: "Marge brute et travaux à demander. Ses comptes couvrent dix-huit mois.", erreur: "Son message oppose 310 000 € à 308 742 € : un arrondi. Seuls les dix-huit mois comptaient." }
+    - { nom: "Robin Courlieu, auto", etat: question, motif: "Deux lignes. Pas encore de voiture : son permis d'abord." }
     - { nom: "Denise Orme, auto", etat: question, motif: "La carte grise jointe est celle d'une autre voiture." }
 
 retenir:
@@ -896,9 +1002,9 @@ retenir:
   plus:
     - titre: "Vous signez, donc vous relisez : ce qu'il faut regarder"
       points:
-        - "La fiche de risque : douze lignes, chacune avec la pièce et l'endroit d'où elle vient. Commencez par les six qui ne sont pas marquées « Rempli »."
-        - "Le message au client. Il annonce les 183 m² du bail, mais oublie de lui faire corriger son questionnaire, signé à 120 m². À ajouter, avant le prix ferme."
-        - "Le bail. Au premier essai, le système n'avait pas vu qu'il saute de l'article 5 à l'article 8. La règle a été ajoutée : il demande maintenant le bail entier."
+        - "La fiche de risque : douze lignes, chacune avec la pièce et l'endroit d'où elle vient. Commencez par les sept qui ne sont pas marquées « Rempli »."
+        - "Le message au client : quatorze points, les trois qui changent le tarif en tête. Deux demandes sont à rayer : corriger 412 000 € en 412 386,20 €, un simple arrondi, et dire où la photo a été prise."
+        - "Le bail saute de l'article 5 à l'article 8. Au premier essai, le système ne l'avait pas vu. La règle ajoutée a servi : il demande maintenant le bail entier."
     - titre: Ce que le système ne fait pas
       points:
         - Il ne parle pas à votre client. Il écrit, vous relisez, vous envoyez.
