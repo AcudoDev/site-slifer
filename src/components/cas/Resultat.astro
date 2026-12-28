@@ -11,6 +11,9 @@ const { cas } = Astro.props;
 const { decision, apres_resultat: apres } = cas;
 const { bouton, cas: mots } = (await getEntry("commun", "commun"))!.data;
 const doc = (id: string) => cas.documents.find((d) => d.id === id)!;
+/** Au-delà d'environ 1 600 signes, la feuille dépasse la colonne d'à côté : elle est coupée aussi sur grand écran. Compté ici, pour que la page ne bouge pas après l'affichage. */
+const signes = (o: unknown): number => (typeof o === "string" ? o.length : o && typeof o === "object" ? Object.values(o).reduce((s: number, v) => s + signes(v), 0) : 0);
+const longue = (id: string) => signes(doc(id)) > 1600;
 ---
 
 <section id="resultat" class="section" data-theme="clair" data-univers="cas_lire cas_dos" data-resultat>
@@ -46,7 +49,7 @@ const doc = (id: string) => cas.documents.find((d) => d.id === id)!;
               ))}
             </ul>
           </div>
-          <div class="feuille" data-feuille>
+          <div class:list={["feuille", { longue: longue(c.principal) }]} data-feuille>
             <div class="extrait">
               <Document doc={doc(c.principal)} cas={cas} />
             </div>
@@ -164,6 +167,27 @@ const doc = (id: string) => cas.documents.find((d) => d.id === id)!;
   }
   .entier {
     display: none;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--texte);
+    font-weight: 540;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+  /* Le début se lit tout de suite, la suite à la demande. Sans script et sur papier, tout est là. */
+  @media screen {
+    :global(.anime) .longue:not(.ouverte) .extrait {
+      max-height: 44rem;
+      overflow: hidden;
+      mask-image: linear-gradient(#000 88%, transparent);
+    }
+    :global(.anime) .longue:not(.ouverte) .entier {
+      display: inline-flex;
+    }
   }
   .fin {
     display: flex;
@@ -217,7 +241,8 @@ const doc = (id: string) => cas.documents.find((d) => d.id === id)!;
       order: 1;
       padding: 1.1rem 1rem;
     }
-    /* Le début se lit tout de suite, la suite à la demande. Sans script, tout est là. */
+  }
+  @media screen and (max-width: 52rem) {
     :global(.anime) .feuille:not(.ouverte) .extrait {
       max-height: 18.5rem;
       overflow: hidden;
@@ -225,16 +250,6 @@ const doc = (id: string) => cas.documents.find((d) => d.id === id)!;
     }
     :global(.anime) .feuille:not(.ouverte) .entier {
       display: inline-flex;
-      align-items: center;
-      min-height: 2.75rem;
-      padding: 0;
-      border: 0;
-      background: none;
-      color: var(--texte);
-      font-weight: 540;
-      text-decoration: underline;
-      text-decoration-thickness: 1px;
-      text-underline-offset: 0.25em;
     }
   }
   /* « Demander, Compter, Refaire » tiennent sur 320 px. */

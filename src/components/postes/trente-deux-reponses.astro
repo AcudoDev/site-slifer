@@ -7,7 +7,7 @@ import type { CollectionEntry } from "astro:content";
 import { classesA } from "../../scripts/postes";
 interface Props {
   cas: CollectionEntry<"cas">["data"];
-  /** Le relevé une fois la réponse aux lignes ouvertes arrivée. */
+  /** Le relevé une fois la réponse du mardi arrivée. Elle referme les lignes de `mardi`, les autres restent ouvertes. */
   arrive?: boolean;
 }
 interface Ligne {
@@ -25,6 +25,7 @@ interface Ligne {
 }
 interface Donnees {
   lignes: Ligne[];
+  mardi: number[];
   attente: number[];
   cote: number[];
   seconds: { piece: number; n: number }[];
@@ -76,15 +77,15 @@ const reglesLigne = (l: Ligne) =>
     typeof l.par === "number" ? `vu:${l.des}-${l.des}` : "",
     l.ouverte && !l.piece ? `nommee:${l.des} reste:${fin}` : "",
   ].join(" ");
-/** La première ligne ouverte est celle de la décision : c'est sur elle que la réponse arrive. */
-const premiere = d.lignes.find((l) => l.ouverte)!.n;
+/** Le mardi, cette ligne trouve sa réponse. */
+const refermee = (l?: Ligne) => arrive && !!l && d.mardi.includes(l.n);
 ---
 
 <div class:list={["passerelle", classesA(`vrac:0-1 lus:1 lecture:1-1`, fin), { arrive }]} data-poste data-classes="vrac:0-1 lus:1 lecture:1-1">
   <ul aria-label={d.fichiers}>
     {
       fichiers.map(({ p, rang, ligne, second, regles, places }) =>
-        arrive && ligne?.ouverte ? null : (
+        refermee(ligne) ? null : (
           <li class:list={[classesA(regles, fin), { second }]} style={places} data-classes={regles} data-bouge>
             <a class="piece" href={`#piece-${rang}`} data-ouvrir>
               <span class="visuellement-cache">{d.ouvrir} </span>
@@ -107,9 +108,9 @@ const premiere = d.lignes.find((l) => l.ouverte)!.n;
   <ol class="lignes" aria-label={d.liste}>
     {
       d.lignes.map((l) => (
-        <li class:list={[classesA(reglesLigne(l), fin), { attendue: arrive && l.ouverte }]} style={`--fin:${zone(l.n - 1, 2)}`} data-classes={reglesLigne(l)}>
-          {arrive && l.ouverte ? (
-            <a class="piece" href="#piece-arrivee" data-ouvrir data-arrivant={l.n === premiere ? "" : undefined}>
+        <li class:list={[classesA(reglesLigne(l), fin), { attendue: refermee(l) }]} style={`--fin:${zone(l.n - 1, 2)}`} data-classes={reglesLigne(l)}>
+          {refermee(l) ? (
+            <a class="piece" href="#piece-arrivee" data-ouvrir data-arrivant={l.n === d.mardi[0] ? "" : undefined}>
               <span class="n">{l.n}</span>
               <b class="nom">{l.mot}</b>
               <span class="montant">{l.montant}</span>
@@ -357,7 +358,7 @@ const premiere = d.lignes.find((l) => l.ouverte)!.n;
     outline-offset: 2px;
   }
 
-  /* Le mardi, dans le hall clair : les cinq dernières feuilles se posent. */
+  /* Le mardi, dans le hall clair : les feuilles de sa réponse se posent. Ce qui n'en a pas reste ouvert. */
   .arrive .piece {
     background: #fff;
   }
@@ -385,6 +386,13 @@ const premiere = d.lignes.find((l) => l.ouverte)!.n;
   }
   .arrive .attendue .montant {
     color: #d6dee2;
+  }
+  .arrive .reste:not(.attendue) :is(.piece, .ligne) {
+    background: var(--jour);
+    color: var(--accent);
+  }
+  .arrive .reste:not(.attendue) .montant {
+    color: inherit;
   }
   :global(.anime) .arrive:not(.rempli) .attendue {
     outline: 2px solid var(--accent);

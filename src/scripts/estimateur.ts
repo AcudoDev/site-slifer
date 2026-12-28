@@ -6,26 +6,35 @@ interface Reperes {
   /** Heures dans une semaine de travail, et prix de la première année. */
   semaineDeTravail: number;
   premiereAnnee: number;
+  /** Prix des années suivantes : le suivi seul. */
+  suivantes: number;
   equivalent: string;
   tropPetit: string;
   aEtudier: string;
   prioritaire: string;
   /** Le temps de relecture à ne pas dépasser pour rembourser la première année. */
   seuil: string;
+  /** Le même temps pour les années d'après, quand la première se rembourse, puis quand elle ne se rembourse pas. */
+  seuilEnsuite: string;
+  seuilTardif: string;
 }
 
 /** Ce que valent ces heures, et l'avis qui va avec. Sert aussi à écrire la page, pour qu'elle soit juste avant le script. */
 export function estimer(fois: number, minutes: number, heure: number, r: Reperes) {
   const heures = Math.round((fois * minutes) / 60);
   const cout = heures * heure;
-  const relecture = Math.floor(minutes - (r.premiereAnnee / heure / fois) * 60);
+  const relecture = (prix: number) => Math.floor(minutes - (prix / heure / fois) * 60);
+  const premiere = relecture(r.premiereAnnee);
+  const ensuite = relecture(r.suivantes);
+  const lisible = (n: number) => (n < 2 ? "1 minute" : `${n} minutes`);
+  const seuils = premiere >= 1 ? (ensuite > premiere ? `${r.seuil} ${r.seuilEnsuite}` : r.seuil) : ensuite >= 1 ? r.seuilTardif : "";
   const semaines = heures / r.semaineDeTravail;
   return {
     heures,
     equivalent: r.equivalent
       .replace("{semaines}", semaines < 1 ? "moins d'une semaine" : semaines < 1.5 ? "environ une semaine" : `environ ${nombre.format(Math.round(semaines))} semaines`)
       .replace("{montant}", `${nombre.format(cout)}\u00a0€`),
-    seuil: relecture < 1 ? "" : r.seuil.replace("{relecture}", relecture < 2 ? "1 minute" : `${relecture} minutes`).replace("{minutes}", String(minutes)),
+    seuil: seuils.replace("{relecture}", lisible(premiere)).replace("{ensuite}", lisible(ensuite)).replace("{minutes}", String(minutes)),
     avis: cout < r.premiereAnnee ? r.tropPetit : cout < r.premiereAnnee * 2.5 ? r.aEtudier : r.prioritaire,
   };
 }
@@ -37,11 +46,14 @@ export function activerEstimateur(signal: AbortSignal) {
   const reperes: Reperes = {
     semaineDeTravail: Number(d.semaineDeTravail),
     premiereAnnee: Number(d.premiereAnnee),
+    suivantes: Number(d.suivantes),
     equivalent: d.equivalent!,
     tropPetit: d.tropPetit!,
     aEtudier: d.aEtudier!,
     prioritaire: d.prioritaire!,
     seuil: d.seuil!,
+    seuilEnsuite: d.seuilEnsuite!,
+    seuilTardif: d.seuilTardif!,
   };
   const heuresEl = form.querySelector<HTMLElement>("[data-heures]")!;
   const montantEl = form.querySelector<HTMLElement>("[data-montant]")!;

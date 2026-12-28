@@ -162,6 +162,23 @@ test("le clavier garde sa place quand le bouton utilisé disparaît", async ({ p
   await expect(page.locator("[data-decider]")).toBeFocused();
 });
 
+test("raccourcir ne cache rien : la feuille coupée s'ouvre, et toutes les erreurs annoncées sont là", async ({ page }) => {
+  for (const chemin of cas) {
+    await page.goto(chemin);
+    for (const feuille of await page.locator("[data-issue]:not([hidden]) [data-feuille]").all()) {
+      const coupee = () => feuille.locator(".extrait").evaluate((e) => e.scrollHeight - e.clientHeight > 2);
+      const ouvrir = feuille.locator("[data-entier]");
+      /* Une feuille coupée a son bouton, une feuille entière n'en a pas. */
+      expect(await ouvrir.isVisible(), chemin).toBe(await coupee());
+      if (await ouvrir.isVisible()) await ouvrir.click();
+      expect(await coupee(), chemin).toBe(false);
+    }
+    const relecture = page.locator("#volume .relecture");
+    const annonce = Number((await relecture.locator("> .bilan").innerText()).match(/^\d+/)?.[0] ?? NaN);
+    if (annonce) await expect(relecture.locator("> ul > li, > .autres li"), chemin).toHaveCount(annonce);
+  }
+});
+
 /** Les textes d'un bac que le visiteur ne peut pas lire en entier : coupés, hors de l'écran, ou recouverts par un autre. */
 const illisibles = (bac: Element) => {
   const lignes: { texte: string; parent: Element; b: DOMRect }[] = [];
@@ -242,6 +259,29 @@ test.describe("sans script", () => {
   });
 
   /* Une feuille qui défile de côté cache sa dernière colonne sans le dire. */
+  test("dans une feuille, un intitulé et son montant ne se recouvrent pas", async ({ page }) => {
+    const recouverts: string[] = [];
+    for (const adresse of cas) {
+      await page.goto(adresse);
+      recouverts.push(
+        ...(await page.evaluate(() =>
+          [...document.querySelectorAll<HTMLElement>(".feuillet .compte > div, .feuillet .groupe li")].flatMap((ligne) => {
+            const nom = ligne.querySelector("dt, .nom");
+            const montant = ligne.querySelector(".montant")?.getBoundingClientRect();
+            if (!nom || !montant?.width) return [];
+            const texte = document.createRange();
+            texte.selectNodeContents(nom);
+            const touche = [...texte.getClientRects()].some(
+              (r) => r.right > montant.left + 1 && r.left < montant.right - 1 && r.bottom > montant.top + 1 && r.top < montant.bottom - 1,
+            );
+            return touche ? [`${location.pathname} ${ligne.closest(".feuillet")!.id} : ${nom.textContent!.trim()}`] : [];
+          }),
+        )),
+      );
+    }
+    expect(recouverts).toEqual([]);
+  });
+
   test("aucun tableau ni nom de fichier ne sort de sa feuille", async ({ page }) => {
     const dehors: string[] = [];
     for (const adresse of cas) {

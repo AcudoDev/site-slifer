@@ -193,20 +193,26 @@ const groupes: { titre: string; lignes: Ligne[]; total?: string[] }[] = doc.etat
   .compte {
     margin-top: 1rem;
   }
+  /* L'intitulé et le montant se partagent la ligne : aucun ne passe sous l'autre, même long. Le détail vient dessous. */
   .compte > div {
-    position: relative;
     display: grid;
+    grid-template-columns: minmax(0, 1fr) fit-content(45%);
+    column-gap: 1rem;
     padding-block: 0.75rem;
     border-top: 1px solid var(--filet-papier);
   }
   .compte dt {
-    padding-right: 6rem;
     line-height: 1.35;
   }
+  .compte dd {
+    display: contents;
+  }
   .compte .montant {
-    position: absolute;
-    top: 0.75rem;
-    right: 0;
+    white-space: normal;
+    text-align: right;
+  }
+  .compte .petit {
+    grid-column: 1 / -1;
   }
   .montant {
     font-weight: 600;
