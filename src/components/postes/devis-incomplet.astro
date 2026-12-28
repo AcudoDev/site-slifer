@@ -110,9 +110,9 @@ const regle = (p: Point) =>
     {
       points.map((p, i) => {
         const valeur = arrive && p.reserve ? undefined : (arrive && p.fin_valeur) || p.valeur;
-        const source = (arrive && p.fin_source) || p.source;
-        /* Une réponse du client, le mercredi, n'est dans aucune des pièces à ouvrir. */
-        const lien = p.piece && source === p.source ? `#piece-${p.piece}` : undefined;
+        /* Le jeudi, seule la source de ce que le client a répondu se montre. Sa réponse n'est dans aucune des pièces à ouvrir. */
+        const source = arrive ? p.fin_source : p.source;
+        const lien = p.piece && !(arrive && p.fin_source) ? `#piece-${p.piece}` : undefined;
         const Balise = lien ? "a" : "span";
         return (
           <li
