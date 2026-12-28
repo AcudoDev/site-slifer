@@ -135,6 +135,26 @@ test("l'arrivée de la 3D pendant un trajet n'en change pas l'arrivée", async (
   expect(Math.abs(await haut(page, "#cas"))).toBeLessThan(20);
 });
 
+test("sur un appareil qui se fige un instant, un trajet va quand même jusqu'à sa section", async ({ page, viewport }) => {
+  await page.setViewportSize({ width: Math.min(viewport!.width, 900), height: 300 });
+  await page.addInitScript(retenirLaScene);
+  await page.goto("/avocats/?forcer3d");
+  await page.waitForFunction(() => (window as any).__slifer.univers, null, { timeout: 30_000 });
+  await page.waitForTimeout(1500);
+  /* L'appareil ne répond plus assez longtemps pour que la durée prévue du trajet soit passée, et la scène arrive au réveil. */
+  await page.evaluate(() => {
+    document.querySelector<HTMLAnchorElement>(".heros a[href='#cas']")!.click();
+    setTimeout(() => {
+      (window as any).finie = true;
+      const reveil = performance.now() + 3500;
+      while (performance.now() < reveil);
+    }, 500);
+  });
+  await expect(page.locator("html")).toHaveClass(/univers/, { timeout: 30_000 });
+  await page.waitForTimeout(4500);
+  expect(Math.abs(await haut(page, "#cas"))).toBeLessThan(20);
+});
+
 test("un cas rouvert par Retour ou rechargé se retrouve à l'endroit quitté", async ({ page }) => {
   await page.goto("/avocats/renvoi-faux/");
   await expect(page.locator("[data-selecteur]")).not.toHaveAttribute("hidden");

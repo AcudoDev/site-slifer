@@ -75,7 +75,7 @@ function relire({ section, part, ecart }: Lecture) {
 /** Des sections changent de hauteur avec la 3D : le visiteur doit garder sous les yeux ce qu'il était en train de lire. */
 function garderLaLecture(changer: () => void) {
   const lue = scrollY === 0 ? null : lire();
-  const trajet = voyage && performance.now() < voyage.fin && etat.defilement?.isScrolling !== false ? voyage : null;
+  const trajet = voyage && enRoute(voyage) ? voyage : null;
   changer();
   if (promis !== null) tenirPromesse();
   else if (lue) relire(lue);
@@ -242,6 +242,11 @@ function allerA(cible: HTMLElement, hash: string, foyer = cible, duree?: number)
 
 /** Trajet en cours vers une section, tant que le visiteur ne reprend pas la main. */
 let voyage: { cible: HTMLElement; duree?: number; fin: number } | null = null;
+/** Un appareil qui se fige prend du retard : l'horloge seule dirait le trajet fini alors qu'il s'arrêterait avant la section. */
+const enRoute = ({ cible, fin }: NonNullable<typeof voyage>) =>
+  etat.defilement
+    ? etat.defilement.isScrolling === "smooth"
+    : performance.now() < fin || Math.abs(cible.getBoundingClientRect().top) < innerHeight;
 for (const geste of ["wheel", "pointerdown", "keydown"]) addEventListener(geste, () => (voyage = promis = null), { passive: true });
 
 const elan = (t: number) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2);
@@ -278,6 +283,7 @@ function glisser(cible: HTMLElement | number, duree: number) {
     if (repris || signal.aborted || trajet !== voyage) return;
     const t = Math.min(1, Math.max(0, (maintenant - debut) / duree / 1000));
     scrollTo({ top: depart + (but - depart) * t * t * (3 - 2 * t), behavior: "instant" });
+    if (trajet) trajet.fin = t < 1 ? Infinity : 0;
     if (t < 1) requestAnimationFrame(avancer);
   };
   requestAnimationFrame(avancer);
