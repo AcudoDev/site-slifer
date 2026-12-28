@@ -3,12 +3,12 @@
 import type { CollectionEntry } from "astro:content";
 import Titre from "../Titre.astro";
 import { typo } from "../../scripts/texte";
+import { rangDe } from "./pieces";
 interface Props {
   cas: CollectionEntry<"cas">["data"];
 }
 const { cas } = Astro.props;
 const { decision } = cas;
-const rang = (fichier: string) => cas.pieces.findIndex((p) => p.fichier === fichier) + 1;
 ---
 
 <section id="decision" class="section" data-theme="sombre" data-univers="cas_arret" data-decision>
@@ -21,7 +21,7 @@ const rang = (fichier: string) => cas.pieces.findIndex((p) => p.fichier === fich
         {
           decision.doutes.map((d) => (
             <li>
-              <a href={`#piece-${rang(d.fichier)}`} data-ouvrir>
+              <a href={`#piece-${rangDe(cas, d.fichier)}`} data-ouvrir>
                 <span>{typo(d.texte)}</span>
                 {d.montant && <span class="montant">{typo(d.montant)}</span>}
               </a>

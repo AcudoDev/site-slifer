@@ -64,7 +64,8 @@ test("d'une page à l'autre avec la 3D, on arrive et on revient au bon endroit",
     await expect(page.locator("html")).toHaveClass(/univers/, { timeout: 30_000 });
     await page.evaluate(() => scrollTo({ top: document.querySelector("#contact")!.getBoundingClientRect().top + scrollY - 100, behavior: "instant" }));
     await clic(page, "a[href='/methode-et-prix/#engagements']");
-    await expect(page).toHaveURL(/#engagements$/);
+    /* Sans carte graphique, le navigateur attend la fin de l'image 3D avant de suivre le lien : six secondes sur une machine chargée. */
+    await expect(page).toHaveURL(/#engagements$/, { timeout: 30_000 });
     await page.waitForTimeout(800);
     expect(Math.abs(await haut(page, "#engagements")), `arrivée${ancrage}`).toBeLessThan(40);
     await page.goBack();

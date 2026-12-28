@@ -15,17 +15,19 @@ export function surveiller(page: Page) {
   return erreurs;
 }
 
-/** Le texte du premier écran garde un contraste de 4,5 devant la vraie image 3D. */
-export async function lirePremierEcran(page: Page, largeur: number, chemin: string) {
-  const tailles = largeur > 900 ? [{ width: 1440, height: 900 }] : [{ width: 390, height: 844 }, { width: 360, height: 640 }];
-  for (const taille of tailles) {
+/** Le texte du premier écran garde un contraste de 4,5 devant la vraie image 3D, ou devant l'image fixe sans elle. */
+export async function lirePremierEcran(page: Page, largeur: number, chemin: string, scene = true) {
+  const ecrans = largeur > 900 ? [[1440, 900], [1024, 768], ...(scene ? [] : [[900, 900], [1280, 720]])] : [[390, 844], [360, 640]];
+  for (const [width, height] of ecrans as [number, number][]) {
+    const taille = { width, height };
     await page.setViewportSize(taille);
-    await page.goto(`${chemin}?forcer3d&photo`);
-    await expect(page.locator("html")).toHaveClass(/univers/, { timeout: 30_000 });
+    await page.goto(`${chemin}${scene ? "?forcer3d&photo" : ""}`);
+    if (scene) await expect(page.locator("html")).toHaveClass(/univers/, { timeout: 30_000 });
+    else await page.waitForFunction(() => document.querySelector<HTMLImageElement>(".affiche img")?.complete ?? true);
     /* Le texte est entièrement arrivé avant la mesure. */
     await page.addStyleTag({ content: "*{transition:none!important;animation:none!important}" });
     const lignes = await page.evaluate(() => {
-      (window as unknown as { __slifer: { univers: { rendreA(t: number): void } } }).__slifer.univers.rendreA(41.85);
+      (window as unknown as { __slifer?: { univers?: { rendreA(t: number): void } } }).__slifer?.univers?.rendreA(41.85);
       const textes = document.createTreeWalker(document.querySelector("main section")!, NodeFilter.SHOW_TEXT);
       const sorties = [];
       while (textes.nextNode()) {

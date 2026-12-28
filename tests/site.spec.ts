@@ -83,11 +83,16 @@ test("la scène 3D démarre et suit le défilement", async ({ page, viewport }) 
   expect(erreurs).toEqual([]);
 });
 
-for (const chemin of ["/", "/cas-concrets/", "/methode-et-prix/", "/syndics-de-copropriete/"])
+for (const chemin of ["/", "/cas-concrets/", "/methode-et-prix/", "/syndics-de-copropriete/"]) {
   test(`${chemin} : le texte du premier écran se lit devant la scène 3D`, async ({ page, viewport }) => {
     test.slow();
     await lirePremierEcran(page, viewport!.width, chemin);
   });
+
+  test(`${chemin} : sans la 3D, le texte du premier écran se lit devant l'image`, async ({ page, viewport }) => {
+    await lirePremierEcran(page, viewport!.width, chemin, false);
+  });
+}
 
 test("la 3D s'affiche pareil sur une puce de téléphone", async ({ page, viewport }) => {
   await comparerPuce(page, viewport!.width, "/", [".heros", ".passage", "#metiers", "#contact"]);

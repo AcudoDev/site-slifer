@@ -2,14 +2,16 @@
 /* Un document fini : e-mail, note, fiche ou tableau. La même feuille sur la page et dans la liseuse. */
 import { getEntry, type CollectionEntry } from "astro:content";
 import { enBlocs, enLigne, typo } from "../../scripts/texte";
+import { rangDe } from "./pieces";
 type Cas = CollectionEntry<"cas">["data"];
 interface Props {
   doc: Cas["documents"][number];
   cas: Cas;
+  /** Niveau des intertitres : un cran sous le titre qui précède la feuille. */
+  intertitre?: "h3" | "h4";
 }
-const { doc, cas } = Astro.props;
+const { doc, cas, intertitre: Intertitre = "h4" } = Astro.props;
 const { cas: mots } = (await getEntry("commun", "commun"))!.data;
-const rang = (fichier: string) => cas.pieces.findIndex((p) => p.fichier === fichier) + 1;
 interface Ligne {
   nom: string;
   date: string;
@@ -96,13 +98,13 @@ const groupes: { titre: string; lignes: Ligne[]; total?: string[] }[] = doc.etat
   {
     groupes.map((g) => (
       <div class="groupe">
-        <h4>{g.titre}</h4>
+        <Intertitre class="intertitre">{g.titre}</Intertitre>
         <ul>
           {g.lignes.map((l) => (
             <li>
               <span class="nom">
                 {l.fichier ? (
-                  <a href={`#piece-${rang(l.fichier)}`} data-ouvrir>
+                  <a href={`#piece-${rangDe(cas, l.fichier)}`} data-ouvrir>
                     {typo(l.nom)}
                   </a>
                 ) : (
@@ -296,7 +298,7 @@ const groupes: { titre: string; lignes: Ligne[]; total?: string[] }[] = doc.etat
   .groupe {
     margin-top: 1.6rem;
   }
-  h4 {
+  .intertitre {
     margin: 0 0 0.2rem;
     font-size: 1.0625rem;
     font-weight: 620;

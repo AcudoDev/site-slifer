@@ -147,8 +147,8 @@ const lignes = [
     background: linear-gradient(
       270deg,
       transparent,
-      color-mix(in srgb, var(--nuit) 62%, transparent) 15rem,
-      color-mix(in srgb, var(--nuit) 78%, transparent) 40rem
+      color-mix(in srgb, var(--nuit) var(--voile, 70%), transparent) var(--bord, 15rem),
+      color-mix(in srgb, var(--nuit) var(--voile, 80%), transparent) 40rem
     );
   }
   /* Les lampes passent derrière l'en-tête, qui doit rester lisible. */
@@ -344,6 +344,11 @@ const lignes = [
   @media (min-aspect-ratio: 4/5) and (max-aspect-ratio: 3/2) and (min-width: 52rem) {
     .cote {
       max-width: 50vw;
+    }
+    /* La scène, plus grande, arrive derrière le texte. */
+    .propos {
+      --voile: 90%;
+      --bord: 11rem;
     }
   }
   @media (max-aspect-ratio: 4/5), (max-width: 52rem) {

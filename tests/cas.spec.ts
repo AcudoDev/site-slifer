@@ -18,6 +18,10 @@ for (const chemin of cas) {
     await lirePremierEcran(page, viewport!.width, chemin);
   });
 
+  test(`${chemin} : sans la 3D, le texte du premier écran se lit devant l'image`, async ({ page, viewport }) => {
+    await lirePremierEcran(page, viewport!.width, chemin, false);
+  });
+
   test(`${chemin} : la 3D s'affiche pareil sur une puce de téléphone`, async ({ page, viewport }) => {
     /* Dix images de la scène : près de 45 secondes sur une machine sans carte graphique. */
     test.slow();
