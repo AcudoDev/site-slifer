@@ -259,6 +259,29 @@ test.describe("sans script", () => {
   });
 
   /* Une feuille qui défile de côté cache sa dernière colonne sans le dire. */
+  test("dans une feuille, un intitulé et son montant ne se recouvrent pas", async ({ page }) => {
+    const recouverts: string[] = [];
+    for (const adresse of cas) {
+      await page.goto(adresse);
+      recouverts.push(
+        ...(await page.evaluate(() =>
+          [...document.querySelectorAll<HTMLElement>(".feuillet .compte > div, .feuillet .groupe li")].flatMap((ligne) => {
+            const nom = ligne.querySelector("dt, .nom");
+            const montant = ligne.querySelector(".montant")?.getBoundingClientRect();
+            if (!nom || !montant?.width) return [];
+            const texte = document.createRange();
+            texte.selectNodeContents(nom);
+            const touche = [...texte.getClientRects()].some(
+              (r) => r.right > montant.left + 1 && r.left < montant.right - 1 && r.bottom > montant.top + 1 && r.top < montant.bottom - 1,
+            );
+            return touche ? [`${location.pathname} ${ligne.closest(".feuillet")!.id} : ${nom.textContent!.trim()}`] : [];
+          }),
+        )),
+      );
+    }
+    expect(recouverts).toEqual([]);
+  });
+
   test("aucun tableau ni nom de fichier ne sort de sa feuille", async ({ page }) => {
     const dehors: string[] = [];
     for (const adresse of cas) {
