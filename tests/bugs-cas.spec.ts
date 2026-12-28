@@ -162,6 +162,44 @@ test("le clavier garde sa place quand le bouton utilisé disparaît", async ({ p
   await expect(page.locator("[data-decider]")).toBeFocused();
 });
 
+test("un cas se lit d'un trait : 1 300 mots visibles au plus", async ({ page, viewport }) => {
+  test.skip(viewport!.width < 800, "Les mêmes mots sur téléphone, où les feuilles sont coupées plus court");
+  const longs: string[] = [];
+  for (const chemin of cas) {
+    await page.goto(chemin);
+    await page.waitForTimeout(400);
+    const mots = await page.evaluate(() => {
+      /* Un mot replié, masqué ou coupé par le bas d'une feuille ne compte pas. */
+      const visibles = (texte: Text) => {
+        const parent = texte.parentElement!;
+        if (!parent.checkVisibility({ visibilityProperty: true })) return 0;
+        const cadres: DOMRect[] = [];
+        for (let e: HTMLElement | null = parent; e && e !== document.body; e = e.parentElement) {
+          const s = getComputedStyle(e);
+          if (s.clipPath !== "none" && e.getBoundingClientRect().width <= 2) return 0;
+          if (s.overflowY !== "visible") cadres.push(e.getBoundingClientRect());
+        }
+        let n = 0;
+        for (const mot of texte.data.matchAll(/\S+/g)) {
+          const place = document.createRange();
+          place.setStart(texte, mot.index);
+          place.setEnd(texte, mot.index + mot[0].length);
+          const b = place.getBoundingClientRect();
+          const milieu = (b.top + b.bottom) / 2;
+          if (b.width && cadres.every((c) => milieu >= c.top && milieu <= c.bottom)) n++;
+        }
+        return n;
+      };
+      const marche = document.createTreeWalker(document.querySelector("main")!, NodeFilter.SHOW_TEXT);
+      let total = 0;
+      while (marche.nextNode()) if (!marche.currentNode.parentElement!.closest("script, style")) total += visibles(marche.currentNode as Text);
+      return total;
+    });
+    if (mots > 1300) longs.push(`${chemin} : ${mots} mots`);
+  }
+  expect(longs).toEqual([]);
+});
+
 test("raccourcir ne cache rien : la feuille coupée s'ouvre, et toutes les erreurs annoncées sont là", async ({ page }) => {
   for (const chemin of cas) {
     await page.goto(chemin);

@@ -17,11 +17,11 @@ const { cas, volume } = Astro.props;
 const { volume: mots } = (await getEntry("commun", "commun"))!.data.cas;
 const { lot, unite, tete, second } = volume;
 const n = lot.length;
-const dire = (t: string, { duree = volume.temps, e = 0, sur = n } = {}) =>
-  typo(t.replace("{n}", String(sur)).replace("{unite}", unite).replace("{duree}", duree).replace("{e}", String(e)));
+const dire = (t: string, { duree = volume.temps, e = 0, sur = n, mot = unite } = {}) =>
+  typo(t.replace("{n}", String(sur)).replace("{unite}", mot).replace("{duree}", duree).replace("{e}", String(e)));
 const { nombres, nommer } = compterLot(volume);
 const comptes = (["pret", "question", "ecarte"] as const).map((e) => ({ e, mot: nommer(e), n: nombres[e]! })).filter((c) => c.n && c.mot);
-const bilan = (e: number, sur = n) => dire(e === 0 ? mots.aucune : e === 1 ? mots.une : mots.plusieurs, { e, sur });
+const bilan = (e: number, sur = n, mot = unite) => dire(e === 0 ? mots.aucune : e === 1 ? mots.une : mots.plusieurs, { e, sur, mot });
 /* D'abord ce qui était donné comme prêt et qui ne l'était pas. */
 const erreurs = lot
   .filter((l) => l.erreur)
@@ -131,12 +131,12 @@ const largeur = (k: number) => Math.round(75 + 50 * Math.min(1, k / n));
               <summary>
                 <span>
                   {typo(second.titre)}
-                  <span class="combien">{bilan(second.erreurs.length, second.n)}</span>
+                  <span class="combien">{bilan(second.erreurs.length, second.n, second.unite)}</span>
                 </span>
               </summary>
               <Erreurs liste={second.erreurs} />
               <p class="dit">{typo(second.texte)}</p>
-              <p class="dit">{dire(mots.temps, { duree: second.temps, sur: second.n })}</p>
+              <p class="dit">{dire(mots.temps, { duree: second.temps, sur: second.n, mot: second.unite })}</p>
             </details>
           )
         }

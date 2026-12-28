@@ -376,7 +376,7 @@ export const collections = {
             .optional(),
           /** La liste par groupes de toutes les pièces, composée à partir de leurs états. */
           etat: z.boolean().optional(),
-        }),
+        }).refine((d) => d.texte || d.lignes || d.tableau || d.groupes || d.etat || d.recu, "Ce document est vide : il lui faut un texte, des lignes, un tableau ou des groupes"),
       ),
       apres_resultat: z.object({ question: z.string(), tache: z.string() }),
       suite: z.object({ titre: z.string(), texte: z.string(), fin: z.string(), lien: z.string() }),
@@ -409,6 +409,8 @@ export const collections = {
               temps: z.string().regex(/\d/, "La durée se mesure"),
               /** Ce que ce passage a rendu, s'il n'a pas rendu autant de lignes que la liste affichée. */
               n: z.number().int().positive().optional(),
+              /** Ce que ce passage compte, si ce n'est pas la même chose que la liste affichée. */
+              unite: z.string().optional(),
               texte: z.string(),
               erreurs: z.array(z.object({ nom: z.string(), erreur: z.string() })),
             })

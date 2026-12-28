@@ -93,7 +93,7 @@ Pour contrôler un seul cas, avec la barre finale : `npm test -- tests/cas.spec.
 
 - `annonce` : le lot en une phrase, sur le premier écran et sur la carte du cas. `{n}`, `{pret}`, `{question}` et `{ecarte}` sont comptés dans le lot, jamais écrits à la main.
 - `tete` : ce que le visiteur prendrait en premier. `doc` ouvre un document du cas.
-- `second` : un nouveau passage à l'aveugle, avec les règles ajoutées ou des pièces plus difficiles. Le premier reste affiché.
+- `second` : un nouveau passage à l'aveugle, avec les règles ajoutées ou des pièces plus difficiles. Le premier reste affiché. `unite` si ce passage ne compte pas la même chose que la liste.
 - La liste entière se télécharge d'elle-même en tableau (`liste.csv`).
 - `essai` : le lot fictif et sa correction, dans `public/cas/<cas>/essai.zip` (3 Mo au plus), pour que le visiteur les passe dans son propre outil. Le texte donne la question à poser et ce qu'il faut comparer.
 
