@@ -2,7 +2,7 @@ import { BoxGeometry, Group, Mesh, PlaneGeometry, type BufferGeometry, type Text
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { creerLecteurs } from "../dossiers";
 import { matiere, partages, piece, PORTE_1 } from "../matieres";
-import { allume, borne, creerChemises, doux, laque, lisse, police, RAD, toile, va, type Scene } from "../scene";
+import { allume, borne, creerChemises, doux, laque, lisse, plume, RAD, toile, va, type Scene } from "../scene";
 import type { Etat } from "../vues";
 
 /*
@@ -80,31 +80,21 @@ export default function creer(leger: boolean): Scene {
   groupe.add(suivi);
   groupe.traverse((m) => (m.frustumCulled = false));
 
-  let source = "";
 
   function charger(texte: string) {
-    if (texte === source) return;
-    source = texte;
     const { portes, mot } = JSON.parse(texte) as { portes: { nom: string; detail: string; montant: string }[]; mot: string };
     portes.forEach((p, i) => {
       const { papier, xOnglet } = grands[i]!;
       const { c } = papier;
       const haut = ONGLET_H * FIN;
       const large = L * FIN;
-      const ecrire = (t: string, x: number, y: number, taille: number, graisse: number, maxi: number) => {
-        c.font = `${graisse} ${taille}px ${police()}`;
-        const l = c.measureText(t).width;
-        if (l > maxi) c.font = `${graisse} ${(taille * maxi) / l}px ${police()}`;
-        c.fillText(t, x, y);
-      };
+      const ecrire = plume(c);
       c.fillStyle = "#fbfcfc";
       c.fillRect(0, 0, large, (H + ONGLET_H) * FIN);
       c.fillStyle = "#12181d";
       ecrire(p.nom, (xOnglet + L) * FIN + 22, haut * 0.66, 44, 620, ONGLET_L * FIN - 44);
       ecrire(p.nom, 76, haut + 178, 128, 640, large - 330);
-      c.textAlign = "right";
-      ecrire(String(i + 1), large - 76, haut + 178, 128, 300, 200);
-      c.textAlign = "left";
+      ecrire(String(i + 1), large - 76, haut + 178, 128, 300, 200, "right");
       c.fillRect(76, haut + 372, large - 152, 6);
       ecrire(p.montant, 68, haut + 760, 300, 640, large - 140);
       c.fillStyle = "#46535c";

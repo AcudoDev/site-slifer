@@ -1,7 +1,7 @@
 import { BoxGeometry, CustomBlending, DoubleSide, Group, InstancedBufferAttribute, Matrix4, Mesh, MeshBasicMaterial, NoColorSpace, OneFactor, PlaneGeometry, SrcAlphaFactor } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { matiere, partages, piece, PORTE_1 } from "../matieres";
-import { allume, borne, bref, creerChemises, creerFilm, creerHorloge, doux, instances, laque, lisse, police, RAD, toile, va, type Donnees, type Scene } from "../scene";
+import { allume, borne, bref, creerArrivee, creerChemises, creerFilm, creerHorloge, doux, instances, laque, lisse, police, RAD, toile, va, type Donnees, type Scene } from "../scene";
 import type { Etat } from "../vues";
 
 /*
@@ -122,19 +122,14 @@ export default function creer(leger: boolean): Scene {
   const pellicule = creerFilm(FIN);
   const horloge = creerHorloge();
   let d: Assemblee | null = null;
-  let source = "";
-  let arrivee = 0;
+  const arriver = creerArrivee(2.6);
   /** Pour chaque lame, l'instant où elle commence à se fermer. Pour chaque pièce, sa lame, puis l'instant où elle part. */
   let fermetures: number[] = [];
   let destins: { lame: number; part: number }[] = [];
   let demandes = new Set<number>();
 
   function charger(texte: string) {
-    if (texte === source) return;
-    source = texte;
     d = JSON.parse(texte) as Assemblee;
-    pellicule.recommencer();
-    arrivee = 0;
     chemises.ecrire([...d.pieces.map((p) => p.mot), d.recu]);
     const { c, texture } = planche;
     c.fillStyle = "#fff";
@@ -167,9 +162,7 @@ export default function creer(leger: boolean): Scene {
     const retourne = s0 > PORTE_1 + 4;
     const la = !jour || retourne;
     const film = pellicule.avancer(dt, etat.lettre > 0.02 ? FIN.length - 1 : Number(page.etape), fige || etat.rangement === 1);
-    if (page.arrive === undefined) arrivee = 0;
-    else if (fige) arrivee = 1;
-    else if (retourne && etat.voile < 0.25) arrivee = Math.min(1, arrivee + dt / 2.6);
+    const arrivee = arriver(page, fige, retourne, etat, dt);
     chemises.vider();
     lames.count = lues.count = 0;
     for (const m of [lames, lues, tour, trait, coffre, barre, cordons]) m.visible = la;

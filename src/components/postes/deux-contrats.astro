@@ -55,7 +55,7 @@ const place = (n: number) => {
   return { groupe, large, colonne: { noms: 1, gauche: 3, droite: 15 }[groupe as "noms" | "gauche" | "droite"] + rangs.indexOf(n) * large };
 };
 const feuille = (i: number) =>
-  ["lu:1", ...lues[i]!.split(" ").filter(Boolean).map((l, k) => `${k ? "relue" : "lecture"}:${l}`), cas.pieces[i]!.etat === "ecarte" ? "gris:1" : ""].filter(Boolean).join(" ");
+  ["lu:1", ...lues[i]!.split(" ").filter(Boolean).map((l, k) => `${k ? "relue" : "lecture"}:${l}`)].join(" ");
 
 const regle = (l: Ligne) =>
   [
@@ -269,16 +269,6 @@ const COTES = ["gauche", "droite"] as const;
     width: 0.45rem;
     background: var(--cyan);
   }
-  .gris .piece {
-    background: #39454d;
-    color: var(--nuit-texte);
-  }
-  .gris .piece::before {
-    background: #5d6a74;
-  }
-  .gris small {
-    color: #c0cbd1;
-  }
 
   /* Les treize lignes. La jointure se décale d'une ligne à l'autre, comme des dents. */
   .lignes {
@@ -478,9 +468,6 @@ const COTES = ["gauche", "droite"] as const;
   }
   .arrive .jour .dent {
     background: #fff;
-  }
-  .arrive .rien {
-    box-shadow: inset 0 0 0 1px #9aa7ae;
   }
   .reponse {
     background: var(--jour-texte);

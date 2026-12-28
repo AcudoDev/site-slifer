@@ -1,7 +1,7 @@
 import { BoxGeometry, DynamicDrawUsage, Group, InstancedBufferAttribute, Matrix4, Mesh, Quaternion, Vector3, type BufferGeometry, type MeshStandardMaterial } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { matiere, partages, piece, PORTE_1 } from "../matieres";
-import { allume, borne, bref, creerFilm, creerHorloge, doux, instances, laque, police, RAD, toile, type Donnees, type Scene } from "../scene";
+import { allume, borne, bref, creerArrivee, creerFilm, creerHorloge, doux, instances, laque, police, RAD, toile, type Donnees, type Scene } from "../scene";
 import type { Etat } from "../vues";
 
 /*
@@ -219,8 +219,7 @@ export default function creer(leger: boolean): Scene {
   const pellicule = creerFilm(FIN);
   const horloge = creerHorloge();
   let d: Reponses | null = null;
-  let source = "";
-  let arrivee = 0;
+  const arriver = creerArrivee(2.8, 0.45);
 
   const Q = new Quaternion();
   /* Les places, puis le tas : une pose par ligne, calculée une fois. */
@@ -282,18 +281,14 @@ export default function creer(leger: boolean): Scene {
   }
 
   function charger(texte: string) {
-    if (texte === source) return;
-    source = texte;
     d = JSON.parse(texte) as Reponses;
-    pellicule.recommencer();
-    arrivee = 0;
     ecrire(d);
     /* Le tas : ce qui part en premier est au-dessus. */
     const depart = (i: number) => {
       const p = d!.paiements[i]!;
       return p.n === d!.trompe[0] ? 2.5 : p.ouverte ? 9 : p.des;
     };
-    const vague = [...Array(N).keys()].filter((i) => d!.paiements[i]!.par !== "rien").sort((a, b) => depart(a) - depart(b) || hasard(a + 3) - hasard(b + 3));
+    const vague = [...Array(N).keys()].sort((a, b) => depart(a) - depart(b) || hasard(a + 3) - hasard(b + 3));
     const compte: number[] = [];
     vague.forEach((i, k) => {
       const e = Math.floor(depart(i));
@@ -353,9 +348,7 @@ export default function creer(leger: boolean): Scene {
     const dt = horloge(temps);
     const jour = s0 >= PORTE_1 + 0.5 && etat.lettre < 0.5;
     const film = pellicule.avancer(dt, etat.lettre > 0.02 || etat.rangement > 0.5 || jour ? FIN.length - 1 : Number(page.etape), fige || etat.rangement === 1);
-    if (page.arrive === undefined) arrivee = 0;
-    else if (fige) arrivee = 1;
-    else if (jour && etat.voile < 0.45) arrivee = Math.min(1, arrivee + dt / 2.8);
+    const arrivee = arriver(page, fige, jour, etat, dt);
     montage.visible = jour || s0 < PORTE_1 + 1.5;
     if (!montage.visible) return null;
     montage.position.set(x, 0, -(jour ? JOUR : NUIT));
@@ -419,11 +412,6 @@ export default function creer(leger: boolean): Scene {
         A.q.setFromAxisAngle(AX, 30 * RAD);
         voler(A, o, t / 1.5, 0.25);
         feuille(i, 0, t < 1.9);
-        return;
-      }
-      if (p.par === "rien") {
-        M.compose(o.p, o.q, UN);
-        vides[0]!.setMatrixAt(vides[0]!.count++, M);
         return;
       }
       if (p.ouverte) {

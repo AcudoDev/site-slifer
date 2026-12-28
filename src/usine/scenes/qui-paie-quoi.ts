@@ -1,7 +1,7 @@
 import { AdditiveBlending, BoxGeometry, BufferAttribute, Group, Matrix4, Mesh, PlaneGeometry, Vector2, Vector3, Vector4, type BufferGeometry } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { matiere, partages, piece, PORTE_1 } from "../matieres";
-import { borne, creerFilm, creerHorloge, doux, instances, lisse, police, RAD, toile, va, type Donnees, type Scene } from "../scene";
+import { borne, creerArrivee, creerFilm, creerHorloge, doux, instances, lisse, plume, RAD, toile, va, type Donnees, type Scene } from "../scene";
 import type { Etat } from "../vues";
 
 /*
@@ -332,8 +332,7 @@ export default function creer(leger: boolean): Scene {
   const pellicule = creerFilm(FIN);
   const horloge = creerHorloge();
   let d: Voies | null = null;
-  let source = "";
-  let arrivee = 0;
+  const arriver = creerArrivee(3, 0.45);
 
   /** Où la date limite est écrite sur la page d'un dossier, en points : en bas, ou debout le long d'une part étroite. */
   const dateDe = (q: Dossier) => {
@@ -374,18 +373,10 @@ export default function creer(leger: boolean): Scene {
 
   function ecrire(d: Voies) {
     const { c, texture } = planche;
-    const f = police();
     const ENCRE = "#12181d";
     c.fillStyle = "#fbfcfc";
     c.fillRect(0, 0, PLANCHE, PLANCHE);
-    /** Écrit sans jamais dépasser `large`. */
-    const texte = (t: string, x: number, y: number, corps: number, graisse: number, large: number, alignement: CanvasTextAlign = "left") => {
-      c.textAlign = alignement;
-      c.font = `${graisse} ${corps}px ${f}`;
-      const l = c.measureText(t).width;
-      if (l > large) c.font = `${graisse} ${(corps * large) / l}px ${f}`;
-      c.fillText(t, x, y);
-    };
+    const texte = plume(c);
     const dansCase = (n: number, dessiner: () => void) => {
       c.save();
       c.translate((n % 4) * TL, Math.floor(n / 4) * TH);
@@ -462,12 +453,8 @@ export default function creer(leger: boolean): Scene {
   }
 
   function charger(texte: string) {
-    if (texte === source) return;
-    source = texte;
     d = JSON.parse(texte) as Voies;
     if (!parts.length) batir(d);
-    pellicule.recommencer();
-    arrivee = 0;
     ecrire(d);
   }
 
@@ -589,9 +576,7 @@ export default function creer(leger: boolean): Scene {
     const lendemain = s0 > PORTE_1 + 0.2;
     /* Le premier écran montre la fin de la lecture : cinq dossiers prêts, un à la fourche. */
     const film = lendemain ? FIN.at(-1)! : pellicule.avancer(dt, etat.lettre > 0.02 || etat.rangement > 0.5 ? FIN.length - 1 : Number(page.etape), fige || etat.rangement === 1);
-    if (page.arrive === undefined) arrivee = 0;
-    else if (fige) arrivee = 1;
-    else if (lendemain && etat.voile < 0.45) arrivee = Math.min(1, arrivee + dt / 3);
+    const arrivee = arriver(page, fige, lendemain, etat, dt);
     const choix = Number(page.choix ?? 0) % 3;
     const g = lendemain ? 1 : borne(etat.lettre - 1);
     const parti = s0 > PORTE_1 - 1.6;

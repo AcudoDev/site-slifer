@@ -78,7 +78,6 @@ components:
       - { name: min, label: Minimum, type: number, required: true }
       - { name: max, label: Maximum, type: number, required: true }
       - { name: pas, label: Pas, type: number, required: true }
-      - { name: depart, label: Valeur de départ, type: number, required: true }
   tarif:
     type: object
     fields:
@@ -327,16 +326,7 @@ content:
               - { name: fichier, label: Ligne sous le nom, type: string, required: true }
               - { name: annonce, label: Phrase lue par les lecteurs d'écran, type: string, required: true }
               - { name: lu, label: Ce que le système y a lu, type: text, required: true }
-          - name: deja_la
-            label: Pièces déjà au dossier
-            type: object
-            list: { collapsible: { collapsed: true, summary: "{fields.propre}" } }
-            fields:
-              - { name: propre, label: Nom, type: string, required: true }
-              - { name: date, label: Date, type: string, required: true }
-              - { name: montants, label: "Montants : HT, TVA, TTC", type: string, list: true }
-              - { name: note, label: Note, type: string, required: true }
-          # « total » et « decision.refus » n'existent pas dans tous les cas. L'éditeur les écrirait vides dans les autres, et le site ne se construirait plus : ils se changent dans le fichier.
+          # « decision.refus » n'existe pas dans tous les cas. L'éditeur l'écrirait vide dans les autres, et le site ne se construirait plus : il se change dans le fichier.
           - name: decision
             label: La décision laissée au visiteur
             type: object
@@ -455,7 +445,6 @@ content:
               - { name: fermer, label: Bouton fermer, type: string, required: true }
               - { name: precedente, label: Bouton précédente, type: string, required: true }
               - { name: suivante, label: Bouton suivante, type: string, required: true }
-              - { name: sur, label: "Place dans la liste ({n} et {total} se calculent)", type: string, required: true }
               - { name: lire_entier, label: Lien pour lire en entier, type: string, required: true }
               - { name: autre, label: Lien vers l'autre cas du métier, type: string, required: true }
               - { name: tous, label: Lien vers tous les cas, type: string, required: true }
@@ -493,7 +482,6 @@ content:
             label: Estimateur
             type: object
             fields:
-              - { name: titre, label: Titre, type: string, required: true }
               - { name: texte, label: Texte, type: text, required: true }
               - { name: dit, label: "Fréquence dans la phrase jointe ({n} se calcule)", type: string, required: true }
               - { name: semaines_par_an, label: Semaines travaillées par an, type: number, required: true }
@@ -606,7 +594,6 @@ content:
         fields:
           - { name: nom, label: Nom, type: string, required: true }
           - { name: email, label: E-mail, type: string, required: true }
-          - { name: telephone, label: Téléphone, type: string, required: true }
           - name: emailjs
             label: Formulaire (EmailJS)
             type: object

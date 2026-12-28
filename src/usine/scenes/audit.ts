@@ -1,7 +1,7 @@
 import { BoxGeometry, type BufferGeometry, DynamicDrawUsage, Group, InstancedBufferAttribute, type InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { matiere, partages, piece, PORTE_1 } from "../matieres";
-import { allume, borne, bref, creerFilm, creerHorloge, doux, instances, laque, police, RAD, toile, va, type Donnees, type Scene } from "../scene";
+import { ajuster, allume, borne, bref, creerArrivee, creerFilm, creerHorloge, doux, instances, laque, RAD, toile, va, type Donnees, type Scene } from "../scene";
 import type { Etat } from "../vues";
 
 /*
@@ -192,18 +192,13 @@ export default function creer(leger: boolean): Scene {
   const pellicule = creerFilm(FIN);
   const horloge = creerHorloge();
   let d: Audit | null = null;
-  let source = "";
-  let arrivee = 0;
+  const arriver = creerArrivee(2);
 
   function dessiner(a: Audit) {
     const { c, texture } = planche;
     const trait = new Path2D(a.signature);
     c.fillStyle = "#fff";
     c.fillRect(0, 0, PL, PL);
-    const ajuster = (t: string, graisse: number, corps: number, large: number) => {
-      c.font = `${graisse} ${corps}px ${police()}`;
-      c.font = `${graisse} ${Math.min(corps, (corps * large) / c.measureText(t).width)}px ${police()}`;
-    };
     const ecrire = (i: number, titre: string, detail: string, genre: "grille" | "texte" | "reponse", signee = false) => {
       c.save();
       c.translate((i % 5) * CL, Math.floor(i / 5) * CH);
@@ -212,9 +207,9 @@ export default function creer(leger: boolean): Scene {
       c.clip();
       c.fillStyle = "#11171c";
       if (genre === "reponse") c.fillRect(0, 0, CL, 14);
-      ajuster(titre, 660, 68, CL - 48);
+      ajuster(c, titre, 660, 68, CL - 48);
       c.fillText(titre, 24, 82);
-      ajuster(detail, 500, 34, CL - 48);
+      ajuster(c, detail, 500, 34, CL - 48);
       c.fillText(detail, 24, 130);
       c.fillRect(24, 152, CL - 48, 4);
       c.fillStyle = "#9aa6ae";
@@ -250,7 +245,7 @@ export default function creer(leger: boolean): Scene {
     c.fillStyle = "#11171c";
     c.textAlign = "center";
     [...a.intercalaires, a.facade, ...a.lundi].forEach((t, i) => {
-      ajuster(t, 640, 80, EL - 50);
+      ajuster(c, t, 640, 80, EL - 50);
       c.fillText(t, ((i % 4) + 0.5) * EL, Y_ETIQUETTE + Math.floor(i / 4) * EH + 82);
     });
     c.textAlign = "left";
@@ -258,11 +253,7 @@ export default function creer(leger: boolean): Scene {
   }
 
   function charger(texte: string) {
-    if (texte === source) return;
-    source = texte;
     d = JSON.parse(texte) as Audit;
-    pellicule.recommencer();
-    arrivee = 0;
     dessiner(d);
   }
 
@@ -273,9 +264,7 @@ export default function creer(leger: boolean): Scene {
     /* Une fois le résultat lu, le visiteur se retourne : le tiroir est ressorti du côté du jour. */
     const retourne = s0 > PORTE_1 + 4;
     const film = pellicule.avancer(dt, etat.lettre > 0.02 ? FIN.length - 1 : Number(donnees.etape), fige || etat.rangement === 1);
-    if (donnees.arrive === undefined) arrivee = 0;
-    else if (fige) arrivee = 1;
-    else if (retourne && etat.voile < 0.25) arrivee = Math.min(1, arrivee + dt / 2);
+    const arrivee = arriver(donnees, fige, retourne, etat, dt);
     for (const m of mobiles) m.count = 0;
 
     /* Le premier écran montre le tiroir ouvert et trié. En descendant, tout redescend et il rentre dans la lumière. */

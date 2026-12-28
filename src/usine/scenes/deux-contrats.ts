@@ -1,7 +1,7 @@
 import { BoxGeometry, Color, Group, InstancedBufferAttribute, type InstancedMesh, DynamicDrawUsage, Matrix4, Mesh, MeshBasicMaterial, NoColorSpace, PlaneGeometry, Vector3 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { matiere, partages, piece, PORTE_1 } from "../matieres";
-import { allume, borne, bref, creerFilm, creerHorloge, doux, instances, papierClair, police, RAD, toile, va, type Donnees, type Scene } from "../scene";
+import { ajuster, allume, borne, bref, creerArrivee, creerFilm, creerHorloge, doux, instances, papierClair, RAD, toile, va, type Donnees, type Scene } from "../scene";
 import type { Etat } from "../vues";
 
 /*
@@ -144,8 +144,7 @@ export default function creer(leger: boolean): Scene {
   const pellicule = creerFilm(FIN);
   const horloge = creerHorloge();
   let d: Contrats | null = null;
-  let source = "";
-  let arrivee = 0;
+  const arriver = creerArrivee(1.6);
 
   function ecrire() {
     const { c, texture } = dessin;
@@ -157,11 +156,7 @@ export default function creer(leger: boolean): Scene {
     const mot = (t: string, colonne: number, rang: number, corps: number, graisse: number, droite: boolean) => {
       if (!t) return;
       c.textAlign = droite ? "left" : "right";
-      c.font = `${graisse} ${corps}px ${police()}`;
-      const l = c.measureText(t).width;
-      const vraie = Math.min(l, MOT_L - 24);
-      if (l > vraie) c.font = `${graisse} ${(corps * vraie) / l}px ${police()}`;
-      largeurs[colonne + rang * 4] = ((vraie + 10) * ML) / MOT_L;
+      largeurs[colonne + rang * 4] = ((ajuster(c, t, graisse, corps, MOT_L - 24) + 10) * ML) / MOT_L;
       c.fillText(t, colonne * MOT_L + (droite ? 10 : MOT_L - 10), rang * MOT_H + MOT_H / 2 + 5);
     };
     d!.planches.forEach((p, i) =>
@@ -178,19 +173,14 @@ export default function creer(leger: boolean): Scene {
     r.fillStyle = "#12181d";
     r.fillRect(56, 56, 120, 10);
     d!.reponse.forEach((t, k) => {
-      r.font = `620 100px ${police()}`;
-      r.font = `620 ${Math.min(100, (100 * 788) / r.measureText(t).width)}px ${police()}`;
+      ajuster(r, t, 620, 100, 788);
       r.fillText(t, 54, 208 + k * 118);
     });
     papier.texture.needsUpdate = true;
   }
 
   function charger(texte: string) {
-    if (texte === source) return;
-    source = texte;
     d = JSON.parse(texte) as Contrats;
-    pellicule.recommencer();
-    arrivee = 0;
     ecrire();
   }
 
@@ -200,9 +190,7 @@ export default function creer(leger: boolean): Scene {
     const jour = s0 >= PORTE_1;
     const retourne = s0 > PORTE_1 + 4;
     const film = pellicule.avancer(dt, etat.lettre > 0.02 ? FIN.length - 1 : Number(page.etape), fige || etat.rangement === 1);
-    if (page.arrive === undefined) arrivee = 0;
-    else if (fige) arrivee = 1;
-    else if (retourne && etat.voile < 0.25) arrivee = Math.min(1, arrivee + dt / 1.6);
+    const arrivee = arriver(page, fige, retourne, etat, dt);
     axe.value = x;
     gauche.count = droite.count = absents.count = mots.count = traits.count = 0;
     /* Une fois la porte passée, les piles sont derrière le visiteur jusqu'à ce qu'il se retourne. */

@@ -1,7 +1,7 @@
 import { BoxGeometry, Group, Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { matiere, partages, piece, PORTE_1 } from "../matieres";
-import { allume, borne, bref, CASE, creerChemises, creerFilm, creerHorloge, dessinerPage, doux, HAUT, instances, laque, lisse, pageDe, papierClair, RAD, toile, va, type Donnees, type Scene } from "../scene";
+import { allume, borne, bref, CASE, creerArrivee, creerChemises, creerFilm, creerHorloge, dessinerPage, doux, HAUT, instances, laque, lisse, pageDe, papierClair, RAD, toile, va, type Donnees, type Scene } from "../scene";
 import type { Etat } from "../vues";
 
 /*
@@ -80,21 +80,16 @@ export default function creer(leger: boolean): Scene {
   const pellicule = creerFilm(FIN);
   const horloge = creerHorloge();
   let mur: Donnees | null = null;
-  let source = "";
   let ecrite = -1;
   /** Rang de départ de chaque pièce : du bord vers le centre, la lumière se resserre d'elle-même. La trompeuse ferme le mur. */
   let departs: number[] = [];
-  let arrivee = 0;
+  const arriver = creerArrivee(1.1);
 
   function charger(texte: string) {
-    if (texte === source) return;
-    source = texte;
     mur = JSON.parse(texte) as Donnees;
     /* Sur la page, quatre colonnes : la place vide est la sixième. Ici, trois colonnes : c'est la cinquième. */
     for (const p of mur.pieces) p.place = p.place === 6 ? 5 : p.place === 5 ? 6 : p.place;
     ecrite = -1;
-    pellicule.recommencer();
-    arrivee = 0;
     chemises.ecrire([...mur.pieces.map((p) => p.mot), mur.arrivee]);
     const loin = (place: number) => {
       const [c, r] = lieuDe(place);
@@ -113,9 +108,7 @@ export default function creer(leger: boolean): Scene {
     const la = !jour || s0 > PORTE_1 + 4;
     /* Sur le premier écran, le film ne se voit pas : il se remet au début d'un coup. À la décision, tout est rangé, même si le visiteur n'a pas lancé la ligne. */
     const film = pellicule.avancer(dt, etat.lettre > 0.02 ? FIN.length - 1 : Number(page.etape), fige || etat.rangement === 1);
-    if (page.arrive === undefined) arrivee = 0;
-    else if (fige) arrivee = 1;
-    else if (jour && etat.voile < 0.25) arrivee = Math.min(1, arrivee + dt / 1.1);
+    const arrivee = arriver(page, fige, jour, etat, dt);
     chemises.vider();
     volets.count = 0;
     for (const m of [meuble, cadre, trait, nuit, ...mobiles]) m.visible = la;

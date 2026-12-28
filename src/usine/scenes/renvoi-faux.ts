@@ -1,7 +1,7 @@
 import { BoxGeometry, CylinderGeometry, DynamicDrawUsage, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, PlaneGeometry, Vector3 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { matiere, partages, piece, PORTE_1 } from "../matieres";
-import { allume, borne, bref, creerFilm, creerHorloge, doux, instances, police, RAD, toile, va, type Donnees, type Scene } from "../scene";
+import { allume, borne, bref, creerArrivee, creerFilm, creerHorloge, doux, instances, plume, police, RAD, toile, va, type Donnees, type Scene } from "../scene";
 import type { Etat } from "../vues";
 
 /*
@@ -161,21 +161,14 @@ export default function creer(leger: boolean): Scene {
   let d: Citations | null = null;
   /** Les numéros des pièces montrées, dans l'ordre du bordereau. */
   let numeros: number[] = [];
-  let source = "";
+  const arriver = creerArrivee(3.6);
   let arrivee = 0;
 
   function ecrire(d: Citations) {
     const { c, texture } = planche;
     const f = police();
     const cyan = getComputedStyle(document.documentElement).getPropertyValue("--cyan").trim() || "#45c4d8";
-    const texte = (t: string, x: number, y: number, corps: number, graisse: number, large: number, a: CanvasTextAlign = "left") => {
-      c.textAlign = a;
-      c.font = `${graisse} ${corps}px ${f}`;
-      const l = c.measureText(t).width;
-      if (l > large) c.font = `${graisse} ${(corps * large) / l}px ${f}`;
-      c.fillText(t, x, y);
-      return Math.min(l, large);
-    };
+    const texte = plume(c);
     c.fillStyle = "#f7f9fa";
     c.fillRect(0, 0, PLANCHE, PLANCHE);
     const ENCRE = "#12181d";
@@ -254,13 +247,9 @@ export default function creer(leger: boolean): Scene {
     texture.needsUpdate = true;
   }
 
-  function charger(source2: string) {
-    if (source2 === source) return;
-    source = source2;
-    d = JSON.parse(source2) as Citations;
+  function charger(texte: string) {
+    d = JSON.parse(texte) as Citations;
     numeros = d.pieces.flatMap((p) => p.place || []).sort((a, b) => a - b);
-    pellicule.recommencer();
-    arrivee = 0;
     ecrire(d);
   }
 
@@ -476,9 +465,7 @@ export default function creer(leger: boolean): Scene {
     const retourne = s0 > PORTE_1 + 4;
     /* Le premier écran montre la fin de la lecture, avec la citation qui reste à trancher. */
     const film = retourne ? FIN.at(-1)! : pellicule.avancer(dt, etat.lettre > 0.02 || etat.rangement > 0.5 ? FIN.length - 1 : Number(page.etape), fige || etat.rangement === 1);
-    if (page.arrive === undefined) arrivee = 0;
-    else if (fige) arrivee = 1;
-    else if (retourne && etat.voile < 0.25) arrivee = Math.min(1, arrivee + dt / 3.6);
+    arrivee = arriver(page, fige, retourne, etat, dt);
     for (const m of maillages) m.count = 0;
     montage.visible = retourne || s0 < NUIT + 1.2;
     montage.position.set(x, 0, -(retourne ? JOUR : NUIT));

@@ -1,7 +1,7 @@
 import { BoxGeometry, CircleGeometry, CylinderGeometry, ExtrudeGeometry, Group, InstancedBufferAttribute, Matrix4, Mesh, Path, Shape, SphereGeometry, type BufferGeometry } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { matiere, partages, piece, PORTE_1, type Sorte } from "../matieres";
-import { allume, borne, creerFilm, creerHorloge, doux, instances, lisse, police, RAD, toile, va, type Donnees, type Scene } from "../scene";
+import { ajuster, allume, borne, creerArrivee, creerFilm, creerHorloge, doux, instances, lisse, RAD, toile, va, type Donnees, type Scene } from "../scene";
 import type { Etat } from "../vues";
 
 /*
@@ -299,15 +299,10 @@ export default function creer(leger: boolean): Scene {
   const pellicule = creerFilm(FIN);
   const horloge = creerHorloge();
   let d: Fuite | null = null;
-  let source = "";
-  let arrivee = 0;
+  const arriver = creerArrivee(2.4);
 
   function charger(texte: string) {
-    if (texte === source) return;
-    source = texte;
     d = JSON.parse(texte) as Fuite;
-    pellicule.recommencer();
-    arrivee = 0;
     const { c, texture } = planche;
     const [l, h] = POINTS;
     c.fillStyle = "#fff";
@@ -316,8 +311,7 @@ export default function creer(leger: boolean): Scene {
     c.textAlign = "center";
     c.textBaseline = "alphabetic";
     [...d.messages.map((_, i) => d!.pieces[i]!.mot), d.reponse].forEach((mot, i) => {
-      c.font = `640 96px ${police()}`;
-      c.font = `640 ${Math.min(96, (96 * 444) / c.measureText(mot).width)}px ${police()}`;
+      ajuster(c, mot, 640, 96, 444);
       c.fillText(mot, l / 2, i * h + 126);
     });
     texture.needsUpdate = true;
@@ -337,9 +331,7 @@ export default function creer(leger: boolean): Scene {
     const jour = s0 >= PORTE_1;
     const retourne = s0 > PORTE_1 + 4;
     const film = pellicule.avancer(dt, etat.lettre > 0.02 ? FIN.length - 1 : Number(page.etape), fige || etat.rangement === 1);
-    if (page.arrive === undefined) arrivee = 0;
-    else if (fige) arrivee = 1;
-    else if (retourne && etat.voile < 0.25) arrivee = Math.min(1, arrivee + dt / 2.4);
+    const arrivee = arriver(page, fige, retourne, etat, dt);
     feuilles.count = lues.count = 0;
     maquette.visible = !jour || retourne;
     const devant = jour ? JOUR : NUIT;

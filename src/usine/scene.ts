@@ -22,7 +22,7 @@ import type { Etat } from "./vues";
 
 export interface Scene {
   groupe: Group;
-  /** Prend le contenu de data-pieces : ce que la page montre, avec ses mots. Appelée à chaque visite. */
+  /** Prend le contenu de data-pieces : ce que la page montre, avec ses mots. Appelée une seule fois, avant tout le reste. */
   charger(texte: string): void;
   /**
    * Pose tout pour cette image, d'après la vue et ce que dit la page (etape, choix, arrive).
@@ -66,7 +66,6 @@ export function creerFilm(fins: number[]) {
   let etape = -1;
   let vitesse = 1;
   return {
-    recommencer: () => void (etape = -1),
     avancer(dt: number, voulue: number, net: boolean) {
       const n = Math.min(voulue, fins.length - 1);
       const but = fins[n]!;
@@ -80,6 +79,20 @@ export function creerFilm(fins: number[]) {
       film = film < but ? Math.min(but, film + dt * vitesse) : Math.max(but, film - dt * vitesse);
       return film;
     },
+  };
+}
+
+/**
+ * La pièce du lendemain, de 0 à 1 en `duree` secondes, une fois le visiteur devant (`la`). Elle attend que le voile du texte soit
+ * passé sous `voile`, et la page dit si elle est arrivée.
+ */
+export function creerArrivee(duree: number, voile = 0.25) {
+  let t = 0;
+  return (page: DOMStringMap, fige: boolean, la: boolean, etat: Etat, dt: number) => {
+    if (page.arrive === undefined) t = 0;
+    else if (fige) t = 1;
+    else if (la && etat.voile < voile) t = Math.min(1, t + dt / duree);
+    return t;
   };
 }
 
@@ -132,6 +145,22 @@ export function toile(l: number, h: number, echelle: number) {
   return { c, texture };
 }
 
+/** Prend la plus grande police, jusqu'à `corps`, qui fait tenir le texte dans `large`. Rend la largeur qu'il prendra. */
+export function ajuster(c: CanvasRenderingContext2D, texte: string, graisse: number, corps: number, large: number) {
+  c.font = `${graisse} ${corps}px ${police()}`;
+  const l = c.measureText(texte).width;
+  if (l > large) c.font = `${graisse} ${(corps * large) / l}px ${police()}`;
+  return Math.min(l, large);
+}
+
+/** Écrit sans jamais dépasser `large`. Rend la largeur prise. */
+export const plume = (c: CanvasRenderingContext2D) => (texte: string, x: number, y: number, corps: number, graisse: number, large: number, cote: CanvasTextAlign = "left") => {
+  c.textAlign = cote;
+  const l = ajuster(c, texte, graisse, corps, large);
+  c.fillText(texte, x, y);
+  return l;
+};
+
 /** Une page de chemise, en points : son titre, puis des lignes grises. */
 export const CASE = 512;
 export const HAUT = 427;
@@ -146,8 +175,7 @@ export function dessinerPage(c: CanvasRenderingContext2D, mot: string, x: number
   c.fillStyle = "#fbfcfc";
   c.fillRect(0, 0, CASE, HAUT);
   c.fillStyle = "#12181d";
-  c.font = `640 58px ${police()}`;
-  c.font = `640 ${Math.min(58, (58 * 432) / c.measureText(mot).width)}px ${police()}`;
+  ajuster(c, mot, 640, 58, 432);
   c.fillText(mot, 40, 92);
   c.fillRect(40, 118, 432, 5);
   if (bande) c.fillRect(0, 0, CASE, 22);

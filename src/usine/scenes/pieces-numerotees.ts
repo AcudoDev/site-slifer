@@ -1,6 +1,6 @@
 import { BoxGeometry, DynamicDrawUsage, Group, InstancedBufferAttribute, Matrix4, PlaneGeometry } from "three";
 import { matiere, piece, PORTE_1 } from "../matieres";
-import { allume, borne, creerFilm, creerHorloge, doux, instances, police, RAD, toile, va, type Donnees, type Scene } from "../scene";
+import { allume, borne, creerArrivee, creerFilm, creerHorloge, doux, instances, plume, police, RAD, toile, va, type Donnees, type Scene } from "../scene";
 import type { Etat } from "../vues";
 
 /*
@@ -150,8 +150,7 @@ export default function creer(leger: boolean): Scene {
   const pellicule = creerFilm(FIN);
   const horloge = creerHorloge();
   let d: Dossier | null = null;
-  let source = "";
-  let arrivee = 0;
+  const arriver = creerArrivee(3);
   /** Pour chaque document : sa place, son âge en jours depuis le premier, sa page. */
   let place: number[] = [];
   let jours: number[] = [];
@@ -195,13 +194,7 @@ export default function creer(leger: boolean): Scene {
   function ecrire(d: Dossier) {
     const { c, texture } = planche;
     const f = police();
-    const texte = (t: string, x: number, y: number, corps: number, graisse: number, large: number, a: CanvasTextAlign = "left") => {
-      c.textAlign = a;
-      c.font = `${graisse} ${corps}px ${f}`;
-      const l = c.measureText(t).width;
-      if (l > large) c.font = `${graisse} ${(corps * large) / l}px ${f}`;
-      c.fillText(t, x, y);
-    };
+    const texte = plume(c);
     c.fillStyle = "#f7f9fa";
     c.fillRect(0, 0, PLANCHE, PLANCHE);
     /* Les pages : des lignes grises, et un mot sur celles qu'aucun dossier ne cache. Ailleurs il serait coupé. */
@@ -279,12 +272,8 @@ export default function creer(leger: boolean): Scene {
   }
 
   function charger(texte: string) {
-    if (texte === source) return;
-    source = texte;
     d = JSON.parse(texte) as Dossier;
     numeros = [numeroter(false), numeroter(true)];
-    pellicule.recommencer();
-    arrivee = 0;
     const depuis = (j: string) => (Date.parse(j) - Date.parse(d!.jours[0]!)) / 86_400_000;
     const dates = d.jours.filter((j) => j.length === 10);
     /* Un document sans jour se place à une semaine du précédent. */
@@ -343,9 +332,7 @@ export default function creer(leger: boolean): Scene {
     const retourne = s0 > PORTE_1 + 4;
     /* Le premier écran montre le rang fini, avec la pièce qui reste à trancher. */
     const film = pellicule.avancer(dt, etat.lettre > 0.02 || etat.rangement > 0.5 ? FIN.length - 1 : Number(page.etape), fige || etat.rangement === 1);
-    if (page.arrive === undefined) arrivee = 0;
-    else if (fige) arrivee = 1;
-    else if (retourne && etat.voile < 0.25) arrivee = Math.min(1, arrivee + dt / 3);
+    const arrivee = arriver(page, fige, retourne, etat, dt);
     for (const m of maillages) m.count = 0;
     const g = borne(etat.lettre - 1);
     /* 0 : elle attend le rendez-vous. 1 : elle est produite. 2 : elle reste au dossier. */

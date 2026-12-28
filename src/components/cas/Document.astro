@@ -12,33 +12,6 @@ interface Props {
 }
 const { doc, cas, intertitre: Intertitre = "h4" } = Astro.props;
 const { cas: mots } = (await getEntry("commun", "commun"))!.data;
-interface Ligne {
-  nom: string;
-  date: string;
-  montant?: string;
-  note: string;
-  fichier?: string;
-}
-const chiffres = (m?: string[]) => ({ montant: m?.[2] && `${m[2]} €`, tva: m?.[1] && m[1] !== "0,00" ? `, dont TVA ${m[1]} €` : "" });
-const ligne = (p: Pick<Cas["pieces"][number], "propre" | "date" | "montants" | "note"> & { fichier?: string }): Ligne => {
-  const { montant, tva } = chiffres(p.montants);
-  return { nom: p.propre, date: p.date + tva, montant, note: p.note, fichier: p.fichier };
-};
-const aRegler = cas.pieces.filter((p) => p.etat === "question" || p.genre === "tableur");
-const groupes: { titre: string; lignes: Ligne[]; total?: string[] }[] = doc.etat
-  ? [
-      { titre: "À régler", lignes: [{ nom: cas.arrivee.nom, date: "rien reçu", note: cas.arrivee.absent ?? "" }, ...aRegler.map(ligne)] },
-      {
-        titre: "En ordre",
-        lignes: [
-          ...cas.pieces.filter((p) => p.etat === "pret" && !aRegler.includes(p)).map(ligne),
-          ...cas.deja_la.map((d) => ligne({ ...d, date: `${d.date}, déjà au dossier` })),
-        ],
-        total: cas.total && ["Total des achats", `${cas.total[2]} €`, `dont TVA ${cas.total[1]} €`],
-      },
-      { titre: "Mis à part", lignes: cas.pieces.filter((p) => p.etat === "ecarte").map(ligne) },
-    ]
-  : (doc.groupes ?? []);
 ---
 
 <div class="document">
@@ -96,7 +69,7 @@ const groupes: { titre: string; lignes: Ligne[]; total?: string[] }[] = doc.etat
     )
   }
   {
-    groupes.map((g) => (
+    doc.groupes?.map((g) => (
       <div class="groupe">
         <Intertitre class="intertitre">{g.titre}</Intertitre>
         <ul>
@@ -323,10 +296,5 @@ const groupes: { titre: string; lignes: Ligne[]; total?: string[] }[] = doc.etat
     border-top-width: 2px;
     border-color: var(--jour-texte);
     font-weight: 620;
-  }
-  @media (min-width: 40rem) {
-    .groupe li {
-      grid-template-columns: minmax(0, 1fr) auto;
-    }
   }
 </style>

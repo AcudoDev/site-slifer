@@ -13,7 +13,6 @@ export const QUAI = 36 * PAS;
 export const EMBLEME = 23.5 * PAS;
 
 export const partages = {
-  uTemps: { value: 0 },
   /** Part des lampes allumées dans le hall sombre, de 0 à 1. */
   uAllumage: { value: 1 },
   /** Dernier portique allumé : l'allumage court le long de la ligne. */
@@ -45,7 +44,7 @@ export function piece(g: BufferGeometry, sorte: Sorte) {
 
 const n = (v: number) => v.toFixed(3);
 export const commun = /* glsl */ `
-  uniform float uTemps; uniform float uAllumage; uniform float uFront; uniform float uVoie; uniform float uBrume; uniform vec2 uFoyer; uniform float uMiroir; uniform vec2 uPasse;
+  uniform float uAllumage; uniform float uFront; uniform float uVoie; uniform float uBrume; uniform vec2 uFoyer; uniform float uMiroir; uniform vec2 uPasse;
   uniform vec3 uNuit; uniform vec3 uJour; uniform vec3 uCyan; uniform vec3 uCyanJour; uniform vec3 uMurs[2]; uniform vec3 uSols[2];
   /* pow() d'un nombre négatif n'a pas de résultat sur les puces de téléphone : l'objet s'affiche en noir, cerné d'un halo. */
   float carre(float x) { return x * x; }
@@ -183,7 +182,7 @@ export function matiereSol(reflet: Texture, projection: Matrix4) {
     metal: [0.25, 0],
     rugosite: 0.62,
     reflets: 0.0,
-    uniformes: { uReflet: { value: reflet }, uProjection: { value: projection }, uPixel: { value: new Vector2(1, 1) } },
+    uniformes: { uReflet: { value: reflet }, uProjection: { value: projection } },
     entete: "uniform sampler2D uReflet; uniform mat4 uProjection;",
     fin: /* glsl */ `
       {

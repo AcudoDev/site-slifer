@@ -137,7 +137,6 @@ export class Usine {
   private allure = 0;
   private elan = 0;
   private defilement = 0;
-  private calme = 0;
   private souris = new Vector2();
   private regard = new Vector2();
   private courant: Etat | null = null;
@@ -324,7 +323,6 @@ export class Usine {
       this.suivi = { ...this.courant };
       this.glisse = 0;
     }
-    this.calme = 0;
     if (this.options.fige) {
       this.suivi = this.visee ? this.etatVise() : null;
       this.rendre();
@@ -397,26 +395,26 @@ export class Usine {
     else setTimeout(creer, 900);
   }
 
-  /** Met en place la scène du cas affiché, ou la télécharge. Elle prend les pièces écrites dans la page. */
+  /** Met en place la scène du cas affiché, ou la télécharge avec les pièces écrites dans la page. */
   private preparerCas() {
     this.page = document.querySelector<HTMLElement>("[data-scene]");
     const nom = this.page?.dataset.scene ?? "";
     this.cas = this.connus.get(nom) ?? null;
     for (const c of this.connus.values()) c.scene.groupe.visible = c === this.cas;
-    if (this.cas) this.cas.scene.charger(this.page!.dataset.pieces!);
-    else if (nom && !this.demandees.has(nom)) {
+    if (nom && !this.demandees.has(nom)) {
       this.demandees.add(nom);
-      this.chargement = this.chargerCas(nom);
+      this.chargement = this.chargerCas(nom, this.page!.dataset.pieces!);
       /* Téléchargement coupé : l'image fixe du cas prend le relais. */
       this.chargement.catch(() => this.options.tropLent?.());
     }
   }
 
-  private async chargerCas(nom: string) {
+  private async chargerCas(nom: string, pieces: string) {
     const [creer, vues] = await Promise.all([SCENES[`./scenes/${nom}.ts`]!(), VUES[`../content/scenes/${nom}.json`]!()]);
     if (this.arrete) return;
     const cas = { scene: creer(this.tactile), vues, pose: false };
     cas.scene.groupe.visible = false;
+    cas.scene.charger(pieces);
     this.connus.set(nom, cas);
     const poser = () => {
       this.decor.monde.add(cas.scene.groupe);
@@ -462,7 +460,6 @@ export class Usine {
 
   private surSouris = (e: PointerEvent) => {
     this.souris.set((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1);
-    this.calme = 0;
   };
 
   private surVisibilite = () => {
@@ -486,7 +483,6 @@ export class Usine {
     const y = scrollY;
     const vitesse = (y - this.defilement) / innerHeight / Math.max(dt, 0.008);
     this.defilement = y;
-    this.calme = Math.abs(vitesse) > 0.01 || this.depart ? 0 : this.calme + dt;
     const cible = Math.min(1, Math.abs(vitesse) / 3.2);
     this.elan += (cible - this.elan) * (1 - Math.exp(-dt * (cible > this.elan ? 9 : 3.2)));
     this.temps += dt;
@@ -643,7 +639,6 @@ export class Usine {
     m.projectionMatrixInverse.copy(m.projectionMatrix).invert();
 
     const jour = etat.s >= PORTE_1 && etat.s <= PORTE_2 ? 1 : 0;
-    partages.uTemps.value = this.temps;
     partages.uAllumage.value = etat.allumage;
     partages.uBrume.value = etat.brume;
     partages.uFoyer.value.set(etat.ligne, etat.foyer);

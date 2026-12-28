@@ -27,7 +27,6 @@ const curseur = z.object({
   min: z.number(),
   max: z.number(),
   pas: z.number(),
-  depart: z.number(),
 });
 const tarif = z.object({
   libelle: z.string(),
@@ -56,7 +55,6 @@ const libre = z
   .record(z.string(), z.any())
   .default({})
   .transform((v): Record<string, any> => JSON.parse(JSON.stringify(v).replaceAll("T00:00:00.000Z", "")));
-const montants = z.array(z.string()).length(3).optional();
 /** Nom et détail d'une pièce, tels qu'ils tiennent sur une chemise de la scène 3D ou dans une case. */
 const court = z.string().max(13, "Ce nom tient en 13 caractères");
 const papierRecu = z.object({
@@ -81,10 +79,6 @@ const papierRecu = z.object({
   langue: z.string().optional(),
   pali: z.boolean().optional(),
   propre: z.string(),
-  date: z.string(),
-  etat: z.enum(["pret", "ecarte", "question"]).default("pret"),
-  montants,
-  note: z.string().default(""),
   lu: z.string().optional(),
   description: z.string().optional(),
   papier,
@@ -112,7 +106,6 @@ export const collections = {
         fermer: z.string(),
         precedente: z.string(),
         suivante: z.string(),
-        sur: z.string(),
         lire_entier: z.string(),
         autre: z.string(),
         tous: z.string(),
@@ -135,7 +128,6 @@ export const collections = {
       gains: z.object({ lien: z.string(), perimetre: z.string() }),
       logiciel: z.object({ lui: z.string(), nous: z.string(), date: z.string() }),
       estimateur: z.object({
-        titre: z.string(),
         texte: z.string(),
         /** La fréquence dans la phrase jointe à la demande. */
         dit: z.string(),
@@ -224,7 +216,6 @@ export const collections = {
     schema: z.object({
       nom: z.string(),
       email: z.string(),
-      telephone: z.string(),
       emailjs: z.object({ service: z.string(), modele: z.string(), cle_publique: z.string() }),
     }),
   }),
@@ -316,8 +307,6 @@ export const collections = {
         lu: z.string(),
       }),
       pieces: z.array(papierRecu).max(40),
-      deja_la: z.array(z.object({ propre: z.string(), date: z.string(), montants, note: z.string() })).default([]),
-      total: z.array(z.string()).length(3).optional(),
       decision: z.object({
         titre: z.string(),
         texte: z.string(),
@@ -379,9 +368,7 @@ export const collections = {
               }),
             )
             .optional(),
-          /** La liste par groupes de toutes les pièces, composée à partir de leurs états. */
-          etat: z.boolean().optional(),
-        }).refine((d) => d.texte || d.lignes || d.tableau || d.groupes || d.etat || d.recu, "Ce document est vide : il lui faut un texte, des lignes, un tableau ou des groupes"),
+        }).refine((d) => d.texte || d.lignes || d.tableau || d.groupes || d.recu, "Ce document est vide : il lui faut un texte, des lignes, un tableau ou des groupes"),
       ),
       apres_resultat: z.object({ question: z.string(), tache: z.string() }),
       suite: z.object({ titre: z.string(), texte: z.string(), fin: z.string(), lien: z.string() }),

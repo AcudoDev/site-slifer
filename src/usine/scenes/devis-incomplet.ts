@@ -1,7 +1,7 @@
 import { AdditiveBlending, BoxGeometry, DynamicDrawUsage, Group, InstancedBufferAttribute, Matrix4, Mesh, NoColorSpace, PlaneGeometry, Vector4 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { matiere, partages, piece, PORTE_1 } from "../matieres";
-import { allume, borne, bref, CASE, creerFilm, creerHorloge, doux, HAUT, instances, papierClair, police, RAD, toile, va, type Donnees, type Scene } from "../scene";
+import { ajuster, allume, borne, bref, CASE, creerArrivee, creerFilm, creerHorloge, doux, HAUT, instances, papierClair, plume, police, RAD, toile, va, type Donnees, type Scene } from "../scene";
 import type { Etat } from "../vues";
 
 /*
@@ -206,8 +206,7 @@ export default function creer(leger: boolean): Scene {
   /** La place de chaque cadre le jeudi, comptée depuis le fond. */
   let rangs: number[] = [];
   let d: Devis | null = null;
-  let source = "";
-  let arrivee = 0;
+  const arriver = creerArrivee(2.6, 0.45);
 
   function ecrire() {
     const { c, texture } = planche;
@@ -219,25 +218,20 @@ export default function creer(leger: boolean): Scene {
       const y = Math.floor(i / 4) * MOT_H;
       c.font = `680 104px ${police()}`;
       c.fillText(String(q.n), x, y + 104);
-      c.font = `600 46px ${police()}`;
-      c.font = `600 ${Math.min(46, (46 * 470) / c.measureText(q.mot).width)}px ${police()}`;
+      ajuster(c, q.mot, 600, 46, 470);
       c.fillText(q.mot, x + 2, y + 162);
     });
     texture.needsUpdate = true;
     papiers.forEach(({ c, texture }, k) => {
       const { de, prix, vol } = d!.tarifs[k]!;
-      const ecrire = (mot: string, y: number, taille: number, graisse: number) => {
-        c.font = `${graisse} ${taille}px ${police()}`;
-        c.font = `${graisse} ${Math.min(taille, (taille * 440) / c.measureText(mot).width)}px ${police()}`;
-        c.fillText(mot, 36, y);
-      };
+      const texte = plume(c);
       c.fillStyle = "#fbfcfc";
       c.fillRect(0, 0, CASE, HAUT * 1.5);
       c.fillStyle = "#12181d";
-      ecrire(de, 104, 78, 560);
+      texte(de, 36, 104, 78, 560, 440);
       c.fillRect(36, 138, 440, 5);
-      ecrire(prix, 290, 132, 700);
-      ecrire(vol, 390, 60, 560);
+      texte(prix, 36, 290, 132, 700, 440);
+      texte(vol, 36, 390, 60, 560, 440);
       c.fillStyle = "#9aa6ae";
       for (let l = 0; l < 4; l++) c.fillRect(36, 450 + l * 40, 440 - 70 * ((l * 2 + k) % 3), 9);
       texture.needsUpdate = true;
@@ -245,13 +239,9 @@ export default function creer(leger: boolean): Scene {
   }
 
   function charger(texte: string) {
-    if (texte === source) return;
-    source = texte;
     d = JSON.parse(texte) as Devis;
     const ordre = [...d.cadres].sort((a, b) => Number(!!a.reserve) - Number(!!b.reserve));
     rangs = d.cadres.map((q) => ordre.indexOf(q));
-    pellicule.recommencer();
-    arrivee = 0;
     ecrire();
   }
 
@@ -260,9 +250,7 @@ export default function creer(leger: boolean): Scene {
     const dt = horloge(temps);
     const apres = s0 >= PORTE_1 + 0.8 && etat.lettre < 0.5;
     const film = pellicule.avancer(dt, etat.lettre > 0.02 ? FIN.length - 1 : Number(page.etape), fige || etat.rangement === 1);
-    if (page.arrive === undefined) arrivee = 0;
-    else if (fige) arrivee = 1;
-    else if (apres && etat.voile < 0.45) arrivee = Math.min(1, arrivee + dt / 2.6);
+    const arrivee = arriver(page, fige, apres, etat, dt);
     /* La porte passée, l'enfilade est derrière le visiteur. Elle l'attend plus loin, le jeudi. */
     groupe.visible = apres || s0 < PORTE_1 + 2.2;
     if (!groupe.visible) return null;

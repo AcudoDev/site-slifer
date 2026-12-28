@@ -6,16 +6,11 @@ import { estimer } from "../scripts/estimateur";
 import { euros, typo } from "../scripts/texte";
 interface Props {
   /** Question et réglages de départ propres au métier. */
-  propre?: CollectionEntry<"metiers">["data"]["estimateur"];
+  propre: CollectionEntry<"metiers">["data"]["estimateur"];
 }
 const { propre } = Astro.props;
 const { estimateur: e, prix } = (await getEntry("commun", "commun"))!.data;
-const depart = {
-  frequence: propre?.frequence ?? e.frequence.depart,
-  minutes: propre?.minutes ?? e.minutes.depart,
-  cout: propre?.cout ?? e.cout.depart,
-};
-const c = propre?.curseur;
+const c = propre.curseur;
 const parAn = c?.par_an ?? e.semaines_par_an;
 const premiereAnnee = prix.installation.montant + 12 * prix.suivi.montant;
 const suivantes = 12 * prix.suivi.montant;
@@ -31,20 +26,20 @@ const reperes = {
   seuilEnsuite: typo(e.seuil_ensuite),
   seuilTardif: typo(e.seuil_tardif),
 };
-const { heures, equivalent, seuil, avis } = estimer(depart.frequence * parAn, depart.minutes, depart.cout, reperes);
+const { heures, equivalent, seuil, avis } = estimer(propre.frequence * parAn, propre.minutes, propre.cout, reperes);
 const curseurs = [
-  { cle: "frequence", ...e.frequence, ...(c && { libelle: c.libelle, min: c.pas, max: c.max, pas: c.pas }), depart: depart.frequence, suffixe: c ? "" : "fois" },
-  { cle: "minutes", ...e.minutes, ...(c && { min: c.minutes_min, max: c.minutes_max, pas: c.minutes_pas }), depart: depart.minutes, suffixe: "min" },
-  { cle: "cout", ...e.cout, depart: depart.cout, suffixe: "€" },
+  { cle: "frequence", ...e.frequence, ...(c && { libelle: c.libelle, min: c.pas, max: c.max, pas: c.pas }), depart: propre.frequence, suffixe: c ? "" : "fois" },
+  { cle: "minutes", ...e.minutes, ...(c && { min: c.minutes_min, max: c.minutes_max, pas: c.minutes_pas }), depart: propre.minutes, suffixe: "min" },
+  { cle: "cout", ...e.cout, depart: propre.cout, suffixe: "€" },
 ];
 const tarif = typo(e.tarif.replace("{premiere}", euros(premiereAnnee)).replace("{suivantes}", euros(suivantes)));
 ---
 
 <section id="estimation" class="section" data-theme="clair" data-univers="jour_2">
   <div class="contenu aeree">
-    <Titre texte={propre?.titre ?? e.titre} />
+    <Titre texte={propre.titre} />
     <p class="chapo suit">{typo(e.texte)}</p>
-    {propre?.preuve && (
+    {propre.preuve && (
       <p class="preuve suit">
         {typo(propre.preuve.texte)} <a href={propre.preuve.lien} rel="noopener">{typo(propre.preuve.source)}</a>
       </p>

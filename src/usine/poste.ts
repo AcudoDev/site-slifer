@@ -27,7 +27,6 @@ export function creerPoste(renderer: WebGLRenderer, cyan: Color) {
   const droit = new Quaternion();
   const poses = pieces.map((p) => {
     p.matiere.envMap = scene.environment;
-    p.matiere.envMapIntensity = 1.25;
     p.maillage.castShadow = true;
     const boite = p.maillage.geometry;
     boite.computeBoundingBox();
@@ -57,8 +56,6 @@ export function creerPoste(renderer: WebGLRenderer, cyan: Color) {
       lieu.z += Math.sin(Math.PI * e) * 0.12;
       p.maillage.position.copy(lieu);
       p.maillage.quaternion.slerpQuaternions(couche, droit, Math.min(1, e * 1.6));
-      p.maillage.visible = true;
-      p.matiere.emissiveIntensity = 0;
       if (t <= 0 || t >= 1) continue;
       const main = outils[p.cote > 0 ? 1 : 0]!;
       const touche = new Vector3(lieu.x, lieu.y + p.dessus * Math.min(1, e * 1.6) + 0.012, lieu.z).multiplyScalar(HAUT).add(racine.position);

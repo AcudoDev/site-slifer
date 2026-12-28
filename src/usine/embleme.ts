@@ -130,9 +130,7 @@ export function creerEmbleme(renderer: WebGLRenderer, cyan: Color) {
       roughness: 0.24,
       clearcoat: 0.6,
       clearcoatRoughness: 0.12,
-      envMapIntensity: 1.5,
-      emissive: cyan.clone(),
-      emissiveIntensity: 0,
+      envMapIntensity: 1.25,
     });
     const maillage = new Mesh(lissee, matiere);
     racine.add(maillage);
