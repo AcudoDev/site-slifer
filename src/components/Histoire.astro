@@ -22,6 +22,12 @@ interface Props {
 }
 const { histoire, temoin, mention } = Astro.props;
 const { lent, bascule, rapide } = histoire;
+const debut = rapide.etapes[0]!.moment;
+const fin = rapide.etapes.at(-1)!.moment;
+/* « 9 h 10 → 9 h 13 » tient sur une ligne. « Dimanche, 22 h 09 → Lundi, 8 h 40 » en prend deux. */
+const longue = debut.length + fin.length > 16;
+/** Largeur de la plus longue ligne, en cadratins : une lettre élargie, une chasse moyenne. La flèche compte pour deux lettres. */
+const cadratins = longue ? Math.max(debut.length, fin.length + 2) * 0.55 : (debut.length + fin.length + 2.7) * 0.5;
 ---
 
 <div class="recit" id="histoire">
@@ -54,12 +60,14 @@ const { lent, bascule, rapide } = histoire;
       <div class="rapide" data-theme="clair">
         <div class="contenu">
           <h2 class="intitule">{typo(rapide.titre)}</h2>
-          <p class="duree titre">
-            <span>{typo(rapide.etapes[0]!.moment)}</span>
-            <svg viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-width="2.6" role="img" aria-label="à">
-              <path d="M0 12h45M35 2l10 10-10 10"></path>
-            </svg>
-            <span>{typo(rapide.etapes.at(-1)!.moment)}</span>
+          <p class:list={["duree titre", { longue }]} style={`--cadratins:${cadratins.toFixed(2)}`}>
+            <span>{typo(debut)}</span>
+            <span class="fin">
+              <svg viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-width="2.6" role="img" aria-label="à">
+                <path d="M0 12h45M35 2l10 10-10 10"></path>
+              </svg>
+              {typo(fin)}
+            </span>
           </p>
           <p class="devenu"><span>{temoin.brut}</span> devient <strong>{typo(temoin.propre)}</strong></p>
           <ol>
@@ -244,7 +252,8 @@ const { lent, bascule, rapide } = histoire;
     visibility: visible;
   }
   .intitule {
-    max-width: 16em;
+    max-width: 18em;
+    text-wrap: balance;
     font-size: var(--t-moyen);
     font-weight: 520;
     font-stretch: calc(125% - 19% * var(--arrivee));
@@ -253,15 +262,28 @@ const { lent, bascule, rapide } = histoire;
   }
   /* Le résultat se lit d'un coup d'œil : une durée, qui s'ouvre avec la vitesse. */
   .duree {
+    /* La place du texte, à gauche du document. Le corps s'y ajuste : aucune durée ne sort de l'écran ni ne passe sous la feuille. */
+    --place: calc(min(var(--largeur), 100vw - 2 * var(--marge)) - 19.5rem);
+    --corps: clamp(3rem, 7.6vw, 7.5rem);
     display: flex;
     align-items: center;
-    gap: 0.24em;
+    column-gap: 0.24em;
     margin-top: 0.12em;
-    font-size: clamp(3rem, 7.6vw, 7.5rem);
+    font-size: min(var(--corps), var(--place) / var(--cadratins));
     font-weight: 620;
     font-stretch: calc(75% + 45% * var(--arrivee));
     letter-spacing: -0.04em;
     white-space: nowrap;
+  }
+  .duree.longue {
+    --corps: clamp(2.5rem, min(6vw, 10svh), 6rem);
+    flex-direction: column;
+    align-items: start;
+  }
+  .duree .fin {
+    display: flex;
+    align-items: center;
+    column-gap: 0.24em;
   }
   .duree svg {
     flex: none;
@@ -371,6 +393,12 @@ const { lent, bascule, rapide } = histoire;
       margin-top: 1rem;
     }
   }
+  /* Petite fenêtre : quatre colonnes étroites, le texte rapetisse pour tenir au-dessus du bouton. */
+  @media (min-width: 52.01rem) and (max-width: 64rem) and (max-height: 45.5rem) {
+    .rapide .fait {
+      font-size: 1.0625rem;
+    }
+  }
   /* Téléphone couché : l'essentiel, au-dessus du bouton posé en bas. */
   @media (min-width: 52.01rem) and (max-height: 32rem) {
     .devenu {
@@ -439,7 +467,11 @@ const { lent, bascule, rapide } = histoire;
       display: block;
     }
     .duree {
-      font-size: clamp(2.25rem, min(12.4vw, 8svh), 5rem);
+      --place: calc(100vw - 2 * var(--marge));
+      --corps: clamp(2.25rem, min(12.4vw, 8svh), 5rem);
+    }
+    .duree.longue {
+      --corps: clamp(1.75rem, min(10vw, 5.4svh), 4rem);
     }
     .intitule {
       font-size: 1.25rem;
@@ -466,6 +498,25 @@ const { lent, bascule, rapide } = histoire;
     }
     .mention {
       margin-top: clamp(0.4rem, 1.6svh, 1.1rem);
+    }
+  }
+  /* Deux lignes de titre sur un petit téléphone : la phrase du document laisse la place aux quatre moments. */
+  @media (max-width: 52rem) and (max-height: 36rem) {
+    .longue + .devenu {
+      display: none;
+    }
+  }
+  @media (max-width: 52rem) and (max-height: 32rem) and (orientation: landscape) {
+    .duree.longue {
+      flex-direction: row;
+      align-items: center;
+    }
+    .devenu {
+      display: none;
+    }
+    .rapide ol {
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem 1.5rem;
     }
   }
 

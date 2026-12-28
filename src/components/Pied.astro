@@ -1,24 +1,27 @@
 ---
 import { getCollection, getEntry } from "astro:content";
-import { versSection } from "../scripts/texte";
+import Embleme from "./Embleme.astro";
+import { typo, versSection } from "../scripts/texte";
 interface Props {
   sections?: string[];
 }
 const { sections = [] } = Astro.props;
-const { menu } = (await getEntry("commun", "commun"))!.data;
+const { menu, metiers: libelles } = (await getEntry("commun", "commun"))!.data;
 const { nom, email } = (await getEntry("entreprise", "entreprise"))!.data;
+const { hero } = (await getEntry("accueil", "accueil"))!.data;
 const metiers = (await getCollection("metiers")).sort((a, b) => a.data.ordre - b.data.ordre);
 ---
 
-<footer class="pied section" data-theme="sombre" data-univers="pied">
+<footer class="pied" data-theme="sombre" data-univers="pied">
   <div class="contenu">
     <div class="colonnes">
-      <div>
-        <p class="legende">Écrire</p>
-        <p><a class="adresse" href={`mailto:${email}`}>{email}</a></p>
+      <div class="maison">
+        <a class="marque" href="/"><Embleme class="embleme" copie /><span>{nom}</span></a>
+        <p>{typo(hero.titre)}</p>
+        <p><a href={`mailto:${email}`}>{email}</a></p>
       </div>
-      <nav aria-label="Métiers">
-        <p class="legende">Métiers</p>
+      <nav aria-label={libelles.menu}>
+        <p class="legende">{libelles.menu}</p>
         <ul>{metiers.map((m) => <li><a href={`/${m.id}/`}>{m.data.nom}</a></li>)}</ul>
       </nav>
       <nav aria-label="Pied de page">
@@ -30,26 +33,47 @@ const metiers = (await getCollection("metiers")).sort((a, b) => a.data.ordre - b
         </ul>
       </nav>
     </div>
-    <p class="signature" aria-hidden="true">{nom}</p>
   </div>
 </footer>
 
 <style>
+  /* Un panneau plein, posé sur la 3D : la page est finie, tous les liens se lisent d'un coup d'œil. */
   .pied {
-    overflow: clip;
-    padding-top: 4rem;
+    padding-block: 3rem;
+    background: var(--nuit);
+    border-top: 1px solid var(--filet);
+    border-radius: var(--sans-coupe);
+    font-size: 1rem;
   }
   .colonnes {
     display: grid;
     grid-template-columns: 2fr 1fr 1fr;
     gap: 2.5rem;
-    padding-top: 2.5rem;
-    border-top: 1px solid var(--filet);
+  }
+  .marque {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 620;
+    font-stretch: 116%;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+  .marque :global(.embleme) {
+    height: 2.1rem;
+    width: auto;
+  }
+  .maison p {
+    margin-top: 0.9rem;
+    color: var(--discret);
+  }
+  .maison p a {
+    color: var(--texte);
   }
   .legende {
+    margin-bottom: 0.4rem;
     color: var(--discret);
     font-size: var(--t-petit);
-    margin-bottom: 0.5rem;
   }
   li a {
     display: inline-block;
@@ -60,30 +84,18 @@ const metiers = (await getCollection("metiers")).sort((a, b) => a.data.ordre - b
   li a:hover {
     text-decoration-color: currentColor;
   }
-  .adresse {
-    font-size: var(--t-grand);
-    text-decoration-color: var(--filet);
-  }
-  /* La signature s'élargit à mesure que l'on arrive au bout de la page. */
-  .signature {
-    margin: clamp(3rem, 8vw, 6rem) 0 -0.16em;
-    font-size: min(12.4vw, 11.6rem);
-    line-height: 1;
-    font-weight: 620;
-    letter-spacing: -0.03em;
-    white-space: nowrap;
-    font-stretch: calc(75% + 40% * var(--p, 1));
-    background: linear-gradient(180deg, #dfe5e9 0%, #8d99a2 42%, #3b454d 78%, transparent 100%);
-    background-clip: text;
-    -webkit-background-clip: text;
-    color: transparent;
-    user-select: none;
+  /* La place du bouton, posé en bas de l'écran sur les pages sans formulaire. */
+  @media (max-width: 56rem) {
+    .pied {
+      padding-bottom: 5.5rem;
+    }
   }
   @media (max-width: 48rem) {
     .colonnes {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 2rem 1.5rem;
     }
-    .colonnes > :first-child {
+    .maison {
       grid-column: 1 / -1;
     }
   }

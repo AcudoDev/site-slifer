@@ -288,7 +288,6 @@ function suivreDefilement(signal: AbortSignal) {
   const sections = [...document.querySelectorAll<HTMLElement>("main .section[data-theme], .pied")];
   const contact = document.querySelector("#contact");
   const progressions = [...document.querySelectorAll<HTMLElement>("[data-progression]")];
-  const signature = document.querySelector<HTMLElement>(".signature");
   const appel = entete.querySelector<HTMLElement>(".appel")!;
   const appelEnBas = matchMedia("(max-width: 56rem)");
   let dernier = scrollY;
@@ -322,10 +321,6 @@ function suivreDefilement(signal: AbortSignal) {
       recit.style.setProperty("--q", p.toFixed(4));
       recit.style.setProperty("--qe", e.toFixed(3));
       recit.classList.toggle("traverse", p > 0.72);
-    }
-    if (signature) {
-      const b = signature.getBoundingClientRect();
-      signature.style.setProperty("--p", Math.min(1, Math.max(0, (h - b.top) / (b.height * 1.15))).toFixed(3));
     }
     /* L'en-tête prend la couleur de la face qui passe derrière lui. Sur téléphone, le bouton est en bas : il suit la sienne. */
     const theme = themeA(36, h);
