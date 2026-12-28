@@ -12,22 +12,24 @@ import Engagements from "../components/Engagements.astro";
 import Questions from "../components/Questions.astro";
 import Contact from "../components/Contact.astro";
 import { organisation, questionsReponses, service } from "../scripts/donnees";
+import { avecPrix } from "../scripts/texte";
 
 const { seo, partage, hero, payer, etapes, suivi, prix, appel } = (await getEntry("methodeEtPrix", "methode-et-prix"))!.data;
 const commun = (await getEntry("commun", "commun"))!.data;
 const entreprise = (await getEntry("entreprise", "entreprise"))!.data;
 const site = Astro.site!.href;
 const affiche = existsSync("public/usine/methode-et-prix-large.webp") ? "methode-et-prix" : "accueil";
+const description = avecPrix(seo.description, commun.prix);
 const donnees = [
   organisation(entreprise, site),
-  service(seo.description, commun.prix.installation.montant, `${site}methode-et-prix/`, site),
+  service(description, commun.prix.installation.montant, `${site}methode-et-prix/`, site),
   questionsReponses(commun.questions.liste),
 ];
 ---
 
 <Page
   titre={seo.titre}
-  description={seo.description}
+  description={description}
   apercu={partage}
   partage={existsSync("public/partage/methode-et-prix.jpg") ? "methode-et-prix" : "accueil"}
   donnees={donnees}

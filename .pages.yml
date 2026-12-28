@@ -18,7 +18,7 @@ components:
     type: object
     fields:
       - { name: titre, label: Titre dans Google, type: string, required: true }
-      - { name: description, label: Description dans Google (170 caractères au plus), type: text, required: true }
+      - { name: description, label: Description dans Google (170 caractères au plus), type: text, required: true, options: { maxlength: 170 } }
   questions:
     type: object
     list: { collapsible: { collapsed: true, summary: "{fields.question}" } }
@@ -74,20 +74,20 @@ components:
   curseur:
     type: object
     fields:
-      - { name: libelle, label: Libellé, type: string }
-      - { name: min, label: Minimum, type: number }
-      - { name: max, label: Maximum, type: number }
-      - { name: pas, label: Pas, type: number }
-      - { name: depart, label: Valeur de départ, type: number }
+      - { name: libelle, label: Libellé, type: string, required: true }
+      - { name: min, label: Minimum, type: number, required: true }
+      - { name: max, label: Maximum, type: number, required: true }
+      - { name: pas, label: Pas, type: number, required: true }
+      - { name: depart, label: Valeur de départ, type: number, required: true }
   tarif:
     type: object
     fields:
-      - { name: libelle, label: Libellé, type: string }
-      - { name: avant, label: Texte avant le montant, type: string }
-      - { name: montant, label: Montant, type: number }
-      - { name: unite, label: Unité, type: string }
-      - { name: condition, label: Condition affichée sous le montant, type: string }
-      - { name: contenu, label: Ce qui est compris, type: string, list: true }
+      - { name: libelle, label: Libellé, type: string, required: true }
+      - { name: avant, label: Texte avant le montant, type: string, required: true }
+      - { name: montant, label: Montant, type: number, required: true }
+      - { name: unite, label: Unité, type: string, required: true }
+      - { name: condition, label: Condition affichée sous le montant, type: string, required: true }
+      - { name: contenu, label: Ce qui est compris, type: string, list: true, required: true }
 
 content:
   - name: textes
@@ -189,12 +189,14 @@ content:
             fields:
               - { name: titre, label: Titre, type: string, required: true }
               - { name: description, label: Description, type: string, required: true }
-          - { name: seo, label: Google, component: seo }
+          - { name: seo, label: "Google ({installation} et {mois} viennent des prix)", component: seo }
 
       - name: metiers
         label: Pages métier
         type: collection
         path: src/content/metiers
+        # Le nom du fichier est l'adresse de la page, et les cas concrets le citent.
+        operations: { rename: false, delete: false }
         filename: { template: "{primary}.yml", field: create }
         view: { fields: [nom, ordre, situation], primary: nom, sort: [ordre], default: { sort: ordre, order: asc } }
         fields:
@@ -264,15 +266,15 @@ content:
           - { name: appel, label: Question avant le formulaire, type: string, required: true }
           - { name: exemple, label: Exemple sous le champ du formulaire, type: text, required: true }
           - { name: questions, label: Questions propres au métier, component: questions }
-          - { name: seo, label: Google, component: seo }
+          - { name: seo, label: "Google ({installation} et {mois} viennent des prix)", component: seo }
 
       # Les fichiers reçus et les documents préparés contiennent des tableaux que cet outil effacerait en enregistrant :
-      # ils ne sont donc pas proposés ici, et se modifient dans src/content/cas.
+      # ils ne sont donc pas proposés ici, et se modifient dans src/content/cas. Un cas se crée là aussi, avec sa scène et son poste.
       - name: cas
         label: Cas concrets
         type: collection
         path: src/content/cas
-        filename: { template: "{primary}.yml", field: create }
+        operations: false
         view: { fields: [nom, metier, ordre], primary: nom, sort: [metier, ordre], default: { sort: metier, order: asc } }
         fields:
           - { name: nom, label: Nom du cas, type: string, required: true }
@@ -309,19 +311,19 @@ content:
             type: object
             list: { min: 5, max: 7, collapsible: { collapsed: true, summary: "{fields.phrase}" } }
             fields:
-              - { name: phrase, label: Phrase (63 caractères au plus), type: string, required: true }
-              - { name: preuve, label: Preuve (75 caractères au plus), type: string, required: true }
-              - { name: etat, label: État affiché sur le dossier, type: string, required: true }
-          - { name: bouton_lancer, label: Bouton qui lance la ligne, type: string, required: true }
-          - { name: bouton_decider, label: Bouton vers la décision, type: string, required: true }
+              - { name: phrase, label: Phrase (63 caractères au plus), type: string, required: true, options: { maxlength: 63 } }
+              - { name: preuve, label: Preuve (75 caractères au plus), type: string, required: true, options: { maxlength: 75 } }
+              - { name: etat, label: État affiché sur le dossier, type: string, required: true, options: { maxlength: 20 } }
+          - { name: bouton_lancer, label: Bouton qui lance la ligne, type: string, required: true, options: { maxlength: 20 } }
+          - { name: bouton_decider, label: Bouton vers la décision, type: string, required: true, options: { maxlength: 22 } }
           - { name: annonce_fin, label: Phrase de fin lue par les lecteurs d'écran, type: text, required: true }
           - name: arrivee
             label: La pièce qui arrive après la décision
             type: object
             fields:
               - { name: nom, label: Nom, type: string, required: true }
-              - { name: absent, label: Mot quand elle manque (13 caractères), type: string }
-              - { name: arrive, label: Mot quand elle arrive (13 caractères), type: string }
+              - { name: absent, label: Mot quand elle manque (13 caractères), type: string, options: { maxlength: 13 } }
+              - { name: arrive, label: Mot quand elle arrive (13 caractères), type: string, options: { maxlength: 13 } }
               - { name: fichier, label: Ligne sous le nom, type: string, required: true }
               - { name: annonce, label: Phrase lue par les lecteurs d'écran, type: string, required: true }
               - { name: lu, label: Ce que le système y a lu, type: text, required: true }
@@ -359,9 +361,9 @@ content:
                 type: object
                 list: { min: 3, max: 3, collapsible: { collapsed: true, summary: "{fields.choix}" } }
                 fields:
-                  - { name: onglet, label: Onglet (12 caractères), type: string, required: true }
-                  - { name: choix, label: Choix (48 caractères), type: string, required: true }
-                  - { name: effet, label: Conséquence (72 caractères), type: string, required: true }
+                  - { name: onglet, label: Onglet (12 caractères), type: string, required: true, options: { maxlength: 12 } }
+                  - { name: choix, label: Choix (48 caractères), type: string, required: true, options: { maxlength: 48 } }
+                  - { name: effet, label: Conséquence (72 caractères), type: string, required: true, options: { maxlength: 72 } }
                   - { name: si, label: "Phrase « Si vous… »", type: string, required: true }
                   - { name: joint, label: Mots repris dans la demande, type: string, required: true }
                   - { name: titre, label: Titre du résultat, type: string, required: true }
@@ -491,37 +493,37 @@ content:
             label: Estimateur
             type: object
             fields:
-              - { name: titre, label: Titre, type: string }
-              - { name: texte, label: Texte, type: text }
+              - { name: titre, label: Titre, type: string, required: true }
+              - { name: texte, label: Texte, type: text, required: true }
               - { name: dit, label: "Fréquence dans la phrase jointe ({n} se calcule)", type: string, required: true }
-              - { name: semaines_par_an, label: Semaines travaillées par an, type: number }
-              - { name: heures_par_semaine, label: Heures travaillées par semaine, type: number }
+              - { name: semaines_par_an, label: Semaines travaillées par an, type: number, required: true }
+              - { name: heures_par_semaine, label: Heures travaillées par semaine, type: number, required: true }
               - { name: frequence, label: Curseur fréquence, component: curseur }
               - { name: minutes, label: Curseur minutes, component: curseur }
               - { name: cout, label: Curseur coût horaire, component: curseur }
-              - { name: trop_petit, label: Avis si le volume est trop petit, type: text }
-              - { name: a_etudier, label: Avis si c'est à étudier, type: text }
-              - { name: prioritaire, label: Avis si c'est prioritaire, type: text }
-              - { name: seuil, label: "Relecture à ne pas dépasser ({relecture} et {minutes} se calculent)", type: string }
+              - { name: trop_petit, label: Avis si le volume est trop petit, type: text, required: true }
+              - { name: a_etudier, label: Avis si c'est à étudier, type: text, required: true }
+              - { name: prioritaire, label: Avis si c'est prioritaire, type: text, required: true }
+              - { name: seuil, label: "Relecture à ne pas dépasser ({relecture} et {minutes} se calculent)", type: string, required: true }
               - { name: seuil_ensuite, label: "Suite de la même phrase, pour les années d'après ({ensuite} se calcule)", type: string, required: true }
               - { name: seuil_tardif, label: "Si seule la suite se rembourse ({ensuite} et {minutes} se calculent)", type: string, required: true }
               - { name: compte, label: "Sous le nombre d'heures ({periode} se remplit)", type: string, required: true }
               - { name: periode, label: "Durée comptée, en mots", type: string, required: true }
-              - { name: equivalent, label: "Équivalent ({semaines} et {montant} se calculent)", type: string }
-              - { name: tarif, label: "Rappel du prix ({premiere} et {suivantes} se calculent)", type: string }
-              - { name: bouton, label: Bouton, type: string }
+              - { name: equivalent, label: "Équivalent ({semaines} et {montant} se calculent)", type: string, required: true }
+              - { name: tarif, label: "Rappel du prix ({premiere} et {suivantes} se calculent)", type: string, required: true }
+              - { name: bouton, label: Bouton, type: string, required: true }
           - name: engagements
             label: Engagements
             type: object
             fields:
-              - { name: titre, label: Titre, type: string }
-              - { name: lien, label: Lien des pages métier vers les engagements, type: string }
+              - { name: titre, label: Titre, type: string, required: true }
+              - { name: lien, label: Lien des pages métier vers les engagements, type: string, required: true }
               - { name: liste, label: Liste, component: titre_texte, list: true }
           - name: prix
             label: Prix
             type: object
             fields:
-              - { name: titre, label: Titre, type: string }
+              - { name: titre, label: Titre, type: string, required: true }
               - name: court
                 label: Les trois lignes de l'accueil et des pages métier
                 type: object
@@ -533,32 +535,32 @@ content:
                   - { name: lien, label: Lien vers « Méthode et prix », type: string, required: true }
               - { name: installation, label: Installation, component: tarif }
               - { name: suivi, label: Suivi, component: tarif }
-              - { name: note, label: "Note ({premiere} et {suivantes} se calculent)", type: text }
+              - { name: note, label: "Note ({premiere} et {suivantes} se calculent)", type: text, required: true }
           - name: questions
             label: Questions
             type: object
             fields:
-              - { name: titre, label: Titre, type: string }
-              - { name: lien, label: Lien des pages métier vers toutes les questions, type: string }
+              - { name: titre, label: Titre, type: string, required: true }
+              - { name: lien, label: Lien des pages métier vers toutes les questions, type: string, required: true }
               - { name: liste, label: Liste, component: questions }
           - name: appel
             label: Phrase avant le formulaire
             type: object
             fields:
-              - { name: titre, label: Titre, type: string }
+              - { name: titre, label: Titre, type: string, required: true }
           - name: contact
             label: Contact
             type: object
             fields:
-              - { name: titre, label: Titre, type: string }
-              - { name: texte, label: Texte, type: text }
+              - { name: titre, label: Titre, type: string, required: true }
+              - { name: texte, label: Texte, type: text, required: true }
               - { name: delai, label: "Délai de réponse affiché (facultatif, vide = rien)", type: string }
-              - { name: exemple, label: Exemple sous le champ, type: text }
-              - { name: discretion, label: Consigne de discrétion, type: string }
-              - { name: bouton, label: Bouton, type: string }
-              - { name: succes_titre, label: Titre après envoi, type: string }
-              - { name: succes, label: Message après envoi (suivi de l'adresse), type: string }
-              - { name: erreur, label: Message si l'envoi échoue, type: text }
+              - { name: exemple, label: Exemple sous le champ, type: text, required: true }
+              - { name: discretion, label: Consigne de discrétion, type: string, required: true }
+              - { name: bouton, label: Bouton, type: string, required: true }
+              - { name: succes_titre, label: Titre après envoi, type: string, required: true }
+              - { name: succes, label: Message après envoi (suivi de l'adresse), type: string, required: true }
+              - { name: erreur, label: Message si l'envoi échoue, type: text, required: true }
 
       - name: pages
         label: Pages légales

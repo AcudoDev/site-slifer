@@ -214,6 +214,73 @@ test("un à-coup ne fait pas perdre sa finesse à la 3D, une vraie lenteur si", 
   expect(paliers[1]).toBeGreaterThan(0);
 });
 
+test("après un passage lent, la 3D retrouve sa finesse sur un écran ordinaire", async ({ page }) => {
+  await page.goto("/?forcer3d");
+  await avecScene(page);
+  const [apresLenteur, plusTard, changements] = await page.evaluate(() => {
+    const u = (window as any).__slifer.univers;
+    u.suspendre(true);
+    u.palier = 0;
+    u.patience = 0.5;
+    u.reprendreMesure();
+    for (let i = 0; i < 38; i++) u.adapter(40);
+    const apresLenteur = u.palier as number;
+    /* Une minute à soixante images par seconde. */
+    for (let i = 0; i < 3600; i++) u.adapter(16.7);
+    const plusTard = u.palier as number;
+    /* Un appareil qui ne tient ce rythme qu'à une finesse plus basse n'hésite pas sans fin : dix minutes, quelques essais. */
+    let changements = 0;
+    for (let i = 0, avant = u.palier; i < 36_000; i++) {
+      u.adapter(u.palier ? 16.7 : 30);
+      if (u.palier !== avant) changements++;
+      avant = u.palier;
+    }
+    return [apresLenteur, plusTard, changements];
+  });
+  expect(apresLenteur).toBeGreaterThan(0);
+  expect(plusTard).toBe(0);
+  expect(changements).toBeLessThan(14);
+});
+
+test("derrière une page unie, la 3D ne dessine rien et revient aussitôt", async ({ page }) => {
+  await page.goto("/avocats/renvoi-faux/?forcer3d");
+  await avecScene(page);
+  await page.waitForFunction(() => (window as any).__slifer.univers.cas?.pose);
+  const dessins = await page.evaluate(async () => {
+    const u = (window as any).__slifer.univers;
+    u.suspendre(true);
+    u.depart = u.suivi = null;
+    let dessins = 0;
+    const { render } = u.renderer;
+    u.renderer.render = (...a: unknown[]) => (dessins++, render.apply(u.renderer, a));
+    const compter = (voile: number, images: number) => {
+      for (const e of u.etats.values()) e.voile = voile;
+      dessins = 0;
+      for (let i = 0; i < images; i++) {
+        u.temps += 0.016;
+        u.rendre();
+      }
+      return dessins;
+    };
+    const uneImage = compter(0.5, 1);
+    const unies = compter(1, 5);
+    const temps = u.temps;
+    const encore = compter(1, 5);
+    const retour = compter(0.5, 1);
+    /* Une fenêtre redimensionnée vide la toile : l'image unie se refait. */
+    compter(1, 1);
+    u.largeur = 0;
+    u.dimensionner();
+    return { uneImage, unies, encore, avance: u.temps > temps, retour, redimensionnee: compter(1, 1) };
+  });
+  expect(dessins.uneImage).toBeGreaterThan(0);
+  expect(dessins.unies).toBe(dessins.uneImage);
+  expect(dessins.encore).toBe(0);
+  expect(dessins.avance).toBe(true);
+  expect(dessins.retour).toBe(dessins.uneImage);
+  expect(dessins.redimensionnee).toBe(dessins.uneImage);
+});
+
 test("un téléphone qui ménage sa batterie garde une image nette", async ({ page }) => {
   await page.goto("/?forcer3d");
   await avecScene(page);
@@ -284,4 +351,34 @@ test("d'un métier à l'autre, le regard glisse sans traverser le hall à toute 
   expect(survols[0]!.arrivee).toBeLessThan(2.2);
   expect(survols[1]!.arrivee).toBeLessThan(4.5);
   expect(clic).toBeLessThan(3);
+});
+
+test("en arrivant sur un cas depuis une autre ligne, aucun bac ne passe devant sa scène", async ({ page }) => {
+  await page.goto("/avocats/renvoi-faux/?forcer3d");
+  await avecScene(page);
+  await page.waitForFunction(() => (window as any).__slifer.univers.cas?.pose);
+  const releves = await page.evaluate(() => {
+    const u = (window as any).__slifer.univers;
+    u.suspendre(true);
+    const voie = u.etats.get("cas_face").voie;
+    const [, bacs] = u.decor.monde.children.filter((o: any) => o.isInstancedMesh);
+    /* La fin du trajet depuis l'accueil : la caméra est là, la lumière pas encore tout à fait. */
+    return [0.6, 0.8, 0.95].map((part) => {
+      const depart = { ...u.etats.get("accueil"), s: 40 };
+      u.depart = { etat: depart, debut: performance.now() - part * (1500 + 550 * Math.abs(depart.voie - voie)) };
+      u.rendre();
+      let [devant, ailleurs] = [0, 0];
+      const a = bacs.instanceMatrix.array;
+      for (let i = 0; i < bacs.count; i++) {
+        const surSaLigne = Math.abs(a[i * 16 + 12] - voie * 7) < 0.1;
+        const s = -a[i * 16 + 14];
+        if (surSaLigne && s > 42 && s < 72) devant++;
+        else ailleurs++;
+      }
+      return { devant, ailleurs, enChemin: u.courant.ligne !== voie };
+    });
+  });
+  expect(releves.every((r) => r.enChemin)).toBe(true);
+  expect(releves[0]!.ailleurs).toBeGreaterThan(0);
+  expect(releves.map((r) => r.devant)).toEqual([0, 0, 0]);
 });

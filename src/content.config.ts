@@ -51,6 +51,11 @@ const papier = z.object({
   pied: z.string().optional(),
   stylo: z.string().optional(),
 });
+/** Réglages propres à un cas. L'éditeur en ligne retire les guillemets d'une date en enregistrant : elle redevient le texte écrit. */
+const libre = z
+  .record(z.string(), z.any())
+  .default({})
+  .transform((v): Record<string, any> => JSON.parse(JSON.stringify(v).replaceAll("T00:00:00.000Z", "")));
 const montants = z.array(z.string()).length(3).optional();
 /** Nom et détail d'une pièce, tels qu'ils tiennent sur une chemise de la scène 3D ou dans une case. */
 const court = z.string().max(13, "Ce nom tient en 13 caractères");
@@ -298,8 +303,8 @@ export const collections = {
       bouton_decider: z.string().max(22),
       annonce_fin: z.string(),
       /** Ce que montre le poste du cas, et ce que sa scène 3D reçoit en plus des pièces. Leur forme est propre à chaque cas. */
-      poste: z.record(z.string(), z.any()).default({}),
-      scene: z.record(z.string(), z.any()).default({}),
+      poste: libre,
+      scene: libre,
       /** La pièce qui arrive après la décision. */
       arrivee: z.object({
         nom: z.string(),

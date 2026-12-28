@@ -27,7 +27,9 @@ export function estimer(fois: number, minutes: number, heure: number, r: Reperes
   const premiere = relecture(r.premiereAnnee);
   const ensuite = relecture(r.suivantes);
   const lisible = (n: number) => (n < 2 ? "1 minute" : `${n} minutes`);
-  const seuils = premiere >= 1 ? (ensuite > premiere ? `${r.seuil} ${r.seuilEnsuite}` : r.seuil) : ensuite >= 1 ? r.seuilTardif : "";
+  /* Si la première année se rembourse de justesse, sans une minute de relecture à donner, aucun seuil n'est à annoncer. */
+  const tardif = cout < r.premiereAnnee && ensuite >= 1 ? r.seuilTardif : "";
+  const seuils = premiere >= 1 ? (ensuite > premiere ? `${r.seuil} ${r.seuilEnsuite}` : r.seuil) : tardif;
   const semaines = heures / r.semaineDeTravail;
   return {
     heures,

@@ -240,7 +240,8 @@ export function creerDecor(reflet: Texture, projection: Matrix4, leger: boolean)
 
     /* Les lecteurs dorment quand la ligne est arrêtée. */
     const eveil = Math.min(1, allure / 0.12);
-    const enScene = (l: number, s: number) => place !== undefined && l === ligne && s > PORTE_1 - 19 && s < PORTE_1 + libre;
+    /* La scène est sur la ligne du métier, même quand la lumière n'y est pas encore arrivée. */
+    const enScene = (l: number, s: number) => place !== undefined && l === partages.uVoie.value && s > PORTE_1 - 19 && s < PORTE_1 + libre;
     dossiers.vider();
     n = 0;
     const parti = Math.max(0, envoi - 1.1);
@@ -278,7 +279,7 @@ export function creerDecor(reflet: Texture, projection: Matrix4, leger: boolean)
       }
     });
     if (place) {
-      M.makeTranslation(ligne * VOIE, 0, -place);
+      M.makeTranslation(partages.uVoie.value * VOIE, 0, -place);
       bacs.setMatrixAt(n, M);
       ombres.setMatrixAt(n, M);
       elans.setX(n, 0);

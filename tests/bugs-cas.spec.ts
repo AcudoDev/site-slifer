@@ -147,7 +147,8 @@ test("le bouton Retour ramène à la réponse quittée, même après un changeme
   await expect(page).toHaveURL(/#issue-c$/);
   await expect(reponse(2)).toBeVisible();
   await expect(page.locator("#decision input").nth(2)).toBeChecked();
-  await arriver(page, "#resultat");
+  /* Là où il l'a quittée : devant le lien qu'il a suivi. */
+  await expect(revenir).toBeInViewport();
 });
 
 test("le clavier garde sa place quand le bouton utilisé disparaît", async ({ page }) => {
@@ -334,4 +335,50 @@ test.describe("sans script", () => {
     }
     expect(dehors).toEqual([]);
   });
+});
+
+test("sélectionner une phrase d'une pièce ne ferme pas la fenêtre de lecture", async ({ page, viewport }) => {
+  test.skip(viewport!.width < 800, "Sur téléphone, la fenêtre prend tout l'écran.");
+  await ouvrir(page);
+  await etape(page, 0);
+  await page.locator("[data-bac] a.piece").first().click();
+  const texte = page.locator(`${liseuse} .corps`).first();
+  await expect(texte).toBeVisible();
+  await page.waitForTimeout(500);
+  const b = (await texte.boundingBox())!;
+  await page.mouse.move(b.x + 200, b.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(b.x + 20, b.y + 40, { steps: 5 });
+  await page.mouse.move(60, b.y + 60, { steps: 5 });
+  await page.mouse.up();
+  expect(await page.evaluate(() => getSelection()!.toString().length)).toBeGreaterThan(5);
+  await page.waitForTimeout(300);
+  await expect(page.locator(liseuse)).toBeVisible();
+  await page.mouse.click(60, 300);
+  await expect(page.locator(liseuse)).toBeHidden();
+});
+
+test("une pièce ouverte s'imprime en entier, et elle seule", async ({ page }) => {
+  await ouvrir(page);
+  await etape(page, 0);
+  await page.locator("[data-bac] a.piece").first().click();
+  await expect(page.locator(liseuse)).toBeVisible();
+  await page.emulateMedia({ media: "print" });
+  /* Une fenêtre fixe se répète sur chaque page, coupée au même endroit. */
+  await expect(page.locator(liseuse)).toHaveCSS("position", "absolute");
+  await expect(page.locator(`${liseuse} [data-page]`)).toHaveCSS("overflow-y", "visible");
+  for (const autre of [".heros", "[data-bac]", "#decision", "#contact", "body > .pied", `${liseuse} [data-fermer]`]) await expect(page.locator(autre).first()).toBeHidden();
+  const feuille = await page.locator(liseuse).evaluate((d) => ({ haut: d.getBoundingClientRect().height, page: document.documentElement.scrollHeight }));
+  expect(feuille.page).toBeLessThan(feuille.haut + 60);
+});
+
+test("la page d'un cas s'imprime avec toutes ses étapes", async ({ page }) => {
+  await ouvrir(page);
+  await page.emulateMedia({ media: "print" });
+  const etapes = page.locator("[data-cran]");
+  for (let i = 0; i < (await etapes.count()); i++) {
+    await expect(etapes.nth(i)).toBeVisible();
+    await expect(etapes.nth(i)).toHaveCSS("opacity", "1");
+    await expect(etapes.nth(i).locator("span")).toBeVisible();
+  }
 });

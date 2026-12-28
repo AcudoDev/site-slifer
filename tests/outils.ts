@@ -1,11 +1,23 @@
 import { expect, type Page } from "@playwright/test";
 import { readdirSync, readFileSync } from "node:fs";
+import { parse } from "yaml";
+import { typo } from "../src/scripts/texte";
 
 export const metiers = readdirSync("src/content/metiers").map((f) => f.replace(".yml", ""));
 export const cas = readdirSync("src/content/cas").map((f) => {
   const metier = readFileSync(`src/content/cas/${f}`, "utf8").match(/^metier: (.+)$/m)![1];
   return `/${metier}/${f.replace(".yml", "")}/`;
 });
+
+/**
+ * Les textes se changent dans l'éditeur en ligne, et chaque enregistrement passe ces contrôles : un texte attendu se lit dans le contenu,
+ * jamais recopié dans un test. Sinon, changer un prix ou un titre bloquerait la mise en ligne.
+ */
+export const contenu = (fichier: string): any => parse(readFileSync(`src/content/${fichier}.yml`, "utf8"), { merge: true });
+export const commun = contenu("site/commun");
+/** Nom d'un métier, tel qu'il s'affiche dans les menus et le formulaire. */
+export const nomDe = (metier: string): string => contenu(`metiers/${metier}`).nom;
+export const confidentialite = typo(readFileSync("src/content/pages/confidentialite.md", "utf8").match(/^titre: "?(.+?)"?$/m)![1]!);
 
 export function surveiller(page: Page) {
   const erreurs: string[] = [];

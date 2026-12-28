@@ -269,7 +269,8 @@ function activerLiseuse(racine: HTMLElement, signal: AbortSignal, { etat, garder
   }
   $("[data-fermer]").addEventListener("click", fermer, { signal });
   fenetre.addEventListener("cancel", (e) => (e.preventDefault(), fermer()), { signal });
-  fenetre.addEventListener("click", (e) => e.target === fenetre && fermer(), { signal });
+  /* Un appui à côté de la feuille la ferme, pas une phrase sélectionnée dont la souris finit sa course dehors. */
+  fenetre.addEventListener("click", (e) => e.target === fenetre && getSelection()!.isCollapsed && fermer(), { signal });
   signal.addEventListener("abort", () => (cacher(), (etat.liseuse = undefined)));
 
   return {

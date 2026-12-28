@@ -125,9 +125,13 @@ export class Usine {
   /** Durée d'une image au-delà de laquelle l'appareil est jugé lent. */
   private seuil = 23;
   private mesures = 0;
+  /** Attente avant de rendre sa finesse à l'image. Elle double à chaque lenteur : un appareil qui ne suit pas ne change pas d'avis sans fin. */
+  private patience = 0.5;
   private ecoule = 0;
   private echecs = 0;
   private dernier = 0;
+  /** Le voile couvre toute la page : la couleur unie affichée (0 nuit, 1 jour), sinon -1. */
+  private unie = -1;
   private temps = 0;
   private avance = 0.3;
   private allure = 0;
@@ -352,6 +356,7 @@ export class Usine {
   }
 
   private lireCouleurs() {
+    this.unie = -1;
     partages.uNuit.value.copy(couleurCss("--nuit", "#0e1317"));
     partages.uJour.value.copy(couleurCss("--jour", "#eef1f2"));
     partages.uCyan.value.copy(couleurCss("--cyan", "#45c4d8"));
@@ -435,6 +440,7 @@ export class Usine {
       this.dpr = dpr;
       this.renderer.setPixelRatio(dpr);
       this.renderer.setSize(l, h, false);
+      this.unie = -1;
       this.renderer.getDrawingBufferSize(this.taille);
       this.reglerFinesse();
     }
@@ -473,7 +479,8 @@ export class Usine {
     const ecart = this.dernier ? maintenant - this.dernier : 16;
     this.dernier = maintenant;
     const dt = Math.min(0.1, ecart / 1000);
-    this.adapter(ecart);
+    /* Une page unie ne dit rien de la vitesse de l'appareil. */
+    if (this.unie < 0) this.adapter(ecart);
     if (this.arrete) return;
 
     const y = scrollY;
@@ -541,9 +548,12 @@ export class Usine {
       return this.reglerFinesse();
     }
     const lent = this.lenteur >= 800 && this.palier < dernierPalier;
-    const rapide = this.duree < 13 && this.palier > 0 && this.mesures > 900;
-    if (lent) this.palier = this.duree > 60 ? dernierPalier : this.palier + 1;
-    else if (rapide) this.palier--;
+    /* Soixante images par seconde suffisent : la plupart des écrans n'en montrent pas davantage. */
+    const rapide = this.duree < 18 && this.palier > 0 && this.mesures > 900 * this.patience;
+    if (lent) {
+      this.palier = this.duree > 60 ? dernierPalier : this.palier + 1;
+      this.patience *= 2;
+    } else if (rapide) this.palier--;
     if (lent || rapide) {
       this.reprendreMesure();
       this.reglerFinesse();
@@ -639,6 +649,8 @@ export class Usine {
     partages.uFoyer.value.set(etat.ligne, etat.foyer);
     partages.uPasse.value.set(1, 1);
     const place = this.cas?.pose ? this.cas.scene.placer(x0, etat, this.temps, this.page!.dataset, !!this.options.fige) : undefined;
+    /* Derrière une page unie, le film et la caméra avancent, mais rien ne se dessine : la batterie d'un téléphone y gagne. */
+    if (!this.options.fige && etat.voile > 0.999 && this.unie === jour) return;
     this.vue.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse);
     /* Le plan montre aussi ce qui est derrière la caméra. */
     this.decor.placer(plan ? etat.s - 30 : etat.s, x0, this.avance, this.allure, this.temps, this.envoi === null ? -1 : this.temps - this.envoi, this.vue, plan, place, this.cas?.scene.libre);
@@ -646,7 +658,7 @@ export class Usine {
 
     const r = this.renderer;
     r.setClearColor(jour ? partages.uJour.value : partages.uNuit.value, 1);
-    const alterne = !this.options.fige && this.palier >= PALIER_ALTERNE && jour === this.finale.uniforms.uCote!.value;
+    const alterne = !this.options.fige && this.palier >= PALIER_ALTERNE && jour === this.finale.uniforms.uCote!.value && this.unie < 0;
     this.tour ^= 1;
     r.shadowMap.needsUpdate = !alterne || this.tour === 0;
     if (!alterne || this.tour === 1) this.rendreReflet();
@@ -661,6 +673,7 @@ export class Usine {
     f.uCote!.value = jour;
     f.uGraine!.value = (this.temps * 60) % 97;
     this.passer(this.finale, null);
+    this.unie = etat.voile > 0.999 ? jour : -1;
   }
 
   private rendreReflet() {

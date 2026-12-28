@@ -3,6 +3,7 @@ import type { InstancedMesh, Object3D } from "three";
 import type { Repere } from "../src/scripts/reperes";
 import { creerFilm, type Scene } from "../src/usine/scene";
 import type { Etat } from "../src/usine/vues";
+import { cas } from "./outils";
 
 /* La scène d'un cas se pose ici à la main, sans dessiner : chaque moment est contrôlé, pas seulement ceux qu'une capture attrape. */
 type Univers = { cas: { scene: Scene; pose: boolean } | null; reperes: Repere[]; etats: Map<string, Etat> };
@@ -13,15 +14,8 @@ async function ouvrirScene(page: Page, chemin: string) {
   await page.waitForFunction(() => (window as unknown as Fenetre).__slifer.univers?.cas?.pose, null, { timeout: 30_000 });
 }
 
-/* Une série d'objets a un nombre de places fixe. Au-delà, l'objet en trop n'est pas écrit et la puce lit n'importe quoi à sa place. */
-for (const chemin of [
-  "/organismes-de-formation/audit/",
-  "/organismes-de-formation/qui-paie-quoi/",
-  "/courtiers-assurance/devis-incomplet/",
-  "/courtiers-assurance/deux-contrats/",
-  "/avocats/pieces-numerotees/",
-  "/avocats/renvoi-faux/",
-])
+/* Les dix cas. Une série d'objets a un nombre de places fixe. Au-delà, l'objet en trop n'est pas écrit et la puce lit n'importe quoi à sa place. */
+for (const chemin of cas)
   test(`${chemin} : aucune série d'objets ne dépasse sa réserve, du premier écran au lendemain`, async ({ page }) => {
     await ouvrirScene(page, chemin);
     const trop = await page.evaluate(() => {
@@ -38,6 +32,12 @@ for (const chemin of [
         if (arrive) dit.arrive = "";
         scene.placer(0, etat, (temps += 0.1), dit, false);
         series.forEach((m, i) => m.count > m.instanceMatrix.count && trop.add(`série ${i} : ${m.count} objets pour ${m.instanceMatrix.count} places`));
+        /* Une position qui n'est plus un nombre fait disparaître l'objet, ou le tire à travers l'écran. */
+        series.forEach((m, i) => {
+          let somme = 0;
+          for (let k = 0; k < m.count * 16; k++) somme += m.instanceMatrix.array[k]!;
+          if (!Number.isFinite(somme)) trop.add(`série ${i} : position impossible`);
+        });
       };
       for (const choix of [0, 1, 2]) {
         let etape = 0;

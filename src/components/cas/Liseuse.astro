@@ -294,4 +294,24 @@ const jointes = cas.envoi.messages.map((_, k) => cas.pieces.map((p, i) => ({ p, 
       font-size: 1.25rem;
     }
   }
+  /* Sur papier : le document ouvert, en entier et une seule fois. */
+  @media print {
+    .liseuse[open] {
+      position: absolute;
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+    .page {
+      overflow: visible;
+    }
+    .liseuse .pied,
+    .fermer,
+    :global(body:has(.liseuse[open]) > .pied),
+    :global(body:has(.liseuse[open]) main > :not([data-cas])),
+    :global([data-cas]:has(.liseuse[open]) > :not(.liseuse)) {
+      display: none;
+    }
+  }
 </style>

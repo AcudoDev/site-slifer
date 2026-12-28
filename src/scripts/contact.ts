@@ -27,7 +27,13 @@ function lienDeSecours(email: string, message: (tache: string) => string, tache:
 }
 
 /** Ce qui est déjà écrit, gardé en mémoire tant que l'onglet reste ouvert : lire une autre page ne fait rien perdre. */
-let brouillon: Record<string, string> = {};
+let brouillon: Record<string, string> = history.state?.brouillon ?? {};
+if (history.state?.brouillon) history.replaceState({ ...history.state, brouillon: undefined }, "");
+/** Recharge la page sans perdre ce que le visiteur est en train d'écrire. */
+export function recharger() {
+  history.replaceState({ ...history.state, brouillon }, "");
+  location.reload();
+}
 /** Dernière tâche écrite par un lien « Commencer par là » : elle peut être remplacée, pas ce que le visiteur a tapé. */
 let proposee = "";
 /** Métier choisi dans la liste. Il l'emporte sur celui d'une page métier lue ensuite. */

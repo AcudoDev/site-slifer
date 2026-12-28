@@ -4,7 +4,7 @@ import { getEntry, type CollectionEntry } from "astro:content";
 import Titre from "../Titre.astro";
 import Volume from "./Volume.astro";
 import { posteDe } from "./postes";
-import { euros, typo } from "../../scripts/texte";
+import { avecPrix, typo } from "../../scripts/texte";
 interface Props {
   cas: CollectionEntry<"cas">["data"];
   id: string;
@@ -15,8 +15,8 @@ const { cas, id, freres } = Astro.props;
 const { cas: mots, prix } = (await getEntry("commun", "commun"))!.data;
 const Poste = posteDe(id);
 const { suite, retenir } = cas;
-const tarif = mots.perimetre.replace("{installation}", euros(prix.installation.montant)).replace("{mois}", euros(prix.suivi.montant));
-const perimetre = `${retenir.perimetre ?? mots.tache} ${tarif}`;
+/* L'éditeur en ligne écrit un texte vide à la place d'un champ laissé de côté : la phrase commune revient. */
+const perimetre = `${retenir.perimetre || mots.tache} ${avecPrix(mots.perimetre, prix)}`;
 ---
 
 <section id="suite" class="section" data-theme="clair">

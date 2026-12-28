@@ -1,4 +1,6 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
+import { typo } from "../src/scripts/texte";
+import { commun, confidentialite, nomDe } from "./outils";
 
 /* Aucun message ne part : le service d'envoi est toujours remplacé. */
 const SERVICE = "https://api.emailjs.com/**";
@@ -54,7 +56,7 @@ test("changer de page pendant l'envoi : la demande partie n'est ni proposée à 
   await bouton(page).click();
   await expect.poll(() => envois.length).toBe(1);
   await suivre(page, "/confidentialite/");
-  await expect(page.locator("h1")).toContainText("Confidentialité");
+  await expect(page.locator("h1")).toHaveText(confidentialite);
   await repondre(200);
   await page.waitForTimeout(300);
   expect(erreurs).toEqual([]);
@@ -64,7 +66,7 @@ test("changer de page pendant l'envoi : la demande partie n'est ni proposée à 
   await expect(page.locator("#tache")).toHaveValue("");
   /* La page suivante propose un formulaire neuf. */
   await suivre(page, "/syndics-de-copropriete/");
-  await expect(page.locator("h1")).toContainText("trois fois");
+  await expect(page.locator("#metier")).toHaveValue(nomDe("syndics-de-copropriete"));
   await expect(reponse(page)).toBeEmpty();
   await expect(page.locator("#tache")).toHaveValue("");
 });
@@ -76,7 +78,7 @@ test("changer de page pendant l'envoi : pas de second envoi, et la page lue ne s
   await bouton(page).click();
   await expect.poll(() => envois.length).toBe(1);
   await suivre(page, "/syndics-de-copropriete/");
-  await expect(page.locator("#metier")).toHaveValue(/Syndics/);
+  await expect(page.locator("#metier")).toHaveValue(nomDe("syndics-de-copropriete"));
   await expect(bouton(page)).toBeDisabled();
   await repondre(200);
   await expect(reponse(page)).toContainText("camille@example.com");
@@ -92,7 +94,7 @@ test("changer de page pendant l'envoi : un échec se voit au retour, avec le tex
   await bouton(page).click();
   await expect.poll(() => envois.length).toBe(1);
   await suivre(page, "/confidentialite/");
-  await expect(page.locator("h1")).toContainText("Confidentialité");
+  await expect(page.locator("h1")).toHaveText(confidentialite);
   await repondre(500);
   await page.waitForTimeout(300);
   await page.goBack();
@@ -122,7 +124,7 @@ test("revenir de la page Confidentialité et envoyer aussitôt", async ({ page }
   await remplir(page);
   await patienter(page);
   await page.locator("[data-contact] a[href='/confidentialite/']").click();
-  await expect(page.locator("h1")).toContainText("Confidentialité");
+  await expect(page.locator("h1")).toHaveText(confidentialite);
   await page.goBack();
   await expect(page.locator("#tache")).toHaveValue(TACHE);
   await bouton(page).click();
@@ -133,24 +135,24 @@ test("le métier choisi suit le visiteur d'une page à l'autre", async ({ page }
   let message = "";
   await page.route(SERVICE, (r) => ((message = r.request().postDataJSON().template_params.message), r.fulfill({ status: 200, body: "OK" })));
   await remplir(page, "/");
-  await page.locator("#metier").selectOption("Avocats");
+  await page.locator("#metier").selectOption(nomDe("avocats"));
   await suivre(page, "/methode-et-prix/");
   await expect(page.locator("#tache")).toHaveValue(TACHE);
-  await expect(page.locator("#metier")).toHaveValue("Avocats");
+  await expect(page.locator("#metier")).toHaveValue(nomDe("avocats"));
   /* Une page métier lue par curiosité ne remplace pas ce qu'il a dit de lui. */
   await suivre(page, "/syndics-de-copropriete/");
   await expect(page.locator("#tache")).toHaveValue(TACHE);
   await patienter(page);
   await bouton(page).click();
   await expect(reponse(page)).toContainText("camille@example.com");
-  expect(message).toContain("Métier : Avocats");
+  expect(message).toContain(`Métier : ${nomDe("avocats")}`);
 });
 
 test("le métier de la page suit la tâche écrite sur cette page", async ({ page }) => {
   await remplir(page, "/avocats/");
   await suivre(page, "/methode-et-prix/");
   await expect(page.locator("#tache")).toHaveValue(TACHE);
-  await expect(page.locator("#metier")).toHaveValue("Avocats");
+  await expect(page.locator("#metier")).toHaveValue(nomDe("avocats"));
 });
 
 test("une adresse e-mail incomplète est signalée", async ({ page }) => {
@@ -188,7 +190,7 @@ test("l'e-mail de secours s'ouvre même pour un long texte", async ({ page }) =>
   expect(lien!.length).toBeLessThan(2000);
   const corps = decodeURIComponent(lien!.split("&body=")[1]!);
   expect(corps).toContain("Camille Essai");
-  expect(corps).toContain("Métier : Avocats");
+  expect(corps).toContain(`Métier : ${nomDe("avocats")}`);
   expect(corps).toContain("Vérifier l'échéance é😀");
   expect(corps).toContain("Copiez ici la suite");
   expect(corps).not.toMatch(/[^\r]\n/);
@@ -200,10 +202,11 @@ test("après un envoi, « Commencer par là » rouvre le formulaire", async ({ p
   await patienter(page);
   await bouton(page).click();
   await expect(reponse(page)).toContainText("camille@example.com");
-  await page.locator("#gains [data-tache]").first().click();
+  const lien = page.locator("#gains [data-tache]").first();
+  await lien.click();
   await expect(page.locator("#tache")).toBeVisible();
-  await expect(page.locator("#tache")).toHaveValue(/dater et nommer/);
-  await expect(page.locator("[data-invite] .titre")).not.toContainText("bien partie");
+  await expect(page.locator("#tache")).toHaveValue(`${await lien.getAttribute("data-tache")}.\n`);
+  await expect(page.locator("[data-invite] .titre")).toHaveText(typo(commun.contact.titre));
   await expect(page.locator("[data-invite] .chapo")).toBeVisible();
   await expect(reponse(page)).toBeEmpty();
 });
@@ -301,4 +304,41 @@ test.describe("sans script", () => {
     }
     await avec.close();
   });
+});
+
+test("une nouvelle version mise en ligne pendant la visite : la demande ne part qu'une fois", async ({ page }) => {
+  let envois = 0;
+  await page.route(SERVICE, (r) => (envois++, r.fulfill({ status: 200, body: "OK" })));
+  /* La page suivante vient de la nouvelle version : son script porte un autre nom. */
+  await page.route("**/avocats/", async (r) => {
+    const reponse = await r.fetch();
+    const neuf = (await reponse.text()).replace(/(<script type="module" src="[^"]+Page\.astro[^"]+\.js)"/, '$1?neuf"');
+    expect(neuf).toContain("?neuf");
+    await r.fulfill({ response: reponse, body: neuf });
+  });
+  await page.goto("/");
+  await page.locator("#tache").fill(TACHE);
+  await page.evaluate(() => ((window as any).avant = true));
+  await suivre(page, "/avocats/");
+  await expect.poll(() => page.evaluate(() => !(window as any).avant && !!window.__slifer).catch(() => false)).toBe(true);
+  /* Ce qui était écrit est toujours là. */
+  await expect(page.locator("#tache")).toHaveValue(TACHE);
+  await page.locator("#nom").fill("Camille Essai");
+  await page.locator("#email").fill("camille@example.com");
+  await patienter(page);
+  await bouton(page).click();
+  await expect(reponse(page)).toContainText("camille@example.com");
+  await page.waitForTimeout(300);
+  expect(envois).toBe(1);
+});
+
+test("changer le réglage « moins d'animations » n'efface pas le message en cours", async ({ page }) => {
+  await remplir(page, "/");
+  await page.locator("#metier").selectOption(nomDe("avocats"));
+  await page.evaluate(() => ((window as any).avant = true));
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect.poll(() => page.evaluate(() => !(window as any).avant && !!window.__slifer).catch(() => false)).toBe(true);
+  await expect(page.locator("#tache")).toHaveValue(TACHE);
+  await expect(page.locator("#nom")).toHaveValue("Camille Essai");
+  await expect(page.locator("#metier")).toHaveValue(nomDe("avocats"));
 });

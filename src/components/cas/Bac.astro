@@ -163,8 +163,8 @@ const pieces = {
     font-size: 1rem;
   }
 
-  /* Épinglé : seulement si les animations sont permises et si tout tient dans la fenêtre. */
-  @media (min-height: 31.25rem) {
+  /* Épinglé : seulement à l'écran, si les animations sont permises et si tout tient dans la fenêtre. */
+  @media screen and (min-height: 31.25rem) {
     :global(.anime) .ligne:not(.libre) {
       height: calc(100svh + var(--pas) * var(--cran));
     }
@@ -242,7 +242,7 @@ const pieces = {
       background: color-mix(in srgb, var(--nuit) 80%, transparent);
     }
   }
-  @media (max-width: 75rem) and (min-height: 31.25rem) {
+  @media screen and (max-width: 75rem) and (min-height: 31.25rem) {
     :global(.anime) .ligne:not(.libre) .crans li {
       grid-area: 1 / 1;
       align-self: end;

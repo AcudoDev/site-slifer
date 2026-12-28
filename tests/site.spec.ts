@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { cas, comparerPuce, lirePremierEcran, metiers, surveiller } from "./outils";
+import { euros, typo } from "../src/scripts/texte";
+import { cas, commun, comparerPuce, contenu, lirePremierEcran, metiers, nomDe, surveiller } from "./outils";
 
 const pages = ["/", ...metiers.map((m) => `/${m}/`), "/cas-concrets/", "/methode-et-prix/", ...cas, "/mentions-legales/", "/confidentialite/", "/404.html"];
 
@@ -219,9 +220,20 @@ test("le choix du métier tient dans le premier écran et mène à sa page", asy
   const choix = page.locator("[data-choix] a");
   await expect(choix).toHaveCount(metiers.length + 1);
   for (const lien of await choix.all()) await expect(lien).toBeInViewport({ ratio: 1 });
-  await choix.filter({ hasText: "Courtiers" }).click();
+  await choix.and(page.locator("[href='/courtiers-assurance/']")).click();
   await expect(page).toHaveURL(/courtiers-assurance/);
-  await expect(page.locator("#metier")).toHaveValue("Courtiers en assurance");
+  await expect(page.locator("#metier")).toHaveValue(nomDe("courtiers-assurance"));
+});
+
+test("le choix du métier garde sa place pour un sixième métier", async ({ page, viewport }) => {
+  for (const [width, height] of viewport!.width > 900 ? [[1366, 768], [1280, 720]] : [[viewport!.width, viewport!.height]]) {
+    await page.setViewportSize({ width: width!, height: height! });
+    await page.goto("/");
+    const choix = page.locator("[data-choix] li");
+    /* Un métier de plus, ajouté dans l'éditeur en ligne. */
+    if (metiers.length < 6) await choix.first().evaluate((li) => li.after(li.cloneNode(true)));
+    await expect(choix.last()).toBeInViewport({ ratio: 1 });
+  }
 });
 
 test("la page des cas concrets mène à chaque dossier", async ({ page, viewport }) => {
@@ -245,8 +257,8 @@ test("la page des cas concrets mène à chaque dossier", async ({ page, viewport
 
 test("changer de métier est possible depuis une page métier", async ({ page }) => {
   await page.goto("/avocats/");
-  await page.getByRole("button", { name: "Changer de métier" }).click();
-  await page.locator("#metiers-choix").getByRole("link", { name: /Syndics/ }).click();
+  await page.getByRole("button", { name: commun.metiers.changer }).click();
+  await page.locator("#metiers-choix a[href='/syndics-de-copropriete/']").click();
   await expect(page).toHaveURL(/syndics-de-copropriete/);
 });
 
@@ -276,6 +288,14 @@ test("chaque page métier mène à ses deux cas, au détail du prix et des engag
   }
 });
 
+test("à la fin de chaque cas, le prix dit ce qu'il couvre", async ({ request }) => {
+  for (const chemin of cas) {
+    const { retenir } = contenu(`cas/${chemin.split("/")[2]}`);
+    /* Vidé dans l'éditeur en ligne, le champ laisse la phrase commune. */
+    expect(await (await request.get(chemin)).text(), chemin).toContain(`${typo(retenir.perimetre || commun.cas.tache)} `);
+  }
+});
+
 test("la méthode dit à chaque étape ce qu'il y a à payer, même sans la 3D", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/methode-et-prix/");
@@ -283,8 +303,8 @@ test("la méthode dit à chaque étape ce qu'il y a à payer, même sans la 3D",
   await expect(etapes).toHaveCount(4);
   for (const etape of await etapes.all()) await expect(etape.locator(".payer")).toBeVisible();
   await expect(page.locator("#methode .dossier")).toHaveCount(4);
-  await expect(page.locator("#prix")).toContainText(/2.500/);
-  await expect(page.locator("#prix")).toContainText("renouvelé pour 12 mois");
+  await expect(page.locator("#prix")).toContainText(euros(commun.prix.installation.montant));
+  await expect(page.locator("#prix")).toContainText(typo(commun.prix.suivi.condition));
 });
 
 test("la méthode : une étape à la fois, jamais coupée", async ({ page, viewport }) => {
@@ -297,10 +317,10 @@ test("la méthode : une étape à la fois, jamais coupée", async ({ page, viewp
       const s = document.querySelector<HTMLElement>("#methode")!;
       scrollTo({ top: s.getBoundingClientRect().top + scrollY + ((s.offsetHeight - innerHeight) * i) / 3, behavior: "instant" });
     }, i);
-    await page.waitForTimeout(700);
     const etapes = page.locator("#methode .etape");
-    const lues = await etapes.evaluateAll((e) => e.map((x) => getComputedStyle(x).opacity === "1"));
-    expect(lues, `étape ${i + 1}`).toEqual([0, 1, 2, 3].map((k) => k === i));
+    /* Le fondu d'une étape à l'autre dure plus longtemps sur une machine chargée : on attend qu'il soit fini, pas un temps fixe. */
+    const lues = () => etapes.evaluateAll((e) => e.map((x) => getComputedStyle(x).opacity === "1"));
+    await expect.poll(lues, { message: `étape ${i + 1}` }).toEqual([0, 1, 2, 3].map((k) => k === i));
     const [barre, fin] = await Promise.all([page.locator(".entete .appel").boundingBox(), etapes.nth(i).locator(".payer").boundingBox()]);
     const limite = viewport!.width > 900 ? 640 : barre!.y;
     expect(fin!.y + fin!.height, `étape ${i + 1}`).toBeLessThanOrEqual(limite);
@@ -320,26 +340,35 @@ test("chaque curseur affiche le réglage de départ écrit pour le métier", asy
 test("l'estimation se calcule et se joint à la demande", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/experts-comptables/");
-  await expect(page.locator("[data-heures]")).toHaveText("230");
-  /* 5 500 € à 35 € de l'heure, sur 920 réponses de 15 minutes : il reste 4 minutes de relecture. */
-  await expect(page.locator("[data-seuil-atteint]")).toContainText("moins de 4 minutes au lieu de 15");
-  await page.locator("#estimation-frequence").fill("5");
-  await page.locator("#estimation-minutes").fill("10");
-  await expect(page.locator("[data-heures]")).toHaveText("38");
-  await expect(page.locator("[data-avis]")).toContainText("plus cher");
-  await expect(page.locator("[data-seuil-atteint]")).toHaveText("");
-  // La première année ne se rembourse pas, les suivantes oui : la page le dit.
-  await page.locator("#estimation-minutes").fill("25");
-  await expect(page.locator("[data-seuil-atteint]")).toHaveText(/^Les années suivantes se remboursent si relire prend moins de 2 minutes au lieu de 25/);
-  await page.locator("#estimation-minutes").fill("10");
+  const { estimateur } = commun;
+  const parAn = Number(await page.locator("[data-estimateur]").getAttribute("data-par-an"));
+  /** Le calcul lui-même est contrôlé à part (bugs-navigation) : ici, la page suit ses curseurs. */
+  const regler = async (bout: "min" | "max") => {
+    let minutes = parAn;
+    for (const cle of ["frequence", "minutes", "cout"]) {
+      const curseur = page.locator(`#estimation-${cle}`);
+      const valeur = (await curseur.getAttribute(bout))!;
+      await curseur.fill(valeur);
+      if (cle !== "cout") minutes *= Number(valeur);
+    }
+    const heures = euros(Math.round(minutes / 60));
+    await expect(page.locator("[data-heures]")).toHaveText(heures);
+    return heures;
+  };
+  await regler("max");
+  await expect(page.locator("[data-avis]")).toHaveText(typo(estimateur.prioritaire));
+  await expect(page.locator("[data-seuil-atteint]")).not.toBeEmpty();
+  const heures = await regler("min");
+  await expect(page.locator("[data-avis]")).toHaveText(typo(estimateur.trop_petit));
+  await expect(page.locator("[data-seuil-atteint]")).toBeEmpty();
   await page.locator("[data-joindre]").click();
-  await expect(page.locator("[data-jointe=Estimation]")).toContainText("38 heures par an");
+  await expect(page.locator("[data-jointe=Estimation]")).toContainText(`${heures} heures par an`);
 });
 
 test.describe("formulaire", () => {
   const remplir = async (page: Page) => {
     await page.goto("/avocats/");
-    await expect(page.locator("#metier")).toHaveValue("Avocats");
+    await expect(page.locator("#metier")).toHaveValue(nomDe("avocats"));
     await page.locator("#nom").fill("Camille Essai");
     await page.locator("#email").fill("camille@example.com");
     await page.locator("#tache").fill("Renommer les pièces reçues chaque lundi.");
@@ -366,10 +395,10 @@ test.describe("formulaire", () => {
     await page.locator("[data-contact] button[type=submit]").click();
     await expect(page.locator("[data-reponse]")).toContainText("camille@example.com");
     await expect(page.locator("[data-reponse]")).toBeInViewport({ ratio: 1 });
-    await expect(page.locator("[data-invite] .titre")).toContainText("bien partie");
+    await expect(page.locator("[data-invite] .titre")).toHaveText(typo(commun.contact.succes_titre));
     await expect(page.locator("[data-invite] .titre")).toBeInViewport({ ratio: 1 });
     expect(recu.template_params.name).toBe("Camille Essai");
-    expect(recu.template_params.message).toContain("Métier : Avocats");
+    expect(recu.template_params.message).toContain(`Métier : ${nomDe("avocats")}`);
     expect(recu.template_params.message).toContain("Renommer les pièces");
   });
 
@@ -377,7 +406,7 @@ test.describe("formulaire", () => {
     await page.route("https://api.emailjs.com/**", (r) => r.fulfill({ status: 500, body: "KO" }));
     await remplir(page);
     await page.locator("[data-contact] button[type=submit]").click();
-    await expect(page.locator("[data-reponse] a")).toHaveAttribute("href", /^mailto:solutions@slifer\.fr/);
+    await expect(page.locator("[data-reponse] a")).toHaveAttribute("href", new RegExp(`^mailto:${contenu("site/entreprise").email}`));
     await expect(page.locator("#tache")).toHaveValue(/Renommer/);
   });
 
@@ -432,9 +461,10 @@ test("passer d'une page à l'autre garde la scène", async ({ page, viewport }) 
   await page.goto("/?forcer3d");
   await expect(page.locator("html")).toHaveClass(/univers/, { timeout: 30_000 });
   await page.evaluate(() => ((document.querySelector(".toile") as any).marque = true));
+  const accueil = (await page.locator("h1").textContent())!;
   await page.evaluate(() => document.querySelector<HTMLAnchorElement>("[data-choix] a")!.click());
-  await expect(page).toHaveURL(/experts-comptables/);
-  await expect(page.locator("h1")).toContainText("période fiscale");
+  await expect(page).toHaveURL(new RegExp(metiers.join("|")));
+  await expect(page.locator("h1")).not.toHaveText(accueil);
   expect(await page.evaluate(() => (document.querySelector(".toile") as any).marque)).toBe(true);
   await expect(page.locator("html")).toHaveClass(/univers/);
   /* La scène s'arrête pendant l'échange et sur les pages qui n'en ont pas : elle doit repartir ensuite. */

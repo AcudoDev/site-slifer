@@ -16,6 +16,10 @@ export function typo(texte: string): string {
 
 export const euros = (montant: number) => new Intl.NumberFormat("fr-FR").format(montant);
 
+/** Les prix de départ ne s'écrivent qu'une fois, dans commun.yml. Ailleurs, {installation} et {mois} les reprennent. */
+export const avecPrix = (texte: string, prix: { installation: { montant: number }; suivi: { montant: number } }) =>
+  texte.replace("{installation}", euros(prix.installation.montant)).replace("{mois}", euros(prix.suivi.montant));
+
 /** Lien vers une section : celle de la page si elle y figure, sinon celle de l'accueil. */
 export const versSection = (lien: string, sections: string[]) =>
   sections.includes(lien.replace("/#", "")) ? lien.slice(1) : lien;

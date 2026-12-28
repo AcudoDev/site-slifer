@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
+import { estimer } from "../src/scripts/estimateur";
 import { typo } from "../src/scripts/texte";
-import { surveiller } from "./outils";
+import { commun, confidentialite, surveiller } from "./outils";
 
 /** Distance entre le haut de l'écran et une section. */
 const haut = (page: Page, section: string) => page.evaluate((s) => document.querySelector(s)!.getBoundingClientRect().top, section);
@@ -9,6 +10,28 @@ const clic = (page: Page, lien: string) => page.evaluate((l) => document.querySe
 test("un grand nombre ne se coupe pas en fin de ligne", () => {
   expect(typo("1 500 000 €")).toBe("1\u202f500\u202f000\u00a0€");
   expect(typo("de 2 500 € à 12 000 €")).toBe("de 2\u202f500\u00a0€ à 12\u202f000\u00a0€");
+});
+
+test("l'estimateur calcule juste et ne se contredit pas", () => {
+  const reperes = {
+    semaineDeTravail: 35,
+    premiereAnnee: 5500,
+    suivantes: 3000,
+    equivalent: "{semaines}, {montant}",
+    tropPetit: "trop petit",
+    aEtudier: "à étudier",
+    prioritaire: "prioritaire",
+    seuil: "{relecture} au lieu de {minutes}",
+    seuilEnsuite: "puis {ensuite}",
+    seuilTardif: "seulement ensuite, {ensuite}",
+  };
+  const calculer = (fois: number, minutes: number, heure: number) => estimer(fois, minutes, heure, reperes);
+  expect(calculer(920, 15, 35)).toEqual({ heures: 230, equivalent: "environ 7 semaines, 8 050 €".replace("8 050 €", "8\u202f050\u00a0€"), seuil: "4 minutes au lieu de 15 puis 9 minutes", avis: "à étudier" });
+  expect(calculer(920, 15, 90).avis).toBe("prioritaire");
+  /* La première année coûte plus qu'elle ne rapporte : seules les suivantes ont un seuil. */
+  expect(calculer(152, 15, 100)).toMatchObject({ heures: 38, avis: "trop petit", seuil: "seulement ensuite, 3 minutes" });
+  /* Elle se rembourse tout juste : ni seuil à tenir, ni annonce qu'elle ne se rembourse pas. */
+  expect(calculer(9200, 2, 35)).toMatchObject({ avis: "à étudier", seuil: "" });
 });
 
 test("sur une connexion lente, le texte n'attend pas l'image", async ({ page }) => {
@@ -35,7 +58,7 @@ test("sur une connexion lente, le texte n'attend pas l'image", async ({ page }) 
 test("Retour puis Suivant : la page affichée est celle de l'adresse", async ({ page }) => {
   await page.goto("/avocats/");
   await clic(page, ".pied a[href='/confidentialite/']");
-  await expect(page.locator("h1")).toHaveText("Confidentialité");
+  await expect(page.locator("h1")).toHaveText(confidentialite);
   await page.waitForTimeout(600);
   /* La page demandée par Retour tarde : le visiteur change d'avis avant qu'elle arrive. */
   await page.route(/\/avocats\/$/, async (r) => {
@@ -47,7 +70,7 @@ test("Retour puis Suivant : la page affichée est celle de l'adresse", async ({ 
   await page.evaluate(() => history.forward());
   await page.waitForTimeout(2500);
   await expect(page).toHaveURL(/confidentialite/);
-  await expect(page.locator("h1")).toHaveText("Confidentialité");
+  await expect(page.locator("h1")).toHaveText(confidentialite);
 });
 
 test("d'une page à l'autre avec la 3D, on arrive et on revient au bon endroit", async ({ page, viewport }) => {
@@ -140,7 +163,7 @@ test("dans une fenêtre basse, le menu défile et la page derrière ne bouge pas
     await page.mouse.wheel(0, 200);
     await page.waitForTimeout(80);
   }
-  await expect(page.locator("#menu").getByRole("link", { name: "Mon diagnostic gratuit" })).toBeInViewport({ ratio: 1 });
+  await expect(page.locator("#menu").getByRole("link", { name: commun.bouton })).toBeInViewport({ ratio: 1 });
   await page.waitForTimeout(500);
   expect(await page.evaluate(() => scrollY)).toBe(0);
   await page.keyboard.press("Escape");
@@ -289,4 +312,23 @@ test("le réglage « moins d'animations » recharge la page s'il change, pas s'i
   expect(await marque()).toBe(true);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect.poll(marque).toBe(false);
+});
+
+test("le bouton Retour ramène à l'endroit quitté, pas au début de la section", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/avocats/");
+  await page.locator(".heros a[href='#cas']").click();
+  await expect(page).toHaveURL(/#cas$/);
+  /* Le visiteur poursuit sa lecture, une section plus bas. */
+  await page.locator("#estimation").evaluate((s) => scrollTo({ top: s.getBoundingClientRect().top + scrollY + 200, behavior: "instant" }));
+  const quitte = await page.evaluate(() => scrollY);
+  await clic(page, "#estimation [data-joindre]");
+  await expect(page).toHaveURL(/#contact$/);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(quitte + 300);
+  await page.goBack();
+  await expect(page).toHaveURL(/#cas$/);
+  await expect.poll(async () => Math.abs((await page.evaluate(() => scrollY)) - quitte)).toBeLessThan(5);
+  await page.goForward();
+  await expect(page).toHaveURL(/#contact$/);
+  await expect.poll(async () => Math.abs(await haut(page, "#contact"))).toBeLessThan(20);
 });

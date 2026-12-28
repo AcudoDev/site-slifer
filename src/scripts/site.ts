@@ -1,6 +1,6 @@
 import Lenis from "lenis";
 import type { Usine } from "../usine/usine";
-import { activerContact } from "./contact";
+import { activerContact, recharger } from "./contact";
 import { activerEstimateur } from "./estimateur";
 
 declare global {
@@ -8,6 +8,7 @@ declare global {
     __slifer?: {
       univers: Usine | null;
       defilement: Lenis | null;
+      recharger: () => void;
       retour?: (e: PopStateEvent) => boolean;
       /** Page de cas : la fenêtre de lecture suit l'historique. Rend vrai si elle a traité le retour. */
       liseuse?: (() => boolean) | undefined;
@@ -22,7 +23,10 @@ const calme = matchMedia("(prefers-reduced-motion: reduce)");
 const menusOuverts = () => ("popover" in racine ? document.querySelectorAll<HTMLElement>("[popover]:popover-open") : []);
 /** Arrivé après quatre secondes, le script trouve la page déjà lisible, sans animation : elle le reste jusqu'à la suivante. */
 const anime = () => racine.classList.contains("anime");
-const etat: NonNullable<Window["__slifer"]> = (window.__slifer = { univers: null, defilement: null });
+/** Une nouvelle version du site est arrivée pendant la visite : son script s'ajoute à celui qui tourne déjà, et une demande partirait deux fois. Le premier recharge la page. */
+const doublon = !!window.__slifer;
+window.__slifer?.recharger();
+const etat: NonNullable<Window["__slifer"]> = (window.__slifer ??= { univers: null, defilement: null, recharger });
 let universImpossible = false;
 let universEnRoute = false;
 /** La première image de la scène est finie : elle peut remplacer l'image fixe, sur cette page et les suivantes. */
@@ -218,7 +222,8 @@ function lancerDefilement(signal: AbortSignal) {
     /* Une autre page est demandée : seul le routeur peut y renoncer, sinon elle s'afficherait sous l'adresse de celle-ci. */
     if (enPartance || location.pathname !== pathname) return false;
     if (etat.liseuse?.()) return true;
-    voyager((location.hash && document.getElementById(location.hash.slice(1))) || (e.state?.scrollY ?? 0));
+    /* L'endroit exact quitté s'il est connu, sinon le début de la section que nomme l'adresse. */
+    voyager(e.state?.scrollY ?? ((location.hash && document.getElementById(location.hash.slice(1))) || 0));
     return true;
   };
 }
@@ -227,7 +232,7 @@ function lancerDefilement(signal: AbortSignal) {
 function allerA(cible: HTMLElement, hash: string, foyer = cible, duree?: number) {
   if (hash !== location.hash) {
     history.replaceState({ ...history.state, scrollY }, "");
-    history.pushState(history.state, "", hash);
+    history.pushState({ ...history.state, scrollY: undefined }, "", hash);
   }
   voyager(cible, duree);
   if (!foyer.hasAttribute("tabindex")) foyer.tabIndex = -1;
@@ -406,7 +411,7 @@ function lancerCas(signal: AbortSignal) {
 }
 
 function page() {
-  if (enPlace === document.body) return;
+  if (doublon || enPlace === document.body) return;
   promis = promettre();
   enPlace = document.body;
   enPartance = false;
@@ -449,6 +454,6 @@ document.addEventListener("astro:before-swap", ({ newDocument, navigationType })
 });
 /* Le réglage « moins d'animations » a changé : la page repart avec lui, s'il tient. Un simple vacillement au départ d'une page ramènerait le visiteur sur celle qu'il quitte. */
 const calmeIci = calme.matches;
-calme.addEventListener("change", () => setTimeout(() => calme.matches !== calmeIci && location.reload(), 300));
+calme.addEventListener("change", () => setTimeout(() => calme.matches !== calmeIci && recharger(), 300));
 /* Le routeur n'annonce la première page qu'une fois toutes ses images reçues : sur une connexion lente, le texte resterait masqué jusque-là. */
 page();
