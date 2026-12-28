@@ -12,13 +12,13 @@ partage:
 
 hero:
   titre: Vendredi, 18 h 10. Une grille manque, une signature aussi. Vous le savez ce soir.
-  texte: "La session des 10 et 11 juin vient de finir. Le message à la formatrice est prêt : lundi, elle s'en souvient encore. Un financeur ou l'auditrice demandera ces pièces dans des mois. Ouvrez le dossier, tel qu'il est ce soir-là."
+  texte: "La session des 10 et 11 juin vient de finir. Le message à la formatrice est prêt : lundi, elle s'en souvient encore. Dans trois mois, non."
   texte_court: "Le message à la formatrice est prêt : lundi, elle s'en souvient encore. Ouvrez le dossier, tel qu'il est ce soir-là."
   bouton: Ouvrir le dossier
   mention: Exemple fictif, inventé pour la démonstration
 
-# Durée réelle, mesurée : 2 minutes 30 pour le vendredi soir, 4 minutes 08 pour le 21 septembre. La facture, à part : 44 secondes.
-temps: 6 minutes 38
+# Durée réelle, mesurée : 1 minute 55 pour le vendredi soir, 22 secondes pour le lundi, 4 minutes 05 pour le 22 septembre. La facture, à part : 44 secondes.
+temps: 6 minutes 22
 
 envoi:
   dossier: Session de juin, dossier fictif
@@ -31,39 +31,39 @@ envoi:
       texte: Les feuilles de la formatrice, passées au copieur.
     - quand: Le même soir, dossier de la session
       texte: Les conventions, les convocations, les réponses des stagiaires, l'export des inscrits, le programme et la procédure.
-    - quand: Lundi 14 juin, si personne n'a relu le dossier vendredi
+    - quand: Lundi 14 juin, 9 h, une autre session
+      texte: Un mot du formateur. Aucune feuille.
+    - quand: Le même lundi, si personne n'a relu le dossier vendredi
       texte: Un e-mail de la formatrice, puis six certificats de 14 heures.
-    - quand: Mardi 21 septembre, avant l'audit
-      texte: Le plan du certificateur, la nouvelle procédure, et un fichier Word au nom de M. Orsival.
-    - quand: Une autre session, les 8 et 9 juin
-      texte: Régis Montcornel, formateur, a rendu une photo.
+    - quand: En septembre, avant l'audit
+      texte: Le plan du certificateur, la nouvelle procédure, un fichier Word au nom de M. Orsival, puis la page de carnet de la formatrice.
 
-# La première étape est le dossier tel qu'il est le vendredi soir. Aux deux dernières, trois mois ont passé. Une place reste vide.
+# La première étape est le dossier tel qu'il est le vendredi soir. La cinquième, le lundi. Aux deux dernières, trois mois ont passé.
 etapes:
   - phrase: Vendredi 11 juin, 18 h 10. La session vient de finir.
-    preuve: Neuf fichiers au dossier. Ouvrez celui que vous voulez.
+    preuve: Neuf fichiers au dossier, à ouvrir comme vous voulez.
     etat: 9 fichiers
-  - phrase: Six stagiaires présents, sept preuves à mettre en face.
-    preuve: Sept inscrits, une inscription annulée. Le certificat se fait lundi.
-    etat: 7 preuves attendues
-  - phrase: Une convention n'est pas signée. Un positionnement manque.
-    preuve: Garage Solvenne, page 5. M. Anselval n'a pas répondu avant la session.
+  - phrase: Six présents, sept preuves. Une convention n'est pas signée.
+    preuve: Garage Solvenne, page 5. Et M. Anselval n'a pas répondu à l'entrée.
     etat: 2 à régler
   - phrase: Votre logiciel compte quatre signatures. La feuille, trois.
-    preuve: "Mme Belcourtis, vendredi matin : case vide. Son certificat attendra."
+    preuve: "Mme Belcourtis, vendredi matin. Oubli ou absence ? On lui demande."
     etat: 3 à régler
   - phrase: Six pages de grilles, cinq stagiaires. Une grille manque.
     preuve: "Le message à la formatrice est prêt : réponse avant lundi soir."
     etat: 5 à régler
-  - phrase: Sans ce message, en septembre, une grille apparaît.
+  - phrase: Lundi, 9 h. Une autre session, et aucune feuille reçue.
+    preuve: Le message au formateur est prêt. La relance de mercredi aussi.
+    etat: 1 dossier vide
+  - phrase: Sans ces messages, en septembre, une grille apparaît.
     preuve: Datée du 11 juin, créée le 17 septembre, sur un modèle de septembre
     etat: trois mois après
-  - phrase: Elle ne compte pas. La vraie manque, et l'audit approche.
-    preuve: Mardi 21 septembre. L'auditrice vient dans trois semaines.
+  - phrase: Elle ne compte pas. Il reste une page de carnet du 11 juin.
+    preuve: Reçue de la formatrice le 22 septembre. L'audit commence le 12 octobre.
     etat: 1 grille écartée
 bouton_lancer: Voir les preuves
 bouton_decider: Passer à la décision
-annonce_fin: Lecture terminée. Le vendredi soir, cinq points étaient à régler, et le message à la formatrice était prêt. Sans ce message, la grille de M. Orsival manque encore en septembre. Une décision vous attend.
+annonce_fin: Lecture terminée. Le vendredi soir, cinq points étaient à régler, et le message à la formatrice était prêt. Sans ce message, la grille de M. Orsival manque encore en septembre. Il reste une page de carnet. Une décision vous attend.
 
 # Le tiroir du poste : un intercalaire par preuve attendue.
 poste:
@@ -80,15 +80,15 @@ poste:
   # en retrait, avec ses autres mots s'il y en a. « faux » : l'étape où un détail est relevé, « preuve » : ce qui le dément. « signee » : la
   # formatrice a signé, son trait est dessiné. « demi » : la fiche laisse à sa droite la place de ce qui manque.
   fiches:
-    - { fichier: Conventions_S2027-037.pdf, ligne: 1, nom: Signées, detail: 5 sur 6, des: 2, faux: 2, preuve: Garage Solvenne }
-    - { fichier: Conventions_S2027-037.pdf, ligne: 1, nom: En trop, detail: annulée, des: 2, apart: 2 }
-    - { fichier: Convocations_S2027-037.csv, ligne: 2, nom: Remises, detail: 6 sur 6, des: 2 }
-    - { fichier: Positionnement_S2027-037.csv, ligne: 3, nom: Réponses, detail: 5 sur 6, des: 2, faux: 2, preuve: M. Anselval }
-    - { fichier: Positionnement_S2027-037.csv, ligne: 3, nom: En trop, detail: annulée, des: 2, apart: 2 }
-    - { fichier: scan_emargement_0611.pdf, ligne: 4, nom: Signatures, detail: 23 sur 24, des: 2, signee: true, faux: 3, preuve: vendredi }
-    - { fichier: satisfaction_S2027-037.csv, ligne: 5, nom: Réponses, detail: 6 sur 6, des: 2 }
+    - { fichier: Conventions_S2027-037.pdf, ligne: 1, nom: Signées, detail: 5 sur 6, des: 1, faux: 1, preuve: Garage Solvenne }
+    - { fichier: Conventions_S2027-037.pdf, ligne: 1, nom: En trop, detail: annulée, des: 1, apart: 1 }
+    - { fichier: Convocations_S2027-037.csv, ligne: 2, nom: Remises, detail: 6 sur 6, des: 1 }
+    - { fichier: Positionnement_S2027-037.csv, ligne: 3, nom: Réponses, detail: 5 sur 6, des: 1, faux: 1, preuve: M. Anselval }
+    - { fichier: Positionnement_S2027-037.csv, ligne: 3, nom: En trop, detail: annulée, des: 1, apart: 1 }
+    - { fichier: scan_emargement_0611.pdf, ligne: 4, nom: Signatures, detail: 23 sur 24, des: 1, signee: true, faux: 2, preuve: vendredi }
+    - { fichier: satisfaction_S2027-037.csv, ligne: 5, nom: Réponses, detail: 6 sur 6, des: 1 }
     - { fichier: Certificats_S2027-037.pdf, ligne: 6, nom: Durée, detail: 14 heures, des: 5, faux: 5, preuve: 10 h 30 signées }
-    - { fichier: scan_grilles_0611.pdf, ligne: 7, nom: Grilles, detail: 5 sur 6, des: 4, demi: true }
+    - { fichier: scan_grilles_0611.pdf, ligne: 7, nom: Grilles, detail: 5 sur 6, des: 3, demi: true }
     - { fichier: Grille eval ORSIVAL.docx, ligne: 7, nom: Grille, detail: 11/06/2027, des: 5, faux: 5, preuve: créée le 17 septembre, apart: 6, retrait: [17 sept., écartée] }
   # Un trait dans une boîte de 64 sur 24.
   signature: &signature M8 3C7 10 5 17 6 20c4 1 7-1 9-3 2-3 5-3 5 0s4 2 5-1c1-2 4-2 4 0s3 3 5 0c2-2 5-3 5 0s6 1 9-1 7-2 11-3
@@ -96,13 +96,17 @@ poste:
   etiquettes:
     - { fichier: Programme_accueil_public_v3.pdf, nom: 10 et 11 juin, detail: La session }
     - { fichier: Export_inscrits_S2027-037.xlsx, nom: 6 présents, detail: Les inscrits }
+  # Ce que la façade reçoit plus tard, à la place de droite : le lundi, le dossier d'une autre session, vide ; puis la page du carnet.
+  facade:
+    - { fichier: Reunion Maurelle.eml, nom: "Lundi, 9 h", detail: aucune feuille, regles: "montre:4-4", vide: true }
+    - { fichier: IMG_3862.jpg, nom: Carnet, detail: du 11 juin, regles: "montre:6" }
   # Ce qui n'existe pas encore le vendredi soir : ces fiches n'entrent dans le tiroir qu'à leur étape.
-  apres: [Certificats_S2027-037.pdf, Grille eval ORSIVAL.docx]
-  # Les autres pièces, à lire plus tard : la lettre de la formatrice, l'audit, l'autre session. Elles ne sont pas dans ce tiroir.
-  ailleurs: [RE_ grilles juin.eml, Procedure eval v4.pdf, Plan_audit_Orvemont.pdf, IMG_1455.jpg]
-  # La place restée vide, ce qui s'y pose le lendemain, et l'étiquette du dossier refermé.
-  manque: { ligne: 7, nom: M. Orsival, des: 4 }
-  trace: { nom: Notes du 11 juin, detail: de la formatrice }
+  apres: [Certificats_S2027-037.pdf, Grille eval ORSIVAL.docx, Reunion Maurelle.eml, IMG_3862.jpg]
+  # Les autres pièces, à lire plus tard : la lettre de la formatrice, l'audit. Elles ne sont pas dans ce tiroir.
+  ailleurs: [RE_ grilles juin.eml, Procedure eval v4.pdf, Plan_audit_Orvemont.pdf]
+  # La place restée vide, ce qui se pose à côté le 5 octobre, et l'étiquette du dossier refermé.
+  manque: { ligne: 7, nom: M. Orsival, des: 3 }
+  trace: { nom: 5 octobre, detail: "en plus, à sa vraie date" }
   pret: { nom: Prêt, detail: pour le 12 octobre }
 
 # La scène 3D reprend le même tiroir.
@@ -126,26 +130,30 @@ scene:
   textes: [1, 2, 3, 7]
   signees: [5]
   signature: *signature
-  # Le tableau du groupe des 8 et 9 juin, si l'on choisit de le montrer.
-  trace: [Groupe de juin, Ni date ni signature]
+  # La page du carnet, reçue le 22 septembre.
+  trace: [11 juin, "Carnet, sans signature"]
+  # Le lundi : le dossier d'une autre session, sans rien dedans.
+  lundi: ["Lundi, 9 h", Aucune feuille]
 
 arrivee:
-  nom: Notes de la formatrice
-  absent: Manquante
-  arrive: Reçues
-  fichier: Reçu le mercredi 22 septembre 2027 à 12 h 15, exemple fictif
-  annonce: Les notes de la formatrice sont arrivées. La grille reste notée manquante.
+  nom: 5 octobre
+  absent: Proposée
+  arrive: Reçue
+  fichier: Reçu le mardi 5 octobre 2027 à 9 h 34, exemple fictif
+  annonce: La nouvelle évaluation de M. Orsival est arrivée, datée du 5 octobre. La grille de juin reste notée manquante.
   papier:
-    de: Carnet de Judith Lancrevol
-    nature: Page photographiée, vendredi 11 juin 2027
+    de: Grille d'évaluation, version 4
+    nature: Évaluation à distance, session des 10 et 11 juin 2027
     infos:
-      - Vend. 11 juin, mises en situation
-      - "**16 h 40, B. Orsival, en dernier. Plus de grille vierge.**"
-      - Reformule bien, laisse finir la personne.
-      - Annonce le délai et propose une autre date.
-      - "Relais : appelle trop tard. À retravailler."
-      - Retour fait à l'oral avant de partir.
-  lu: Des notes du jour même, sans signature ni niveau par objectif. Elles se montrent telles quelles et ne remplacent pas la grille.
+      - "Stagiaire : Orsival Bastien, Négoce Audrevaux"
+      - "**Date : 05/10/2027**"
+      - "Objectif 1, reformuler la demande : acquis"
+      - "Objectif 2, annoncer un délai et proposer une autre solution : acquis"
+      - "Objectif 3, passer le relais : **en cours**"
+      - "Observation : appelle son collègue, encore un peu tard."
+      - "Autoévaluation du stagiaire : 4 sur 5"
+      - "Formatrice : Judith Lancrevol. Signé le 05/10/2027."
+  lu: Elle porte le jour où elle a eu lieu. Elle s'ajoute au dossier, à côté de la page de juin. Elle ne remplace pas la grille qui manque.
 
 # « reçu tel quel » d'abord, « lu » ensuite. Entre deux doubles étoiles : la preuve, surlignée une fois la pièce lue.
 pieces:
@@ -346,9 +354,26 @@ pieces:
         - Un stagiaire absent à l'évaluation n'est pas évalué. Le formateur l'écrit.
         - Le questionnaire de satisfaction et l'attestation remise au stagiaire ne remplacent pas l'évaluation.
         - La session est close quand le nombre de grilles est égal au nombre de présents.
+  - fichier: Reunion Maurelle.eml
+    case: { nom: Autre session, detail: aucune pièce }
+    envoi: 3
+    genre: feuille
+    propre: Le mot du formateur, pour une autre session
+    date: 11 juin 2027, 18 h 22
+    etat: question
+    note: Rien d'autre n'est arrivé
+    lu: "Il dit le groupe au complet. Ce n'est pas une feuille signée : ni certificat, ni facture au client tant qu'elle n'est pas là."
+    papier:
+      de: E-mail de Hugues Bastelier à Claire Monestrel
+      nature: "Vendredi 11 juin 2027, 18 h 22. Objet : Réunion Maurelle"
+      infos:
+        - Bonsoir Claire,
+        - "C'est fini chez Maurelle, bon groupe, au complet les deux jours. **J'ai les papiers dans ma sacoche, je vous envoie tout ça.**"
+        - Ma facture suivra en fin de mois.
+        - Hugues
   - fichier: Certificats_S2027-037.pdf
     case: { nom: Certificats, detail: 14 heures }
-    envoi: 3
+    envoi: 4
     genre: feuille
     propre: Les certificats de réalisation
     date: 14 juin 2027
@@ -371,7 +396,7 @@ pieces:
         - ["6", Bastien Orsival, Négoce Audrevaux, 14 heures]
   - fichier: RE_ grilles juin.eml
     case: { nom: Message, detail: 14 juin }
-    envoi: 3
+    envoi: 4
     genre: feuille
     propre: Message de la formatrice
     date: 14 juin 2027
@@ -387,7 +412,7 @@ pieces:
         - Judith
   - fichier: Grille eval ORSIVAL.docx
     case: { nom: Orsival, detail: 17 septembre }
-    envoi: 4
+    envoi: 5
     genre: feuille
     propre: Grille au nom de M. Orsival
     date: créée le 17 septembre 2027
@@ -409,7 +434,7 @@ pieces:
         - "Signature : ____"
   - fichier: Procedure eval v4.pdf
     case: { nom: Procédure v4, detail: Septembre }
-    envoi: 4
+    envoi: 5
     genre: feuille
     propre: Procédure d'évaluation, version 4
     date: 1er septembre 2027
@@ -426,7 +451,7 @@ pieces:
         - Le reste de la version 3 ne change pas.
   - fichier: Plan_audit_Orvemont.pdf
     case: { nom: Plan d'audit, detail: 12 octobre }
-    envoi: 4
+    envoi: 5
     genre: feuille
     propre: Plan d'audit du certificateur
     date: 20 septembre 2027
@@ -445,227 +470,216 @@ pieces:
         - L'absence de preuve le jour de l'audit fait l'objet d'une non-conformité.
         - "Participent à l'audit : le dirigeant et, s'il y a lieu, les salariés qu'il mandate et qui occupent un emploi permanent. Merci de prévoir un justificatif d'identité et de qualité."
         - "Certificat en cours : valable jusqu'au jeudi 2 mars 2028."
-  - fichier: IMG_1455.jpg
-    case: { nom: Autre session, detail: 8 et 9 juin }
+  - fichier: IMG_3862.jpg
+    case: { nom: Carnet, detail: 11 juin }
     envoi: 5
     genre: photo
-    propre: Le tableau du groupe, 8 et 9 juin
-    date: sans date
+    propre: La page de carnet de la formatrice
+    date: 11 juin 2027
     etat: question
-    note: Ni date, ni signature
-    lu: "Cinq noms, trois objectifs, des résultats lisibles. Rien n'y dit le jour, ni qui l'a rempli. Le fichier porte la date du 9 juin : un indice, pas une preuve."
-    description: "Photo d'un tableau écrit à la main sur une feuille pliée. En haut : Courriers clairs, résultats. Groupe de juin, salle 2. Cinq noms, une colonne par objectif, une colonne de remarques. Le bas de la feuille est vide."
+    note: Ni niveau, ni signature
+    lu: "Des notes du jour même : l'heure, ce qu'il réussit, ce qu'il rate. Ni niveau par objectif, ni signature. La page se montre telle quelle, elle ne remplace pas la grille."
+    description: "Photo d'une page de carnet à lignes, écrite au stylo bleu. Huit lignes de notes, puis le reste de la page est vide. Aucune signature."
     papier:
-      forme: grille
-      de: "Courriers clairs : résultats"
-      nature: Groupe de juin, salle 2. Écrit à la main
+      de: Carnet de Judith Lancrevol
+      nature: Page photographiée, reçue le mercredi 22 septembre 2027 à 12 h 15
       infos:
-        - "+ acquis, ~ en cours, - non acquis"
-      colonnes: [Stagiaire, Obj. 1, Obj. 2, Obj. 3, Remarque]
-      lignes:
-        - [Lissandre C., +, +, +, va droit au but]
-        - [Brousseval E., +, +, "~", relit trop vite]
-        - [Vergennois S., "~", +, +, ""]
-        - [Chambrelent Y., +, +, +, très bon courrier de refus]
-        - [Fenouillard M., +, "~", +, trois idées par phrase]
-      pied: "**Aucune date, aucune signature**"
+        - Vend. 11 juin, mises en situation
+        - "**16 h 40, B. Orsival, en dernier. Plus de grille vierge.**"
+        - Reformule bien, laisse finir la personne.
+        - Annonce le délai et propose une autre date.
+        - "Relais : appelle trop tard. À retravailler."
+        - Retour fait à l'oral avant de partir.
 
 decision:
-  titre: Cinq présents, un seul tableau. Il n'est ni daté ni signé.
-  texte: "Une autre session de juin n'a pas eu son contrôle du soir, celle des 8 et 9. Régis Montcornel a rendu la photo d'un tableau de groupe. À l'indicateur 11, un écart retenu est une non-conformité majeure."
-  avant: "Dans tous les cas, deux messages partent aujourd'hui, après votre accord : l'un au formateur, l'autre aux cinq stagiaires, pour une évaluation courte. Elle portera la date du jour. Elle ne remplace pas celle de juin."
+  titre: La grille de M. Orsival manque. Il reste une page de carnet.
+  texte: "La formatrice l'a retrouvée ce midi. Elle ne se souvient plus assez de lui pour remplir une grille. À l'indicateur 11, un écart retenu est une non-conformité majeure."
+  avant: "Dans tous les cas, vous écrivez d'abord au client qui a payé : une nouvelle évaluation, à distance, datée du jour où elle a lieu. Sans réponse, la demande datée reste au dossier."
   doutes:
-    - texte: Le tableau du groupe
-      montant: ni daté ni signé
-      fichier: IMG_1455.jpg
-    - texte: Ce que demande votre procédure
-      montant: date et signature
-      fichier: Procedure eval v3.pdf
-  question: Le message au formateur part aujourd'hui. Que montrez-vous s'il ne répond pas ?
+    - texte: La page du carnet, 11 juin
+      montant: ni niveau ni signature
+      fichier: IMG_3862.jpg
+    - texte: Son autoévaluation, le même jour
+      montant: 4 sur 5
+      fichier: satisfaction_S2027-037.csv
+  question: L'audit peut tomber sur cette session. Que montrez-vous ?
   refus:
-    choix: Je le fais dater et signer du 9 juin
-    raison: "Une date de juin écrite en septembre serait une fausse preuve, et une seule suffit à faire douter des vraies. La grille au nom de M. Orsival est écartée pour la même raison. Le dossier ne dit pas qui l'a préparée, ni pourquoi."
+    choix: Je fais remplir une grille datée du 11 juin
+    raison: "Une date de juin écrite en septembre serait une fausse preuve, et une seule suffit à faire douter des vraies. Le fichier Word au nom de M. Orsival est écarté pour cette raison. Le dossier ne dit pas qui l'a préparé, ni pourquoi."
   note: Les trois réponses sont déjà prêtes.
   voir: Voir ce qui est prêt
   revenir: Revenir à la décision
   choix:
     - onglet: La fiche
-      choix: Je donne la fiche dès l'ouverture
-      effet: L'écart est annoncé avec sa correction. Il reste entier.
-      si: Si vous donnez la fiche dès l'ouverture
-      joint: donner la fiche d'amélioration dès l'ouverture de l'audit
-      titre: Votre dossier dit ce qui n'est pas prouvé, et ce que vous changez.
-      texte: La fiche d'amélioration est rédigée. Il reste à nommer un responsable et une échéance.
+      choix: Je montre la fiche à l'indicateur 32
+      effet: L'écart et sa correction sont dits, même si personne ne demande.
+      si: Si vous montrez la fiche à l'indicateur 32
+      joint: montrer la fiche d'amélioration à l'indicateur 32
+      titre: Votre dossier dit ce qui manque, et ce que vous changez.
+      texte: "Elle se montre à l'indicateur 32, pas à l'ouverture."
       risque_titre: Ce que vous risquez
-      risque: "Vous reconnaissez par écrit cinq évaluations non prouvées, même si cette session n'est pas choisie. Le plan d'audit le dit : une preuve absente ce jour-là est une non-conformité."
-      principal: non-prouvees
-      autres: [partent, soir, facture, preuves, evaluations, amelioration, dire, messages, traitement]
+      risque: L'auditrice peut ouvrir une session qu'elle n'aurait pas choisie, et voir un écart connu depuis le 14 juin, mais écrit le 22 septembre.
+      principal: amelioration
+      autres: [client, soir, lundi, facture, preuves, messages, traitement]
     - onglet: La réponse
-      choix: Je réponds si elle choisit cette session
+      choix: Je réponds si l'auditrice choisit cette session
       effet: Vous dites ce qui manque dès qu'elle la choisit, pas avant.
       si: Si vous répondez quand elle choisit cette session
       joint: répondre si l'auditrice choisit cette session
       titre: Votre réponse est prête, et elle ne cache rien.
-      texte: Elle dit d'emblée ce qui manque. Les pièces à ouvrir suivent, dans l'ordre.
+      texte: Elle dit d'emblée ce qui manque. Le reste de la feuille répond aux questions qui peuvent suivre.
       risque_titre: Ce que vous risquez
-      risque: "Elle peut vous demander pourquoi vous ne l'avez pas dit à l'ouverture. La réponse est prête : vous le savez depuis le 21 septembre, et voici ce qui est fait."
+      risque: "Dite ou non, une preuve absente le jour de l'audit est une non-conformité. L'auditrice peut aussi demander depuis quand vous le savez : la réponse est prête."
       principal: reponse
-      autres: [partent, soir, facture, preuves, evaluations, amelioration, dire, messages, traitement]
-    - onglet: Le tableau
-      choix: Je montre le tableau, avec une note à côté
-      effet: Les résultats se lisent. Ni le jour, ni l'évaluateur.
-      si: Si vous montrez le tableau avec une note
-      joint: montrer le tableau avec une note à côté
-      titre: Vous montrez le tableau, et vous dites vous-même ce qui lui manque.
-      texte: La note est écrite. Elle dit ce que le tableau prouve et ce qu'il ne prouve pas. Rien n'est ajouté sur la feuille.
+      autres: [client, soir, lundi, facture, preuves, messages, traitement]
+    - onglet: Le carnet
+      choix: Je pose le carnet, avec une note à côté
+      effet: "Deux traces du 11 juin, montrées pour ce qu'elles sont."
+      si: Si vous posez le carnet avec une note à côté
+      joint: poser la page de carnet avec une note à côté
+      titre: Vous posez les traces du 11 juin, et vous dites vous-même ce qui leur manque.
+      texte: La page du carnet et l'autoévaluation de M. Orsival, le même jour. La note dit ce que chacune prouve. Rien n'est ajouté sur la page.
       risque_titre: Ce que cela ne fait pas
-      risque: Les cinq évaluations restent sans date ni signature. L'auditrice apprécie seule ce qu'elles valent.
+      risque: L'évaluation de juin reste sans niveau ni signature. L'auditrice peut n'y voir que la confirmation de l'écart.
       principal: note
-      autres: [partent, soir, facture, preuves, evaluations, amelioration, dire, messages, traitement]
+      autres: [client, soir, lundi, facture, preuves, messages, traitement]
 
 # Une ligne vide sépare deux paragraphes. « - » ou « 1. » : une liste. Quatre traits bas : un blanc à remplir.
 documents:
-  - id: partent
-    nom: Les deux messages qui partent aujourd'hui
-    detail: Au formateur, puis aux cinq stagiaires. À valider
-    a: Régis Montcornel
-    objet: Session des 8 et 9 juin, courriers clairs
+  - id: client
+    nom: Les messages au client et à M. Orsival
+    detail: L'employeur d'abord
+    a: Pascale Audrevaux, Négoce Audrevaux
     texte: |
-      Bonjour Régis Montcornel,
+      Bonjour Madame Audrevaux,
 
-      Pour « Écrire des courriers clairs », les 8 et 9 juin 2027, nous avons la photo d'un tableau de résultats, avec cinq noms. Il n'y a ni date, ni signature, ni nom de formateur.
+      Bastien Orsival a suivi notre formation « Accueillir un public en difficulté », les 10 et 11 juin 2027. Sa grille d'évaluation de fin de formation n'a pas été remplie. C'est de notre fait.
 
-      1. Est-ce votre tableau, pour cette session ? Quel jour l'avez-vous rempli ?
-      2. Avez-vous gardé la feuille d'origine, les courriers réécrits, des notes, ou le message d'envoi de la photo ? Envoyez-les tels quels.
-      3. Ne complétez pas la feuille. Ne la datez pas et ne la signez pas. Écrivez-nous à part ce que vous savez, à la date du jour où vous l'écrivez.
+      Nous vous proposons une nouvelle évaluation, à distance, de vingt minutes, avec la formatrice : le jeudi 30 septembre ou le mardi 5 octobre, à 9 h. Elle portera la date du jour où elle a lieu.
 
-      Merci de répondre pour le vendredi 24 septembre.
+      Êtes-vous d'accord pour que nous lui écrivions ? Si oui, quelle date vous convient ?
+
+      Merci de nous répondre pour le lundi 27 septembre.
 
       Corvenne Formation
 
-      **Oublié par le système, à ajouter avant l'envoi :** quel jour il a évalué les cinq stagiaires, et sa signature au bas de sa réponse.
+      **À Bastien Orsival, seulement après l'accord de Madame Audrevaux :**
 
-      **À chacun des cinq stagiaires, un envoi séparé :**
+      Bonjour Monsieur Orsival,
 
-      Bonjour Edwige Brousseval,
+      À la fin de votre formation des 10 et 11 juin 2027, votre grille d'évaluation n'a pas été remplie. C'est de notre fait, pas du vôtre.
 
-      Vous avez suivi « Écrire des courriers clairs » les 8 et 9 juin 2027. Nous n'avons pas de trace datée et signée de votre évaluation de fin de formation.
+      Votre employeur est d'accord pour que nous vous proposions une nouvelle évaluation, à distance, de vingt minutes, avec Judith Lancrevol : une mise en situation, puis votre propre avis sur ce que vous savez faire. Elle portera la date du jour où elle a lieu.
 
-      Nous vous proposons une évaluation courte, à distance, de vingt minutes : le jeudi 30 septembre ou le mardi 5 octobre, à 9 h. Vous réécrirez un courrier réel de votre travail, sans les noms ni les informations confidentielles. Vous direz aussi où vous en êtes sur chaque objectif.
+      Quelle date vous convient : le jeudi 30 septembre ou le mardi 5 octobre, à 9 h ? Si vous préférez ne pas la faire, dites-le-nous simplement.
 
-      L'évaluation portera la date du jour où elle a lieu. Quel jour vous convient ?
-
-      Merci de répondre pour le vendredi 24 septembre.
+      Merci de nous répondre pour le lundi 27 septembre.
 
       Corvenne Formation
 
-      **À décider par vous :** qui fait passer ces évaluations et les signe. Elles s'ajoutent au dossier, elles ne remplacent pas celles de juin.
-  - id: non-prouvees
-    nom: La fiche des 8 et 9 juin
-    detail: Ce qui n'est pas prouvé, et ce qui change
-    titre: Fiche d'amélioration, session S2027-036
-    sous_titre: Corvenne Formation. Écrite le mardi 21 septembre 2027, à remettre le mardi 12 octobre à 9 h
-    texte: |
-      **Ce qui s'est passé :** cinq stagiaires présents. Le formateur, extérieur, a rendu la photo d'un tableau : un résultat par objectif et par stagiaire, sans date, sans signature, sans nom de formateur. Les cinq évaluations sont notées non prouvées : Edwige Brousseval, Yanis Chambrelent, Marguerite Fenouillard, Côme Lissandre, Salima Vergennois.
+      **Avant l'envoi au stagiaire :** ne gardez que les dates acceptées par l'employeur. Si son accord arrive le 27 septembre ou après, changez la date de réponse.
 
-      **La règle :** un formateur extérieur peut garder son support, s'il porte le nom du stagiaire, la date, un résultat par objectif et sa signature.
-
-      **La cause connue :** aucune pièce ne la donne. Le formateur est interrogé par écrit. À ajouter avant l'audit, à sa vraie date : « Au ____ octobre 2027, aucune réponse reçue. »
-
-      **Ce qui ne se rattrape pas :** la date et la signature de juin.
-
-      **Ce qui se rattrape :** une évaluation courte, proposée aux cinq stagiaires le 30 septembre ou le 5 octobre, à sa vraie date. Elle s'ajoute, elle ne remplace pas.
-
-      **Ce qui change, si vous l'acceptez :** le dernier jour, le support d'un formateur extérieur est relu avant son départ. Une grille vierge par inscrit lui est remise le premier matin.
-
-      **À quoi elle peut servir :** à l'indicateur 11, elle montre que l'écart a été vu et traité. Elle ne prouve pas les évaluations. À l'indicateur 32, elle nourrit l'analyse des risques.
-
-      **Responsable :** ____ **Échéance :** ____
-  - id: reponse
-    nom: Ce que vous direz pour les 8 et 9 juin
-    detail: Les phrases, puis les pièces dans l'ordre
-    titre: Si l'auditrice choisit la session des 8 et 9 juin
-    sous_titre: Corvenne Formation. Préparé le mardi 21 septembre 2027 pour l'audit du 12 octobre
-    texte: |
-      **À dire :** « Cinq stagiaires étaient présents. Le formateur nous a rendu la photo d'un tableau : un résultat par objectif pour chacun, mais ni date ni signature. Notre procédure les demande, donc j'ai noté ces cinq évaluations non prouvées. »
-
-      **Si elle demande depuis quand vous le savez :** « Je le sais depuis notre contrôle du 21 septembre 2027. J'ai écrit au formateur, il n'a pas répondu. Voici la fiche d'amélioration écrite ce jour-là. »
-
-      **Si de nouvelles évaluations ont eu lieu :** « J'ai proposé une nouvelle évaluation aux cinq stagiaires. ____ l'ont passée, le ____. Elle porte cette date et ne remplace pas celle de juin. »
-
-      **Les pièces à ouvrir, dans l'ordre :**
-
-      1. Le programme : les trois objectifs, et l'évaluation prévue.
-      2. L'export des inscrits : les cinq présents.
-      3. La procédure version 3, la règle en vigueur en juin.
-      4. Le tableau, tel quel.
-      5. Le message au formateur, avec sa date d'envoi.
-      6. La fiche d'amélioration.
-      7. Les nouvelles évaluations, si elles ont eu lieu.
-  - id: note
-    nom: La note à poser à côté du tableau
-    detail: Ce qu'il prouve, et ce qu'il ne prouve pas
-    titre: Note posée à côté de la photo du tableau
-    sous_titre: Session S2027-036, 8 et 9 juin 2027. Écrite le mardi 21 septembre 2027 par Corvenne Formation
-    texte: |
-      **Ce que ce tableau prouve :**
-
-      - Une feuille existe, titrée « Courriers clairs : résultats », « Groupe de juin, salle 2 ».
-      - Elle porte cinq noms, ceux des cinq présents de la session.
-      - Chacun a un résultat pour trois objectifs : acquis, en cours ou non acquis.
-
-      **Ce qu'il ne prouve pas :**
-
-      - Le jour où il a été rempli : aucune date.
-      - Qui l'a rempli : ni signature, ni nom de formateur.
-      - La session exacte : il dit « juin », sans jour ni numéro.
-      - Comment les stagiaires ont été évalués.
-
-      Le fichier de la photo porte la date du 9 juin 2027. C'est une date de fichier, pas une date écrite sur la feuille : elle ne suffit pas.
-
-      Selon notre procédure version 3, ce tableau ne vaut pas évaluation. Les cinq évaluations sont notées non prouvées.
+      **À noter au dossier :** demande à l'employeur envoyée le ____, réponse le ____. Demande au stagiaire envoyée le ____, réponse le ____.
   - id: soir
-    nom: Le contrôle du vendredi 11 juin, 18 h 10
-    detail: Cinq points à régler, la relance prête pour mardi
+    nom: Le contrôle du vendredi soir
+    detail: Cinq points, messages prêts
     titre: Vendredi 11 juin 2027, 18 h 10
-    sous_titre: "Les pièces de ce soir-là, traitées avant d'ouvrir celles qui ont suivi. Temps mesuré : 2 minutes 30"
+    sous_titre: "Les pièces de ce soir-là, traitées avant d'ouvrir celles qui ont suivi. Temps mesuré : 1 minute 55"
     texte: |
-      **Le dossier n'est pas complet.** Sept inscrits, une annulée, six présents. La convocation et la satisfaction sont en ordre. Le certificat se fait lundi : rien ne le bloque pour cinq stagiaires.
+      **Le dossier n'est pas complet.** Six stagiaires présents, cinq grilles : aucune pour Bastien Orsival. Chloé Ferranville, annulée le 2 juin, n'est comptée nulle part.
 
       **À régler, dans l'ordre :**
 
-      1. La grille de Bastien Orsival. Il a pourtant signé le vendredi après-midi. Le scan a six pages, mais les pages 3 et 4 sont la même feuille.
-      2. La présence de Nadia Belcourtis, le vendredi matin. Le logiciel dit « 4 sur 4 », la feuille en montre 3. Son certificat attend sa réponse.
-      3. La grille de Patrice Duransol, datée du 11/06/2026.
-      4. La convention du Garage Solvenne, sans signature du client.
-      5. Le positionnement de Romain Anselval. Il reste noté manquant, il ne se refait pas.
+      1. La grille de Bastien Orsival, puis la date de celle de Patrice Duransol, 11/06/2026 : à la formatrice.
+      2. Le vendredi matin de Nadia Belcourtis : à demander à elle et à la formatrice. Sans autre preuve de présence, certificat sur les trois demi-journées signées, et avoir.
+      3. La convention du Garage Solvenne : notée non signée. On ne la fait pas signer après coup.
+      4. Le positionnement de Romain Anselval : noté manquant, il ne se refait pas.
 
-      **Le message à la formatrice, prêt après votre accord :**
+      Aucune pièce ne dit pourquoi la case est vide, ni si Bastien Orsival a été évalué.
 
-      Bonjour Judith,
+      **À Judith Lancrevol, après votre accord :**
 
-      Trois points sur la session des 10 et 11 juin.
+      Bonjour Judith, il nous manque trois choses pour la session des 10 et 11 juin.
 
-      1. Nous n'avons pas la grille de Bastien Orsival. Si vous l'avez, envoyez-la. Sinon, vous pouvez la remplir d'après ce que vous avez observé, à la date du jour où vous l'écrivez. S'il n'a pas été évalué, écrivez-le-nous.
-      2. La grille de Patrice Duransol est datée du 11/06/2026. Si c'est une erreur, corrigez-la vous-même, avec vos initiales et la date du jour.
-      3. La case de Nadia Belcourtis est vide le vendredi matin. Était-elle présente ?
+      1. La grille de Bastien Orsival n'est pas dans le scan. Si vous l'avez évalué, envoyez-la, ou remplissez-la vous-même à la date du jour où vous l'écrivez. Une photo lisible suffit. Sinon, écrivez-nous qu'il n'a pas été évalué.
+      2. La grille de Patrice Duransol est datée du 11/06/2026. Si c'est une erreur, corrigez-la vous-même, avec vos initiales à côté et la date du jour.
+      3. La case de Nadia Belcourtis est vide vendredi matin. Était-elle là ?
 
-      Merci de répondre avant lundi soir.
+      Merci de nous répondre avant lundi 14 juin au soir. Corvenne Formation
+
+      **La relance, mardi 15 juin au matin, seulement si rien n'est arrivé :**
+
+      Bonjour Judith, nous attendons toujours la grille de Bastien Orsival, la date de celle de Patrice Duransol et votre réponse sur Nadia Belcourtis, vendredi matin. Pouvez-vous nous répondre aujourd'hui ? Merci. Corvenne Formation
+
+      **À Nadia Belcourtis :**
+
+      Bonjour Nadia, sur la feuille de présence, votre case du vendredi 11 juin au matin est vide. Étiez-vous en formation de 9 h à 12 h 30 ? Si oui, avez-vous quelque chose qui le montre ? Répondez-nous avant lundi 14 juin au soir. Merci. Corvenne Formation
+
+      **À Karim Guilvèdre, Garage Solvenne :**
+
+      Bonjour Karim, notre exemplaire de la convention C2027-130 n'est pas signé par le Garage Solvenne. En avez-vous un, signé avant le 10 juin ? Si oui, envoyez-nous une copie avant lundi 14 juin au soir. Sinon, dites-le-nous : il n'y a rien à signer maintenant. Merci. Corvenne Formation
+
+      **Erreur du système, à corriger avant l'envoi :** Karim Guilvèdre est le stagiaire. Ce message va au responsable du garage.
+
+      **À Claire Monestrel, votre assistante :**
+
+      Bonjour Claire, d'ici lundi soir, trois vérifications. La grille de Bastien Orsival est-elle restée dans les originaux papier ? D'où vient le « 4 sur 4 » de Nadia Belcourtis dans le logiciel ? Romain Anselval a-t-il répondu au positionnement avant le 10 juin, par une autre voie ? Merci. Corvenne Formation
+
+      **À relire quand la facture de la formatrice arrivera :** au 11 juin, une grille non rendue et une date à corriger. Rayer ce qui est arrivé depuis. Le paiement reste votre décision.
+    tableau:
+      colonnes: [Preuve, Ce qui est là, Ce qui ne tient pas ou manque, "Fichier, page"]
+      lignes:
+        - ["1. Convention", "5 sur 6, signées des deux côtés", "Garage Solvenne : case du client vide", "Conventions, p. 5"]
+        - ["2. Convocation", "6 sur 6, remises les 27 et 28 mai", "Rien", "Convocations"]
+        - ["3. Positionnement", "5 sur 6, avant le 10 juin", "Romain Anselval : aucune réponse. La sixième est celle de Chloé Ferranville", "Positionnement"]
+        - ["4. Émargement", "23 signatures sur 24, formatrice 4 sur 4", "**Nadia Belcourtis, vendredi matin :** case vide. Le logiciel dit « 4 sur 4 », la feuille en montre 3", "Émargement, p. 2"]
+        - ["5. Évaluation", "6 pages, mais 5 personnes", "**Bastien Orsival :** rien. Patrice Duransol : même grille scannée deux fois, datée du 11/06/2026", "Grilles, p. 3 et 4"]
+        - ["6. Satisfaction", "6 sur 6", "Rien. Celle de Bastien Orsival ne remplace pas sa grille", "Satisfaction"]
+        - ["7. Certificat", "À établir lundi 14 juin", "Nadia Belcourtis attend sa réponse. Rien n'empêche les cinq autres", ""]
+  - id: lundi
+    nom: Le lundi matin, 9 h
+    detail: Une session sans feuille
+    titre: Sessions finies le vendredi 11 juin, point du lundi 14 juin 2027, 9 h
+    sous_titre: "Corvenne Formation. Temps mesuré : 22 secondes"
+    texte: |
+      **Une session n'a rien rendu,** chez Fonderie Maurelle. Le mot du formateur ne remplace ni une feuille signée, ni une évaluation.
+
+      **Ce qui attend chez vous :** les certificats, un par stagiaire, et la facture, 2 400,00 € HT, forfait pour le groupe. La convention prévoit qu'elle part avec les certificats.
+
+      **À Hugues Bastelier, après votre accord :**
+
+      Bonjour Hugues,
+
+      Merci pour votre mot de vendredi. Pour la session S2027-035, chez Fonderie Maurelle, il nous faut :
+
+      1. les feuilles de présence du jeudi 10 et du vendredi 11 juin, signées matin et après-midi par les stagiaires et par vous ;
+      2. les évaluations, une par stagiaire présent, soit six si tous sont venus. Chacune porte le nom, la date, un résultat pour chacun des trois objectifs et votre signature. Votre propre support convient.
+
+      Une photo lisible suffit. Si un stagiaire n'est pas venu ou n'a pas été évalué, écrivez-le-nous.
+
+      Il nous les faut pour mardi 15 juin au soir. Merci.
 
       Corvenne Formation
 
-      **La relance, mardi 15 juin au matin, si rien n'est arrivé :**
+      **La relance, mercredi 16 juin au matin, seulement si rien n'est arrivé :**
 
-      Bonjour Judith,
+      Bonjour Hugues,
 
-      Nous attendons votre réponse sur Bastien Orsival, Patrice Duransol et Nadia Belcourtis. Pouvez-vous l'envoyer aujourd'hui ?
+      Nous n'avons pas encore reçu les feuilles de présence des 10 et 11 juin chez Fonderie Maurelle, ni les six évaluations. Pouvez-vous nous en envoyer une photo aujourd'hui ? Sans les feuilles signées, nous ne pouvons établir aucun certificat. Merci.
 
       Corvenne Formation
 
-      **Trois autres messages sont prêts :** à Nadia Belcourtis, au Garage Solvenne et à votre assistante.
+      **Erreur du système, à corriger avant l'envoi :** « les six évaluations » suppose que les six sont venus. Aucune feuille ne le dit. Écrire « une évaluation par stagiaire présent ».
+
+      **Quand sa facture arrivera :** son contrat demande ces documents, article 3, mais **ne lie pas le règlement à leur remise**, dû à 30 jours, article 4. Le paiement reste votre décision.
+    tableau:
+      colonnes: [Session, Attendu, Arrivé, Pas arrivé]
+      lignes:
+        - ["S2027-035, Animer une réunion d'équipe, Hugues Bastelier, 6 inscrits", "Les feuilles des deux jours, matin et après-midi. Une évaluation par stagiaire présent", "Un mot du formateur, vendredi 18 h 22 : « au complet les deux jours », papiers « dans ma sacoche »", "**Les feuilles des deux jours. Les évaluations**"]
+        - ["S2027-037, Accueillir un public en difficulté, Judith Lancrevol", "Contrôle du soir fait vendredi", "Présences et évaluations, vendredi 17 h 46", "La liste dit « évaluations reçues » : il en manque une"]
   - id: facture
-    nom: La facture de la formatrice, en face de ce qui manque
-    detail: Ce que dit le contrat, vos trois choix, une clause à faire relire
+    nom: La facture de la formatrice
+    detail: Vos trois choix, et une clause
     titre: Facture 2027-38, session des 10 et 11 juin
     sous_titre: "Corvenne Formation, mercredi 30 juin 2027. Temps mesuré : 44 secondes"
     texte: |
@@ -706,380 +720,298 @@ documents:
         - ["Remettre une évaluation par stagiaire présent, article 3", "4 grilles qui tiennent", "**Bastien Orsival :** pas de grille. Patrice Duransol : grille datée du 11/06/2026, non corrigée", "Scan des grilles, e-mail du 14 juin"]
         - ["Facturer après la session, 660,00 € par jour, articles 2 et 4", "2 jours, 1 320,00 €", "Rien", "Facture 2027-38"]
   - id: preuves
-    nom: Les sept preuves de la session de juin
-    detail: Ce qui est là, ce qui ne tient pas, la page. À télécharger
+    nom: Les sept preuves et les évaluations
+    detail: À télécharger
     telecharger: preuves-session-juin.csv
     titre: Session S2027-037, les sept preuves
-    sous_titre: Corvenne Formation. Accueillir un public en difficulté, 10 et 11 juin 2027. Contrôle du mardi 21 septembre 2027.
+    sous_titre: Corvenne Formation. Accueillir un public en difficulté, 10 et 11 juin 2027. Contrôle du mercredi 22 septembre 2027
     texte: |
-      **Bilan :** six stagiaires présents. Deux preuves tiennent, la convocation et la satisfaction. Cinq ont un manque ou une contradiction, dont l'évaluation de Bastien Orsival, qui n'existe pas.
+      **Bilan :** pour six stagiaires présents, deux preuves sur sept sont complètes, la convocation et la satisfaction. Quatre ont une pièce en moins ou contredite. L'évaluation de Bastien Orsival n'existe pas.
 
-      **Ce que regarde l'auditrice :** pour l'indicateur 11, la procédure de juin et sa mise en œuvre, cinq grilles pour six présents. Pour le 8, cinq positionnements sur six. Pour le 9, les six convocations remises. Pour le 30, les six questionnaires des stagiaires. L'avis des entreprises, des financeurs et de la formatrice n'est dans aucune pièce.
+      **Ce que regarde l'auditrice :** pour l'indicateur 11, la procédure de juin, écrite, et mise en œuvre pour cinq stagiaires sur six. Pour le 8, cinq positionnements sur six. Pour le 9, six convocations. Pour le 30, six avis de stagiaires, mais aucun avis d'entreprise, de financeur ou de formatrice dans ce dossier.
 
-      **Ce que regarde le financeur :** si la formation payée a eu lieu. Deux points l'intéressent : la convention du Garage Solvenne sans signature du client, et le certificat de Nadia Belcourtis, 14 heures écrites pour 10 h 30 signées. La grille manquante de Bastien Orsival ne change pas ses heures.
+      **Ce que regarde le financeur :** si la formation payée a eu lieu. Cinq conventions signées sur six, 23 demi-journées signées sur 24, et le certificat de Nadia Belcourtis, contredit par la feuille. L'évaluation manquante n'entre pas dans ces trois points.
+
+      **Mis de côté :** la grille au nom de M. Orsival, créée le 17 septembre, datée du 11 juin, non signée. Ses trois « acquis » contredisent le carnet. Elle n'est ni complétée, ni montrée comme une pièce de juin.
+
+      **Les évaluations, une par une.** Quinze résultats écrits : 13 acquis, 2 en cours. Trois restent vides.
+    lignes:
+      - ["Romain Anselval, page 1", "", "11/06/2027 : acquis, acquis, acquis"]
+      - ["Nadia Belcourtis, page 2", "", "11/06/2027 : acquis, acquis, en cours"]
+      - ["Patrice Duransol, page 3", "", "**11/06/2026** : en cours, acquis, acquis. L'imprimé date de février 2027, l'année écrite ne colle pas. La page 4 est la même feuille"]
+      - ["Karim Guilvèdre, page 5", "", "11/06/2027 : acquis, acquis, acquis"]
+      - ["Sonia Morvaillan, page 6", "", "11/06/2027 : acquis, acquis, acquis"]
+      - ["Bastien Orsival", "", "**Aucune grille**"]
     tableau:
       colonnes: [Preuve, Ce qui est là, Ce qui manque ou ne tient pas, Fichier et page, À faire]
       lignes:
-        - ["1. Convention", "6 signées par vous, 5 par le client", "**Garage Solvenne**, pour Karim Guilvèdre : le cadre du client est vide", "Conventions, page 5", "Demander l'exemplaire signé à l'époque, s'il existe"]
+        - ["1. Convention", "6 conventions, dont 5 signées des deux côtés", "**Garage Solvenne**, pour Karim Guilvèdre : la case du client est vide", "Conventions, page 5", "Demander un exemplaire signé avant le 10 juin. Sinon, elle reste notée non signée"]
         - ["2. Convocation", "6 sur 6, remises les 27 et 28 mai", "Rien", "Convocations", "Rien"]
-        - ["3. Positionnement", "5 sur 6, avant le 10 juin", "**Romain Anselval :** aucune réponse. La sixième est celle de Chloé Ferranville, annulée", "Positionnement", "Chercher une réponse d'avant le 10 juin. Sinon, elle reste notée manquante"]
-        - ["4. Émargement", "23 signatures sur 24, et les 4 de la formatrice", "**Nadia Belcourtis, vendredi matin :** case vide. Le logiciel dit « 4 sur 4 »", "Émargement, page 2", "Lui demander, et à la formatrice, si elle était présente"]
-        - ["5. Évaluation", "5 grilles signées, pour 6 présents", "**Bastien Orsival :** pas de grille. Patrice Duransol : grille datée du 11/06/2026", "Scan des grilles, pages 1 à 6", "Chercher une trace du 11 juin, proposer une nouvelle évaluation"]
+        - ["3. Positionnement", "5 sur 6, du 28 mai au 7 juin", "**Romain Anselval :** aucune réponse. La sixième est celle de Chloé Ferranville, annulée", "Positionnement", "Chercher une réponse d'avant le 10 juin. Sinon, il reste noté manquant"]
+        - ["4. Émargement", "23 signatures sur 24, et les 4 de la formatrice", "**Nadia Belcourtis, vendredi matin :** case vide. Le logiciel dit « 4 sur 4 »", "Émargement, page 2", "Lui demander, et à la formatrice. Sans autre preuve de présence, certificat à remplacer et avoir"]
+        - ["5. Évaluation", "5 grilles signées, pour 6 présents", "**Bastien Orsival :** pas de grille. Patrice Duransol : grille datée du 11/06/2026", "Scan des grilles, pages 1 à 6", "Pour l'un, une nouvelle évaluation, après l'accord de l'employeur. Pour l'autre, un mot daté de la formatrice, sans toucher à la grille"]
         - ["6. Satisfaction", "6 sur 6, le 11 juin de 16 h 51 à 16 h 58", "Rien", "Satisfaction", "Rien"]
-        - ["7. Certificat", "6 sur 6, 14 heures chacun", "**Nadia Belcourtis :** 14 heures écrites, 10 h 30 signées. Pour les six : l'assistante signe « pour la direction », sa délégation écrite n'est pas au dossier", "Certificats, pages 1 à 6", "Retrouver la délégation, trancher la durée"]
-  - id: evaluations
-    nom: Les évaluations, une par une
-    detail: Cinq grilles, une manquante. À télécharger
-    telecharger: evaluations-session-juin.csv
-    titre: Tableau des évaluations de la session, indicateur 11
-    sous_titre: Corvenne Formation. Préparé le mardi 21 septembre 2027 pour l'audit du 12 octobre.
-    texte: |
-      **Compte :** 5 grilles pour 6 présents, dont 4 sans remarque. 15 résultats écrits : 13 acquis, 2 en cours. La règle de juin est la procédure version 3, en vigueur du 1er février au 31 août 2027.
-
-      **Pour Bastien Orsival, ce qui existe, à montrer pour ce que c'est :**
-
-      - Sa signature, le vendredi après-midi.
-      - Son questionnaire du 11 juin, 16 h 58, « Je pense avoir atteint les objectifs » : 4 sur 5.
-      - Le message de la formatrice du 14 juin, qui dit l'avoir vu vers 16 h 40, avec un retour à l'oral.
-
-      Rien de cela ne vaut évaluation selon la procédure de juin.
-    tableau:
-      colonnes: [Stagiaire, Pièce, Date écrite, Obj. 1, Obj. 2, Obj. 3, Remarque]
-      lignes:
-        - ["1. Anselval Romain", "Grille, scan p. 1", "11/06/2027", acquis, acquis, acquis, ""]
-        - ["2. Belcourtis Nadia", "Grille, scan p. 2", "11/06/2027", acquis, acquis, en cours, ""]
-        - ["3. Duransol Patrice", "Grille, scan p. 3", "11/06/2026", en cours, acquis, acquis, "Année à faire confirmer. L'imprimé porte « février 2027 » : il n'existait pas en juin 2026. La page 4 est la même feuille"]
-        - ["4. Guilvèdre Karim", "Grille, scan p. 5", "11/06/2027", acquis, acquis, acquis, ""]
-        - ["5. Morvaillan Sonia", "Grille, scan p. 6", "11/06/2027", acquis, acquis, acquis, "Case « Entreprise » vide, non exigée"]
-        - ["6. Orsival Bastien", "**Aucune grille**", "", "", "", "", "Manquante"]
-  - id: dire
-    nom: Ce que vous pourrez dire le 12 octobre
-    detail: Si l'auditrice choisit la session de juin
-    titre: Si l'auditrice choisit la session des 10 et 11 juin
-    texte: |
-      **Dans tous les cas :** « Six stagiaires étaient présents et j'ai cinq grilles : celle de Bastien Orsival manque. La formatrice nous a écrit le 14 juin qu'elle l'avait vu en dernier et qu'elle n'avait plus de grille vierge. Je vous montre son message, notre tableau avec les autres écarts, et notre fiche d'amélioration. »
-
-      **Si une trace d'époque est retrouvée :** « Nous avons retrouvé une trace du 11 juin pour Bastien Orsival. Je vous la montre telle quelle, sans rien y ajouter. Voici ce qu'elle porte, et ce qui lui manque pour valoir évaluation selon notre procédure. »
-
-      **Si une nouvelle évaluation a eu lieu :** « J'ai proposé une nouvelle évaluation à Bastien Orsival, et elle a eu lieu le ____. Elle est sur notre grille actuelle, la version 4, et porte sa vraie date. Elle s'ajoute au dossier, elle ne remplace pas celle de juin. »
-
-      Le plan d'audit le précise : c'est vous qui répondez, ou un salarié permanent que vous mandatez. La réponse d'une formatrice indépendante doit donc être écrite avant.
-  - id: amelioration
-    nom: La fiche des 10 et 11 juin
-    detail: Ce qui se rattrape, et ce qui change
-    titre: Fiche d'amélioration, session S2027-037
-    sous_titre: Corvenne Formation. Écrite le mardi 21 septembre 2027
-    texte: |
-      **Ce qui s'est passé :** Bastien Orsival, présent le 11 juin après-midi, n'a pas de grille. La session compte cinq grilles pour six présents. Le contrôle montre aussi une grille datée de 2026, un positionnement absent, une case d'émargement vide avec un certificat de 14 heures, et une convention sans signature du client.
-
-      **La règle :** une grille par stagiaire, remplie et signée le jour même. La session est close quand il y a autant de grilles que de présents.
-
-      **La cause connue :** la formatrice n'avait plus de grille vierge. Pour les autres points, aucune pièce ne donne la cause.
-
-      **L'étendue :** l'évaluation des acquis des trente-huit sessions closes depuis le dernier audit est contrôlée, tableau joint. Les autres preuves de ces sessions ne le sont pas.
-
-      **Ce qui ne se rattrape pas :** la grille du 11 juin, le positionnement de Romain Anselval, la signature du vendredi matin.
-
-      **Ce qui se rattrape :** une nouvelle évaluation de Bastien Orsival, à sa vraie date. Une confirmation écrite de la date de Patrice Duransol. Un certificat rectifié pour Nadia Belcourtis, si elle était absente.
-
-      **Ce qui change, si vous l'acceptez :**
-
-      1. Une grille imprimée par inscrit, plus deux vierges, remises au formateur le premier matin.
-      2. Le dernier soir, présents et grilles comptés nom par nom avant de clore.
-      3. Conventions et positionnements vérifiés avant le premier jour.
-      4. Certificats établis sur les feuilles signées, pas sur le logiciel.
-
-      **À quoi elle peut servir :** à l'indicateur 11, elle montre que l'écart a été vu et traité. Elle ne remplace pas la grille. À l'indicateur 31, pour la grille vierge qui manquait. À l'indicateur 32, pour l'analyse des risques.
-
-      **Responsable :** ____ **Échéance :** ____
+        - ["7. Certificat", "6 sur 6, 14 heures chacun", "**Nadia Belcourtis :** 14 heures certifiées, 10 h 30 signées. Pour les six : l'assistante signe « pour la direction », sans délégation au dossier", "Certificats, pages 1 à 6", "Dire si la délégation existe. Pour la durée, attendre les réponses"]
   - id: messages
-    nom: Les quatre messages de cette session
-    detail: Au client, à deux stagiaires, à votre assistante. À valider
-    a: Garage Solvenne
-    objet: Votre convention pour la formation des 10 et 11 juin
+    nom: Les quatre autres messages
+    detail: À valider
+    a: Judith Lancrevol
     texte: |
-      Bonjour, au responsable du Garage Solvenne,
+      Bonjour Judith,
 
-      La convention C2027-130, pour la formation de Karim Guilvèdre des 10 et 11 juin 2027, n'a pas votre signature dans notre dossier.
+      Merci pour la page de votre carnet. Il nous reste quatre questions sur la session des 10 et 11 juin.
 
-      Avez-vous un exemplaire signé à l'époque ? Si oui, envoyez-le-nous. Sinon, dites-le-nous simplement. Ne signez rien à une date passée.
+      1. Nadia Belcourtis : sa case du vendredi 11 juin au matin est vide sur la feuille de présence. Était-elle là ? Avez-vous une trace de cette matinée ?
+      2. Patrice Duransol : sa grille porte la date du 11/06/2026. Quel jour l'avez-vous évalué ?
+      3. Nous pensons proposer une nouvelle évaluation à Bastien Orsival, à distance, vingt minutes. Êtes-vous libre le jeudi 30 septembre et le mardi 5 octobre, à 9 h ?
+      4. Pouvez-vous nous prêter l'original de votre carnet, sans rien y ajouter ?
 
-      Merci de répondre pour le vendredi 24 septembre.
+      Pour les points 1 et 2, un mot suffit : le jour des faits, ce que vous avez vu, la date du jour où vous l'écrivez, votre signature. Si vous ne savez plus, dites-le-nous. Les pièces de juin restent comme elles sont.
+
+      Merci de nous répondre pour le lundi 27 septembre.
 
       Corvenne Formation
+
+      **Oublié par le système, à ajouter avant l'envoi :** le même mot signé pour Bastien Orsival, quel jour et comment elle l'a vu.
 
       **À Nadia Belcourtis :**
 
-      Bonjour Nadia Belcourtis,
+      Bonjour Madame Belcourtis,
 
-      Sur la feuille de présence du vendredi 11 juin 2027, votre case du matin est vide. Étiez-vous présente ce matin-là ?
+      Sur la feuille de présence de la formation « Accueillir un public en difficulté », votre case du vendredi 11 juin 2027 au matin est vide. Étiez-vous en formation ce matin-là, de 9 h à 12 h 30 ?
 
-      Répondez-nous par écrit, à la date du jour où vous écrivez. Vous n'avez rien à signer sur la feuille de juin.
+      Si oui, écrivez-nous un mot : ce que vous avez fait ce matin-là, la date du jour où vous l'écrivez et votre signature. Joignez ce que vous avez pu en garder. Si non, dites-le-nous simplement. La feuille de juin ne change pas.
 
-      Merci de répondre pour le vendredi 24 septembre.
+      Merci de nous répondre pour le lundi 27 septembre.
 
       Corvenne Formation
 
-      **À Bastien Orsival :**
+      **À Yann Solvenne, Garage Solvenne :**
 
-      Bonjour Bastien Orsival,
+      Bonjour Monsieur Solvenne,
 
-      Vous avez suivi « Accueillir un public en difficulté » les 10 et 11 juin 2027. Nous n'avons pas de trace écrite de votre évaluation de fin de formation.
+      Dans notre dossier, la convention n° C2027-130, pour la formation des 10 et 11 juin 2027, ne porte pas votre signature. Avez-vous un exemplaire signé avant le 10 juin ?
 
-      Nous vous proposons une évaluation courte, de vingt minutes : le jeudi 30 septembre ou le mardi 5 octobre, à 9 h. Elle portera la date du jour où elle a lieu. Quel jour vous convient ?
+      Si oui, envoyez-nous une copie. Si non, dites-le-nous simplement : nous ne vous demandons pas de signer aujourd'hui.
 
-      Avez-vous gardé un document de votre passage du 11 juin ? Si oui, envoyez-le tel quel.
-
-      Merci de répondre pour le vendredi 24 septembre.
+      Merci de nous répondre pour le lundi 27 septembre.
 
       Corvenne Formation
 
       **À Claire Monestrel, votre assistante :**
 
-      Bonjour Claire Monestrel,
+      Bonjour Claire,
 
-      Le scan des grilles a six pages, mais cinq grilles : celle de Patrice Duransol y est deux fois, celle de Bastien Orsival n'y est pas. Il reste trois questions.
+      Le scan des grilles a six pages, mais cinq stagiaires : la grille de Patrice Duransol y est deux fois, celle de Bastien Orsival n'y est pas. Pour finir la session S2027-037, cinq questions.
 
-      1. Pour Nadia Belcourtis, d'où viennent le « 4 sur 4 » du logiciel et les 14 heures du certificat ? La feuille montre trois signatures.
-      2. Une réponse de Romain Anselval au positionnement est-elle arrivée avant le 10 juin ?
-      3. Une convention signée par le Garage Solvenne est-elle revenue ?
+      1. Nadia Belcourtis : le logiciel dit « 4 sur 4 », la feuille montre trois signatures. D'où vient cette saisie ?
+      2. Romain Anselval : une réponse au positionnement est-elle arrivée avant le 10 juin, ailleurs que dans l'export ?
+      3. Garage Solvenne : avez-vous un exemplaire de la convention C2027-130 signé par le client avant la session ?
+      4. Chloé Ferranville : avez-vous l'écrit qui annule son inscription, le 2 juin ?
+      5. Bastien Orsival : y a-t-il eu un message à Judith entre le 14 juin et le 21 septembre ?
 
-      Merci de ne rien modifier dans les pièces, et de répondre pour le vendredi 24 septembre.
+      Merci de nous répondre pour le lundi 27 septembre. Les pièces de juin restent comme elles sont.
 
       Corvenne Formation
+
+      **Question en trop :** la quatrième. L'annulation du 2 juin est déjà dans le logiciel et sur la feuille.
+  - id: amelioration
+    nom: La fiche d'amélioration
+    detail: Ce qui se rattrape, et ce qui change
+    titre: Fiche d'amélioration, session S2027-037
+    sous_titre: Écrite le mercredi 22 septembre 2027
+    texte: |
+      **Ce qui s'est passé.** Six stagiaires présents, cinq grilles d'évaluation. Bastien Orsival est passé en dernier, le vendredi 11 juin vers 16 h 40 : aucune grille remplie. Quatre autres écarts sont dans le tableau des preuves.
+
+      **La cause connue.** La formatrice n'avait plus de grille vierge. Personne n'avait contrôlé le dossier le soir même.
+
+      **L'étendue.** Cette session. Les autres n'ont pas été contrôlées ici.
+
+      **Ce qui se rattrape.** Une nouvelle évaluation, datée du jour où elle a lieu. La grille du 11 juin, non.
+
+      **Ce qui change,** si vous le validez.
+
+      1. Chaque formateur part avec une grille par inscrit, et deux de plus.
+      2. Le dossier est contrôlé le soir de la session, personne par personne.
+      3. Le certificat est établi d'après la feuille signée, jamais d'après le logiciel.
+      4. Avant le premier jour, on vérifie la convention signée et le positionnement de chacun.
+
+      **Indicateurs 31 et 32.** Au 11, elle ne remplace pas la grille.
+
+      **Responsable :** ____ **Échéance :** ____
+  - id: reponse
+    nom: Ce que vous direz le 12 octobre
+    detail: Si l'auditrice choisit cette session
+    titre: Si l'auditrice choisit la session des 10 et 11 juin
+    sous_titre: Corvenne Formation. Préparé pour l'audit du mardi 12 octobre 2027
+    texte: |
+      **En ouvrant le dossier.** « Avant de l'ouvrir, je vous dis ce qui manque. J'ai six stagiaires présents et cinq grilles : celle de Bastien Orsival n'a pas été remplie, faute de grille vierge. »
+
+      **Si une nouvelle évaluation a eu lieu.** « Le ____ 2027, la formatrice a évalué Bastien Orsival à distance, sur notre grille version 4. Cette grille porte la date de ce jour-là. Je l'ajoute au dossier, elle ne remplace pas celle de juin. »
+
+      **Si personne n'a répondu.** « J'ai demandé l'accord de l'entreprise le ____ pour une nouvelle évaluation, et je n'ai pas eu de réponse à ce jour. La demande est au dossier. »
+
+      **Si elle demande depuis quand vous le savez.** « Corvenne Formation le sait depuis le lundi 14 juin : la formatrice l'a écrit ce jour-là à mon assistante. Moi, je l'ai appris le ____. Je n'ai pas trouvé de trace de relance entre le 14 juin et le 21 septembre. » La dernière phrase est à retirer si votre assistante retrouve une relance.
+
+      **Si elle demande le reste.** « J'ai aussi une convention non signée par le client, un positionnement absent et une demi-journée non signée. Voici ce que j'ai demandé, et à quelle date. »
+
+      **Les pièces à ouvrir, dans l'ordre :**
+
+      1. La procédure version 3, en vigueur en juin.
+      2. Les feuilles de présence, avec la case vide de Nadia Belcourtis.
+      3. Les cinq grilles. Dites que la page 4 est un double et que la page 3 porte 2026.
+      4. Le message de la formatrice du 14 juin, qui donne la cause.
+      5. La nouvelle évaluation, ou la demande datée restée sans réponse.
+      6. La fiche d'amélioration, si elle demande ce qui a changé.
+  - id: note
+    nom: La note à côté du carnet
+    detail: Ce que chaque trace prouve, et ce qu'elle ne prouve pas
+    titre: "Bastien Orsival, 11 juin 2027 : les traces du jour même"
+    sous_titre: Corvenne Formation, session S2027-037. Note écrite le mercredi 22 septembre 2027
+    texte: |
+      Il n'y a pas de grille d'évaluation pour Bastien Orsival. Voici ce qui existe du 11 juin 2027, tel quel. Aucune de ces pièces n'est une évaluation selon notre procédure version 3.
+
+      Écrit après coup, posé à part : le message de la formatrice du lundi 14 juin. Il confirme le passage vers 16 h 40, l'absence de grille vierge et le retour oral. Il ne donne aucun résultat.
+    tableau:
+      colonnes: [Trace du jour même, Ce qu'elle prouve, Ce qu'elle ne prouve pas]
+      lignes:
+        - ["La page du carnet, « Vend. 11 juin, mises en situation »", "Une note à 16 h 40, une observation sur chacun des trois objectifs, « Plus de grille vierge », un retour fait à l'oral", "Un niveau par objectif. Elle n'est pas signée, l'année n'est pas écrite. La photo seule ne prouve pas le jour où la page a été écrite"]
+        - ["La feuille de présence, vendredi après-midi", "Bastien Orsival et la formatrice ont signé", "Qu'il a été évalué, ni ce qu'il sait faire"]
+        - ["Le questionnaire de satisfaction, 16 h 58", "Son avis, le jour même : 4 sur 5 à « Je pense avoir atteint les objectifs »", "L'atteinte des objectifs : selon notre procédure, ce questionnaire ne remplace pas l'évaluation"]
   - id: traitement
     nom: Ce qui a été fait
-    detail: Chaque contrôle avec sa preuve
+    detail: Les contrôles, et cinq erreurs
     titre: Ce qui a été fait, avec les preuves
-    lignes:
-      - ["Six présents, pas sept", "", "Sept inscrits, une inscription annulée le 2 juin 2027. Aucune preuve n'est attendue pour elle"]
-      - ["Les conventions, page par page", "", "Sept pages. Une sans signature du client, page 5. Une pour l'inscription annulée, page 4"]
-      - ["Les positionnements, comptés par nom", "", "Six réponses, dont celle de Mme Ferranville, annulée. Celle de M. Anselval manque"]
-      - ["Les signatures, comparées au logiciel", "", "Vingt-trois sur vingt-quatre. Mme Belcourtis, vendredi matin : case vide, que le logiciel dit signée"]
-      - ["Les certificats, comparés aux signatures", "", "Six fois 14 heures. Pour Mme Belcourtis, trois demi-journées signées, soit 10 h 30"]
-      - ["Les pages 3 et 4 des grilles, côte à côte", "", "La même feuille de M. Duransol, numérisée deux fois"]
-      - ["La procédure de juin, retrouvée", "", "Version 3, en vigueur du 1er février au 31 août 2027. Celle de septembre ne vaut pas pour juin"]
-      - ["Le fichier Word de M. Orsival, écarté", "", "Daté du 11 juin 2027, créé le 17 septembre par le compte « accueil », sur une grille version 4 qui n'existait pas en juin. Non signé"]
-      - ["Une règle qui a servi", "", "« Une trace du jour même se montre telle quelle. » L'autoévaluation de M. Orsival, 11 juin à 16 h 58, est retrouvée"]
-      - ["La relecture, contre un corrigé écrit avant", "", "Donné comme sûr et faux : rien. Oublié : deux points dans le message au formateur des 8 et 9 juin, le jour de l'évaluation et sa signature. Mal rangé : une case vide, comptée contre la formatrice à côté de sa facture"]
-  - id: sessions
-    nom: Les trente-huit sessions
-    detail: Ce que contient chacune, d'un coup d'œil. À télécharger
-    telecharger: sessions-depuis-le-dernier-audit.csv
-    titre: Évaluations des acquis, sessions closes depuis le 17 décembre 2026
     texte: |
-      Une évaluation attendue par stagiaire présent, soit 214 : les 221 inscrits, moins quatre annulés, trois absents et une remplacée, plus sa remplaçante. La fiche de M. Lapeyrade, inscription annulée, est en plus.
-
-      **Trois grilles retrouvées :** celles de Mme Verneuillac et de Mme Ostrevant étaient dans les pages du copieur. Celle de Mme Barthenoy était dans le dossier d'une autre session.
-
-      **Le tableau de suivi tenu à la main** dit « complet » pour vingt sessions où il reste un point à régler. Dans cinq d'entre elles, il manque au moins une évaluation. Il compte les feuilles reçues, sans dire à qui elles sont.
-    tableau:
-      colonnes: [Session, Attendues, En règle, Reste à régler]
-      lignes:
-        - ["S2027-001, Conduire un entretien difficile, 11 et 12 janvier", "6", "5", "Allignac : grille sur un modèle postérieur à sa date"]
-        - ["S2027-002, Prendre la parole en public, 13 janvier", "5", "4", "Havrincourt : saisie cinq jours après"]
-        - ["S2027-007, Accueillir un public en difficulté, 2 et 3 février", "6", "5", "Brissonnet : objectifs d'une autre formation"]
-        - ["S2027-008, Animer une réunion d'équipe, 4 et 5 février", "5", "4", "Lagarrigue : signature « P.O. »"]
-        - ["S2027-009, Conduire un entretien difficile, 16 et 17 février", "6", "4", "Garennoux et Pradeline : ancienne grille. Verneuillac : grille à ranger"]
-        - ["S2027-010, Répondre à une réclamation, 18 février", "6", "4", "Lavernhe et Coutanceau : une fiche pour deux"]
-        - ["S2027-013, Organiser le travail de son équipe, 4 et 5 mars", "6", "5", "Ravenel : **absente**"]
-        - ["S2027-015, Écrire des courriers clairs, 16 et 17 mars", "6", "4", "Éloïse et Étienne Vauquelant : une ligne pour deux"]
-        - ["S2027-018, Prendre la parole en public, 25 mars", "6", "5", "Guillomard : deux saisies contradictoires"]
-        - ["S2027-021, Animer une réunion d'équipe, 8 et 9 avril", "6", "4", "Desrochais : **absente**. Loubressac : objectif 3 vide"]
-        - ["S2027-024, Gagner du temps avec un tableur, 20 et 21 avril", "5", "4", "Bressandier : **absente**, la fiche d'un autre est à son nom"]
-        - ["S2027-025, Écrire des courriers clairs, 27 et 28 avril", "5", "4", "Neufvillars : courrier reçu après la date du tableau"]
-        - ["S2027-026, Devenir tuteur en entreprise, 11 et 12 mai", "7", "5", "Escoubain et Morteville : un seul test, sans nom, pour deux"]
-        - ["S2027-027, Accueillir un public en difficulté, 13 et 14 mai", "6", "5", "Chauvelac : grille d'un jour où il n'est pas compté présent. Barthenoy : grille à ranger"]
-        - ["S2027-029, Animer une réunion d'équipe, 19 et 20 mai", "6", "4", "Galissard : dos de la feuille. Jonquères : feuille à récupérer"]
-        - ["S2027-031, Prendre la parole en public, 25 mai", "6", "4", "Ferrandois et Lorivel : **absentes**"]
-        - ["S2027-032, Répondre à une réclamation, 27 mai", "4", "4", "Lapeyrade : une fiche en plus, pour une inscription annulée"]
-        - ["S2027-036, Écrire des courriers clairs, 8 et 9 juin", "5", "0", "Les cinq : tableau sans date ni signature"]
-        - ["S2027-037, Accueillir un public en difficulté, 10 et 11 juin", "6", "4", "Orsival : **absente**. Duransol : grille datée de 2026"]
-        - ["S2027-038, Animer une réunion d'équipe, 15 et 16 juin", "6", "6", "Export à corriger : Mme Roussignol a remplacé Mme Quillivert"]
-        - ["S2027-039, Prendre la parole en public, 17 juin", "5", "4", "Lesparrant : **absente**, aucune saisie à son nom"]
-        - ["S2027-040, Organiser le travail de son équipe, 22 et 23 juin", "6", "6", "Ostrevant : grille à ranger"]
-        - ["S2027-041, Conduire un entretien difficile, 29 et 30 juin", "6", "4", "Daubrivel : photo floue. Berthenay : deux cases pour un objectif"]
-        - ["S2027-043, Gagner du temps avec un tableur, 1er et 2 juillet", "6", "5", "Guérandel : date antérieure à la session"]
-        - ["S2027-044, Devenir tuteur en entreprise, 8 et 9 juillet", "6", "5", "Grésivac : départ non écrit par le formateur"]
-        - ["S2027-046, Animer une réunion d'équipe, 7 et 8 septembre", "5", "3", "Meslierve : ancienne grille. Dommartel : autoévaluation vide"]
-        - ["S2027-048, Accueillir un public en difficulté, 14 et 15 septembre", "6", "4", "Soubergne : **absente**, visio le 23 septembre. Hauterin : ancienne grille"]
-        - ["S2026-058, Organiser le travail de son équipe, 21 et 22 décembre", "5", "5", "rien"]
-        - ["S2027-003, Organiser le travail de son équipe, 14 et 15 janvier", "6", "6", "rien"]
-        - ["S2027-005, Gagner du temps avec un tableur, 21 et 22 janvier", "5", "5", "rien"]
-        - ["S2027-006, Écrire des courriers clairs, 26 et 27 janvier", "6", "6", "rien"]
-        - ["S2027-012, Prendre la parole en public, 2 mars", "4", "4", "rien"]
-        - ["S2027-014, Animer une réunion d'équipe, 11 et 12 mars", "6", "6", "rien"]
-        - ["S2027-017, Répondre à une réclamation, 23 mars", "4", "4", "rien"]
-        - ["S2027-020, Conduire un entretien difficile, 30 et 31 mars", "6", "6", "rien"]
-        - ["S2027-023, Répondre à une réclamation, 15 avril", "6", "6", "rien"]
-        - ["S2027-033, Conduire un entretien difficile, 31 mai et 1er juin", "6", "6", "rien"]
-        - ["S2027-034, Devenir tuteur en entreprise, 2 et 3 juin", "6", "6", "rien"]
-        - ["**Total**", "**214**", "**175**", "**8 absentes, 32 à vérifier**"]
+      **Cinq erreurs, trouvées à la relecture,** contre un corrigé écrit avant, par une lecture automatique elle aussi. La plus grave d'abord. Les contrôles suivent.
+    lignes:
+      - ["1. Donné comme sûr, sans preuve", "", "La relance du mercredi 16 juin réclame « les six évaluations ». Aucune feuille ne dit que les six stagiaires sont venus"]
+      - ["2. Oublié", "", "Un mot signé de la formatrice sur M. Orsival, quel jour et comment elle l'a vu. Le message de septembre ne le demande pas"]
+      - ["3. Mal adressé", "", "Le vendredi soir, la question sur la convention du Garage Solvenne est écrite au stagiaire, pas au responsable"]
+      - ["4. Mal rangé", "", "À côté de la facture de la formatrice, une case vide est comptée parmi ce qu'elle n'a pas rendu"]
+      - ["5. Question en trop", "", "En septembre, l'écrit qui annule l'inscription de Mme Ferranville. L'annulation est déjà au dossier"]
+      - ["Six présents, pas sept", "", "Sept inscrits, une inscription annulée le 2 juin 2027. Aucune preuve n'est attendue pour elle"]
+      - ["Les conventions, page par page", "", "Sept pages. Case du client vide, page 5. Une pour l'inscription annulée, page 4"]
+      - ["Les positionnements, comptés par nom", "", "Six réponses, dont celle de Mme Ferranville, annulée. Celle de M. Anselval manque"]
+      - ["Les signatures, comparées au logiciel", "", "Douze le jeudi, onze le vendredi. Mme Belcourtis, vendredi matin : case vide, que le logiciel dit signée"]
+      - ["Les certificats, comparés aux signatures", "", "Six fois 14 heures. Pour Mme Belcourtis, trois demi-journées signées, soit 10 h 30"]
+      - ["Les six pages de grilles", "", "Cinq stagiaires. Les pages 3 et 4 sont la même feuille de M. Duransol, datée de 2026"]
+      - ["La procédure de juin, retrouvée", "", "Version 3. La version 4 commence le 1er septembre"]
+      - ["Le fichier Word de M. Orsival, écarté", "", "Daté du 11 juin 2027, créé le 17 septembre par le compte « accueil », sur une grille version 4 qui n'existait pas en juin. Non signé"]
+      - ["La page de carnet, lue en entier", "", "« Vend. 11 juin », ni année, ni niveau, ni signature. Elle est montrée, elle ne compte pas comme une grille"]
+      - ["Non contrôlé ici", "", "Les autres sessions, qui ne sont pas dans ce dossier"]
   - id: ecarts
-    nom: Les neuf écarts, un par un
-    detail: La demi-journée, les heures, ce qui est à refaire. À télécharger
+    nom: Les dix-neuf personnes, une par une
+    detail: À refaire, ou à demander. À télécharger
     telecharger: ecarts-automne.csv
-    titre: Certificats et factures à refaire, octobre à décembre 2027
+    titre: Certificats et factures, octobre à décembre 2027
     sous_titre: Corvenne Formation. Rien n'a été envoyé ni modifié
     texte: |
-      **Sept certificats et six factures disent plus que la feuille signée.** Montant facturé en trop : 897,14 € HT.
+      **Établi : 427,14 € HT facturés en trop,** sur trois factures. Quatre certificats disent plus que la feuille signée.
 
-      **Dans l'autre sens :** Maud Charbonnay a signé 14 heures, son certificat et sa facture en disent 10 h 30. Les heures des deux Charbonnay semblent avoir été interverties, dans le logiciel aussi : les corriger ensemble.
+      **À vérifier : 4 125,00 € HT,** pour treize personnes. Les deux sommes ne s'additionnent pas.
+
+      **Les deux Charbonnay :** le logiciel, le certificat et la facture retirent une demi-journée à Maud, qui a tout signé. La case vide est celle de Julien. Une inversion est possible, aucun écrit ne la confirme : la question est posée.
+
+      **Nom et signature du formateur :** présents pour dix sessions. Une signature manque, celle d'Hugues Bastelier, le vendredi 26 novembre après-midi. À vérifier pour deux, le 19 novembre et le 7 décembre : la page ou la ligne ne se voit pas.
 
       **Forfait** veut dire que la session est vendue au groupe. Le prix reste dû, seul le certificat est à refaire.
     tableau:
-      colonnes: [Stagiaire, Demi-journée en cause, Feuille, Certificat, Facture, À refaire]
+      colonnes: [Stagiaire, Demi-journée en cause, Feuille, Certificat, Facture, "À refaire, ou à demander", Nom et signature du formateur]
       lignes:
-        - ["Inès Lourmarel, 4 et 5 octobre", "Mardi après-midi : case vide", "10 h 30", "14 h", "14 h", "Certificat à remplacer. Avoir de 155,00 € HT"]
-        - ["Farah Dumontel, 19 et 20 octobre", "Mercredi, toute la journée : absence écrite", "7 h", "14 h", "forfait", "Certificat à remplacer"]
-        - ["Odile Granvellon, 19 et 20 octobre", "Les quatre : nom rayé, Hermance Puylaurent a signé à sa place", "0 h", "14 h", "forfait", "Certificat à annuler. En établir un au nom d'Hermance Puylaurent, orthographe à confirmer par son employeur"]
-        - ["Philippe Escandre, 21 octobre", "Après-midi : « non signé » en ligne", "3 h 30", "7 h", "7 h", "Certificat à remplacer. Avoir de 160,00 € HT"]
-        - ["Julien Charbonnay, 9 et 10 novembre", "Mercredi matin : case vide", "10 h 30", "14 h", "14 h", "Certificat à remplacer. Avoir de 155,00 € HT"]
-        - ["Maud Charbonnay, 9 et 10 novembre", "Mercredi matin : signé", "14 h", "10 h 30", "10 h 30", "Certificat à remplacer. 155,00 € HT facturés en moins : facture complémentaire si vous le décidez"]
-        - ["Irène Courtauvel, 15 et 16 novembre", "Mardi matin : case vide, et ce matin-là dure 4 h", "10 h", "10 h 30", "10 h 30", "Certificat à remplacer. Avoir de 22,14 € HT"]
-        - ["Omar Desgranval, 23 et 24 novembre", "Mercredi après-midi : case vide", "10 h 30", "10 h 30", "14 h", "Certificat juste. Avoir de 245,00 € HT"]
-        - ["Carine Duchastel, 14 décembre", "Matin : case vide, arrivée à 13 h 30 selon la formatrice", "3 h 30", "7 h", "7 h", "Certificat à remplacer. Avoir de 160,00 € HT"]
-  - id: messages-formateurs
-    nom: Les quatre messages aux formateurs
-    detail: Pour dix personnes à vérifier. À valider
-    a: Étienne Valcourbe
-    objet: Session des 18 et 19 novembre, la page du vendredi
+        - ["Farah Dumontel, 19 et 20 octobre", "Mercredi, toute la journée : absence écrite", "7 h", "14 h", "forfait", "Certificat à remplacer", "présents"]
+        - ["Odile Granvellon, 19 et 20 octobre", "Les quatre : nom rayé, Hermance Puylaurent a signé à sa place", "0 h", "14 h", "forfait", "Certificat à annuler. En établir un au nom d'Hermance Puylaurent, orthographe à confirmer par son employeur", "présents"]
+        - ["Maud Charbonnay, 9 et 10 novembre", "Aucune : les quatre sont signées", "14 h", "10 h 30", "10 h 30", "Certificat à remplacer. 155,00 € HT facturés en moins : complément si vous le décidez", "présents"]
+        - ["Irène Courtauvel, 15 et 16 novembre", "Mardi matin : case vide, et ce matin-là durait 4 h", "10 h", "10 h 30", "10 h 30", "Certificat à remplacer. Avoir de 22,14 € HT", "présents"]
+        - ["Omar Desgranval, 23 et 24 novembre", "Mercredi après-midi : case vide", "10 h 30", "10 h 30", "14 h", "Certificat juste. Avoir de 245,00 € HT", "présents"]
+        - ["Carine Duchastel, 14 décembre", "Matin : case vide, arrivée à 13 h 30 selon la formatrice", "3 h 30", "7 h", "7 h", "Certificat à remplacer. Avoir de 160,00 € HT", "présents"]
+        - ["Inès Lourmarel, 4 et 5 octobre", "Mardi après-midi : case vide", "10 h 30", "14 h", "14 h", "**À vérifier.** Sans autre preuve : certificat à remplacer, avoir de 155,00 € HT", "présents"]
+        - ["Philippe Escandre, 21 octobre", "Après-midi : « non signé » en ligne", "3 h 30", "7 h", "7 h", "**À vérifier.** Sans autre preuve : certificat à remplacer, avoir de 160,00 € HT", "présents"]
+        - ["Mélanie Faureval, 5 novembre", "Après-midi : signé, mais « partie à 15 h, train »", "3 h 30", "7 h", "7 h", "**À vérifier.** Sans autre preuve : certificat à remplacer, avoir de 160,00 € HT", "présents"]
+        - ["Julien Charbonnay, 9 et 10 novembre", "Mercredi matin : case vide", "10 h 30", "14 h", "14 h", "**À vérifier.** Sans autre preuve : certificat à remplacer, avoir de 155,00 € HT", "présents"]
+        - ["Carole Bellavoine, 18 et 19 novembre", "Vendredi, toute la journée : page absente", "7 h", "14 h", "14 h", "**À vérifier.** Sans autre preuve : certificat à remplacer, avoir de 490,00 € HT", "à vérifier, vendredi"]
+        - ["Stéphane Claverant, 18 et 19 novembre", "Vendredi, toute la journée : page absente", "7 h", "14 h", "14 h", "**À vérifier.** Sans autre preuve : certificat à remplacer, avoir de 490,00 € HT", "à vérifier, vendredi"]
+        - ["Myriam Estradel, 18 et 19 novembre", "Vendredi, toute la journée : page absente", "7 h", "14 h", "14 h", "**À vérifier.** Sans autre preuve : certificat à remplacer, avoir de 490,00 € HT", "à vérifier, vendredi"]
+        - ["Loïc Gourvennel, 18 et 19 novembre", "Vendredi, toute la journée : page absente", "7 h", "14 h", "14 h", "**À vérifier.** Sans autre preuve : certificat à remplacer, avoir de 490,00 € HT", "à vérifier, vendredi"]
+        - ["Julie Malestran, 18 et 19 novembre", "Vendredi, toute la journée : page absente", "7 h", "14 h", "14 h", "**À vérifier.** Sans autre preuve : certificat à remplacer, avoir de 490,00 € HT", "à vérifier, vendredi"]
+        - ["Éric Villarmois, 18 et 19 novembre", "Vendredi, toute la journée : page absente", "7 h", "14 h", "14 h", "**À vérifier.** Sans autre preuve : certificat à remplacer, avoir de 490,00 € HT", "à vérifier, vendredi"]
+        - ["Hélène Cantalouve, 23 et 24 novembre", "Mardi après-midi : un trait", "10 h 30", "14 h", "14 h", "**À vérifier.** Sans autre preuve : certificat à remplacer, avoir de 245,00 € HT", "présents"]
+        - ["Paula Gastinel, 25 et 26 novembre", "Jeudi après-midi : une croix", "10 h 30", "14 h", "forfait", "**À vérifier.** Sans autre preuve : certificat à remplacer", "signature absente, vendredi après-midi"]
+        - ["Marina Valentain, 6 et 7 décembre", "Mardi, toute la journée : ligne coupée au scan", "7 h", "14 h", "14 h", "**À vérifier.** Sans autre preuve : certificat à remplacer, avoir de 310,00 € HT", "à vérifier, mardi"]
+  - id: messages-lot
+    nom: Les dix messages
+    detail: Cinq aux formateurs, cinq aux stagiaires. À valider
+    a: Judith Lancrevol
     texte: |
-      Bonjour Étienne,
+      Bonjour Judith, trois demandes.
 
-      Pour la session S2027-061, vos deux photos montrent la page 1, celle du jeudi 18 novembre. Il nous manque la page 2, celle du vendredi 19 novembre. Pouvez-vous nous en envoyer une photo entière pour le vendredi 7 janvier 2028 ? Si vous ne la retrouvez pas, dites-le-nous simplement. Ne faites pas signer de nouvelle feuille.
+      1. Session 052 : la case d'Inès Lourmarel est vide le mardi 5 octobre après-midi. Était-elle présente ?
+      2. Session 058 : la case de Julien Charbonnay est vide le mercredi 10 novembre matin. Était-il présent ?
+      3. Session 067 : le bas de la page du mardi 7 décembre est coupé. Renvoyez-nous la page entière, sans rien y ajouter.
 
-      Corvenne Formation
+      Réponse écrite attendue le vendredi 7 janvier 2028. Corvenne Formation
 
-      **À Judith Lancrevol :**
+      **À Solène Taravier :**
 
-      Bonjour Judith,
-
-      Pour la session S2027-067, le scan de la page 2, mardi 7 décembre, est coupé en bas. Pouvez-vous nous renvoyer la page entière, telle qu'elle est, pour le vendredi 7 janvier 2028 ?
-
-      Corvenne Formation
-
-      **À Hugues Bastelier :**
-
-      Bonjour Hugues,
-
-      Nous avons trois questions sur vos feuilles.
-
-      1. S2027-063, mardi 23 novembre, après-midi : un trait se prolonge dans la case d'Hélène Cantalouve. Était-elle présente ?
-      2. S2027-064, jeudi 25 novembre, après-midi : il y a une croix dans la case de Paula Gastinel. Était-elle présente ?
-      3. S2027-064, vendredi 26 novembre, après-midi : votre signature manque. Avez-vous animé cette demi-journée ?
-
-      Répondez-nous par écrit, à la date du jour, pour le vendredi 7 janvier 2028. Ne complétez pas les feuilles.
-
-      Corvenne Formation
+      Bonjour Solène, session 055 : la signature en ligne de Philippe Escandre manque le jeudi 21 octobre après-midi. Était-il présent ? Réponse écrite attendue le vendredi 7 janvier 2028. Corvenne Formation
 
       **À Bérénice Aldoran :**
 
-      Bonjour Bérénice,
+      Bonjour Bérénice, session 057, vendredi 5 novembre : la feuille porte « partie à 15 h, train » pour Mélanie Faureval. Confirmez-nous son heure de départ. Réponse écrite attendue le vendredi 7 janvier 2028. Corvenne Formation
 
-      Pour la session S2027-057, vendredi 5 novembre, Mélanie Faureval a signé l'après-midi. Votre feuille porte aussi la remarque « partie à 15 h, train ». Pouvez-vous nous confirmer par écrit son heure de départ pour le vendredi 7 janvier 2028 ? Ne modifiez pas la feuille.
+      **À Étienne Valcourbe :**
 
-      Corvenne Formation
-  - id: fragiles
-    nom: Les cinq sessions les plus fragiles
-    detail: Dans l'ordre, avec la raison et le premier geste. À télécharger
-    telecharger: sessions-fragiles.csv
-    titre: Par où commencer avant le 12 octobre
-    sous_titre: Corvenne Formation, mardi 21 septembre 2027
-    texte: |
-      **L'ordre :** d'abord les sessions où aucune évaluation ne tient, puis le nombre d'absentes, puis le nombre de points à vérifier. Les rangs 3, 4 et 5 sont à égalité. Le cinquième passe après, car sa solution est déjà datée.
+      Bonjour Étienne, session 061 : vos deux photos montrent la page 1, du jeudi 18 novembre. Envoyez-nous la page 2, du vendredi 19 novembre, telle qu'elle est. Réponse attendue le vendredi 7 janvier 2028. Corvenne Formation
 
-      **À part :** la case vide de Nadia Belcourtis, le vendredi 11 juin. Son évaluation est en ordre, elle ne compte donc pas ici.
-    tableau:
-      colonnes: [Rang, Session, Formateur, Pourquoi, Premier geste]
-      lignes:
-        - ["1", "S2027-036, Écrire des courriers clairs, 8 et 9 juin", Régis Montcornel, "**Aucune évaluation ne tient :** un seul tableau pour les cinq inscrits, sans date ni signature", Votre décision]
-        - ["2", "S2027-031, Prendre la parole en public, 25 mai", Solène Taravier, "**Deux absentes :** Camille Ferrandois, l'onglet reprend la saisie du 25 mars ; Emma Lorivel, une attestation seulement", "Demander à la formatrice si elle a leurs saisies du 25 mai"]
-        - ["3", "S2027-021, Animer une réunion d'équipe, 8 et 9 avril", Étienne Valcourbe, "**Une absente :** Nassim Desrochais, un avis de satisfaction à la place. À vérifier : Vincent Loubressac, objectif 3 sans case cochée", "Demander la grille de Nassim Desrochais"]
-        - ["4", "S2027-037, Accueillir un public en difficulté, 10 et 11 juin", Judith Lancrevol, "**Une absente :** Bastien Orsival, plus de grille vierge ce jour-là. À vérifier : Patrice Duransol, grille datée de 2026", "Mettre le fichier Word de côté, puis demander à la formatrice ce qui existe du 11 juin"]
-        - ["5", "S2027-048, Accueillir un public en difficulté, 14 et 15 septembre", Judith Lancrevol, "**Une absente :** Adrien Soubergne, il a manqué la mise en situation. À vérifier : Mickaël Hauterin, ancienne grille", "Envoyer une grille version 4 vierge avant la visio du jeudi 23 septembre à 9 h"]
-  - id: suivi
-    nom: Qui a répondu, mardi 28 septembre
-    detail: Demandé, reçu, sans réponse, à relancer. À télécharger
-    telecharger: suivi-des-demandes.csv
-    titre: Les réponses des formateurs, une semaine après
-    sous_titre: Corvenne Formation, mardi 28 septembre 2027, 9 h
-    texte: |
-      **33 points demandés.** Sept pièces reçues : quatre tiennent, trois ne suffisent pas. Cinq réponses sans pièce. 21 points sans réponse, dont 12 attendus le 1er octobre seulement.
+      **À Hugues Bastelier :**
 
-      **Une décision vous revient :** Dounia Lesparrant a été saisie le lendemain à 8 h 21, d'après des notes, alors que votre règle demande le jour même.
+      Bonjour Hugues, trois questions.
 
-      **Une erreur du système :** il écrit qu'il reste quatre évaluations absentes. Il y en a cinq. La page de carnet reçue pour Bastien Orsival ne remplace pas sa grille.
+      1. Session 063, mardi 23 novembre après-midi : un trait traverse la case d'Hélène Cantalouve. Était-elle présente ?
+      2. Session 064, jeudi 25 novembre après-midi : une croix est dans la case de Paula Gastinel. Était-elle présente ?
+      3. Session 064, vendredi 26 novembre après-midi : votre signature manque. Avez-vous animé cette demi-journée ?
 
-      **Factures à payer jeudi 30 septembre :**
+      Répondez par écrit, à la date du jour, sans rien ajouter sur les feuilles. Réponse attendue le vendredi 7 janvier 2028. Corvenne Formation
 
-      - Judith Lancrevol, 1 320,00 €, session des 14 et 15 septembre : la réponse pour Mickaël Hauterin est attendue le 1er octobre. Ailleurs, deux feuilles étaient attendues le 24 septembre, et huit réponses le sont le 1er octobre.
-      - Régis Montcornel, 1 260,00 €, session des 23 et 24 septembre : deux réponses étaient attendues le 24. Les évaluations de cette session ne sont pas arrivées non plus, Claire vérifie.
+      **À Inès Lourmarel :**
 
-      Vous décidez du paiement. Sans clause au contrat, le retenir expose à un litige.
+      Bonjour Inès Lourmarel, formation « Accueillir un public en difficulté » : votre case est vide le mardi 5 octobre 2027 après-midi. Avez-vous suivi cette demi-journée ? Répondez par écrit, à la date du jour où vous écrivez. Réponse attendue le vendredi 7 janvier 2028. Corvenne Formation
 
-      **Une des cinq relances prêtes :**
+      **Quatre messages semblables sont prêts :**
 
-      Bonjour Judith,
-
-      Il nous manque encore deux feuilles :
-
-      - Gaëtan Ravenel, 4 et 5 mars : sa grille, si vous l'avez retrouvée.
-      - Fanny Daubrivel, 29 et 30 juin : sa feuille, ou une photo nette.
-
-      Si vous n'avez rien, dites-le simplement. Merci de répondre avant le vendredi 1er octobre.
-
-      Corvenne Formation
-    tableau:
-      colonnes: [Formateur, Pour qui, Attendu le, Reçu le, Où on en est]
-      lignes:
-        - [Judith Lancrevol, M. Soubergne, 24 sept., 23 sept., "**Reçu, la pièce tient :** version 4, datée du 23"]
-        - [Judith Lancrevol, M. Orsival, 24 sept., 22 sept., "Reçu, ne suffit pas : ni signature, ni niveau. Garder la page telle quelle"]
-        - [Judith Lancrevol, M. Ravenel, 24 sept., 22 sept., "Réponse sans pièce : elle cherche encore. Relance"]
-        - [Judith Lancrevol, Mme Daubrivel, 24 sept., "", Sans réponse. Relance]
-        - [Judith Lancrevol, Les neuf questions du second message, 1er oct., "", Pas encore attendu]
-        - [Étienne Valcourbe, "Mme Galissard, M. Jonquères", 24 sept., 24 sept., "**Reçu, les deux feuilles tiennent**"]
-        - [Étienne Valcourbe, M. Desrochais, 24 sept., 24 sept., "Réponse sans pièce : il cherche encore. Relance"]
-        - [Étienne Valcourbe, M. Dommartel, 1er oct., 24 sept., "**Reçu, ne suffit pas :** l'autoévaluation, vide sur l'original, a été ajoutée depuis. Garder les deux feuilles"]
-        - [Étienne Valcourbe, "Mme Lagarrigue, MM. Loubressac et Meslierve", 1er oct., "", Pas encore attendu]
-        - [Solène Taravier, Mme Lesparrant, 24 sept., 24 sept., "Reçu, ne suffit pas : saisie le lendemain. **À vous de trancher**"]
-        - [Solène Taravier, "Mmes Ferrandois, Lorivel et Guillomard, M. Havrincourt", 24 sept., "", Sans réponse. Relance]
-        - [Régis Montcornel, "Les deux Vauquelant, M. Neufvillars", 24 sept., "", Sans réponse. Relance]
-        - [Régis Montcornel, Les cinq des 8 et 9 juin, "", "", "Suivi à part, selon votre décision"]
-        - [Bérénice Aldoran, Mmes Lavernhe et Coutanceau, 24 sept., 23 sept., "Réponse sans pièce : rien de séparé n'existe. Reste à revoir"]
-        - [Bérénice Aldoran, M. Lapeyrade, 24 sept., 23 sept., "Réponse sans pièce : « bien là le 27 mai ». Claire rouvre l'émargement"]
-        - [Hugues Bastelier, "MM. Escoubain, Morteville et Grésivac", 24 sept., "", "Sans réponse : message automatique, en congé jusqu'au 3 octobre. Relance"]
-        - [Cyprien Valdoisel, Mme Bressandier, 24 sept., 22 sept., "**Reçu, la pièce tient :** fichier créé le 21 avril à 16 h 52"]
-        - [Cyprien Valdoisel, M. Guérandel, 24 sept., 22 sept., "Réponse sans pièce : « évalué le 2 juillet ». À joindre au dossier"]
+      - Philippe Escandre, « Prendre la parole en public », signature en ligne absente le jeudi 21 octobre après-midi.
+      - Julien Charbonnay, « Conduire un entretien difficile », case vide le mercredi 10 novembre matin.
+      - Hélène Cantalouve, « Animer une réunion d'équipe », un trait dans la case du mardi 23 novembre après-midi.
+      - Paula Gastinel, « Devenir tuteur en entreprise », une croix dans la case du jeudi 25 novembre après-midi.
 apres_resultat:
   question: Et avec vos sessions ?
   tache: Contrôler le dossier de chaque session, le soir même
 
 suite:
-  titre: Mercredi 22 septembre. La formatrice retrouve son carnet.
-  texte: "Pour M. Orsival, elle envoie une page du 11 juin : « Relais : appelle trop tard. À retravailler. » Le fichier Word du 17 septembre disait trois fois « acquis ». Le vendredi soir, trois mois plus tôt, la question était déjà prête."
-  fin: "Mardi 12 octobre, 9 h. L'auditrice choisit ses sessions. Tout ce qui existe est au dossier, tel quel. Ce qui manque est déjà écrit."
-  lien: Ouvrir la page du carnet
+  titre: Mardi 5 octobre. M. Orsival refait l'exercice à distance.
+  texte: "Son employeur a dit oui. La grille porte la date du jour : deux objectifs acquis, un en cours. Le fichier Word du 17 septembre disait trois fois « acquis »."
+  fin: "Mardi 12 octobre, 9 h. L'auditrice choisit ses sessions. Ce qui existe est au dossier, tel quel. Ce qui manque est déjà écrit."
+  lien: Ouvrir la grille du 5 octobre
 
 # Les heures signées contre les heures du certificat et de la facture, un inscrit par ligne. « question » : un papier à refaire, il revient
 # au visiteur. « ecarte » : la feuille ne permet pas de trancher, le formateur est interrogé.
 volume:
-  titre: Sept certificats disent plus que la feuille. Vous avez le nom et la demi-journée.
-  texte: "Treize sessions de l'automne. Le système ouvre chaque feuille, compte les demi-journées signées, puis regarde ce que disent le certificat et la facture. Le lot est chargé exprès, pour montrer chaque sorte d'écart."
+  titre: Quatre certificats disent plus que la feuille. Vous avez le nom et la demi-journée.
+  texte: "Treize sessions de l'automne, chargées exprès d'écarts. Pour chacun : la feuille signée, le certificat, la facture. Case vide : on demande d'abord au stagiaire et au formateur."
   annonce: "Treize sessions, {n} inscrits : {question} avec un certificat ou une facture à refaire, {ecarte} à vérifier, {pret} d'accord."
   unite: inscrits
-  temps: 3 minutes 31
+  temps: 3 minutes 42
   etats:
-    pret: "d'accord : la feuille, le certificat et la facture"
-    question: "certificat ou facture à refaire, avec la demi-journée"
-    ecarte: à vérifier avec le formateur, message déjà écrit
+    pret: d'accord
+    question: certificat ou facture à refaire
+    ecarte: à vérifier, message prêt
   # Ce que le système a rendu : les états tels quels, les motifs raccourcis.
   lot:
     - { nom: "Élise Beaucastan, 4 et 5 octobre", etat: pret }
     - { nom: "Marc Cordevant, 4 et 5 octobre", etat: pret }
     - { nom: "Samia Delaunoir, 4 et 5 octobre", etat: pret }
     - { nom: "Paul Hermelin, 4 et 5 octobre", etat: pret }
-    - { nom: "Inès Lourmarel, 4 et 5 octobre", etat: question, motif: "Case vide le mardi après-midi : 10 h 30 signées, 14 h certifiées et facturées." }
+    - { nom: "Inès Lourmarel, 4 et 5 octobre", etat: ecarte, motif: "Case vide le mardi après-midi. Aucun autre écrit ne dit l'absence." }
     - { nom: "Gilles Tavernost, 4 et 5 octobre", etat: pret }
     - { nom: "Nadège Aubertain, 7 et 8 octobre", etat: pret }
     - { nom: "Théo Brugevin, 7 et 8 octobre", etat: pret, motif: "Absent le vendredi matin. Certificat et facture disent bien 10 h 30. Le dédommagement, à part, n'est pas une heure de formation." }
@@ -1095,35 +1027,35 @@ volume:
     - { nom: "Jade Salvertin, 19 et 20 octobre", etat: pret }
     - { nom: "Victor Ancelin, 21 octobre", etat: pret }
     - { nom: "Lina Boisverdel, 21 octobre", etat: pret }
-    - { nom: "Philippe Escandre, 21 octobre", etat: question, motif: "« Non signé » l'après-midi, dans l'émargement en ligne : 3 h 30 signées, 7 h certifiées et facturées." }
+    - { nom: "Philippe Escandre, 21 octobre", etat: ecarte, motif: "« Non signé » l'après-midi, dans l'émargement en ligne. Aucun autre écrit ne dit l'absence." }
     - { nom: "Aïcha Montagnol, 21 octobre", etat: pret }
     - { nom: "Simon Vernhette, 21 octobre", etat: pret }
     - { nom: "Ève Champlaure, 5 novembre", etat: pret }
-    - { nom: "Patrick Domerguin, 5 novembre", etat: pret }
+    - { nom: "Patrick Domerguin, 5 novembre", etat: pret, motif: "Arrivé à 9 h 10 : moins d'un quart d'heure, la demi-journée compte." }
     - { nom: "Mélanie Faureval, 5 novembre", etat: ecarte, motif: "Elle a signé l'après-midi, mais la remarque dit « partie à 15 h, train », deux heures avant la fin." }
     - { nom: "Hugo Lanternier, 5 novembre", etat: pret }
     - { nom: "Sophie Peyrolade, 5 novembre", etat: pret }
     - { nom: "Rémy Tissandrel, 5 novembre", etat: pret }
     - { nom: "Yves Baudrimel, 9 et 10 novembre", etat: pret }
-    - { nom: "Julien Charbonnay, 9 et 10 novembre", etat: question, motif: "Case vide le mercredi matin : 10 h 30 signées, 14 h certifiées et facturées. Les heures des deux Charbonnay semblent interverties." }
-    - { nom: "Maud Charbonnay, 9 et 10 novembre", etat: question, motif: "Elle a signé les quatre demi-journées : 14 h signées, 10 h 30 certifiées et facturées. La case vide est celle de Julien Charbonnay." }
+    - { nom: "Julien Charbonnay, 9 et 10 novembre", etat: ecarte, motif: "Case vide le mercredi matin. La demi-journée a été retirée à Maud Charbonnay, qui a tout signé : inversion possible entre les deux." }
+    - { nom: "Maud Charbonnay, 9 et 10 novembre", etat: question, motif: "Elle a signé les quatre demi-journées : 14 h signées, 10 h 30 certifiées et facturées. Confusion possible avec Julien Charbonnay." }
     - { nom: "Fatima Guérinel, 9 et 10 novembre", etat: pret }
     - { nom: "Jérôme Pradellac, 9 et 10 novembre", etat: pret }
     - { nom: "Lise Rouveray, 9 et 10 novembre", etat: pret }
     - { nom: "Kevin Abadille, 15 et 16 novembre", etat: pret }
-    - { nom: "Irène Courtauvel, 15 et 16 novembre", etat: question, motif: "Case vide le mardi matin. Sur cette feuille, le matin dure 4 h et l'après-midi 3 h : 10 h signées, 10 h 30 certifiées et facturées." }
+    - { nom: "Irène Courtauvel, 15 et 16 novembre", etat: question, motif: "Case vide le mardi matin, déjà retirée, mais pour 3 h 30. Ce matin-là durait 4 h : 10 h signées, 10 h 30 certifiées et facturées." }
     - { nom: "Bruno Delmassot, 15 et 16 novembre", etat: pret, motif: "Inscription annulée le 9 novembre. Rien n'a été certifié ni facturé." }
     - { nom: "Coralie Lavandier, 15 et 16 novembre", etat: pret }
     - { nom: "Idris Massenot, 15 et 16 novembre", etat: pret }
     - { nom: "Ophélie Ségurane, 15 et 16 novembre", etat: pret }
-    - { nom: "Carole Bellavoine, 18 et 19 novembre", etat: ecarte, motif: "Les deux photos montrent la même page, celle du jeudi. Celle du vendredi n'est pas au dossier." }
-    - { nom: "Stéphane Claverant, 18 et 19 novembre", etat: ecarte, motif: "Les deux photos montrent la même page, celle du jeudi. Celle du vendredi n'est pas au dossier." }
-    - { nom: "Myriam Estradel, 18 et 19 novembre", etat: ecarte, motif: "Les deux photos montrent la même page, celle du jeudi. Celle du vendredi n'est pas au dossier." }
-    - { nom: "Loïc Gourvennel, 18 et 19 novembre", etat: ecarte, motif: "Les deux photos montrent la même page, celle du jeudi. Celle du vendredi n'est pas au dossier." }
-    - { nom: "Julie Malestran, 18 et 19 novembre", etat: ecarte, motif: "Les deux photos montrent la même page, celle du jeudi. Celle du vendredi n'est pas au dossier." }
-    - { nom: "Éric Villarmois, 18 et 19 novembre", etat: ecarte, motif: "Les deux photos montrent la même page, celle du jeudi. Celle du vendredi n'est pas au dossier." }
+    - { nom: "Carole Bellavoine, 18 et 19 novembre", etat: ecarte, motif: "Les deux photos montrent la page du jeudi. Celle du vendredi n'est pas au dossier." }
+    - { nom: "Stéphane Claverant, 18 et 19 novembre", etat: ecarte, motif: "Les deux photos montrent la page du jeudi. Celle du vendredi n'est pas au dossier." }
+    - { nom: "Myriam Estradel, 18 et 19 novembre", etat: ecarte, motif: "Les deux photos montrent la page du jeudi. Celle du vendredi n'est pas au dossier." }
+    - { nom: "Loïc Gourvennel, 18 et 19 novembre", etat: ecarte, motif: "Les deux photos montrent la page du jeudi. Celle du vendredi n'est pas au dossier." }
+    - { nom: "Julie Malestran, 18 et 19 novembre", etat: ecarte, motif: "Les deux photos montrent la page du jeudi. Celle du vendredi n'est pas au dossier." }
+    - { nom: "Éric Villarmois, 18 et 19 novembre", etat: ecarte, motif: "Les deux photos montrent la page du jeudi. Celle du vendredi n'est pas au dossier." }
     - { nom: "Sylvain Bartoline, 23 et 24 novembre", etat: pret }
-    - { nom: "Hélène Cantalouve, 23 et 24 novembre", etat: ecarte, motif: "Un trait part de la signature du matin et entre dans la case de l'après-midi. Un trait n'est pas une signature." }
+    - { nom: "Hélène Cantalouve, 23 et 24 novembre", etat: ecarte, motif: "Un trait part de la signature du matin et traverse la case de l'après-midi. Un trait n'est pas une signature." }
     - { nom: "Omar Desgranval, 23 et 24 novembre", etat: question, motif: "Case vide le mercredi après-midi. Le certificat dit bien 10 h 30, la facture dit 14 h." }
     - { nom: "Anita Lefeuvrier, 23 et 24 novembre", etat: pret }
     - { nom: "Vincent Pontcarrel, 23 et 24 novembre", etat: pret }
@@ -1140,11 +1072,11 @@ volume:
     - { nom: "Félix Mirandole, 2 décembre", etat: pret }
     - { nom: "Julie Vasserot, 2 décembre", etat: pret }
     - { nom: "Hervé Blancardel, 6 et 7 décembre", etat: pret }
-    - { nom: "Sara Colombiere, 6 et 7 décembre", etat: pret, motif: "Case vide le mardi après-midi. Déjà corrigé : certificat remplacé le 10 décembre, avoir du 13 décembre." }
+    - { nom: "Sara Colombiere, 6 et 7 décembre", etat: pret, motif: "Case vide le mardi après-midi. Déjà corrigé : certificat remplacé le 10 décembre, et avoir de 155,00 € HT." }
     - { nom: "Michel Ferrandier, 6 et 7 décembre", etat: pret }
     - { nom: "Tina Lachaumel, 6 et 7 décembre", etat: pret }
     - { nom: "Cédric Nouvelon, 6 et 7 décembre", etat: pret }
-    - { nom: "Marina Valentain, 6 et 7 décembre", etat: ecarte, motif: "Le scan de la page du mardi est coupé avant sa ligne." }
+    - { nom: "Marina Valentain, 6 et 7 décembre", etat: ecarte, motif: "Le bas de la page du mardi est coupé au scan. Sa ligne ne se voit pas." }
     - { nom: "Yasmine Armandel, 14 décembre", etat: pret }
     - { nom: "Pierre Bourganel, 14 décembre", etat: pret }
     - { nom: "Carine Duchastel, 14 décembre", etat: question, motif: "Case vide le matin, arrivée à 13 h 30 selon la formatrice : 3 h 30 signées, 7 h certifiées et facturées." }
@@ -1153,53 +1085,42 @@ volume:
     - { nom: "Jean Tousselin, 14 décembre", etat: pret }
   tete:
     titre: Ce qu'un financeur ou l'État peut réclamer, toute l'année.
-    texte: "897,14 € HT facturés en trop, sur six factures. Et 3 655 € HT à vérifier : la feuille ne suffit pas encore."
+    texte: "427,14 € HT facturés en trop, c'est établi. 4 125 € HT à vérifier."
     lignes:
-      - { nom: Inès Lourmarel, texte: "Mardi 5 octobre, après-midi : case vide. 14 heures certifiées et facturées, 10 h 30 signées." }
-      - { nom: Odile Granvellon, texte: "Une autre personne a signé à sa place, les quatre demi-journées. Le certificat est à son nom." }
-      - { nom: Julien Charbonnay, texte: "Case vide un matin. Les heures semblent avoir été retirées à Maud Charbonnay, présente." }
-      - { nom: Irène Courtauvel, texte: "Case vide un mardi. Ce matin-là durait 4 heures, pas 3 h 30 : une demi-heure certifiée en trop." }
-      - { nom: "Les neuf écarts, un par un", texte: "Le certificat à remplacer, l'avoir à établir, le montant.", doc: ecarts }
-      - { nom: Les six du 19 novembre, texte: "La photo du jeudi est arrivée deux fois. Celle du vendredi manque, le message est prêt.", doc: messages-formateurs }
-      - { nom: Trente-huit sessions avant l'audit, texte: "Leurs évaluations, une par une. Vous savez ce qui tient.", doc: sessions }
-      - { nom: Les cinq à ouvrir d'abord, texte: "Vous en auriez ouvert quatre au hasard. Vous savez lesquelles ouvrir.", doc: fragiles }
-      - { nom: Une semaine après les messages, texte: "Sept pièces reçues, quatre tiennent. Cinq relances sont prêtes.", doc: suivi }
-  relecture: "Donné comme sûr et faux : rien. Question posée pour rien : aucune. Une seconde lecture, automatique elle aussi, a tout comparé à un corrigé écrit avant. Les feuilles sont inventées, aucun financeur n'a relu."
-  second:
-    titre: Les évaluations de trente-huit sessions, depuis le dernier audit
-    temps: 10 minutes 37
-    n: 221
-    texte: "Un autre lot, sans voir le corrigé : les évaluations rendues par sept formateurs. Huit sont absentes, trente-deux sont à vérifier avec le formateur. Le classement des sessions et le suivi des réponses ont pris 8 minutes 06 de plus."
-    erreurs:
-      - { nom: "Annie Quillivert, 15 et 16 juin", erreur: "Classée « en ordre » parce qu'une collègue l'a remplacée. Or l'export la dit présente les deux jours : elle devait être « à vérifier »." }
-      - { nom: "Bastien Orsival, au 28 septembre", erreur: "Compté parmi les points à vérifier après l'arrivée des notes de la formatrice. Sa grille manque toujours." }
-  essai: "Les feuilles des treize sessions, en photo ou en scan, les certificats, les factures, la question à poser, et la réponse attendue pour chaque inscrit."
+      - { nom: Omar Desgranval, texte: "Case vide un mercredi après-midi. Certificat juste, facture non : 245,00 € HT de trop." }
+      - { nom: Les six du 19 novembre, texte: "La photo du jeudi est arrivée deux fois. Celle du vendredi manque : 2 940 € HT à vérifier." }
+      - { nom: Odile Granvellon, texte: "Une autre personne a signé à sa place." }
+      - { nom: Les dix-neuf personnes, texte: "Une par une. Et une signature de formateur qui manque.", doc: ecarts }
+      - { nom: Les dix messages, texte: "À valider.", doc: messages-lot }
+  relecture: "Pour Julien Charbonnay, le corrigé dit « à refaire » et admet « à vérifier ». Dans le dossier de juin, cinq erreurs, toutes dans « Ce qui a été fait ». La plus grave : une relance réclame six évaluations, alors qu'aucune feuille ne dit que six stagiaires sont venus."
+  essai: "Feuilles, certificats, factures, et la réponse attendue pour chaque inscrit."
 
 retenir:
   titre: Le vendredi soir, il est encore temps. En septembre, non.
   points:
-    - "Ce contrôle sert à chaque session, pas seulement à l'audit. Un certificat qui dit plus que la feuille signée, c'est une somme que votre financeur ou l'État peut réclamer."
-    - "Un formateur ne rend rien ? Sa facture est posée à côté de ce qui manque. Vous décidez. Sans clause au contrat, retenir son paiement expose à un litige : faites relire une clause pour les prochains."
+    - "Un contrôle de l'État est rare. L'OPCO, lui, s'assure que les formations qu'il paie ont eu lieu, et peut demander les pièces."
+    - "Un formateur ne rend rien ? Sa facture est posée à côté de ce qui manque, et vous décidez."
   logiciel:
     question: "« Mes formateurs font signer sur tablette. »"
-    reponse: "Si tous vos formateurs l'acceptent, faites-le d'abord. Il reste ceux qui envoient un scan ou une photo, et les certificats et les factures à comparer aux signatures. L'essai : donnez à votre outil une feuille photographiée où il manque une signature, avec le certificat de 14 heures. S'il vous donne le nom et la demi-journée, il vous suffit."
+    reponse: "Une tablette règle vos prochaines sessions, pas celles déjà signées sur papier, que l'auditeur peut ouvrir. Restent aussi la photo du formateur extérieur, et la feuille à comparer au certificat, puis à la facture. Donnez ces trois papiers à votre outil, pour cinq sessions. S'il trouve chaque demi-journée facturée sans signature, il vous suffit."
   plus:
     - titre: Et si le système se trompe ?
       points:
-        - Sur de vraies feuilles, il se trompera parfois. Devant l'auditrice, c'est vous qui répondez de votre dossier.
-        - Relisez donc avant elle les personnes à revoir, les messages, et quelques lignes « en ordre » prises au hasard. Chaque ligne cite le fichier et la page.
+        - Sur de vraies feuilles, il se trompera parfois. Relisez les personnes à revoir, les messages, et quelques lignes « en ordre » prises au hasard. Chaque ligne cite le fichier et la page.
         - Il ne trouve que ce qui a été déposé. Une feuille restée dans un cartable n'existe pas pour lui.
         - Rien ne part et rien ne s'écrit sans votre validation. Le fichier est essayé dans votre logiciel pendant les essais, avant le solde.
         - Il ne note, ne classe et ne juge aucun stagiaire. Il ne garantit pas la certification.
+        - Cette tâche ne comprend pas la veille, les compétences des formateurs, les sous-traitants ni les réclamations.
     - titre: Les règles suivies ici
       points:
-        - "Indicateur 11, référentiel en vigueur depuis le 1er novembre 2026, guide de lecture version 10. Un écart retenu, même partiel, est une non-conformité majeure. Parmi ses exemples de preuves, le guide cite les outils d'autoévaluation : une réponse du stagiaire, datée du jour, se montre donc. Ici, votre procédure demandait aussi la grille du formateur."
-        - Arrêté du 6 juin 2019 modifié, sur les audits. Depuis 2023, l'échantillon n'est donné qu'à la réunion d'ouverture. Seuls le dirigeant et les salariés permanents qu'il mandate participent à l'audit.
+        - "Case vide : demander d'abord au stagiaire et au formateur. Sans autre preuve de présence, certificat à remplacer et avoir. Une formation se justifie « par tout élément probant » (code du travail, article R. 6313-3) : une case vide montre un oubli possible, pas une absence."
+        - "Indicateur 11, référentiel en vigueur depuis le 1er novembre 2026, guide de lecture version 10. Un écart retenu, même partiel, est une non-conformité majeure. Le guide cite les outils d'autoévaluation parmi ses exemples de preuves : une réponse du stagiaire, datée du jour, se montre donc. Ici, votre procédure demandait aussi la grille du formateur."
+        - Arrêté du 6 juin 2019 modifié, sur les audits. L'échantillon n'est donné qu'à la réunion d'ouverture. Seuls le dirigeant et les salariés permanents qu'il mandate participent à l'audit.
         - "Une formation non faite, même en partie, se rembourse à celui qui l'a payée (code du travail, article L. 6354-1). Sans document qui prouve qu'elle a eu lieu, elle est regardée comme non faite (article L. 6362-6). Une pièce demandée et non fournie, et l'OPCO ne prend pas la session en charge (article R. 6332-26)."
-        - "L'État contrôle à part de l'audit. Depuis juin 2026, ses agents peuvent partir d'un échantillon pour calculer la somme à rembourser sur l'ensemble (article L. 6361-3)."
-        - "Un cas grave, en 2025 : 2 064 927,48 € à rembourser pour des formations regardées comme non faites, à partir des anomalies entre les justificatifs, et 715 437,31 € de plus pour des documents volontairement inexacts (tribunal administratif de Cergy-Pontoise, 4 février 2025, n° 1902617, première instance)."
+        - "L'État contrôle à part de l'audit, et rarement : 585 contrôles sur l'année 2025, quand 121 708 bilans d'activité lui ont été remis pour la même année (annexe « Formation professionnelle » au projet de loi de finances pour 2027). Depuis juin 2026, ses agents peuvent partir d'un échantillon pour calculer la somme à rembourser (code du travail, article L. 6361-3). Un décret d'application est annoncé."
+        - "Un cas extrême : des feuilles absentes ou sans nom de formateur, de façon systématique. 2 064 927,48 € à rembourser, et 715 437,31 € de plus pour des documents volontairement inexacts (tribunal administratif de Cergy-Pontoise, 4 février 2025, n° 1902617, première instance). Le même organisme a gagné sur deux factures, de 1 250 € et 1 750 € : leurs feuilles étaient signées et portaient le nom et la signature du formateur."
+        - "Dans les mêmes conditions, le jugement ajoute, au point 15, qu'une incohérence sur une partie des heures peut faire douter de toute la facture."
         - "Le modèle officiel du certificat de réalisation est signé par le responsable de l'organisme. Quand une assistante signe, une délégation écrite évite la question."
-        - La date d'un fichier est un indice, une copie peut la changer. La version du modèle est donc regardée aussi.
-  perimetre: "Ce que vous venez de voir est une seule tâche : les preuves de chaque session, contrôlées et comparées, messages prêts. Elle ne comprend pas la veille, les compétences des formateurs, les sous-traitants ni les réclamations."
+  perimetre: "Ce que vous venez de voir est une seule tâche : contrôler et comparer les preuves de chaque session, messages prêts."
 
 appel: Vendredi, 18 h 10. Que manque-t-il au dossier de votre dernière session ?
