@@ -1,0 +1,14 @@
+---
+import { typo } from "../scripts/texte";
+interface Props {
+  texte: string;
+  niveau?: "h1" | "h2";
+  class?: string;
+}
+const { texte, niveau: Balise = "h2", class: classe } = Astro.props;
+const mots = typo(texte).split(" ");
+---
+
+<Balise class:list={["titre", "revele", classe]}>
+  {mots.map((mot, i) => <><span class="mot" style={`--i:${i}`}><span>{mot}</span></span>{i < mots.length - 1 && " "}</>)}
+</Balise>

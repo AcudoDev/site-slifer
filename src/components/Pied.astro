@@ -1,0 +1,102 @@
+---
+import { getCollection, getEntry } from "astro:content";
+import Embleme from "./Embleme.astro";
+import { typo, versSection } from "../scripts/texte";
+interface Props {
+  sections?: string[];
+}
+const { sections = [] } = Astro.props;
+const { menu, metiers: libelles } = (await getEntry("commun", "commun"))!.data;
+const { nom, email } = (await getEntry("entreprise", "entreprise"))!.data;
+const { hero } = (await getEntry("accueil", "accueil"))!.data;
+const metiers = (await getCollection("metiers")).sort((a, b) => a.data.ordre - b.data.ordre);
+---
+
+<footer class="pied" data-theme="sombre" data-univers="pied">
+  <div class="contenu">
+    <div class="colonnes">
+      <div class="maison">
+        <a class="marque" href="/"><Embleme class="embleme" copie /><span>{nom}</span></a>
+        <p>{typo(hero.titre)}</p>
+        <p><a href={`mailto:${email}`}>{email}</a></p>
+      </div>
+      <nav aria-label={libelles.menu}>
+        <p class="legende">{libelles.menu}</p>
+        <ul>{metiers.map((m) => <li><a href={`/${m.id}/`}>{m.data.nom}</a></li>)}</ul>
+      </nav>
+      <nav aria-label="Pied de page">
+        <p class="legende">Le site</p>
+        <ul>
+          {menu.map((m) => <li><a href={versSection(m.lien, sections)}>{m.texte}</a></li>)}
+          <li><a href="/mentions-legales/">Mentions légales</a></li>
+          <li><a href="/confidentialite/">Confidentialité</a></li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+<style>
+  /* Un panneau plein, posé sur la 3D : la page est finie, tous les liens se lisent d'un coup d'œil. */
+  .pied {
+    padding-block: 3rem;
+    background: var(--nuit);
+    border-top: 1px solid var(--filet);
+    border-radius: var(--sans-coupe);
+    font-size: 1rem;
+  }
+  .colonnes {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 2.5rem;
+  }
+  .marque {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 620;
+    font-stretch: 116%;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+  .marque :global(.embleme) {
+    height: 2.1rem;
+    width: auto;
+  }
+  .maison p {
+    margin-top: 0.9rem;
+    color: var(--discret);
+  }
+  .maison p a {
+    color: var(--texte);
+  }
+  .legende {
+    margin-bottom: 0.4rem;
+    color: var(--discret);
+    font-size: var(--t-petit);
+  }
+  li a {
+    display: inline-block;
+    padding-block: 0.3rem;
+    text-decoration-color: transparent;
+    transition: text-decoration-color 0.25s;
+  }
+  li a:hover {
+    text-decoration-color: currentColor;
+  }
+  /* La place du bouton, posé en bas de l'écran sur les pages sans formulaire. */
+  @media (max-width: 56rem) {
+    .pied {
+      padding-bottom: 5.5rem;
+    }
+  }
+  @media (max-width: 48rem) {
+    .colonnes {
+      grid-template-columns: 1.15fr 1fr;
+      gap: 2rem 1.5rem;
+    }
+    .maison {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

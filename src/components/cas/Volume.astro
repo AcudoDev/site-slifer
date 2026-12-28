@@ -1,0 +1,359 @@
+---
+/*
+  Le même travail sur tout un lot : un rang de dossiers debout, ceux qui attendent une réponse dépassent du rang. Les nombres viennent
+  de la liste elle-même, erreurs de lecture comprises. Le rang est une image : la liste écrite juste après dit la même chose.
+*/
+import { getEntry, type CollectionEntry } from "astro:content";
+import { statSync } from "node:fs";
+import Titre from "../Titre.astro";
+import Erreurs from "./Erreurs.astro";
+import { compterLot } from "../../scripts/lot";
+import { typo } from "../../scripts/texte";
+interface Props {
+  cas: string;
+  volume: NonNullable<CollectionEntry<"cas">["data"]["volume"]>;
+}
+const { cas, volume } = Astro.props;
+const { volume: mots } = (await getEntry("commun", "commun"))!.data.cas;
+const { lot, unite, tete, second } = volume;
+const n = lot.length;
+const dire = (t: string, { duree = volume.temps, e = 0, sur = n, mot = unite } = {}) =>
+  typo(t.replace("{n}", String(sur)).replace("{unite}", mot).replace("{duree}", duree).replace("{e}", String(e)));
+const { nombres, nommer } = compterLot(volume);
+const comptes = (["pret", "question", "ecarte"] as const).map((e) => ({ e, mot: nommer(e), n: nombres[e]! })).filter((c) => c.n && c.mot);
+const bilan = (e: number, sur = n, mot = unite) => dire(e === 0 ? mots.aucune : e === 1 ? mots.une : mots.plusieurs, { e, sur, mot });
+/* D'abord ce qui était donné comme prêt et qui ne l'était pas. */
+const erreurs = lot
+  .filter((l) => l.erreur)
+  .sort((a, b) => Number(b.etat === "pret") - Number(a.etat === "pret"))
+  .map((l) => ({ nom: l.nom, erreur: l.erreur! }));
+/* Tout le lot reste sur la page, rangé par état. Ce qui attend le visiteur s'ouvre tout seul s'il n'est pas déjà dit plus haut. */
+const listes = (["question", "ecarte"] as const)
+  .map((e) => ({ titre: nommer(e), lignes: lot.filter((l) => l.etat === e && (e === "question" || l.motif)), ouvert: e === "question" && !tete }))
+  .filter((l) => l.lignes.length);
+/** Le reste : ce que la page n'a pas encore nommé. */
+const prets = lot.filter((l) => !listes.some((g) => g.lignes.includes(l)));
+/** Des rangées de même longueur : jamais deux dossiers seuls sur la dernière. */
+const parRangee = (max: number) => Math.ceil(n / Math.ceil(n / max));
+/** Le lot à télécharger. Annoncé sans son fichier, la construction s'arrête. */
+const lotEntier = volume.essai ? `cas/${cas}/essai.zip` : undefined;
+const poids = lotEntier && `${(statSync(`public/${lotEntier}`).size / 1e6).toFixed(1).replace(".", ",")} Mo`;
+/* Un nombre s'élargit avec la quantité : c'est l'effet de signature de la police. */
+const largeur = (k: number) => Math.round(75 + 50 * Math.min(1, k / n));
+---
+
+<section id="volume" class="section" data-theme="clair" data-univers="cas_dos">
+  <div class="contenu aeree">
+    <Titre texte={volume.titre} />
+    <p class="chapo suit">{typo(volume.texte)}</p>
+    <div class:list={["rang revele", { serre: n > 84 }]} aria-hidden="true" style={`--n:${n};--large:${parRangee(84)};--etroit:${parRangee(30)}`}>
+      {lot.map((l, i) => <i class:list={[l.etat, { faux: l.erreur }]} style={`--i:${i}`} />)}
+    </div>
+    <dl class="comptes">
+      {
+        comptes.map((c) => (
+          <div class:list={["suit", c.e]}>
+            <dt>{typo(c.mot)}</dt>
+            <dd style={`font-stretch:${largeur(c.n)}%`}>{c.n}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <p class="temps suit">{dire(mots.temps)}</p>
+    {
+      tete && (
+        <div class="tete">
+          <div>
+            <h3>{typo(tete.titre)}</h3>
+            {tete.texte && <p>{typo(tete.texte)}</p>}
+          </div>
+          <ul>
+            {tete.lignes.map((l) => (
+              <li class="suit">
+                <b>{l.doc ? <a href={`#doc-${l.doc}`} data-ouvrir>{typo(l.nom)}</a> : typo(l.nom)}</b>
+                <span>{typo(l.texte)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+    <div class="detail">
+      <div>
+        {
+          listes.map((g) => (
+            <details open={g.ouvert}>
+              <summary>
+                {typo(g.titre)} ({g.lignes.length})
+              </summary>
+              <ul>
+                {g.lignes.map((l) => (
+                  <li>
+                    <b>{typo(l.nom)}</b>
+                    <span>{typo(l.motif)}</span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ))
+        }
+        <details class="tout">
+          <summary>
+            {typo(nommer("pret"))} ({prets.length})
+          </summary>
+          <ol>
+            {prets.map((l) => (
+              <li>
+                <b>{typo(l.nom)}</b>
+                {(l.motif || l.etat !== "pret") && <span>{typo(l.motif || nommer(l.etat))}</span>}
+              </li>
+            ))}
+          </ol>
+        </details>
+        <p><a class="fichier" href="liste.csv" download>{typo(mots.liste)}</a></p>
+      </div>
+      <div class="relecture">
+        <h3>{typo(mots.relecture)}</h3>
+        <p class="bilan">{bilan(erreurs.length)}</p>
+        <Erreurs liste={erreurs.slice(0, 2)} />
+        {
+          erreurs.length > 2 && (
+            <details class="autres">
+              <summary>{typo(erreurs.length === 3 ? mots.autre_erreur : mots.autres_erreurs.replace("{n}", String(erreurs.length - 2)))}</summary>
+              <Erreurs liste={erreurs.slice(2)} />
+            </details>
+          )
+        }
+        <p class="dit">{typo(volume.relecture)}</p>
+        {
+          second && (
+            <details class="second">
+              <summary>
+                <span>
+                  {typo(second.titre)}
+                  <span class="combien">{bilan(second.erreurs.length, second.n, second.unite)}</span>
+                </span>
+              </summary>
+              <Erreurs liste={second.erreurs} />
+              <p class="dit">{typo(second.texte)}</p>
+              <p class="dit">{dire(mots.temps, { duree: second.temps, sur: second.n, mot: second.unite })}</p>
+            </details>
+          )
+        }
+        {
+          volume.essai && (
+            <div class="essai">
+              <h3>{typo(mots.essai)}</h3>
+              <p class="dit">{typo(volume.essai)}</p>
+              <p><a class="fichier" href={`/${lotEntier}`} download={`${cas}.zip`}>{typo(mots.essai_lien.replace("{poids}", poids!))}</a></p>
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .chapo {
+    margin-top: 1.2rem;
+  }
+  /* Des dossiers vus par la tranche, onglet en haut. Ce qui attend le visiteur dépasse et porte le cyan. */
+  .rang {
+    display: grid;
+    grid-template-columns: repeat(var(--large), minmax(0, 1fr));
+    gap: 2.6rem clamp(1px, 0.25vw, 4px);
+    margin-top: clamp(4.5rem, 11vh, 6.5rem);
+    border-bottom: 1px solid var(--filet);
+  }
+  .rang i {
+    position: relative;
+    height: clamp(4.5rem, 12vh, 7rem);
+    background: linear-gradient(90deg, #fff, #dfe5e8);
+    border: 1px solid color-mix(in srgb, var(--texte) 22%, transparent);
+    border-bottom: 0;
+    transition:
+      translate 0.8s var(--pose) calc(var(--i) * 900ms / var(--n) + 0.5s),
+      background-color 0.4s ease;
+  }
+  .serre i {
+    height: 3.6rem;
+  }
+  .rang i::before {
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    left: -1px;
+    width: 62%;
+    height: 0.5rem;
+    background: inherit;
+    border: inherit;
+  }
+  .rang .question {
+    translate: 0 -1.6rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--texte) 22%, transparent);
+  }
+  .rang .question::before {
+    background: var(--cyan);
+  }
+  .rang .ecarte {
+    background: none;
+    border-style: dashed;
+  }
+  :global(.anime) .rang:not(:global(.vu)) .question {
+    translate: 0 0;
+  }
+  .comptes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem clamp(2.5rem, 7vw, 6rem);
+    margin-top: 2rem;
+  }
+  .comptes > div {
+    display: flex;
+    flex-direction: column-reverse;
+    max-width: 17rem;
+  }
+  dd {
+    font-size: clamp(3.25rem, 2rem + 4.6vw, 6rem);
+    font-weight: 560;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  dt {
+    margin-top: 0.5rem;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+  .temps {
+    margin-top: 1.6rem;
+    color: var(--discret);
+  }
+  .detail {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 2.5rem clamp(2.5rem, 6vw, 5rem);
+    align-items: start;
+    margin-top: clamp(2.5rem, 7vh, 4rem);
+  }
+  h3 {
+    padding-bottom: 0.9rem;
+    font-size: var(--t-grand);
+    font-weight: 580;
+    line-height: 1.25;
+  }
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 0.15rem 1.5rem;
+    padding-block: 0.75rem;
+    border-top: 1px solid var(--filet);
+  }
+  li b {
+    font-weight: 560;
+  }
+  li span,
+  .dit,
+  .tete p {
+    color: var(--discret);
+    text-wrap: pretty;
+  }
+  .bilan {
+    padding-bottom: 1rem;
+    font-size: var(--t-grand);
+    line-height: 1.35;
+  }
+  .dit {
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--filet);
+  }
+  .dit + .dit {
+    border-top: 0;
+  }
+  .second {
+    margin-top: 1rem;
+  }
+  .combien {
+    display: block;
+    color: var(--discret);
+    font-weight: 400;
+  }
+  /* Le meilleur du lot : le titre à gauche, ce qui s'ouvre à droite. */
+  .tete {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 1.5rem clamp(2.5rem, 6vw, 5rem);
+    align-items: start;
+    margin-top: clamp(2.5rem, 7vh, 4rem);
+  }
+  .tete a {
+    font-weight: 600;
+  }
+  .essai {
+    margin-top: clamp(2rem, 5vh, 3rem);
+  }
+  .fichier {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-top: 0.8rem;
+  }
+  details {
+    border-block: 1px solid var(--filet);
+  }
+  details + details {
+    border-top: 0;
+  }
+  .tout ol {
+    padding-bottom: 1.2rem;
+  }
+  .tout li {
+    padding-block: 0.45rem;
+    border-top: 0;
+    font-size: 0.9375rem;
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    min-height: 3.25rem;
+    padding-block: 0.5rem;
+    font-weight: 560;
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: "";
+    flex: none;
+    width: 0.6rem;
+    height: 0.6rem;
+    margin: 0 0.3rem 0 auto;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    rotate: 45deg;
+    transition: rotate 0.4s var(--pose);
+  }
+  [open] > summary::after {
+    rotate: 225deg;
+  }
+  @media (max-width: 52rem) {
+    .rang {
+      grid-template-columns: repeat(var(--etroit), minmax(0, 1fr));
+    }
+    .rang i {
+      height: 4rem;
+    }
+    .detail,
+    .tete {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 30rem) {
+    li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

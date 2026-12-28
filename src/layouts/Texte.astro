@@ -1,0 +1,44 @@
+---
+import { getEntry, render } from "astro:content";
+import Page from "./Page.astro";
+interface Props {
+  page: string;
+}
+const entree = (await getEntry("pages", Astro.props.page))!;
+const { Content } = await render(entree);
+---
+
+<Page titre={`${entree.data.titre}, Slifer Solutions`} description={entree.data.description} sansUnivers>
+  <article class="section" data-theme="clair">
+    <div class="contenu">
+      <h1 class="titre">{entree.data.titre}</h1>
+      <div class="prose"><Content /></div>
+    </div>
+  </article>
+</Page>
+
+<style>
+  article {
+    padding-block: 10rem 6rem;
+    background: var(--fond);
+  }
+  .prose {
+    max-width: 44rem;
+    margin-top: 2.5rem;
+  }
+  .prose :global(h2) {
+    margin-top: 2.75rem;
+    font-size: var(--t-grand);
+    font-weight: 580;
+    font-stretch: 104%;
+  }
+  .prose :global(p),
+  .prose :global(ul) {
+    margin-top: 0.9rem;
+  }
+  .prose :global(li) {
+    padding-block: 0.2rem;
+    padding-left: 1.5rem;
+    background: linear-gradient(var(--texte), var(--texte)) 0 calc(0.2rem + 0.75em) / 0.75rem 1.5px no-repeat;
+  }
+</style>

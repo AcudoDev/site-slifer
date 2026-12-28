@@ -1,0 +1,461 @@
+---
+/*
+  Les trente-deux réponses. Une feuille par paiement, à plat, sur quatre colonnes. Au-dessus, une rangée pour la liste et pour ce qui
+  n'a pas de ligne. Les fichiers arrivent en tas, puis chacun glisse sur son paiement : le script ne change que des classes (data-classes).
+*/
+import type { CollectionEntry } from "astro:content";
+import { classesA } from "../../scripts/postes";
+interface Props {
+  cas: CollectionEntry<"cas">["data"];
+  /** Le relevé une fois la réponse du mardi arrivée. Elle referme les lignes de `mardi`, les autres restent ouvertes. */
+  arrive?: boolean;
+}
+interface Ligne {
+  n: number;
+  banque: string;
+  mot: string;
+  montant: string;
+  /** Rang du fichier posé sur la ligne. Sans fichier, `par` dit où le client en a parlé : son e-mail, son message vocal ou un autre fichier.
+      `seuil` : il n'en a rien dit, mais le montant est sous le seuil du cabinet, la ligne est classée sans question. */
+  piece?: number;
+  par?: "mail" | "vocal" | "seuil" | number;
+  des: number;
+  perso?: boolean;
+  ouverte?: boolean;
+}
+interface Donnees {
+  lignes: Ligne[];
+  mardi: number[];
+  attente: number[];
+  cote: number[];
+  seconds: { piece: number; n: number }[];
+  liste: string;
+  fichiers: string;
+  ouvrir: string;
+  sans_piece: string;
+  sous_seuil: string;
+  reste: string;
+}
+const { cas, arrive = false } = Astro.props;
+const d = cas.poste as unknown as Donnees;
+const COLONNES = 4;
+const fin = cas.etapes.length - 1;
+/** Étape où les paiements apparaissent et où les fichiers quittent le tas. */
+const POSE = 2;
+const zone = (k: number, haut = 0) => `${Math.floor(k / COLONNES) + 1 + haut} / ${(k % COLONNES) + 1}`;
+
+/** Un fichier : sa place dans le tas, celle où il attend, celle où il finit. */
+const fichiers = cas.pieces.map((p, i) => {
+  const rang = i + 1;
+  const second = d.seconds.find((s) => s.piece === rang);
+  const ligne = d.lignes.find((l) => l.piece === rang || l.n === second?.n);
+  const attend = d.attente.indexOf(rang) + 1;
+  const des = ligne ? (attend ? ligne.des : POSE) : 0;
+  const regles = [
+    ligne ? `pose:${des}` : `cote:${POSE}`,
+    attend ? `attend:${POSE}-${des - 1}` : "",
+    ligne && ligne.des > POSE ? `vu:${ligne.des}-${ligne.des}` : "",
+    ligne && !attend && ligne.des > POSE ? `doux:${POSE}-${ligne.des - 1}` : "",
+    /* Le message vocal se relit quand ses lignes trouvent leur explication. */
+    d.lignes.some((l) => l.par === "vocal") && rang === d.cote[1] ? `vu:${d.lignes.find((l) => l.par === "vocal")!.des}-${d.lignes.find((l) => l.par === "vocal")!.des}` : "",
+    !ligne && rang !== 1 ? `gris:${POSE}` : "",
+    ligne?.ouverte ? `reste:${fin}` : "",
+  ].join(" ");
+  const places = [
+    `--tas:${zone(i)}`,
+    ligne ? `--fin:${zone(ligne.n - 1, 2)}` : `--fin:${zone(d.cote.indexOf(rang))}`,
+    attend ? `--attend:${zone(attend)}` : "",
+    `--i:${i}`,
+  ].join(";");
+  return { p, rang, ligne, second: !!second, regles, places };
+});
+const lien = (l: Ligne) => (l.par === "mail" ? "#messages" : l.par === "vocal" ? `#piece-${d.cote[1]}` : typeof l.par === "number" ? `#piece-${l.par}` : "#piece-1");
+const reglesLigne = (l: Ligne) =>
+  [
+    l.piece ? `couverte:${l.des}` : l.ouverte ? "" : `dite:${l.des}`,
+    l.perso ? `perso:${l.des} vu:${l.des}-${l.des}` : "",
+    typeof l.par === "number" ? `vu:${l.des}-${l.des}` : "",
+    l.ouverte && !l.piece ? `nommee:${l.des} reste:${fin}` : "",
+  ].join(" ");
+/** Le mardi, cette ligne trouve sa réponse. */
+const refermee = (l?: Ligne) => arrive && !!l && d.mardi.includes(l.n);
+---
+
+<div class:list={["passerelle", classesA(`vrac:0-1 lus:1 lecture:1-1`, fin), { arrive }]} data-poste data-classes="vrac:0-1 lus:1 lecture:1-1">
+  <ul aria-label={d.fichiers}>
+    {
+      fichiers.map(({ p, rang, ligne, second, regles, places }) =>
+        refermee(ligne) ? null : (
+          <li class:list={[classesA(regles, fin), { second }]} style={places} data-classes={regles} data-bouge>
+            <a class="piece" href={`#piece-${rang}`} data-ouvrir>
+              <span class="visuellement-cache">{d.ouvrir} </span>
+              <span class="brut">{p.fichier}</span>
+              {ligne && <span class="n">{ligne.n}</span>}
+              <b class="nom">
+                <span class="seul">{p.case!.nom}</span>
+                {ligne && <span class="range">{ligne.mot}</span>}
+              </b>
+              <span class="montant">
+                <span class="seul">{p.case!.detail}</span>
+                {ligne && <span class="range">{ligne.montant}</span>}
+              </span>
+            </a>
+          </li>
+        ),
+      )
+    }
+  </ul>
+  <ol class="lignes" aria-label={d.liste}>
+    {
+      d.lignes.map((l) => (
+        <li class:list={[classesA(reglesLigne(l), fin), { attendue: refermee(l) }]} style={`--fin:${zone(l.n - 1, 2)}`} data-classes={reglesLigne(l)}>
+          {refermee(l) ? (
+            <a class="piece" href="#piece-arrivee" data-ouvrir data-arrivant={l.n === d.mardi[0] ? "" : undefined}>
+              <span class="n">{l.n}</span>
+              <b class="nom">{l.mot}</b>
+              <span class="montant">{l.montant}</span>
+            </a>
+          ) : l.piece ? (
+            <span class="ligne">
+              <span class="n">{l.n}</span>
+              <span class="banque">{l.banque}</span>
+              <span class="montant">{l.montant}</span>
+            </span>
+          ) : (
+            <a class="ligne" href={lien(l)} data-ouvrir>
+              <span class="n">{l.n}</span>
+              <span class="banque">{l.banque}</span>
+              <b class="nom">{l.mot}</b>
+              <span class="montant">{l.montant}</span>
+              <span class="visuellement-cache">{l.ouverte ? d.reste : l.par === "seuil" ? d.sous_seuil : d.sans_piece}</span>
+            </a>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<style>
+  .passerelle {
+    --pas: 0.25rem;
+    --h: clamp(1.62rem, 3.5svh, 1.97rem);
+    display: grid;
+    container-type: inline-size;
+  }
+  ul,
+  ol {
+    grid-area: 1 / 1;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    /* La rangée du haut, un intervalle, puis les huit rangées de paiements. */
+    grid-template-rows: var(--h) 0 repeat(8, var(--h));
+    gap: var(--pas);
+  }
+  /* Le tas : sept rangs plus hauts, dans la même place. */
+  .vrac ul {
+    grid-template-rows: repeat(7, minmax(0, 1fr));
+    height: calc(9 * var(--h) + 9 * var(--pas));
+  }
+  ul {
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+  }
+  ul > li {
+    pointer-events: auto;
+  }
+  li {
+    grid-area: var(--fin);
+    min-width: 0;
+  }
+  li.attend {
+    grid-area: var(--attend);
+    z-index: 2;
+  }
+  .vrac li {
+    grid-area: var(--tas);
+  }
+  .vrac .lignes {
+    visibility: hidden;
+  }
+
+  /* Une feuille posée à plat, avec son bord. */
+  .piece,
+  .ligne {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    height: 100%;
+    padding: 0 0.6rem;
+    overflow: hidden;
+    font-size: 0.9375rem;
+    line-height: 1.15;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color 0.6s ease,
+      color 0.4s ease,
+      rotate 0.7s var(--pose),
+      translate 0.5s var(--pose);
+  }
+  .piece {
+    background: var(--nuit-texte);
+    color: var(--nuit);
+  }
+  .piece::before,
+  .ligne::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0.2rem;
+    transition: background-color 0.35s ease;
+  }
+  .piece::before {
+    background: #b3c0c8;
+  }
+  .n {
+    flex: none;
+    min-width: 1.15rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .nom {
+    font-weight: 560;
+  }
+  .montant {
+    margin-left: auto;
+    color: #43525a;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Un paiement sans réponse : le libellé de la banque, sur la feuille vide. */
+  .ligne {
+    background: #161d22;
+    color: #aebac1;
+  }
+  .ligne .montant {
+    color: inherit;
+  }
+  .banque {
+    font-size: 0.875rem;
+    font-stretch: 84%;
+  }
+  .ligne .nom {
+    display: none;
+  }
+  .dite .banque,
+  .nommee .banque {
+    display: none;
+  }
+  .dite .nom,
+  .nommee .nom {
+    display: inline;
+  }
+  /* La pièce est posée dessus : le libellé de la banque s'efface une fois recouvert. */
+  .couverte .ligne {
+    visibility: hidden;
+    transition: visibility 0s 0.75s;
+  }
+  /* Dit par le client, sans pièce : une feuille plus grise. Dit personnel : elle quitte le blanc de l'entreprise. */
+  .dite .ligne {
+    background: #b9c4ca;
+    color: var(--nuit);
+  }
+  .perso .ligne,
+  .gris .piece {
+    background: #39454d;
+    color: var(--nuit-texte);
+  }
+  .gris .montant {
+    color: #c0cbd1;
+  }
+  .gris .piece::before {
+    background: #5d6a74;
+  }
+  .doux .piece {
+    background: #8d9aa2;
+  }
+  .doux .montant {
+    color: inherit;
+  }
+
+  /* Avant la lecture, un fichier n'a que son nom d'origine. */
+  .brut {
+    display: none;
+  }
+  .passerelle:not(.lus) .brut {
+    display: block;
+    color: #28343b;
+    font-stretch: 84%;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  .passerelle:not(.lus) .piece :is(.nom, .montant) {
+    display: none;
+  }
+  .range,
+  .piece .n,
+  .pose .seul {
+    display: none;
+  }
+  .pose .n,
+  .pose .range,
+  .attendue .n {
+    display: inline;
+  }
+  .vrac li:nth-child(3n) .piece {
+    rotate: -1.4deg;
+    translate: 0 3px;
+  }
+  .vrac li:nth-child(4n + 5) .piece {
+    rotate: 1.1deg;
+  }
+  .vrac li:nth-child(5n + 2) .piece {
+    rotate: -0.7deg;
+    translate: 2px -2px;
+  }
+  /* Deux fichiers pour un même paiement : le second reste dessous. */
+  .second.pose {
+    z-index: -1;
+  }
+  .second.pose .piece {
+    translate: 3px 3px;
+  }
+
+  /* Le système lit : les bords s'allument l'un après l'autre. */
+  .lecture .piece::before,
+  .vu :is(.piece, .ligne)::before {
+    background: var(--cyan);
+  }
+  .lecture .piece::before {
+    transition-delay: calc(var(--i) * 32ms);
+  }
+  .vu :is(.piece, .ligne)::before {
+    width: 0.35rem;
+  }
+  /* Les lignes encore ouvertes : le seul cyan du relevé à ce moment-là. */
+  .reste :is(.piece, .ligne) {
+    background: var(--nuit);
+    color: var(--accent);
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  .reste .montant {
+    color: var(--texte);
+  }
+  .reste :is(.piece, .ligne)::before {
+    background: none;
+  }
+  @media (hover: hover) {
+    a:is(.piece, .ligne):hover {
+      translate: 0 -2px;
+    }
+  }
+  a:is(.piece, .ligne):focus-visible {
+    outline: 3px solid var(--texte);
+    outline-offset: 2px;
+  }
+
+  /* Le mardi, dans le hall clair : les feuilles de sa réponse se posent. Ce qui n'en a pas reste ouvert. */
+  .arrive .piece {
+    background: #fff;
+  }
+  .arrive .ligne {
+    background: #dde4e7;
+    color: var(--jour-texte);
+  }
+  .arrive :is(.gris .piece, .perso .ligne) {
+    background: #c6d0d5;
+    color: var(--jour-texte);
+  }
+  .arrive .montant {
+    color: var(--jour-discret);
+  }
+  .arrive :is(.gris, .perso) .montant {
+    color: inherit;
+  }
+  .arrive .attendue .piece {
+    background: var(--jour-texte);
+    color: #fff;
+    outline: 0;
+  }
+  .arrive .attendue .piece::before {
+    background: var(--cyan);
+  }
+  .arrive .attendue .montant {
+    color: #d6dee2;
+  }
+  .arrive .reste:not(.attendue) :is(.piece, .ligne) {
+    background: var(--jour);
+    color: var(--accent);
+  }
+  .arrive .reste:not(.attendue) .montant {
+    color: inherit;
+  }
+  :global(.anime) .arrive:not(.rempli) .attendue {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  :global(.anime) .arrive:not(.rempli) .attendue .piece {
+    visibility: hidden;
+  }
+
+  /* Petit écran d'ordinateur : le nom et le montant se resserrent pour tenir ensemble. */
+  @container (min-width: 40.01rem) and (max-width: 47rem) {
+    .piece,
+    .ligne {
+      gap: 0.3rem;
+      padding: 0 0.4rem 0 0.5rem;
+      font-size: 0.875rem;
+      font-stretch: 80%;
+    }
+    .n {
+      min-width: 0.95rem;
+    }
+    .banque {
+      font-stretch: 76%;
+    }
+  }
+  /* Poste étroit : le montant se lit en ouvrant la ligne. */
+  @container (max-width: 40rem) {
+    .montant {
+      display: none;
+    }
+  }
+  @media (max-width: 52rem) {
+    .passerelle {
+      --pas: 0.2rem;
+      --h: clamp(1.5rem, 4.34svh, 2.33rem);
+    }
+    .piece,
+    .ligne {
+      gap: 0.2rem;
+      padding: 0 0.15rem 0 0.35rem;
+      font-size: 0.8125rem;
+      font-stretch: 78%;
+    }
+    .n {
+      min-width: 0.9rem;
+    }
+    .banque {
+      display: none;
+    }
+    .passerelle:not(.lus) .brut {
+      font-stretch: 76%;
+      line-height: 1.1;
+    }
+  }
+  @media (max-width: 21rem) {
+    .piece,
+    .ligne {
+      padding-left: 0.3rem;
+      font-size: 0.75rem;
+      font-stretch: 75%;
+    }
+    .n {
+      min-width: 0.8rem;
+    }
+  }
+</style>

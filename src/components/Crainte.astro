@@ -1,0 +1,66 @@
+---
+/* La crainte du métier, puis les quatre engagements en un mot chacun. Fond noir plein : c'est la face de la décision humaine. */
+import { getEntry } from "astro:content";
+import Titre from "./Titre.astro";
+import { typo } from "../scripts/texte";
+interface Props {
+  crainte: { titre: string; texte: string };
+}
+const { crainte } = Astro.props;
+const { engagements } = (await getEntry("commun", "commun"))!.data;
+---
+
+<section id="engagements" class="section crainte" data-theme="sombre" data-univers="jour_2">
+  <div class="contenu aeree">
+    <Titre texte={crainte.titre} />
+    <p class="chapo suit">{typo(crainte.texte)}</p>
+    <ul>
+      {engagements.liste.map((e, i) => <li class="suit" style={`--retard:${i * 90}ms`}>{typo(e.titre)}</li>)}
+    </ul>
+    <a class="suit" href="/methode-et-prix/#engagements">{typo(engagements.lien)}</a>
+  </div>
+</section>
+
+<style>
+  .crainte {
+    background: var(--nuit);
+    border-radius: var(--sans-coupe);
+  }
+  .crainte :global(.titre) {
+    max-width: 17em;
+  }
+  .chapo {
+    margin-top: 1.4rem;
+  }
+  ul {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem clamp(1.5rem, 3vw, 2.75rem);
+    margin-top: clamp(3rem, 9vh, 5.5rem);
+  }
+  li {
+    font-size: var(--t-grand);
+    font-weight: 560;
+    font-stretch: 104%;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-top: 1.6rem;
+    font-weight: 540;
+  }
+  @media (max-width: 68rem) {
+    ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 40rem) {
+    ul {
+      grid-template-columns: minmax(0, 1fr);
+      margin-top: 2.25rem;
+    }
+  }
+</style>

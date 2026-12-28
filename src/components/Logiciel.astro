@@ -1,0 +1,90 @@
+---
+/* « J'ai déjà un logiciel » : ce qu'il fait déjà, puis ce qu'il laisse à l'équipe. Aucun nom de produit. */
+import { getEntry, type CollectionEntry } from "astro:content";
+import Titre from "./Titre.astro";
+import { typo } from "../scripts/texte";
+interface Props {
+  logiciel: CollectionEntry<"metiers">["data"]["logiciel"];
+}
+const { logiciel } = Astro.props;
+const { logiciel: mots } = (await getEntry("commun", "commun"))!.data;
+---
+
+<section id="logiciel" class="section" data-theme="clair" data-univers="jour_2">
+  <div class="contenu aeree">
+    <Titre texte={logiciel.titre} />
+    <p class="chapo suit">{typo(logiciel.texte)}</p>
+    <ul>
+      {
+        logiciel.lignes.map((l) => (
+          <li class="suit">
+            <p class="lui">
+              <span>{typo(mots.lui)}</span>
+              {typo(l.lui)}
+            </p>
+            <p class="nous">
+              <span>{typo(mots.nous)}</span>
+              {typo(l.nous)}
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="date suit">{typo(mots.date)}</p>
+    <p class="suffit suit">{typo(logiciel.suffit)}</p>
+  </div>
+</section>
+
+<style>
+  .chapo {
+    margin-top: 1.3rem;
+  }
+  ul {
+    margin-top: clamp(2.5rem, 7vh, 4.5rem);
+    border-bottom: 1px solid var(--filet);
+  }
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 0.9rem clamp(2rem, 5vw, 4.5rem);
+    align-items: baseline;
+    padding-block: 1.6rem;
+    border-top: 1px solid var(--filet);
+  }
+  span {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: var(--discret);
+    font-size: 1rem;
+    font-weight: 400;
+    font-stretch: 100%;
+    letter-spacing: 0;
+  }
+  .lui {
+    text-wrap: pretty;
+  }
+  .nous {
+    font-size: clamp(1.35rem, 1.05rem + 1vw, 1.9rem);
+    font-weight: 540;
+    line-height: 1.2;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+  .suffit {
+    max-width: 38em;
+    margin-top: 1.5rem;
+    font-weight: 560;
+    text-wrap: pretty;
+  }
+  .date {
+    max-width: 46em;
+    margin-top: 1.4rem;
+    font-size: var(--t-petit);
+    color: var(--discret);
+  }
+  @media (max-width: 52rem) {
+    li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -1,0 +1,508 @@
+---
+/*
+  Qui paie quoi. Six dossiers au milieu, deux sorties : le financeur à gauche, l'entreprise à droite. Les brouillons sont en creux.
+  Les accords lus, trois dossiers deviennent blancs tels quels, une facture traverse, une se partage, et la dernière laisse 294,00 € sans payeur.
+*/
+import type { CollectionEntry } from "astro:content";
+import { classesA } from "../../scripts/postes";
+import { typo } from "../../scripts/texte";
+interface Props {
+  cas: CollectionEntry<"cas">["data"];
+  /** Les six dossiers une fois la réponse de la stagiaire arrivée. */
+  arrive?: boolean;
+}
+interface Part {
+  montant: string;
+  payeur: string;
+  mini?: string;
+  delai?: string;
+  /** Ce que disait le brouillon, là où il se trompe. */
+  avant?: { montant?: string; payeur?: string };
+  /** Étape où le brouillon est corrigé, ou reconnu juste. */
+  corrige?: number;
+  /** Étape où cette part quitte la gauche. Sans elle, le brouillon l'avait déjà mise à sa place. */
+  vient?: number;
+  /** Étape où cette part se détache de l'autre. */
+  de?: number;
+  /** Elle attend la décision. */
+  retenu?: boolean;
+  fourche?: boolean;
+}
+interface Dossier {
+  qui: string;
+  /** Son accord tombe : la date se lit en gras. */
+  presse?: boolean;
+  pieces: number[];
+  gauche?: Part;
+  droite?: Part;
+}
+const { cas, arrive = false } = Astro.props;
+const { recus, gauche, droite, milieu, accord, totaux, totaux_fin, dossiers, lues, reponse } = cas.poste as Record<"recus" | "gauche" | "droite" | "milieu" | "accord", string> & {
+  totaux: [string, string];
+  /** Les mêmes, une fois la réponse arrivée. */
+  totaux_fin: [string, string];
+  dossiers: Dossier[];
+  lues: string[];
+  reponse: { montant: string; payeur: string };
+};
+const fin = cas.etapes.length - 1;
+const sommes = arrive ? totaux_fin : totaux;
+const REGLES = `vrac:0-0 range:1 delais:4-4 fini:${fin}`;
+const COTES = ["gauche", "droite"] as const;
+/** Une part en creux est un brouillon. Elle devient blanche à l'étape où il est corrigé, ou reconnu juste. */
+const regle = (p: Part, cote: (typeof COTES)[number]) => {
+  const corrige = p.corrige ?? 2;
+  return [
+    p.de ? `vu:${p.de}` : `vu:1 brouillon:1-${corrige - 1}`,
+    cote === "droite" ? `traverse:${p.de ?? p.vient ?? 1}` : "",
+    p.retenu ? `retenu:${corrige}` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+};
+/** En vrac, les fichiers sont mêlés : cinq par rang, trois sur téléphone. */
+const vrac = (i: number) => {
+  const k = (i * 5 + 3) % cas.pieces.length;
+  return `--vr:${Math.floor(k / 5) + 1};--vc:${(k % 5) + 1};--vrt:${Math.floor(k / 3) + 1};--vct:${(k % 3) + 1}`;
+};
+---
+
+<div class:list={["voies", arrive ? "arrive range" : classesA(REGLES, fin)]} data-poste data-classes={arrive ? undefined : REGLES}>
+  <p class="tetes">
+    <span class="gauche">{gauche} <b>{typo(sommes[0])}</b></span>
+    <span class="milieu">{milieu}</span>
+    <span class="droite">{droite} <b>{typo(sommes[1])}</b></span>
+  </p>
+  <ol class="dossiers" aria-label={recus}>
+    {
+      dossiers.map((d) => (
+        <li class:list={["dossier", { presse: d.presse }]}>
+          <ul class="papiers">
+            {(arrive ? d.pieces.slice(0, 1) : d.pieces).map((n, k) => {
+              const p = cas.pieces[n - 1]!;
+              return (
+                <li class:list={["papier", arrive ? "devant" : classesA(lues[n - 1]!, fin)]} data-classes={arrive ? undefined : lues[n - 1]} data-bouge={!arrive} style={`${vrac(n - 1)};--k:${k + 1}`}>
+                  <a class="piece" href={`#piece-${n}`} data-ouvrir>
+                    <span class="visuellement-cache">Ouvrir </span>
+                    <span class="brut">{p.fichier}</span>
+                    <span class="propre">
+                      <b>{k ? p.case!.nom : d.qui}</b>
+                      <small>{k ? p.case!.detail : `${accord} ${p.case!.detail}`}</small>
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+          {COTES.map((c) => {
+            const p = d[c];
+            if (!p) return null;
+            const r = regle(p, c);
+            return (
+              <Fragment>
+                <span class:list={["part", c, { fourche: p.fourche }, arrive ? ["vu", { traverse: c === "droite" }] : classesA(r, fin)]} data-classes={arrive ? undefined : r} data-bouge={!arrive}>
+                  {p.avant?.montant && <b class="avant">{typo(p.avant.montant)}</b>}
+                  <b class={p.avant?.montant && "apres"}>{typo(p.montant)}</b>
+                  {p.avant?.payeur && <small class="avant payeur">{typo(p.avant.payeur)}</small>}
+                  <small class:list={["payeur", { apres: p.avant?.payeur }]}>
+                    <span class="long">{typo(p.payeur)}</span>
+                    <span class="mini">{typo(p.mini ?? p.payeur)}</span>
+                  </small>
+                  {p.delai && <small class="delai">{typo(p.delai)}</small>}
+                </span>
+                {arrive && p.fourche && (
+                  <a class="part piece traverse vu reponse" href="#piece-arrivee" data-ouvrir data-arrivant>
+                    <b>{typo(reponse.montant)}</b>
+                    <small>{typo(reponse.payeur)}</small>
+                  </a>
+                )}
+              </Fragment>
+            );
+          })}
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<style>
+  .voies {
+    --cote: 8.75rem;
+    --tete: 1.5rem;
+    --ecart: 0.35rem;
+    display: grid;
+    grid-template: var(--tete) minmax(0, 1fr) / minmax(0, 1fr);
+    height: clamp(16.9rem, 35.5svh, 20rem);
+    font-size: 0.875rem;
+    line-height: 1.12;
+  }
+  b {
+    font-weight: 580;
+  }
+  small {
+    font-size: 0.875rem;
+  }
+  .mini {
+    display: none;
+  }
+  .tetes {
+    display: grid;
+    grid-area: 1 / 1;
+    grid-template-columns: var(--cote) minmax(0, 1fr) var(--cote);
+    gap: 0 0.6rem;
+    color: var(--discret);
+    font-stretch: 82%;
+    white-space: nowrap;
+  }
+  .vrac .tetes {
+    visibility: hidden;
+  }
+  .tetes span {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.4rem;
+  }
+  /* La somme de chaque sortie n'est juste qu'à la fin. */
+  .tetes b {
+    color: var(--texte);
+    font-stretch: 90%;
+    visibility: hidden;
+  }
+  .fini .tetes b,
+  .arrive .tetes b {
+    visibility: inherit;
+  }
+  .dossiers {
+    display: grid;
+    grid-area: 2 / 1;
+    grid-template-rows: repeat(6, minmax(0, 1fr));
+    gap: var(--ecart);
+    min-width: 0;
+    min-height: 0;
+  }
+  .dossier {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--cote) minmax(0, 1fr) var(--cote);
+    gap: 0 0.6rem;
+    min-height: 0;
+  }
+  /* La voie : un filet derrière chaque dossier, d'une sortie à l'autre. */
+  .dossier::before {
+    content: "";
+    position: absolute;
+    inset: 50% 0 auto;
+    border-top: 1px solid #3b474f;
+  }
+  .papiers {
+    position: relative;
+    display: grid;
+    grid-area: 1 / 2;
+    grid-template-columns: minmax(0, 1.55fr) repeat(3, minmax(0, 1fr));
+    gap: 0.25rem;
+    min-width: 0;
+    min-height: 0;
+  }
+  .papier {
+    grid-area: 1 / var(--k);
+    min-width: 0;
+    min-height: 0;
+  }
+  .papier .piece {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    padding: 0.15rem 0.35rem 0.15rem 0.65rem;
+    background: #c3ccd1;
+    color: var(--nuit);
+    text-decoration: none;
+    transition:
+      background-color 0.6s ease,
+      color 0.4s ease,
+      rotate 0.7s var(--pose),
+      translate 0.5s var(--pose);
+  }
+  .papier .piece::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0.25rem;
+    background: #93a2ab;
+    transition: background-color 0.35s ease;
+  }
+  .lecture .piece {
+    background: var(--nuit-texte);
+  }
+  .lecture .piece::before {
+    width: 0.4rem;
+    background: var(--cyan);
+  }
+  .papier.gris .piece {
+    background: #39454d;
+    color: var(--nuit-texte);
+  }
+  .papier.gris .piece::before {
+    background: #5d6a74;
+  }
+  .propre {
+    display: grid;
+    font-stretch: 86%;
+    white-space: nowrap;
+  }
+  .propre small {
+    color: #37454c;
+    font-stretch: 78%;
+  }
+  .gris small {
+    color: #c0cbd1;
+  }
+  .brut {
+    color: #28343b;
+    font-size: 0.9375rem;
+    font-stretch: 86%;
+    overflow-wrap: anywhere;
+  }
+  .range .brut,
+  .vrac .propre {
+    display: none;
+  }
+
+  /* En vrac : dix-sept fichiers mêlés, sous leur nom d'origine. */
+  .vrac .dossiers {
+    grid-area: 1 / 1 / -1;
+    grid-template: repeat(4, minmax(0, 1fr)) / repeat(5, minmax(0, 1fr));
+    gap: 0.7rem;
+    padding: 0.3rem;
+  }
+  .vrac :is(.dossier, .papiers) {
+    display: contents;
+  }
+  .vrac .dossier::before {
+    display: none;
+  }
+  .vrac .papier {
+    grid-area: var(--vr) / var(--vc);
+  }
+  .vrac .piece {
+    background: var(--nuit-texte);
+    transition: none;
+  }
+  .vrac .papier:nth-child(odd) .piece {
+    rotate: -1.4deg;
+    translate: -2px 3px;
+  }
+  .vrac .papier:nth-child(3n + 2) .piece {
+    rotate: 1.7deg;
+    translate: 3px -3px;
+  }
+
+  /* Ce qui part. Une facture blanche va vers celui qui la paie. */
+  .part {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    grid-area: 1 / 1;
+    justify-content: center;
+    min-width: 0;
+    padding: 0.1rem 0.6rem;
+    background: #fff;
+    color: var(--nuit);
+    font-stretch: 88%;
+    white-space: nowrap;
+    visibility: hidden;
+    transition: background-color 0.5s ease;
+  }
+  .part.vu {
+    visibility: inherit;
+  }
+  .vrac .part {
+    display: none;
+  }
+  .part.traverse {
+    grid-area: 1 / 3;
+  }
+  .part small {
+    color: #37454c;
+    font-stretch: 80%;
+  }
+  .part b {
+    font-stretch: 104%;
+  }
+  /* Ce que disait le brouillon laisse la place à ce que disent les pièces. */
+  .part .delai,
+  .brouillon .apres,
+  .part:not(.brouillon) .avant {
+    display: none;
+  }
+  .part:is(.brouillon, .retenu) {
+    background: var(--nuit);
+    color: var(--texte);
+  }
+  .part.brouillon {
+    box-shadow: inset 0 0 0 1px #5d6a74;
+  }
+  .part.retenu {
+    box-shadow: inset 0 0 0 1px #9aa7ae;
+  }
+  .part:is(.brouillon, .retenu) small {
+    color: var(--discret);
+  }
+  .delais .part:not(.fourche) .delai {
+    display: block;
+  }
+  .delais .part:not(.fourche) .payeur {
+    display: none;
+  }
+  /* Mercredi, un accord tombe : la date qui presse, puis la pièce qui la lève. */
+  .delais .presse .gauche .delai {
+    color: var(--nuit);
+    font-weight: 620;
+  }
+  /* Entre les deux sorties : la seule somme que personne ne doit encore. */
+  .fourche {
+    background: var(--nuit);
+    box-shadow: inset 0 0 0 2px var(--accent);
+    color: var(--accent);
+  }
+  .fourche small {
+    color: var(--texte);
+  }
+
+  /* Mardi, dans le hall clair : la réponse arrive, il n'y a plus rien entre les deux. */
+  .arrive .dossier::before {
+    border-color: #9aa7ae;
+  }
+  .arrive .papiers {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .arrive .papier .piece {
+    background: #cfd8dc;
+  }
+  .arrive .fourche {
+    visibility: hidden;
+  }
+  .arrive .reponse {
+    background: var(--jour-texte);
+    box-shadow: inset 0.25rem 0 0 var(--cyan);
+    color: #fff;
+    text-decoration: none;
+  }
+  .arrive .reponse small {
+    color: #d6dee2;
+  }
+  :global(.anime) .arrive:not(.rempli) .fourche {
+    background: none;
+    visibility: inherit;
+  }
+  :global(.anime) .arrive:not(.rempli) .reponse {
+    visibility: hidden;
+  }
+
+  @media (hover: hover) {
+    .papier a.piece:hover {
+      translate: 0 -2px;
+    }
+    a.reponse:hover {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+  a.piece:focus-visible {
+    z-index: 2;
+    outline: 3px solid var(--texte);
+    outline-offset: -3px;
+  }
+
+  @media (max-width: 88rem) {
+    .voies {
+      --cote: 8.25rem;
+      --tete: 1.35rem;
+      --ecart: 0.25rem;
+      line-height: 1.05;
+    }
+    .tetes,
+    .dossier {
+      column-gap: 0.45rem;
+    }
+    .propre {
+      font-stretch: 80%;
+    }
+  }
+  @media (max-width: 52rem) {
+    .voies {
+      --tete: 1.3rem;
+      height: clamp(15.4rem, 43.5svh, 23rem);
+      font-size: 0.8125rem;
+    }
+    small,
+    .brut {
+      font-size: 0.8125rem;
+    }
+    .tetes,
+    .dossier {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: 0.35rem;
+    }
+    /* Trois colonnes égales : les sommes sont déjà sur chaque facture. */
+    .tetes b {
+      display: none;
+    }
+    .long {
+      display: none;
+    }
+    .mini {
+      display: inline;
+    }
+    .papiers {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .papier {
+      grid-column: 1;
+    }
+    /* Une seule pièce par dossier, celle dont on parle. Les autres restent derrière. */
+    .range .papier:not(.devant) {
+      visibility: hidden;
+    }
+    .papier .piece {
+      padding: 0.1rem 0.2rem 0.1rem 0.5rem;
+    }
+    .part {
+      padding-inline: 0.45rem 0.2rem;
+      font-stretch: 84%;
+    }
+    .part b {
+      font-stretch: 92%;
+    }
+    .vrac .dossiers {
+      grid-template: repeat(6, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
+      gap: 0.35rem;
+      padding: 0.2rem;
+    }
+    .vrac .papier {
+      grid-area: var(--vrt) / var(--vct);
+    }
+    .vrac .brut {
+      font-stretch: 78%;
+      line-height: 1.03;
+    }
+    .vrac .papier .piece {
+      padding: 0.05rem 0.15rem 0.05rem 0.45rem;
+    }
+  }
+  /* Sur 320 pixels de large, chaque nom garde sa ligne. */
+  @media (max-width: 22rem) {
+    .part,
+    .propre {
+      font-stretch: 76%;
+    }
+    .part b {
+      font-stretch: 84%;
+    }
+  }
+  /* Dans le mois entier, six dossiers prêts se lisent à l'écran. Les vingt-huit sont dans le fichier, juste dessous. */
+  :global([data-cas="Six entreprises, qui paie quoi ?"] #volume .tout li:nth-child(n + 7)) {
+    display: none;
+  }
+</style>

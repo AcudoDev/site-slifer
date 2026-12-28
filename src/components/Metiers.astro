@@ -1,0 +1,77 @@
+---
+/* Les cinq métiers en images, pour qui a lu l'accueil sans choisir : ce que chacun y gagne. */
+import { getCollection } from "astro:content";
+import CarteCas from "./CarteCas.astro";
+import Titre from "./Titre.astro";
+import { typo } from "../scripts/texte";
+interface Props {
+  titre: string;
+  texte: string;
+  ouvrir: string;
+  autre: string;
+  autre_lien: string;
+}
+const { titre, texte, ouvrir, autre, autre_lien } = Astro.props;
+const cas = await getCollection("cas");
+const metiers = (await getCollection("metiers"))
+  .sort((a, b) => a.data.ordre - b.data.ordre)
+  .map((m) => ({ ...m, image: cas.find((c) => c.data.metier === m.id && c.data.ordre === 1)?.id ?? `metier_${m.data.ordre}` }));
+---
+
+<section id="metiers" class="section" data-theme="clair" data-univers="jour">
+  <div class="contenu aeree">
+    <Titre texte={titre} />
+    <p class="chapo suit">{typo(texte)}</p>
+    <ul>
+      {
+        metiers.map((m) => (
+          <li>
+            <CarteCas lien={`/${m.id}/`} image={m.image} titre={m.data.nom} texte={m.data.hero.titre} ouvrir={ouvrir} />
+          </li>
+        ))
+      }
+      <li class="autre">
+        <p>{typo(autre)}</p>
+        <a href="#contact">{typo(autre_lien)}</a>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .chapo {
+    margin-top: 1.3rem;
+  }
+  ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3rem clamp(1.5rem, 3vw, 2.75rem);
+    margin-top: clamp(2.5rem, 7vh, 4.5rem);
+  }
+  .autre {
+    align-self: center;
+    font-size: var(--t-grand);
+    line-height: 1.3;
+  }
+  .autre p {
+    font-weight: 560;
+    text-wrap: balance;
+  }
+  .autre a {
+    display: inline-block;
+    margin-top: 0.6rem;
+    padding-block: 0.4rem;
+    font-size: var(--t-corps);
+    font-weight: 540;
+  }
+  @media (max-width: 64rem) {
+    ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 40rem) {
+    ul {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

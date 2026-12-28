@@ -1,0 +1,205 @@
+---
+import { getEntry, type CollectionEntry } from "astro:content";
+import Titre from "./Titre.astro";
+import Bouton from "./Bouton.astro";
+import { estimer } from "../scripts/estimateur";
+import { euros, typo } from "../scripts/texte";
+interface Props {
+  /** Question et réglages de départ propres au métier. */
+  propre: CollectionEntry<"metiers">["data"]["estimateur"];
+}
+const { propre } = Astro.props;
+const { estimateur: e, prix } = (await getEntry("commun", "commun"))!.data;
+const c = propre.curseur;
+const parAn = c?.par_an ?? e.semaines_par_an;
+const premiereAnnee = prix.installation.montant + 12 * prix.suivi.montant;
+const suivantes = 12 * prix.suivi.montant;
+const reperes = {
+  semaineDeTravail: e.heures_par_semaine,
+  premiereAnnee,
+  suivantes,
+  equivalent: typo(e.equivalent),
+  tropPetit: typo(e.trop_petit),
+  aEtudier: typo(e.a_etudier),
+  prioritaire: typo(e.prioritaire),
+  seuil: typo(e.seuil),
+  seuilEnsuite: typo(e.seuil_ensuite),
+  seuilTardif: typo(e.seuil_tardif),
+};
+const { heures, equivalent, seuil, avis } = estimer(propre.frequence * parAn, propre.minutes, propre.cout, reperes);
+const curseurs = [
+  { cle: "frequence", ...e.frequence, ...(c && { libelle: c.libelle, min: c.pas, max: c.max, pas: c.pas }), depart: propre.frequence, suffixe: c ? "" : "fois" },
+  { cle: "minutes", ...e.minutes, ...(c && { min: c.minutes_min, max: c.minutes_max, pas: c.minutes_pas }), depart: propre.minutes, suffixe: "min" },
+  { cle: "cout", ...e.cout, depart: propre.cout, suffixe: "€" },
+];
+const tarif = typo(e.tarif.replace("{premiere}", euros(premiereAnnee)).replace("{suivantes}", euros(suivantes)));
+---
+
+<section id="estimation" class="section" data-theme="clair" data-univers="jour_2">
+  <div class="contenu aeree">
+    <Titre texte={propre.titre} />
+    <p class="chapo suit">{typo(e.texte)}</p>
+    {propre.preuve && (
+      <p class="preuve suit">
+        {typo(propre.preuve.texte)} <a href={propre.preuve.lien} rel="noopener">{typo(propre.preuve.source)}</a>
+      </p>
+    )}
+    <form
+      class="calcul"
+      data-estimateur
+      data-par-an={parAn}
+      data-dit={c?.dit ?? e.dit}
+      data-semaine-de-travail={reperes.semaineDeTravail}
+      data-equivalent={reperes.equivalent}
+      data-premiere-annee={reperes.premiereAnnee}
+      data-trop-petit={reperes.tropPetit}
+      data-a-etudier={reperes.aEtudier}
+      data-prioritaire={reperes.prioritaire}
+      data-suivantes={reperes.suivantes}
+      data-seuil={reperes.seuil}
+      data-seuil-ensuite={reperes.seuilEnsuite}
+      data-seuil-tardif={reperes.seuilTardif}
+    >
+      <div class="curseurs">
+        {
+          curseurs.map((c) => (
+            <div class="curseur">
+              <label for={`estimation-${c.cle}`}>{c.libelle}</label>
+              <output for={`estimation-${c.cle}`} data-valeur={c.cle}>
+                {c.depart} {c.suffixe}
+              </output>
+              <input
+                type="range"
+                id={`estimation-${c.cle}`}
+                name={c.cle}
+                min={c.min}
+                max={c.max}
+                step={c.pas}
+                value={c.depart}
+                data-suffixe={c.suffixe}
+                style={`--part:${((c.depart - c.min) / (c.max - c.min)) * 100}%`}
+              />
+            </div>
+          ))
+        }
+      </div>
+      <div class="resultat">
+        <p class="heures">
+          <span class="nombre" data-heures>{euros(heures)}</span>
+          <span>{typo(e.compte.replace("{periode}", c?.periode ?? e.periode))}</span>
+        </p>
+        <p class="montant" data-montant>{equivalent}</p>
+        <p class="tarif">{tarif} <span data-seuil-atteint>{seuil}</span></p>
+        <p class="avis" data-avis aria-live="polite">{avis}</p>
+        <Bouton href="#contact" discret data-joindre>{e.bouton}</Bouton>
+      </div>
+    </form>
+  </div>
+</section>
+
+<style>
+  .chapo {
+    margin-top: 1.2rem;
+  }
+  .preuve {
+    max-width: 38em;
+    margin-top: 1rem;
+    color: var(--discret);
+  }
+  .calcul {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 3rem clamp(2.5rem, 8vw, 7rem);
+    margin-top: clamp(2.5rem, 8vh, 5rem);
+  }
+  .curseurs {
+    display: grid;
+    gap: 2.25rem;
+    align-content: start;
+  }
+  .curseur {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 0.35rem 1rem;
+  }
+  output {
+    font-weight: 580;
+    white-space: nowrap;
+  }
+  input[type="range"] {
+    grid-column: 1 / -1;
+    appearance: none;
+    width: 100%;
+    height: 2.75rem;
+    margin: 0;
+    background: none;
+    cursor: grab;
+  }
+  input[type="range"]:active {
+    cursor: grabbing;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 2px;
+    background: linear-gradient(90deg, var(--texte) var(--part), var(--filet) var(--part));
+  }
+  input[type="range"]::-moz-range-track {
+    height: 2px;
+    background: linear-gradient(90deg, var(--texte) var(--part), var(--filet) var(--part));
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: 14px;
+    height: 30px;
+    margin-top: -14px;
+    border: 0;
+    border-radius: 0;
+    background: var(--texte);
+    clip-path: polygon(0 0, 100% 0, 100% 70%, 55% 100%, 0 100%);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 14px;
+    height: 30px;
+    border: 0;
+    border-radius: 0;
+    background: var(--texte);
+    clip-path: polygon(0 0, 100% 0, 100% 70%, 55% 100%, 0 100%);
+  }
+  .heures {
+    display: grid;
+    line-height: 1;
+    font-size: var(--t-moyen);
+    letter-spacing: -0.015em;
+  }
+  /* Le nombre s'élargit avec le temps perdu. */
+  .nombre {
+    font-size: clamp(5.5rem, 15vw, 13rem);
+    font-weight: 600;
+    font-stretch: 88%;
+    line-height: 0.86;
+    letter-spacing: -0.045em;
+    margin-left: -0.05em;
+    padding-bottom: 0.09em;
+    white-space: nowrap;
+  }
+  .montant {
+    margin-top: 1rem;
+    font-size: var(--t-grand);
+  }
+  .tarif {
+    margin-top: 0.4rem;
+    font-weight: 540;
+  }
+  .avis {
+    margin-top: 1rem;
+    max-width: 34em;
+    min-height: 4.8em;
+    color: var(--discret);
+    text-wrap: pretty;
+  }
+  @media (max-width: 52rem) {
+    .calcul {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

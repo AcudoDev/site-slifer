@@ -1,0 +1,758 @@
+---
+/*
+  La pièce qui dessert. Trente fichiers debout, dans le désordre de l'envoi. L'un d'eux, le « dossier complet », en cache neuf : il s'ouvre.
+  Puis une ligne de temps, où l'écart entre deux chemises suit les jours qui les séparent. Deux rangées sur ordinateur, quatre sur téléphone.
+  Un pied noir marque ce que l'adversaire a déjà, un pied gris ce qu'il a sans doute. Les numéros ne viennent qu'à la fin, une fois l'assignation écrite, sur les seules pièces
+  qu'elle invoque.
+  Toutes les places sont calculées ici ; le script ne change que des classes (data-classes), et les chemises glissent.
+*/
+import type { CollectionEntry } from "astro:content";
+import { classesA } from "../../scripts/postes";
+interface Props {
+  cas: CollectionEntry<"cas">["data"];
+  /** Le dossier après l'assignation, quand une dernière pièce arrive. */
+  arrive?: boolean;
+}
+interface Donnees {
+  jours: string[];
+  absents: number[];
+  /** Parmi les absents : ce qu'il a sans doute, sans qu'aucune pièce le montre. */
+  probables: number[];
+  acte: number[];
+  gardees: number[];
+  suites: number[];
+  ecartes: string[];
+  a_part: string;
+  bloc: string;
+  bloc_detail: string;
+  gene: number;
+  gene_mot: string;
+  doute: number;
+  doute_jour: string;
+  vu: string;
+  vu_dit: string;
+  probable: string;
+  probable_dit: string;
+  tardive: { jour: string; mois: string; nom: string; mot: string };
+  liste: string;
+  numero: string;
+  dehors: string;
+  suite: string;
+}
+const { cas, arrive = false } = Astro.props;
+const d = cas.poste as Donnees;
+const fin = cas.etapes.length - 1;
+
+type Piece = { p: (typeof cas.pieces)[number]; i: number; jour: string };
+const pieces = cas.pieces.map((p, i) => ({ p, i }));
+/** Les documents mis à part, au jour qu'ils portent. */
+const ecartes: Piece[] = pieces.filter((x) => x.p.case!.apart).map((x, k) => ({ ...x, jour: d.ecartes[k]! }));
+/** Un document sans jour précis : il se range en dernier. */
+const vague = (x: Piece) => x.jour.length === 7;
+/** Son mois s'écrit sur la chemise, pas au-dessus : la place y est prise. La pièce tardive la prend aussi au dernier document daté. */
+const dernier = (x: Piece) => x === file.filter((y) => !vague(y)).at(-1);
+const muet = (x: Piece) => vague(x) || (arrive && dernier(x));
+const est = (x: Piece, place: number) => x.p.case!.place === place;
+const suite = (x: Piece) => d.suites.includes(x.p.case!.place ?? 0);
+/** Les pièces du dossier, dans l'ordre. */
+const file: Piece[] = pieces
+  .filter((x) => x.p.case!.place)
+  .sort((a, b) => a.p.case!.place! - b.p.case!.place!)
+  .map((x) => ({ ...x, jour: d.jours[x.p.case!.place! - 1]! }));
+const pv = file.find((x) => est(x, d.doute))!;
+/** Tout ce qui a été lu, à sa date, avant la mise à part. */
+const tous = [...file];
+for (const x of ecartes) {
+  const k = tous.findIndex((y) => vague(y) || (x.jour && y.jour > x.jour));
+  tous.splice(x.jour ? k : tous.length, 0, x);
+}
+
+/* Un document sans jour se place à une semaine du précédent, le groupe mis à part à vingt jours. */
+const JOUR = 86_400_000;
+const ecart = (a: string, b: string) => (b.length < 10 ? 8 : Math.max(0, (Date.parse(b) - Date.parse(a)) / JOUR));
+/** Largeur d'une chemise, en part du bac : sur ordinateur, puis sur téléphone. */
+const LARGE = 4;
+const ETROIT = 8.2;
+interface Place {
+  /** Rangée, puis distance du bord gauche, en part du bac. */
+  l: number;
+  x: number;
+}
+/** `debuts` : la première pièce de chaque rangée. `cote` : la rangée qui reçoit les documents mis à part, à son bout. La dernière garde une place à la pièce tardive. */
+function plier(quoi: Piece[], debuts: number[], w: number, cote = -1) {
+  const places = new Map<number, Place>();
+  const tetes = debuts.map((n) => quoi.indexOf(file[n - 1]!));
+  tetes.forEach((de, l) => {
+    const rangee = quoi.slice(de, tetes[l + 1]);
+    const apart = l === cote ? ecartes : [];
+    const reste = arrive && l === tetes.length - 1 ? 1.4 : 0;
+    const temps = rangee.map(() => 0);
+    rangee.forEach((x, k) => k && (temps[k] = temps[k - 1]! + ecart(rangee[k - 1]!.jour, x.jour)));
+    const total = temps.at(-1)! + (apart.length ? 20 : 0);
+    const libre = 100 - (rangee.length + apart.length + reste) * w;
+    const parts = temps.map((j) => (j * libre) / total);
+    rangee.forEach((x, n) => places.set(x.i, { l, x: n * w + parts[n]! }));
+    apart.forEach((x, k) => places.set(x.i, { l, x: 100 - (apart.length - k) * w }));
+  });
+  return places;
+}
+const COUPES = { large: [1, d.gene], etroit: [1, 9, d.gene, 24] };
+const large = { apart: plier(file, COUPES.large, LARGE, 0), tous: plier(tous, COUPES.large, LARGE) };
+const etroit = { apart: plier(file, COUPES.etroit, ETROIT, 1), tous: plier(tous, COUPES.etroit, ETROIT) };
+const pour = (v: number) => `${Math.round(v * 100) / 100}%`;
+/** Deux courriers d'un même échange se rejoignent quand ils prennent leur numéro : la seconde chemise se colle à la première. */
+const precede = (x: Piece) => file[file.indexOf(x) - 1]!;
+const poser = (x: Piece) =>
+  ([["", large, LARGE], ["e", etroit, ETROIT]] as const)
+    .flatMap(([s, { apart, tous }, w]) => [
+      `--l${s}:${apart.get(x.i)!.l}`,
+      `--x${s}:${pour(apart.get(x.i)!.x)}`,
+      `--lt${s}:${tous.get(x.i)!.l}`,
+      `--xt${s}:${pour(tous.get(x.i)!.x)}`,
+      ...(suite(x) ? [`--xs${s}:${pour(apart.get(precede(x).i)!.x + w)}`] : []),
+    ])
+    .join(";");
+
+const nomMois = (jour: string, forme: "long" | "short") => (jour ? new Intl.DateTimeFormat("fr-FR", { month: forme, timeZone: "UTC" }).format(new Date(`${jour.slice(0, 7)}-01`)) : "");
+const premiers = file.filter((x, k) => k === 0 || x.jour.slice(0, 7) !== file[k - 1]!.jour.slice(0, 7));
+const tete = file.find((x) => est(x, d.gene))!;
+
+/** Une pièce que l'assignation invoque. La pièce qui gêne et celle qui l'éclaire n'y sont pas toujours. */
+const invoquee = (x: Piece) => d.acte.includes(x.p.case!.place!);
+const gardee = (x: Piece) => d.gardees.includes(x.p.case!.place!);
+/** Le numéro d'une chemise : la seconde d'un échange garde celui de la première, et une pièce non communiquée n'en a pas. */
+const numeros = (avec: boolean) => {
+  let n = 0;
+  return new Map(file.map((x) => [x.i, !invoquee(x) || (gardee(x) && !avec) ? 0 : suite(x) ? n : ++n]));
+};
+const cas2 = [
+  { classe: "avec", n: numeros(true) },
+  { classe: "sans", n: numeros(false) },
+];
+/** La pièce tardive prend le numéro qui suit le dernier, quelle que soit la décision. */
+const suivant = cas2.map(({ classe, n }) => ({ classe, v: Math.max(...n.values()) + 1 }));
+const regles = (x: Piece) => (x.p.case!.apart ? "gris:3" : x === tete && !arrive ? `gene:${fin}` : "");
+/** Tout ce que montre une chemise. */
+const chemises = [...file, ...ecartes].map((x) => {
+  const { nom, apart } = x.p.case!;
+  const { i } = x;
+  const bloc = x.p.fichier.startsWith(`${d.bloc},`);
+  const nu = bloc ? x.p.fichier : x.p.fichier.slice(0, x.p.fichier.lastIndexOf("."));
+  const jour = x.jour.split("-")[2];
+  return {
+    i,
+    nu,
+    nom,
+    ext: x.p.fichier.slice(nu.length),
+    jour: x === pv && !arrive ? d.doute_jour : jour ? String(Number(jour)) : x.jour ? "" : "?",
+    mois: nomMois(x.jour, "short"),
+    regles: regles(x),
+    fixes: {
+      bloc,
+      dos: bloc && !cas.pieces[i + 1]!.fichier.startsWith(`${d.bloc},`),
+      apart: !!apart,
+      vague: muet(x),
+      suite: suite(x),
+      joint: !apart && !!file[file.indexOf(x) + 1] && suite(file[file.indexOf(x) + 1]!),
+      tenue: arrive && !apart && gardee(x),
+      dehors: arrive && !apart && !invoquee(x),
+      contredite: arrive && x === pv,
+    },
+    couverture: bloc && i === 0,
+    /* Place sur la ligne de temps, puis place dans l'envoi : dix-neuf par rangée, ou dix sur téléphone. */
+    style: [poser(x), `--v:${i % 19}`, `--vl:${Math.floor(i / 19)}`, `--ve:${i % 10}`, `--vle:${Math.floor(i / 10)}`, `--i:${i}`, `--p:${file.indexOf(x)}`].join(";"),
+    vu: !arrive && !apart && !d.absents.includes(x.p.case!.place!) && { mot: d.vu, dit: d.vu_dit },
+    probable: !arrive && !apart && d.probables.includes(x.p.case!.place!) && { mot: d.probable, dit: d.probable_dit },
+    numeros: arrive && !apart && invoquee(x) ? cas2.map(({ classe, n }) => ({ classe, v: suite(x) ? 0 : n.get(i)! })) : [],
+  };
+});
+const bouge = "vrac:0-1 lus:1 lecture:1-1 tous:2-2 seuls:3 chez:4 arret:5";
+const mois = premiers.map((x) => ({
+  nom: nomMois(x.jour, vague(x) || dernier(x) ? "short" : "long"),
+  style: poser(x),
+  classes: { tete: x === tete, sansjour: muet(x), suite: suite(x) },
+  signal: x === tete && !arrive ? d.gene_mot : "",
+}));
+---
+
+<div
+  class:list={["temps", arrive ? "arrive lus seuls numerote" : classesA(bouge, fin)]}
+  style={`--large:${LARGE}%;--etroit:${ETROIT}%`}
+  data-poste
+  data-classes={arrive ? undefined : bouge}
+>
+  <ol class="mois" aria-hidden="true">
+    {
+      mois.map((m) => (
+        <li class:list={m.classes} style={m.style}>
+          <span class="m">{m.nom}</span>
+          {m.signal && <span class="signal">{m.signal}</span>}
+        </li>
+      ))
+    }
+    {
+      arrive && (
+        <li class="signale">{d.tardive.mot}</li>
+      )
+    }
+    <li class="cote" style={poser(ecartes[0]!)}>{d.a_part}</li>
+  </ol>
+  <ul aria-label={d.liste} data-ordre={arrive ? undefined : 2}>
+    {
+      chemises.map((c) => (
+        <li class:list={[classesA(c.regles, fin), c.fixes]} style={c.style} data-rang={c.i} data-classes={arrive ? undefined : c.regles} data-bouge={!arrive}>
+          {c.couverture && !arrive && (
+            <span class="couverture" aria-hidden="true">
+              <b>{d.bloc}</b>
+              {d.bloc_detail}
+            </span>
+          )}
+          <a class="piece" href={`#piece-${c.i + 1}`} data-ouvrir>
+            <span class="visuellement-cache">Ouvrir </span>
+            <span class="brut">{c.nu}<span class="ext">{c.ext}</span></span>
+            <span class="jour">
+              {c.jour && <b>{c.jour}</b>}
+              <span class="court">{c.mois}</span>
+            </span>
+            <span class="nom">{c.nom}</span>
+            {[c.vu, c.probable].map((v) => v && (
+              <span class:list={["pied", "vu", { probable: v === c.probable }]}>
+                <span aria-hidden="true">{v.mot}</span>
+                <span class="visuellement-cache">, {v.dit}</span>
+              </span>
+            ))}
+            {c.fixes.dehors && <span class="visuellement-cache">, {d.dehors}</span>}
+            {c.numeros.length > 0 && (
+              <span class="pied num">
+                <span class="visuellement-cache">{c.fixes.suite ? d.suite : d.numero} </span>
+                {c.numeros.map((n) => n.v > 0 && <span class={n.classe}>{n.v}</span>)}
+              </span>
+            )}
+          </a>
+        </li>
+      ))
+    }
+    {
+      arrive && (
+        <li class="recue">
+          <a class="piece" href="#piece-arrivee" data-ouvrir data-arrivant>
+            <span class="visuellement-cache">Ouvrir </span>
+            <span class="jour">
+              <b>{d.tardive.jour}</b>
+              <span class="court">{d.tardive.mois}</span>
+            </span>
+            <span class="nom">{d.tardive.nom}</span>
+            <span class="pied num">
+              <span class="visuellement-cache">{d.numero} </span>
+              {suivant.map((n) => (
+                <span class={n.classe}>{n.v}</span>
+              ))}
+            </span>
+          </a>
+        </li>
+      )
+    }
+  </ul>
+</div>
+
+<style>
+  .temps {
+    --H: clamp(17rem, 35svh, 20rem);
+    container-type: inline-size;
+    position: relative;
+    height: var(--H);
+  }
+  ul {
+    height: 100%;
+  }
+  /* Rangées, hauteur du nom des mois, largeur d'une chemise. */
+  .temps > * {
+    --R: 2;
+    --m: 1.5rem;
+    --w: var(--large);
+    --h: calc(var(--H) / var(--R) - var(--m));
+  }
+  li {
+    --L: var(--l);
+    --X: var(--x);
+    --V: var(--v);
+    --VL: var(--vl);
+    position: absolute;
+    top: calc(var(--L) * (var(--h) + var(--m)) + var(--m));
+    left: var(--X);
+    width: var(--w);
+    height: var(--h);
+  }
+  /* Tout est d'abord rangé à sa date. Puis des documents sortent du rang, et les courriers d'un même échange se rejoignent. */
+  .tous li {
+    --L: var(--lt);
+    --X: var(--xt);
+  }
+  .numerote .suite {
+    --X: var(--xs);
+  }
+  .vrac li {
+    --w: calc(100% / 19);
+    top: calc(var(--VL) * var(--H) / 2);
+    left: calc(var(--V) * var(--w));
+    height: calc(var(--H) / 2 - 0.4rem);
+  }
+
+  /* Une chemise debout, vue de face, avec son onglet. Le blanc entre deux chemises fait partie de la zone à toucher. */
+  .piece {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    padding-top: 0.45rem;
+    overflow: hidden;
+    border-right: 2px solid transparent;
+    background: var(--nuit-texte) padding-box;
+    color: var(--nuit);
+    font-size: 0.875rem;
+    font-stretch: 80%;
+    line-height: 1.1;
+    text-decoration: none;
+    transition:
+      background-color 0.6s ease,
+      color 0.4s ease,
+      rotate 0.7s var(--pose),
+      translate 0.7s var(--pose);
+  }
+  .piece::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 62%;
+    height: 0.3rem;
+    background: #b3c0c8;
+    transition: background-color 0.35s ease;
+  }
+  .brut,
+  .nom {
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+  }
+  .jour {
+    display: grid;
+    justify-items: center;
+    color: #28343b;
+  }
+  .jour b {
+    font-weight: 560;
+  }
+  .nom {
+    flex: 1;
+    align-content: center;
+    padding: 0.2rem 0;
+    font-weight: 560;
+    white-space: nowrap;
+  }
+  .pied {
+    display: none;
+    align-self: stretch;
+    padding-block: 0.15rem;
+    background: var(--nuit);
+    color: #fff;
+    font-weight: 620;
+    font-stretch: 90%;
+    text-align: center;
+  }
+  /* Aucune pièce ne montre qu'il l'a, mais il s'en est servi. */
+  .probable {
+    background: #5d6a74;
+  }
+  /* Le nom des mois, au-dessus de la première chemise de chacun. */
+  .mois li {
+    top: calc(var(--L) * (var(--h) + var(--m)));
+    display: flex;
+    align-items: end;
+    width: auto;
+    height: var(--m);
+    padding-bottom: 0.3rem;
+    color: var(--discret);
+    font-size: 0.9375rem;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+  .mois .cote {
+    right: 0;
+    left: auto;
+  }
+  .temps:not(.seuls) .cote {
+    visibility: hidden;
+  }
+  .vrac .mois,
+  .signal {
+    display: none;
+  }
+
+  /* Avant la lecture, une chemise n'a que son nom d'origine. */
+  .brut {
+    display: none;
+  }
+  .temps:not(.lus) .piece {
+    justify-content: center;
+    padding: 0.55rem 0 0.35rem;
+  }
+  .temps:not(.lus) .brut {
+    display: block;
+    height: 100%;
+    align-content: center;
+    font-size: 0.9375rem;
+    line-height: 1.02;
+  }
+  .temps:not(.lus) :is(.jour, .nom),
+  .temps:not(.vrac) .court {
+    display: none;
+  }
+  /* Un document sans jour garde son mois sur la chemise : au-dessus, la place est prise par la lettre mise à part. */
+  .mois .sansjour {
+    display: none;
+  }
+  .temps:not(.vrac) :is(.vague, .apart, .recue) .court {
+    display: inline;
+  }
+  .vrac li:nth-child(3n) .piece {
+    rotate: -1.3deg;
+    translate: 0 4px;
+  }
+  .vrac li:nth-child(4n + 1) .piece {
+    rotate: 1.1deg;
+    translate: 0 -2px;
+  }
+  .vrac li:nth-child(5n + 2) .piece {
+    rotate: -0.7deg;
+    translate: 1px 6px;
+  }
+
+  /* Le système lit : les onglets s'allument l'un après l'autre. */
+  .lecture .piece::before {
+    background: var(--cyan);
+    transition-delay: calc(var(--i) * 22ms);
+  }
+  /* Le « dossier complet » : une seule chemise, large, jusqu'à ce qu'il soit lu. Elle s'ouvre alors sur neuf documents. */
+  .couverture {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: 0;
+    display: none;
+    height: 100%;
+    padding: 1.1rem 0.9rem;
+    color: var(--nuit);
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .couverture b {
+    display: block;
+    font-weight: 600;
+  }
+  .temps:not(.lus) .couverture {
+    display: block;
+  }
+  .temps:not(.lus) li:has(.couverture) {
+    z-index: 1;
+  }
+  .temps:not(.lus) .bloc:not(.dos) .piece {
+    border-width: 0;
+  }
+  .temps:not(.lus) .bloc .piece {
+    rotate: none;
+    translate: none;
+  }
+  .temps:not(.lus) .bloc:not(:has(.couverture)) .piece::before {
+    visibility: hidden;
+  }
+  .temps:not(.lus) .bloc .brut {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  /* Mis à part : au bout du rang, en gris, sans numéro. */
+  .gris .piece {
+    background-color: #39454d;
+    color: var(--nuit-texte);
+  }
+  .gris .jour {
+    color: #c0cbd1;
+  }
+  .gris .piece::before {
+    background: #5d6a74;
+  }
+  /* Le pied noir se pose, dans l'ordre du dossier, sur ce que l'adversaire a déjà. Puis, plus tard, sur chaque pièce communiquée, avec son numéro. */
+  .chez .vu,
+  .numerote .num {
+    display: block;
+  }
+  :global(.anime) .chez .vu {
+    animation: tampon 0.45s var(--pose) backwards;
+    animation-delay: calc(var(--p) * 24ms + 0.1s);
+  }
+  @keyframes tampon {
+    from {
+      opacity: 0;
+      translate: 0 -0.6rem;
+    }
+  }
+  /* Deux courriers d'un même échange : deux chemises, un seul numéro. */
+  .numerote .joint .piece {
+    border-right-width: 0;
+  }
+  .suite .num {
+    min-height: 1.4em;
+  }
+  /* La pièce qui gêne : la seule qui dépasse, le seul cyan. */
+  .gene .piece {
+    translate: 0 calc(-1 * var(--m));
+    background-color: var(--cyan);
+  }
+  .gene .piece::before {
+    background: var(--nuit);
+  }
+  .arret:not(.arrive) .tete {
+    left: calc(var(--X) + var(--w) + 0.4rem);
+    color: var(--accent);
+    font-weight: 560;
+  }
+  .arret:not(.arrive) .tete .m {
+    display: none;
+  }
+  .arret .signal {
+    display: inline;
+  }
+  @media (hover: hover) {
+    li:not(.gene) a.piece:hover {
+      translate: 0 -4px;
+    }
+  }
+  a.piece:focus-visible {
+    z-index: 1;
+    outline: 3px solid var(--texte);
+    outline-offset: 2px;
+  }
+
+  /* Après l'assignation, dans le hall clair : chaque pièce a son numéro. La dernière arrive au bout du rang, à sa suite. */
+  .arrive .piece {
+    background-color: #fff;
+  }
+  .arrive :is(.gris, .dehors) .piece {
+    background-color: #d3dbdf;
+    color: var(--jour-texte);
+  }
+  .arrive .gris .jour {
+    color: var(--jour-discret);
+  }
+  .arrive .recue {
+    --L: calc(var(--R) - 1);
+    --X: calc(100% - var(--w));
+  }
+  .arrive .recue .piece {
+    border-right-width: 0;
+    background-color: var(--jour-texte);
+    color: #fff;
+  }
+  .arrive .dehors .piece::before {
+    background: #9fadb5;
+  }
+  .arrive .recue .piece::before {
+    background: var(--cyan);
+  }
+  .arrive .recue .jour {
+    color: #fff;
+  }
+  .recue .num {
+    border-top: 1px solid #93a1a9;
+  }
+  .mois .signale {
+    right: 0;
+    left: auto;
+    --L: calc(var(--R) - 1);
+    color: var(--texte);
+    font-weight: 560;
+  }
+  /* Produites, la pièce qui gêne et la fiche technique ont leur numéro. Gardées, ou encore en question, elles s'effacent et n'en ont pas. */
+  .avec,
+  .tenue .num {
+    display: none;
+  }
+  .tenue .piece {
+    translate: 0 0.5rem;
+    background-color: #d3dbdf;
+  }
+  :global(#dossier[data-choix="1"] ~ #suite) .avec {
+    display: inline;
+  }
+  :global(#dossier[data-choix="1"] ~ #suite) .sans {
+    display: none;
+  }
+  :global(#dossier[data-choix="1"] ~ #suite) .tenue .num {
+    display: block;
+  }
+  :global(#dossier[data-choix="1"] ~ #suite) .tenue .piece {
+    translate: none;
+    background-color: #fff;
+  }
+  /* La pièce tardive contredit l'acte sur le jour de la réception : le procès-verbal, signé ce jour-là, se lève. */
+  .contredite .piece {
+    translate: 0 -0.5rem;
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+  :global(.anime) .arrive:not(.rempli) .contredite .piece {
+    translate: none;
+    box-shadow: none;
+  }
+  :global(.anime) .arrive:not(.rempli) .recue {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  :global(.anime) .arrive:not(.rempli) .recue .piece {
+    visibility: hidden;
+  }
+
+  @media (max-width: 52rem) {
+    .temps {
+      --H: clamp(15.5rem, 54svh - 6rem, 22.5rem);
+    }
+    .piece,
+    .mois li,
+    .temps:not(.lus) .brut {
+      font-size: 0.8125rem;
+    }
+  }
+  /* Bac étroit : la ligne de temps se plie en quatre rangées. */
+  @container (max-width: 37rem) {
+    .temps > * {
+      --R: 4;
+      --m: 1.1rem;
+      --w: var(--etroit);
+    }
+    li {
+      --L: var(--le);
+      --X: var(--xe);
+      --V: var(--ve);
+      --VL: var(--vle);
+    }
+    .tous li {
+      --L: var(--lte);
+      --X: var(--xte);
+    }
+    .numerote .suite {
+      --X: var(--xse);
+    }
+    .vrac li {
+      --w: 10%;
+      top: calc(var(--VL) * var(--H) / 4);
+      height: calc(var(--H) / 4 - 0.3rem);
+    }
+    /* L'envoi : trente noms de fichiers, à la suite. Le « dossier complet » prend toute la première ligne. */
+    .temps:not(.lus) ul {
+      display: flex;
+      flex-wrap: wrap;
+      align-content: stretch;
+    }
+    .temps:not(.lus) li {
+      position: static;
+      display: grid;
+      flex: 1 1 auto;
+      width: auto;
+      height: auto;
+    }
+    .temps:not(.lus) .bloc {
+      position: relative;
+      inset: auto;
+      flex: 1 1 9%;
+      min-width: 0;
+    }
+    .temps:not(.lus) .bloc:not(.dos) .piece {
+      border-bottom-width: 2px;
+    }
+    .couverture {
+      align-content: center;
+      padding: 0 0.7rem;
+      font-size: 0.8125rem;
+      font-stretch: 88%;
+    }
+    .couverture b {
+      display: inline;
+      margin-right: 0.4rem;
+    }
+    .piece {
+      padding-top: 0.35rem;
+      border-width: 0 2px 0 0;
+      font-stretch: 78%;
+    }
+    .piece::before {
+      height: 0.25rem;
+    }
+    .temps:not(.lus) .piece {
+      padding: 0 0.35rem;
+      border-bottom: 2px solid transparent;
+    }
+    .temps:not(.lus) .piece::before {
+      width: 0.25rem;
+      height: 100%;
+    }
+    .temps:not(.lus) .brut {
+      height: auto;
+      writing-mode: horizontal-tb;
+      rotate: none;
+      white-space: nowrap;
+    }
+    .temps.vrac:not(.lus) li .piece {
+      rotate: none;
+      translate: none;
+    }
+    .vrac.lus .piece {
+      justify-content: center;
+    }
+    /* Sous la main, une chemise n'a plus que son jour et son numéro. Son nom reste dit par le lecteur d'écran. */
+    .nom {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .temps:not(.vrac) .piece {
+      justify-content: space-between;
+    }
+    .mois .sansjour {
+      display: flex;
+    }
+    .temps:not(.vrac) :is(.vague, .apart) .court,
+    .arrive .mois .sansjour {
+      display: none;
+    }
+    .tenue .piece {
+      translate: none;
+    }
+    .pied {
+      padding-block: 0.12rem;
+    }
+    .mois li {
+      padding-bottom: 0.15rem;
+      font-stretch: 84%;
+    }
+    .mois li:not(.cote, .signale, .sansjour) {
+      left: min(var(--X), 100% - 2.8rem);
+    }
+  }
+  /* Sur un très petit téléphone, l'extension laisse sa place au nom, et le mois de la pièce tardive à son numéro. */
+  @media (max-width: 52rem) and (max-height: 42rem) {
+    .ext,
+    .temps:not(.vrac) .recue .court {
+      display: none;
+    }
+  }
+  @container (max-width: 18rem) {
+    .mois .sansjour {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,738 @@
+---
+/*
+  La citation coupée. À gauche, neuf phrases de l'adversaire, dans l'ordre de son texte. À droite, ses pièces, dans l'ordre de son bordereau.
+  Un fil va de la phrase à la pièce qu'elle cite. Il se tend quand la pièce le dit, il se détend quand elle dit autre chose, il retombe quand
+  il n'y a pas de pièce. Le script ne change que des classes (data-classes) : les fils sont tous dessinés ici, dans chacun de leurs états.
+  Plus bas, le même contrôle dans l'acte du visiteur : chaque demande de la discussion, cherchée au dispositif.
+*/
+import type { CollectionEntry } from "astro:content";
+import { classesA } from "../../scripts/postes";
+interface Props {
+  cas: CollectionEntry<"cas">["data"];
+  /** L'acte du visiteur, puis les lignes à écrire. */
+  arrive?: boolean;
+}
+interface Renvoi {
+  phrase: string;
+  court: string;
+  /** La pièce citée. Sans elle, l'affirmation ne vise rien. */
+  n?: number;
+  /** Ce qui ne va pas : un chiffre, une citation coupée, ou celle qui attend la décision. */
+  doute?: "chiffre" | "coupee" | "reserve";
+  avant?: string;
+  passage?: string;
+  passage_court?: string;
+}
+interface Demande {
+  phrase: string;
+  court: string;
+  page: number;
+  /** Le dispositif demande autre chose. */
+  ecart?: boolean;
+  /** Ce qu'écrit le dispositif. Sans lui, la demande n'y est pas. */
+  dispositif?: string;
+  dispositif_court?: string;
+}
+interface Donnees {
+  phrases: string;
+  liste: string;
+  numero: string;
+  autres: string;
+  sans_piece: string;
+  sans_piece_court: string;
+  renvois: Renvoi[];
+  votre_acte: {
+    fichier: string;
+    discussion: string;
+    bilan: string;
+    phrases: string;
+    liste: string;
+    page: string;
+    absente: string;
+    absente_court: string;
+    reponse: string;
+    reponse_court: string;
+    lignes: Demande[];
+  };
+}
+const { cas, arrive = false } = Astro.props;
+const d = cas.poste as Donnees;
+const acte = d.votre_acte;
+const fin = cas.etapes.length - 1;
+const rang = (n: number) => cas.pieces.findIndex((p) => p.case?.place === n);
+const votre = cas.pieces.findIndex((p) => p.fichier === acte.fichier) + 1;
+
+/* Les pièces citées, dans l'ordre du bordereau, une par ligne. La phrase sans pièce garde sa ligne, vide, en face d'elle. */
+const vide = d.renvois.findIndex((r) => !r.n);
+const lignes = d.renvois.flatMap((r) => r.n ?? []).sort((a, b) => a - b) as (number | undefined)[];
+lignes.splice(vide, 0, undefined);
+const ligne = (n: number) => lignes.indexOf(n) + 1;
+const milieu = (l: number) => l * 100 - 50;
+const courbe = (de: number, vers: number) => `M0,${milieu(de)} C45,${milieu(de)} 55,${milieu(vers)} 100,${milieu(vers)}`;
+/** Un fil dont la pièce dit autre chose pend entre les deux. Une affirmation qui ne vise rien laisse retomber le sien. */
+const mou = (de: number, vers: number, creux: number) => `M0,${milieu(de)} C10,${milieu(de) + creux} 72,${milieu(vers) + creux + 5} 100,${milieu(vers)}`;
+const pendu = (de: number) => `M0,${milieu(de)} C34,${milieu(de)} 52,${milieu(de) + 6} 52,${milieu(de) + 92}`;
+const fils = arrive
+  ? acte.lignes.map((r, i) => ({ trace: r.ecart ? mou(i + 1, i + 1, 66) : r.dispositif ? courbe(i + 1, i + 1) : pendu(i + 1), classe: r.ecart || !r.dispositif ? "mou" : "", i }))
+  : d.renvois.flatMap((r, i) => {
+      if (!r.n) return [{ trace: pendu(i + 1), classe: "sans", i }];
+      const [de, vers] = [i + 1, ligne(r.n)];
+      const droit = { trace: courbe(de, vers), classe: r.doute ? `droit ${r.doute}` : "", i };
+      return r.doute ? [droit, { trace: mou(de, vers, 130), classe: `mou ${r.doute}`, i }] : [droit];
+    });
+
+const nu = (fichier: string) => fichier.slice(0, fichier.lastIndexOf("."));
+/** La place de chaque pièce dans la pile de l'envoi : sur trois colonnes, ou sur deux quand le bac est étroit. */
+const pile = (k: number) => `--p3:${Math.floor(k / 3)};--c3:${k % 3};--p2:${Math.floor(k / 2)};--c2:${k % 2}`;
+const citees = lignes.flatMap((n) => (n ? [d.renvois.find((r) => r.n === n)!] : []));
+const pieces = [
+  ...[0, 1].map((i) => ({ i, p: cas.pieces[i]!, classe: ["texte", "bordereau"][i]!, style: "", r: undefined, n: 0 })),
+  ...citees.map((r, k) => ({ i: rang(r.n!), p: cas.pieces[rang(r.n!)]!, classe: `citee ${r.doute ?? "juste"}`, style: `--l:${ligne(r.n!)};${pile(k)}`, r, n: r.n! })),
+];
+const regles = "vrac:0-0 tendu:1 lecture:1-1 compare:2 date:3 bail:4 arret:5";
+---
+
+{
+  arrive ? (
+    <div class="renvois arrive" data-poste>
+      <a class="piece adverse" href={`#piece-${votre}`} data-ouvrir>
+        <span class="visuellement-cache">Ouvrir </span>
+        <b class="nom">{acte.discussion}</b>
+      </a>
+      <p class="mot">{acte.bilan}</p>
+      <ol class="phrases" aria-label={acte.phrases}>
+        {acte.lignes.map((r, i) => (
+          <li class:list={[(r.ecart || !r.dispositif) && "tombe"]} style={`--l:${i + 1}`}>
+            <span class="mots">
+              <span class="long">{r.phrase}</span>
+              <span class="court">{r.court}</span>
+            </span>
+            <span class="ref">
+              <span class="visuellement-cache">{acte.page} </span>
+              <span aria-hidden="true">p. </span>
+              {r.page}
+            </span>
+          </li>
+        ))}
+      </ol>
+      <div class="fils" aria-hidden="true">
+        {fils.map((f) => (
+          <svg class:list={["fil", f.classe]} viewBox={`0 0 100 ${acte.lignes.length * 100}`} preserveAspectRatio="none" style={`--i:${f.i}`}>
+            <path d={f.trace} />
+          </svg>
+        ))}
+      </div>
+      <ul aria-label={acte.liste}>
+        {acte.lignes.map((r, i) => (
+          <li class:list={["citee", r.ecart && "tombe"]} style={`--l:${i + 1}`}>
+            {r.dispositif ? (
+              <a class="piece" href={`#piece-${votre}`} data-ouvrir>
+                <span class="visuellement-cache">Ouvrir </span>
+                <span class="long">{r.dispositif}</span>
+                <span class="court">{r.dispositif_court}</span>
+              </a>
+            ) : (
+              <p>
+                <span class="long">{acte.absente}</span>
+                <span class="court">{acte.absente_court}</span>
+              </p>
+            )}
+          </li>
+        ))}
+        <li class="reponse">
+          <a class="piece" href="#piece-arrivee" data-ouvrir data-arrivant>
+            <span class="visuellement-cache">Ouvrir </span>
+            <b class="nom">{cas.arrivee.nom}</b>
+            <span class="long">{acte.reponse}</span>
+            <span class="court">{acte.reponse_court}</span>
+          </a>
+          <span class="attente">
+            {cas.arrivee.nom}, {cas.arrivee.absent}
+          </span>
+        </li>
+      </ul>
+    </div>
+  ) : (
+    <div class:list={["renvois", classesA(regles, fin)]} data-poste data-classes={regles}>
+      <ol class="phrases" aria-label={d.phrases}>
+        {d.renvois.map((r, i) => (
+          <li class:list={[r.n ? (r.doute ?? "juste") : "sans"]} style={`--l:${i + 1}`}>
+            <span class="mots">
+              <span class="long">{r.phrase}</span>
+              <span class="court">{r.court}</span>
+            </span>
+            {r.n && <span class="ref">n° {r.n}</span>}
+          </li>
+        ))}
+      </ol>
+      <div class="fils" aria-hidden="true">
+        {fils.map((f) => (
+          <svg class:list={["fil", f.classe]} viewBox="0 0 100 900" preserveAspectRatio="none" style={`--i:${f.i}`}>
+            <path d={f.trace} />
+          </svg>
+        ))}
+      </div>
+      <ul aria-label={d.liste} data-ordre={1}>
+        {pieces.map((x) => (
+          <li class={x.classe} style={x.style} data-rang={x.i} data-bouge>
+            <a class="piece" href={`#piece-${x.i + 1}`} data-ouvrir>
+              <span class="visuellement-cache">Ouvrir </span>
+              <span class="brut">{nu(x.p.fichier)}<span class="ext">{x.p.fichier.slice(nu(x.p.fichier).length)}</span></span>
+              {x.n > 0 && (
+                <b class="n">
+                  <span class="visuellement-cache">{d.numero} </span>
+                  {x.n}
+                </b>
+              )}
+              <span class="nom">{x.p.case!.nom}</span>
+              {x.r && (
+                <span class="lu">
+                  {x.r.avant && (
+                    <span class="avant">
+                      <span class="long">{x.r.avant}</span>
+                      <span class="court">{x.p.case!.nom}</span>
+                    </span>
+                  )}
+                  <span class="passage">
+                    <span class="long">{x.r.passage}</span>
+                    <span class="court">{x.r.passage_court ?? x.p.case!.nom}</span>
+                  </span>
+                </span>
+              )}
+            </a>
+          </li>
+        ))}
+        <li class="rien" style={`--l:${vide + 1}`}>
+          <p>
+            <span class="long">{d.sans_piece}</span>
+            <span class="court">{d.sans_piece_court}</span>
+          </p>
+        </li>
+        <li class="reste" style={pile(citees.length)}>
+          <p>{d.autres}</p>
+        </li>
+      </ul>
+    </div>
+  )
+}
+
+<style>
+  .renvois {
+    /* Hauteur totale, une ligne sur dix. */
+    --H: clamp(17rem, 35svh, 20rem);
+    --h: calc(var(--H) / 10);
+    container-type: inline-size;
+    position: relative;
+    height: var(--H);
+    font-size: 0.875rem;
+    font-stretch: 84%;
+    line-height: 1.15;
+  }
+  /* Le texte, les fils, les pièces : où s'arrête l'un, où commence l'autre. Puis la pile de l'envoi. */
+  .renvois > * {
+    --g: 42%;
+    --d: 57%;
+    --pc: 3;
+    --pr: calc(var(--h) * 9 / 3);
+    --vrac: 48%;
+    --part: 40.3%;
+  }
+  .court {
+    display: none;
+  }
+  ul {
+    display: contents;
+  }
+  ul > li {
+    --pl: var(--p3);
+    --pv: var(--c3);
+    position: absolute;
+    top: calc(var(--l) * var(--h));
+    right: 0;
+    left: var(--d);
+    height: var(--h);
+    pointer-events: none;
+  }
+
+  /* Le texte : une seule feuille, une ligne par phrase. */
+  .phrases {
+    position: absolute;
+    top: var(--h);
+    bottom: 0;
+    left: 0;
+    width: var(--g);
+    background: var(--nuit-texte);
+    color: var(--nuit);
+  }
+  .phrases li {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    height: var(--h);
+    white-space: nowrap;
+  }
+  .phrases li {
+    padding: 0 0.5rem 0 0.7rem;
+    transition:
+      background-color 0.6s ease,
+      color 0.6s ease;
+  }
+  .phrases li + li {
+    box-shadow: inset 0 1px #d8dee2;
+  }
+  .mots {
+    flex: 1;
+  }
+  .ref {
+    font-weight: 620;
+    font-stretch: 90%;
+  }
+
+  /* Une pièce : son numéro, son nom, puis les mots lus dedans. */
+  .piece {
+    position: relative;
+    display: flex;
+    gap: 0.55rem;
+    align-items: center;
+    width: 100%;
+    min-width: max-content;
+    height: 100%;
+    margin-left: auto;
+    padding-right: 0.5rem;
+    overflow: hidden;
+    border-bottom: 2px solid transparent;
+    background: var(--nuit-texte) padding-box;
+    color: var(--nuit);
+    text-decoration: none;
+    white-space: nowrap;
+    pointer-events: auto;
+    transition:
+      width 0.76s var(--pose),
+      background-color 0.6s ease,
+      color 0.4s ease,
+      rotate 0.6s var(--pose),
+      translate 0.6s var(--pose);
+  }
+  .n {
+    align-self: stretch;
+    align-content: center;
+    flex: none;
+    width: 1.9rem;
+    background: #c3cdd3;
+    font-weight: 620;
+    text-align: center;
+  }
+  .lu {
+    transition: opacity 0.5s ease;
+  }
+  .texte .piece,
+  .bordereau .piece {
+    padding-left: 0.7rem;
+    font-weight: 620;
+  }
+  .texte,
+  .bordereau,
+  ul > .reste {
+    top: 0;
+  }
+  ul > .texte {
+    right: auto;
+    left: 0;
+    width: var(--g);
+  }
+  .texte .piece {
+    border-color: transparent;
+  }
+  ul > .bordereau {
+    right: auto;
+    left: calc(var(--g) + 2px);
+    width: 6.2rem;
+  }
+  /* Le reste de l'envoi : un compte, à droite du bordereau. */
+  ul > .reste {
+    left: calc(var(--g) + 6.2rem + 0.9rem);
+  }
+  .reste p {
+    align-content: center;
+    height: calc(100% - 2px);
+    color: var(--discret);
+    white-space: nowrap;
+  }
+  .mot {
+    position: absolute;
+    top: 0;
+    align-content: center;
+  }
+
+  /* Les fils : dessinés d'un bout à l'autre, dans l'ordre du texte. */
+  .fils {
+    position: absolute;
+    top: var(--h);
+    bottom: 0;
+    left: var(--g);
+    width: calc(var(--d) - var(--g));
+  }
+  .fil {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: #aebbc3;
+    stroke-width: 1.75;
+    clip-path: inset(-20% 0 -20% 0);
+    transition:
+      clip-path 0.7s var(--pose),
+      opacity 0.4s ease,
+      stroke 0.6s ease;
+  }
+  .fil path {
+    vector-effect: non-scaling-stroke;
+  }
+  .vrac .fil {
+    clip-path: inset(-20% 100% -20% 0);
+  }
+  .tendu .fil {
+    transition-delay: calc(var(--i) * 70ms), 0s, 0s;
+  }
+  .fil.mou {
+    opacity: 0;
+    stroke-width: 2.25;
+  }
+  /* Ce qui n'est pas lu, ou ne tient pas, reste en cyan. */
+  .lecture .fil,
+  .renvois:not(.date) .fil.chiffre,
+  .renvois:not(.bail) .fil.coupee,
+  .renvois:not(.arrive) .fil:is(.reserve, .sans, .mou) {
+    stroke: var(--accent);
+  }
+  .date .fil.droit.chiffre,
+  .bail .fil.droit.coupee,
+  .arret .fil.droit.reserve {
+    opacity: 0;
+  }
+  .date .fil.mou.chiffre,
+  .bail .fil.mou.coupee,
+  .arret .fil.mou.reserve {
+    opacity: 1;
+  }
+
+  /* Avant la lecture : le texte d'un côté, les fichiers en pile de l'autre. */
+  .brut,
+  .vrac :is(.n, .nom, .lu, .rien) {
+    display: none;
+  }
+  .vrac .brut {
+    display: inline;
+  }
+  .vrac :is(.citee, .reste) {
+    --case: calc((100% - var(--vrac)) / var(--pc));
+    top: calc(var(--h) + var(--pl) * var(--pr) + 4px);
+    right: calc((var(--pc) - 1 - var(--pv)) * var(--case));
+    left: auto;
+    width: calc(var(--case) - 4px);
+    height: calc(var(--pr) - 4px);
+  }
+  /* La chemise garde sa place par la droite et s'ouvre vers le fil : elle ne sort jamais du bac. */
+  .vrac .citee {
+    width: calc(100% - var(--d));
+  }
+  .vrac .citee .piece {
+    width: calc(var(--part) - 4px);
+  }
+  .vrac .bordereau {
+    left: var(--vrac);
+    width: calc(100% - var(--vrac));
+  }
+  .vrac .citee .piece {
+    justify-content: center;
+    min-width: 0;
+    padding: 0 0.4rem;
+    border: 0;
+    text-align: center;
+    text-wrap: balance;
+    white-space: normal;
+  }
+  /* Tout ce qui n'est pas montré : une pile de plus, sans feuille à ouvrir. */
+  .vrac .reste p {
+    height: 100%;
+    outline: 2px dashed currentColor;
+    outline-offset: -2px;
+    text-align: center;
+    white-space: normal;
+  }
+  .vrac .citee:nth-child(odd) .piece {
+    rotate: -1.1deg;
+    translate: 0 1px;
+  }
+
+  /* Le nom d'abord. Une fois la pièce lue, ses mots prennent la place. */
+  .lu,
+  .passage {
+    display: none;
+  }
+  .compare .lu,
+  .compare .citee.juste .passage,
+  .date .citee.chiffre .passage,
+  .bail .citee.coupee .passage,
+  .arret .citee.reserve .passage {
+    display: inline;
+  }
+  .compare .citee .nom,
+  .date .citee.chiffre .avant,
+  .bail .citee.coupee .avant,
+  .arret .citee.reserve .avant {
+    display: none;
+  }
+  /* L'étape en cours : la phrase et sa pièce s'allument ensemble. */
+  .lecture .phrases .sans,
+  .date:not(.bail) :is(.phrases .chiffre, .citee.chiffre .piece),
+  .bail:not(.arret) :is(.phrases .coupee, .citee.coupee .piece) {
+    background-color: var(--cyan);
+    font-weight: 600;
+  }
+  .date:not(.bail) .citee.chiffre .n,
+  .bail:not(.arret) .citee.coupee .n {
+    background: var(--nuit);
+    color: #fff;
+  }
+  .rien p {
+    align-content: center;
+    height: calc(100% - 2px);
+    padding-left: 0.55rem;
+    outline: 2px dashed var(--accent);
+    outline-offset: -2px;
+    white-space: nowrap;
+  }
+
+  /* L'arrêt : une phrase et sa lettre, face à face. Le reste s'efface un peu. */
+  .phrases .reserve {
+    transition-delay: 0.1s;
+  }
+  .arret :is(.phrases, .citee .piece) {
+    background-color: #c9d2d7;
+  }
+  .arret .phrases li + li {
+    box-shadow: inset 0 1px #b4bfc6;
+  }
+  .arret .citee .n {
+    background: #aab6bd;
+  }
+  .renvois.arret .fil:not(.reserve) {
+    stroke: #6c7a83;
+  }
+  .arret .rien p {
+    outline-color: #6c7a83;
+  }
+  .arret .phrases .reserve,
+  .arret .citee.reserve .piece {
+    background-color: var(--cyan);
+    font-weight: 600;
+  }
+  .arret .citee.reserve .n {
+    background: var(--nuit);
+    color: #fff;
+  }
+  :global(.anime) .arret .reserve .piece {
+    animation: retourner 0.8s var(--pose);
+  }
+  @keyframes retourner {
+    from {
+      transform: perspective(40rem) rotateX(180deg);
+    }
+  }
+  @media (hover: hover) {
+    a.piece:hover {
+      background-color: #fff;
+    }
+  }
+  a.piece:focus-visible {
+    z-index: 1;
+    outline: 3px solid var(--texte);
+    outline-offset: 2px;
+  }
+
+  /* Dans le hall clair : l'acte du visiteur. Quatre demandes sont au dispositif, trois n'y sont pas, puis les lignes à écrire. Dix lignes, comme la nuit. */
+  .arrive {
+    --H: clamp(18.7rem, 38.5svh, 22rem);
+    --h: calc(var(--H) / 10);
+  }
+  .arrive .phrases {
+    bottom: calc(var(--h) * 2);
+    background-color: #fff;
+  }
+  .arrive .fils {
+    bottom: calc(var(--h) * 2);
+  }
+  .arrive .citee .piece {
+    background-color: #fff;
+  }
+  .arrive .citee .piece {
+    padding-left: 0.7rem;
+  }
+  .arrive .fil {
+    stroke: var(--jour-texte);
+  }
+  .arrive .fil.mou {
+    opacity: 1;
+    stroke: var(--accent);
+  }
+  .arrive .adverse {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--g);
+    min-width: 0;
+    height: var(--h);
+    padding-left: 0.7rem;
+    background-color: var(--jour-discret);
+    color: #fff;
+  }
+  .arrive .mot {
+    right: 0;
+    left: var(--d);
+    display: block;
+    height: var(--h);
+    color: var(--jour-texte);
+    font-weight: 620;
+  }
+  .arrive .phrases .tombe,
+  .arrive .citee.tombe .piece {
+    background-color: var(--cyan);
+    font-weight: 600;
+  }
+  .arrive .citee p {
+    display: flex;
+    align-items: center;
+    height: calc(100% - 2px);
+    padding-left: 0.55rem;
+    outline: 2px dashed var(--accent);
+    outline-offset: -2px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  ul > .reponse {
+    top: calc(var(--h) * 8.45);
+    left: 0;
+    height: calc(var(--h) * 1.55);
+  }
+  .reponse .piece {
+    gap: 1.25rem;
+    padding-inline: 0.9rem 0.7rem;
+    background-color: var(--jour-texte);
+    box-shadow: inset 0.3rem 0 var(--cyan);
+    color: #fff;
+  }
+  .reponse a.piece:hover {
+    background-color: #000;
+  }
+  .reponse .nom {
+    font-weight: 620;
+  }
+  .attente {
+    display: none;
+  }
+  :global(.anime) .arrive:not(.rempli) .reponse {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  :global(.anime) .arrive:not(.rempli) .reponse .piece {
+    visibility: hidden;
+  }
+  :global(.anime) .arrive:not(.rempli) .attente {
+    position: absolute;
+    inset: 0;
+    display: block;
+    align-content: center;
+    padding-left: 0.9rem;
+    color: var(--jour-discret);
+  }
+  :global(.anime) .arrive:not(.rempli) .fil {
+    clip-path: inset(-20% 100% -20% 0);
+  }
+  .arrive.rempli .fil {
+    transition-delay: calc(var(--i) * 90ms), 0s, 0s;
+  }
+
+  @media (max-width: 52rem) {
+    .renvois {
+      --H: clamp(15.5rem, 54svh - 6rem, 22.5rem);
+      font-size: 0.8125rem;
+    }
+    .arrive {
+      --H: clamp(17rem, 54svh - 6rem, 22.5rem);
+    }
+  }
+  /* Bac étroit : des phrases courtes, et le nom des pièces à la place de leurs mots. */
+  @container (max-width: 37rem) {
+    .renvois > * {
+      --g: 55%;
+      --d: 64%;
+      --pc: 2;
+      --pr: calc(var(--h) * 2);
+      --vrac: 57%;
+      --part: 59.7%;
+      font-stretch: 78%;
+    }
+    ul > li {
+      --pl: var(--p2);
+      --pv: var(--c2);
+    }
+    .long,
+    .mot {
+      display: none;
+    }
+    .court {
+      display: inline;
+    }
+    .phrases li {
+      gap: 0.25rem;
+      padding: 0 0.3rem 0 0.4rem;
+    }
+    .piece {
+      gap: 0.35rem;
+      padding-right: 0.2rem;
+    }
+    .n {
+      width: 1.35rem;
+    }
+    .texte .piece,
+    .bordereau .piece,
+    .arrive .adverse {
+      padding-left: 0.4rem;
+    }
+    .reponse .piece {
+      gap: 0.6rem;
+      padding-inline: 0.7rem 0.3rem;
+    }
+    ul > .bordereau {
+      right: 0;
+      width: auto;
+    }
+    /* Sur un téléphone, le compte des autres pièces ne se dit que dans la pile, sur toute sa largeur. */
+    .renvois:not(.vrac) ul > .reste {
+      display: none;
+    }
+    .vrac .reste {
+      right: 0;
+      width: calc(100% - var(--vrac) - 4px);
+      height: calc(var(--h) - 4px);
+    }
+    /* Un nom de fichier trop long se coupe à la troisième ligne, comme dans un dossier. */
+    .vrac .citee .piece {
+      padding: 0 0.15rem;
+    }
+    .vrac .citee .brut {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      line-clamp: 3;
+      text-wrap: wrap;
+    }
+    .vrac .citee .ext {
+      display: none;
+    }
+  }
+</style>
