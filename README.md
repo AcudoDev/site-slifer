@@ -67,7 +67,7 @@ Un lien envoyé à un professionnel doit mener à la page de son métier, pas à
 ## Ajouter un métier
 
 1. Dans Pages CMS, ouvrir « Pages métier », ajouter, remplir tous les champs. Un champ oublié bloque la mise en ligne et son nom s'affiche dans l'onglet Actions du dépôt.
-2. La page fonctionne tout de suite avec la ligne et l'image de partage de l'accueil.
+2. La page fonctionne tout de suite avec la ligne et l'image de partage de l'accueil. Le premier écran de l'accueil montre six métiers sur un ordinateur portable ; un septième demanderait de le revoir.
 3. Pour lui donner sa propre ligne : dupliquer une vue `metier_` dans `src/content/usine.json`, dessiner son document dans `src/usine/documents.ts`, la numéroter comme l'ordre du métier, puis lancer `npm run images`.
 
 ## Ajouter un cas concret

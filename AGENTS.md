@@ -36,6 +36,9 @@ Une ligne de dossiers qui avance toute seule. Dans le hall sombre, les dossiers 
 - Le prix de départ couvre une seule tâche, dont le volume est écrit avant de commencer : le dire partout où le prix apparaît.
 - Rien d'inventé : ni client, ni chiffre, ni avis, ni délai, ni certification. Les dossiers d'exemple restent signalés comme fictifs.
 - Les textes sont dans `src/content`, jamais dans les composants. Les espaces insécables sont posées par `typo()`.
+- Un prix ne s'écrit que dans `commun.yml`. Ailleurs, `{installation}` et `{mois}` le reprennent.
+- Un test ne recopie jamais un texte modifiable : il le lit dans le contenu (`tests/outils.ts`). Sinon, changer un titre dans l'éditeur bloque la mise en ligne.
+- Une limite ajoutée à un champ (longueur, obligatoire) va dans `content.config.ts` et dans `.pages.yml` ; un test compare les deux.
 
 ## Technique
 
@@ -55,6 +58,7 @@ Une ligne de dossiers qui avance toute seule. Dans le hall sombre, les dossiers 
 - Cas concret : chaque cas a sa scène, son poste et ses vues, sous son nom (voir README, « Ajouter un cas concret »). Le geste montré est celui du cas : jamais la scène d'un autre cas avec d'autres mots. La scène lit la page, jamais l'inverse : `data-pieces` donne les pièces, `data-etape`, `data-choix` et `data-arrive` disent où en est le visiteur. Avec la 3D, le poste HTML de la fin est masqué mais garde sa place.
 - Un voile fixe derrière un texte ne vaut que pendant sa lecture (`:has(.actif)`) : laissé en place, il barre la scène suivante.
 - Tout ce qui change la hauteur des sections après l'affichage passe par `garderLaLecture()` : la page ne saute pas sous les yeux du visiteur.
+- La page ne se recharge que par `recharger()` (`contact.ts`) : le message en cours d'écriture est gardé.
 - Un endroit de la page se retient par sa section, jamais en pixels : la 3D change les hauteurs après coup (`promettre()`, dans `site.ts`).
 - Une feuille à lire posée dans la lumière garde un plafond de clarté, sinon son texte disparaît.
 - Un moteur 3D n'envoie jamais plus de deux images d'avance (`FileImages`), sinon un appareil lent fige toute la page. Il s'arrête pendant un changement de page et sur les pages sans 3D (`suspendre()`), et ne remplace l'image fixe qu'une fois sa première image finie (`dessinee`).
