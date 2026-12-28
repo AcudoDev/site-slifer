@@ -9,6 +9,7 @@ import { execSync } from "node:child_process";
 import { chromium } from "@playwright/test";
 import sharp from "sharp";
 import { parse } from "yaml";
+import { typo } from "../src/scripts/texte.ts";
 
 const PORT = 4399;
 const choix = process.argv.slice(2);
@@ -86,7 +87,7 @@ try {
     const m = metiers[c.metier];
     partages.push([id, `/${c.metier}/${id}/`, c.partage.titre, m.nom, id, m.ordre - 1, 620]);
   }
-  const net = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const net = (t) => typo(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
   /* `maxi` : largeur du titre sur l'image de partage. Le mur d'un cas en laisse moins. */
   const faire = async ([id, chemin, titre, metier, vue, ligne, maxi = 760]) => {
     const temps = instant(ligne);

@@ -18,7 +18,7 @@ Chaque enregistrement sur la branche `main` lance les contrôles, puis la mise e
 
 ## Travailler sur son ordinateur
 
-Il faut [Node.js](https://nodejs.org/fr) 22.12 ou plus récent.
+Il faut [Node.js](https://nodejs.org/fr) 22.18 ou plus récent.
 
 ```bash
 npm install
