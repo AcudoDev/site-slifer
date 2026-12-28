@@ -368,8 +368,14 @@ test("une pièce ouverte s'imprime en entier, et elle seule", async ({ page }) =
   await expect(page.locator(liseuse)).toHaveCSS("position", "absolute");
   await expect(page.locator(`${liseuse} [data-page]`)).toHaveCSS("overflow-y", "visible");
   for (const autre of [".heros", "[data-bac]", "#decision", "#contact", "body > .pied", `${liseuse} [data-fermer]`]) await expect(page.locator(autre).first()).toBeHidden();
-  const feuille = await page.locator(liseuse).evaluate((d) => ({ haut: d.getBoundingClientRect().height, page: document.documentElement.scrollHeight }));
-  expect(feuille.page).toBeLessThan(feuille.haut + 60);
+  /* La feuille contient tout son texte, et rien ne la suit : une page n'est jamais plus courte que la fenêtre. */
+  const { haut, texte, reste } = await page.locator(liseuse).evaluate((d) => ({
+    haut: d.getBoundingClientRect().height,
+    texte: d.querySelector("[data-page]")!.getBoundingClientRect().bottom - d.getBoundingClientRect().top,
+    reste: document.documentElement.scrollHeight - Math.max(d.getBoundingClientRect().height, innerHeight),
+  }));
+  expect(texte).toBeLessThanOrEqual(haut + 1);
+  expect(reste).toBeLessThan(60);
 });
 
 test("la page d'un cas s'imprime avec toutes ses étapes", async ({ page }) => {
